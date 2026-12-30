@@ -1,4 +1,14 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+
+/**
+ * Resolves once the page answers a press.
+ *
+ * The export draws every button before React has it. The theme button's icon is
+ * the one thing drawn only afterwards, since the server cannot know the mode.
+ */
+export async function ready(page: Page) {
+  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ }).locator('svg').first()).toBeVisible()
+}
 
 /**
  * Resolves once nothing on the page is still moving.

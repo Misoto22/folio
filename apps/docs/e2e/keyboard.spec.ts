@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { ready } from './settle'
 
 /**
  * The interaction chains jsdom cannot complete.
@@ -79,7 +80,7 @@ test('the skip link is the first thing a keyboard reaches', async ({ page }) => 
 
 test('the theme toggle is reachable and flips the document', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
+  await ready(page)
   const toggle = page.getByRole('button', { name: /Switch to the (light|dark) theme/ })
   const before = await page.locator('html').getAttribute('data-mode')
   await toggle.click()
@@ -187,7 +188,7 @@ test('the palette reaches beyond titles, into props and keyboard keys', async ({
 test('the changelog page reads the repository CHANGELOG', async ({ page }) => {
   await page.goto('/changelog/')
   await expect(page.getByRole('heading', { name: 'Changelog', level: 1 })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '0.1.0', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '0.1.0', level: 3 })).toBeVisible()
 })
 
 test('the playground resolves a name to the component, not to the icon', async ({ page }) => {

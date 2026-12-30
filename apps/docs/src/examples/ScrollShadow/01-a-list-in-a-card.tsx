@@ -13,7 +13,7 @@ const RELEASES = Array.from({ length: 14 }, (_, index) => ({
  */
 export function Example() {
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-xs">
       <CardHeader>
         <CardTitle>Releases</CardTitle>
       </CardHeader>
