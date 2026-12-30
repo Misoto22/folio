@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   dateSegments,
   expandYear,
@@ -133,5 +133,21 @@ describe('values', () => {
   it('reads nothing out of a time that is not one', () => {
     expect(timeToParts('25:00', timeSegments('de'))).toEqual({})
     expect(timeToParts('soon', timeSegments('de'))).toEqual({})
+  })
+})
+
+describe('spaces', () => {
+  it('prints a plain space whichever one the engine formats with', () => {
+    // Node and Chrome disagree here, and the difference is a hydration error.
+    const original = Intl.DateTimeFormat.prototype.formatToParts
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(function (
+      this: Intl.DateTimeFormat,
+      date,
+    ) {
+      return original.call(this, date).map((part) => ({ ...part, value: part.value.replace(/\s/g, '\u202f') }))
+    })
+    const text = JSON.stringify(timeSegments('en-US', 'minute', 12))
+    spy.mockRestore()
+    expect(text).not.toMatch(/\u202f/)
   })
 })

@@ -88,12 +88,14 @@ test('llms-full.txt carries every component inline', async ({ request }) => {
   const response = await request.get('/llms-full.txt')
   expect(response.status()).toBe(200)
   const body = await response.text()
+  const headings = new Set([...body.matchAll(/^# (.+)$/gm)].map(([, name]) => name!.toLowerCase()))
 
   for (const slug of SLUGS) {
     // The heading is the component's name; the slug is that name in kebab-case,
     // which is the one identity the package guarantees (see catalog.test.ts).
-    const name = slug.replace(/(^|-)([a-z])/g, (_, dash, letter) => letter.toUpperCase())
-    expect(body, `${name} missing from llms-full.txt`).toContain(`# ${name}\n`)
+    // Case is not recoverable from it — `input-otp` is InputOTP.
+    const name = slug.replaceAll('-', '')
+    expect(headings.has(name), `${slug} missing from llms-full.txt`).toBe(true)
   }
 })
 

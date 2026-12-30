@@ -91,7 +91,7 @@ function segmentsFrom(
     const type = part.type as SegmentType
     const range = limits[type]
     if (!range) {
-      segments.push({ type: 'literal', text: part.value })
+      segments.push({ type: 'literal', text: plainSpaces(part.value) })
       continue
     }
     const name = names.of(type) ?? type
@@ -112,14 +112,22 @@ function segmentsFrom(
   return segments
 }
 
+/**
+ * One kind of space, whichever engine did the formatting. Node puts a narrow
+ * no-break space before AM and PM where Chrome puts a plain one, and that one
+ * character is a hydration error on every server-rendered field.
+ */
+const plainSpaces = (text: string) => text.replace(/\p{Zs}/gu, ' ')
+
 /** This locale's words for the two halves of the day. */
 function dayPeriods(locale: string): readonly string[] {
   const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, ...PINNED })
-  return [9, 15].map(
-    (hour) =>
+  return [9, 15].map((hour) =>
+    plainSpaces(
       format
         .formatToParts(new Date(Date.UTC(2000, 0, 1, hour)))
         .find((part) => part.type === 'dayPeriod')?.value ?? (hour < 12 ? 'AM' : 'PM'),
+    ),
   )
 }
 

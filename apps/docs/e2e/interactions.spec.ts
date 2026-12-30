@@ -94,13 +94,13 @@ test('pagination: the current pill moves rather than blinking', async ({ page })
   await ready(page)
 
   const nav = page.getByRole('navigation', { name: 'Pagination' })
-  await expect(page.getByText('page 1 of 20')).toBeVisible()
+  await expect(page.getByText('page 1 of 20', { exact: true })).toBeVisible()
 
   const pill = nav.locator('span[aria-hidden]').first()
   const start = await pill.evaluate((element) => element.style.transform)
 
   await nav.getByRole('button', { name: 'Page 20' }).click()
-  await expect(page.getByText('page 20 of 20')).toBeVisible()
+  await expect(page.getByText('page 20 of 20', { exact: true })).toBeVisible()
   await expect.poll(() => pill.evaluate((element) => element.style.transform)).not.toBe(start)
 })
 

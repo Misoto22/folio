@@ -121,7 +121,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   command: 'min-h-[24rem]',
   'context-menu': 'min-h-[20rem]',
   'color-picker': 'min-h-[32rem]',
-  'date-picker': 'min-h-[26rem]',
+  'date-picker': 'min-h-[29rem]',
   // Set by the view menu, whose two groups, described row and nested trigger are
   // the tallest panel on the page. Shorter and it opens already scrolling.
   'dropdown-menu': 'min-h-[30rem]',
