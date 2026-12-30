@@ -1,9 +1,10 @@
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { X } from '../../icons'
 import type { ComponentProps, ReactNode } from 'react'
+import type { IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
+import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
 import { DEV, warn } from '../../lib/warn'
@@ -13,31 +14,14 @@ export const Dialog = DialogPrimitive.Root
 export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
-/** Title + description stack; renders nothing when both are omitted. */
-function DialogHeader({
-  title,
-  description,
-  hidden,
-}: {
-  title?: ReactNode
-  description?: ReactNode
-  hidden: boolean
-}) {
-  if (title === undefined && description === undefined) return null
-  return (
-    <div className={cn('mb-4 flex flex-col gap-1 pe-8', hidden && 'sr-only')}>
-      {title !== undefined && (
-        <DialogPrimitive.Title className="m-0 font-heading text-[length:var(--fs-item)] font-normal text-(--ink)">
-          {title}
-        </DialogPrimitive.Title>
-      )}
-      {description !== undefined && (
-        <DialogPrimitive.Description className="m-0 text-sm leading-relaxed text-(--ink-3-aa)">
-          {description}
-        </DialogPrimitive.Description>
-      )}
-    </div>
-  )
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
+
+const SIZE: Record<DialogSize, string> = {
+  sm: 'w-[min(92vw,24rem)]',
+  md: 'w-[min(92vw,32rem)]',
+  lg: 'w-[min(92vw,44rem)]',
+  xl: 'w-[min(92vw,60rem)]',
+  full: 'h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)]',
 }
 
 export interface DialogContentProps
@@ -54,8 +38,26 @@ export interface DialogContentProps
   /** Sub-heading under the title. */
   description?: ReactNode
   className?: string
-  /** Show the top-right close control (default true). */
+  /**
+   * How wide the panel may get: 24, 32, 44 or 60rem, or the whole viewport less
+   * a margin. `sm` asks a question, `md` holds a short form, `lg` and `xl` hold
+   * a table or two columns, and `full` is an editor that wants the screen.
+   */
+  size?: DialogSize
+  /** A glyph on a plate beside the title. Decoration: the title still says it. */
+  icon?: IconComponent | ReactNode
+  /**
+   * The actions, held at the bottom of the panel.
+   *
+   * Passing it also changes what scrolls. The title and these stay put and only
+   * the content between them moves, so the button that answers the dialog is
+   * never below the fold of its own panel.
+   */
+  footer?: ReactNode
+  /** Show the top-end close control (default true). */
   showClose?: boolean
+  /** Names the close control, in the reader's language. */
+  closeLabel?: string
   /**
    * Keeps the title for assistive tech and hides it visually.
    *
@@ -86,11 +88,17 @@ export interface DialogContentProps
  * the container without that swap would have moved the markup and left the
  * picture unchanged.
  *
+ * For a question that destroys something, use `AlertDialog`: this one can be
+ * dismissed by a stray click, which is right for a form and wrong for a delete.
+ *
  * @example
  * <Dialog>
- *   <DialogTrigger asChild><Button>Delete</Button></DialogTrigger>
- *   <DialogContent title="Delete file" description="This cannot be undone.">
- *     <DialogClose asChild><Button variant="secondary">Cancel</Button></DialogClose>
+ *   <DialogTrigger asChild><Button>Rename</Button></DialogTrigger>
+ *   <DialogContent
+ *     title="Rename file"
+ *     footer={<DialogClose asChild><Button>Rename</Button></DialogClose>}
+ *   >
+ *     <Field label="Name"><Input /></Field>
  *   </DialogContent>
  * </Dialog>
  */
@@ -99,7 +107,11 @@ export function DialogContent({
   description,
   children,
   className,
+  size = 'md',
+  icon,
+  footer,
   showClose = true,
+  closeLabel = 'Close',
   hideTitle = false,
   ...rest
 }: DialogContentProps) {
@@ -118,17 +130,13 @@ export function DialogContent({
 
   return (
     <DialogPrimitive.Portal container={container ?? undefined}>
-      <DialogPrimitive.Overlay
-        data-folio-animated
-        className={cn(
-          'inset-0 z-(--z-overlay) bg-(--scrim) data-[state=open]:animate-[folio-fade-in_var(--duration-fast)_var(--ease)] data-[state=closed]:animate-[folio-fade-out_var(--duration-fast)_var(--ease)]',
-          container ? 'absolute' : 'fixed',
-        )}
-      />
+      <ModalScrim contained={container !== null} />
       <DialogPrimitive.Content
         data-folio-animated
         className={cn(
-          'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-slim',
+          'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-slim',
+          SIZE[size],
+          footer !== undefined && 'flex flex-col overflow-hidden [scrollbar-gutter:auto]',
           SURFACE_PANEL,
           'data-[state=open]:animate-[folio-panel-in_var(--duration-base)_var(--ease)] data-[state=closed]:animate-[folio-fade-out_var(--duration-fast)_var(--ease)]',
           // Against the container's box rather than the viewport's, and capped
@@ -138,22 +146,28 @@ export function DialogContent({
         )}
         {...rest}
       >
-        <DialogHeader title={title} description={description} hidden={hideTitle} />
+        <ModalHeader
+          title={title}
+          description={description}
+          concealed={hideTitle}
+          icon={icon}
+          clearsClose={showClose}
+        />
 
         {title === undefined && (
           <DialogPrimitive.Title className="sr-only">Dialog</DialogPrimitive.Title>
         )}
 
-        {showClose && (
-          <DialogPrimitive.Close
-            aria-label="Close"
-            className="absolute end-3 top-3 grid size-9 place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-          >
-            <X size={16} aria-hidden />
-          </DialogPrimitive.Close>
-        )}
+        {showClose && <ModalClose label={closeLabel} />}
 
-        {children}
+        {footer === undefined ? (
+          children
+        ) : (
+          <>
+            <ModalBody>{children}</ModalBody>
+            <ModalFooter>{footer}</ModalFooter>
+          </>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )

@@ -3,33 +3,10 @@
 import { Command as CommandPrimitive } from 'cmdk'
 import { Search as SearchIcon } from '../../icons'
 import type { IconComponent } from '../../icons'
-import { isValidElement, type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { SURFACE_PANEL } from '../../lib/surface'
-
-/**
- * True for a component type — `icon={Settings}` — rather than a rendered element.
- *
- * Everything a `ReactNode` can be is an element, a primitive, an array, another
- * iterable or a promise; an icon component is none of those, it is a plain
- * function component. So both spellings are tellable apart at runtime, which is
- * what lets one prop take either — and it has to, because this prop meant the
- * opposite thing one import away and the wrong spelling failed at render, not
- * at the type.
- */
-function isIconComponent(icon: IconComponent | ReactNode): icon is IconComponent {
-  if (isValidElement(icon)) return false
-  if (typeof icon === 'function') return true
-  if (typeof icon !== 'object' || icon === null) return false
-  return !Array.isArray(icon) && !(Symbol.iterator in icon) && !('then' in icon)
-}
-
-/** The leading glyph, sized by this component when it was handed a component. */
-function iconNode(icon: IconComponent | ReactNode): ReactNode {
-  if (!isIconComponent(icon)) return icon
-  const Icon = icon
-  return <Icon size={16} aria-hidden />
-}
+import { iconGlyph } from '../../lib/icon-slot'
 import { Dialog, DialogContent, type DialogContentProps } from '../Dialog/Dialog'
 import { Kbd } from '../Kbd/Kbd'
 
@@ -219,9 +196,11 @@ export interface CommandItemProps extends ComponentProps<typeof CommandPrimitive
    * stops being scannable at about six of them.
    */
   meta?: ReactNode
+  /** Paints the row as destructive, highlighted or not. Use for delete, revoke, disconnect. */
+  destructive?: boolean
 }
 
-export function CommandItem({ shortcut, icon, meta, className, children, ...props }: CommandItemProps) {
+export function CommandItem({ shortcut, icon, meta, destructive = false, className, children, ...props }: CommandItemProps) {
   return (
     <CommandPrimitive.Item
       className={cn(
@@ -243,14 +222,21 @@ export function CommandItem({ shortcut, icon, meta, className, children, ...prop
         // an element's own `overflow` never clips.
         'relative data-[selected=true]:bg-(--accent-muted) data-[selected=true]:text-(--ink)',
         'before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-(--radius-pill) before:bg-transparent data-[selected=true]:before:bg-(--accent)',
+        destructive &&
+          'text-(--danger) data-[selected=true]:bg-(--danger-soft) data-[selected=true]:text-(--danger) data-[selected=true]:before:bg-(--danger)',
         'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-(--disabled-opacity)',
         className,
       )}
       {...props}
     >
       {icon && (
-        <span className="grid size-4 shrink-0 place-items-center text-(--ink-3-aa) [&_svg]:size-4">
-          {iconNode(icon)}
+        <span
+          className={cn(
+            'grid size-4 shrink-0 place-items-center [&_svg]:size-4',
+            !destructive && 'text-(--ink-3-aa)',
+          )}
+        >
+          {iconGlyph(icon)}
         </span>
       )}
       {children}

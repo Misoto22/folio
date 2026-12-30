@@ -130,3 +130,12 @@ describe('CommandItem accent bar', () => {
     expect(item?.className).toContain('overflow-hidden')
   })
 })
+
+describe('CommandItem destructive', () => {
+  it('keeps the danger colour on the highlighted row', () => {
+    const { container } = palette(<CommandItem destructive>Delete</CommandItem>)
+    const item = container.querySelector('[cmdk-item]')
+    expect(item).toHaveClass('text-(--danger)', 'data-[selected=true]:text-(--danger)')
+    expect(item).not.toHaveClass('data-[selected=true]:text-(--ink)')
+  })
+})

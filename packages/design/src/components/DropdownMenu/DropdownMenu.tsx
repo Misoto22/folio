@@ -1,42 +1,19 @@
 'use client'
 
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
-import type { IconComponent } from '../../icons'
-import { isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
+import { Check, ChevronRight, type IconComponent } from '../../icons'
+import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { SURFACE_PANEL } from '../../lib/surface'
+import { leadingIcon } from '../../lib/icon-slot'
+import {
+  MENU_INDICATOR,
+  MENU_LABEL,
+  MENU_PANEL,
+  MENU_SEPARATOR,
+  menuRow,
+  useMenuRow,
+} from '../../lib/menu'
 import { useOverlayContainer } from '../../lib/overlay-container'
-
-/**
- * True for a component type — `icon={Settings}` — rather than a rendered element.
- *
- * Everything a `ReactNode` can be is an element, a primitive, an array, another
- * iterable or a promise; an icon component is none of those, it is a plain
- * function component. So both spellings are tellable apart at runtime, which is
- * what lets one prop take either — and it has to, because this prop meant the
- * opposite thing one import away and the wrong spelling failed at render, not
- * at the type.
- */
-function isIconComponent(icon: IconComponent | ReactNode): icon is IconComponent {
-  if (isValidElement(icon)) return false
-  if (typeof icon === 'function') return true
-  if (typeof icon !== 'object' || icon === null) return false
-  return !Array.isArray(icon) && !(Symbol.iterator in icon) && !('then' in icon)
-}
-
-/** The leading glyph, sized by this component when it was handed a component. */
-function iconNode(icon: IconComponent | ReactNode): ReactNode {
-  if (icon === undefined || icon === null || icon === false) return null
-  if (!isIconComponent(icon)) {
-    return (
-      <span aria-hidden className="grid size-4 shrink-0 place-items-center [&_svg]:size-4">
-        {icon}
-      </span>
-    )
-  }
-  const Icon = icon
-  return <Icon size={16} className="shrink-0" aria-hidden />
-}
 
 /** Radix DropdownMenu root + trigger, re-exported as typed passthroughs. */
 export const DropdownMenu = DropdownMenuPrimitive.Root
@@ -48,9 +25,11 @@ export type DropdownMenuContentProps = ComponentProps<typeof DropdownMenuPrimiti
  * A menu surface.
  *
  * A menu is a list of ACTIONS. If the items navigate somewhere, they belong in
- * a nav; if they set a value, that is a `Select` or a `RadioGroup` — this
- * package ships no checkbox or radio menu item, and a plain item pretending to
- * be a choice loses the checked state a screen reader needs.
+ * a nav; if they set a value, that is a `Select` or a `RadioGroup`. The
+ * checkbox and radio rows are for a setting that lives beside actions — sort
+ * order in a view menu — and carry the checked state a plain row would lose.
+ *
+ * It scrolls once it is taller than the room there is.
  *
  * @example
  * <DropdownMenu>
@@ -80,12 +59,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         data-folio-animated
         data-folio-menu
-        className={cn(
-          'z-(--z-dropdown) min-w-44 rounded-(--radius-lg) border p-1.5',
-          SURFACE_PANEL,
-          'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-out-expo)] data-[state=closed]:animate-[folio-pop-out_var(--duration-fast)_var(--ease)] origin-(--radix-popper-transform-origin)',
-          className,
-        )}
+        className={cn('z-(--z-dropdown)', MENU_PANEL, 'max-h-(--radix-dropdown-menu-content-available-height)', className)}
         {...rest}
       >
         {children}
@@ -107,6 +81,12 @@ export interface DropdownMenuItemProps extends ComponentProps<typeof DropdownMen
   icon?: IconComponent | ReactNode
   /** Paints the row as destructive. Use for delete, revoke, disconnect. */
   destructive?: boolean
+  /** A quiet second line, for a row whose verb does not say what it will do. */
+  description?: ReactNode
+  /** A key that does the same thing, printed at the end of the row. Bind it yourself. */
+  shortcut?: string
+  /** Close the menu when the row is chosen (default true). */
+  closeOnSelect?: boolean
 }
 
 /**
@@ -119,21 +99,27 @@ export interface DropdownMenuItemProps extends ComponentProps<typeof DropdownMen
 export function DropdownMenuItem({
   icon,
   destructive = false,
+  description,
+  shortcut,
+  closeOnSelect = true,
+  onSelect,
   className,
   children,
   ...rest
 }: DropdownMenuItemProps) {
+  const row = useMenuRow({ icon, description, shortcut, children, asChild: rest.asChild })
+
   return (
     <DropdownMenuPrimitive.Item
-      className={cn(
-        'flex cursor-pointer items-center gap-2.5 rounded-(--radius-row) px-2.5 py-2 text-sm outline-none transition-colors duration-(--duration-fast) data-[highlighted]:bg-(--stone) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity)',
-        destructive ? 'text-(--danger)' : 'text-(--ink-2) data-[highlighted]:text-(--ink)',
-        className,
-      )}
+      className={cn(menuRow({ destructive, described: description !== undefined }), className)}
+      onSelect={(event) => {
+        onSelect?.(event)
+        if (!closeOnSelect) event.preventDefault()
+      }}
+      {...row.aria}
       {...rest}
     >
-      {iconNode(icon)}
-      {children}
+      {row.content}
     </DropdownMenuPrimitive.Item>
   )
 }
@@ -145,7 +131,7 @@ export function DropdownMenuSeparator({
 }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
   return (
     <DropdownMenuPrimitive.Separator
-      className={cn('my-1 h-px bg-(--rule)', className)}
+      className={cn(MENU_SEPARATOR, className)}
       {...rest}
     />
   )
@@ -166,7 +152,7 @@ export function DropdownMenuLabel({
 }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
   return (
     <DropdownMenuPrimitive.Label
-      className={cn('px-2.5 py-1.5 eyebrow text-(--ink-3-aa)', className)}
+      className={cn(MENU_LABEL, className)}
       {...rest}
     />
   )
@@ -205,6 +191,172 @@ export function DropdownMenuGroup({ label, children, ...rest }: DropdownMenuGrou
       {label !== undefined && <DropdownMenuLabel id={id}>{label}</DropdownMenuLabel>}
       {children}
     </DropdownMenuPrimitive.Group>
+  )
+}
+
+export interface DropdownMenuCheckboxItemProps
+  extends Omit<ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>, 'asChild'> {
+  /** A quiet second line: what turning this on does. */
+  description?: ReactNode
+  /** A key that does the same thing, printed at the end of the row. */
+  shortcut?: string
+  /**
+   * Close the menu when the row is chosen. Off by default: someone choosing
+   * which columns to show is about to choose another.
+   */
+  closeOnSelect?: boolean
+}
+
+/**
+ * A row that is on or off, with the check a screen reader hears as well.
+ *
+ * For settings that belong to a menu: visible columns, which panels are open.
+ * The check sits in a box that is always there, so labels stay in line and
+ * nothing shifts as rows turn on.
+ *
+ * @example
+ * <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>Grid</DropdownMenuCheckboxItem>
+ */
+export function DropdownMenuCheckboxItem({
+  description,
+  shortcut,
+  closeOnSelect = false,
+  onSelect,
+  className,
+  children,
+  ...rest
+}: DropdownMenuCheckboxItemProps) {
+  const row = useMenuRow({ description, shortcut, children })
+
+  return (
+    <DropdownMenuPrimitive.CheckboxItem
+      className={cn(menuRow({ described: description !== undefined }), className)}
+      onSelect={(event) => {
+        onSelect?.(event)
+        if (!closeOnSelect) event.preventDefault()
+      }}
+      {...row.aria}
+      {...rest}
+    >
+      <span className={MENU_INDICATOR}>
+        <DropdownMenuPrimitive.ItemIndicator>
+          <Check size={14} aria-hidden />
+        </DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      {row.content}
+    </DropdownMenuPrimitive.CheckboxItem>
+  )
+}
+
+export interface DropdownMenuRadioGroupProps
+  extends ComponentProps<typeof DropdownMenuPrimitive.RadioGroup> {
+  /** The eyebrow over the rows, and the group's accessible name. */
+  label?: ReactNode
+}
+
+/**
+ * Rows of which exactly one is chosen: a sort order, a density.
+ *
+ * Only inside a menu that is already there for its actions. A choice that
+ * stands alone is a `Select`, which shows its value while it is shut.
+ */
+export function DropdownMenuRadioGroup({ label, children, ...rest }: DropdownMenuRadioGroupProps) {
+  const id = useId()
+
+  return (
+    <DropdownMenuPrimitive.RadioGroup aria-labelledby={label === undefined ? undefined : id} {...rest}>
+      {label !== undefined && <DropdownMenuLabel id={id}>{label}</DropdownMenuLabel>}
+      {children}
+    </DropdownMenuPrimitive.RadioGroup>
+  )
+}
+
+export interface DropdownMenuRadioItemProps
+  extends Omit<ComponentProps<typeof DropdownMenuPrimitive.RadioItem>, 'asChild'> {
+  /** A quiet second line: what choosing this means. */
+  description?: ReactNode
+  /** A key that does the same thing, printed at the end of the row. */
+  shortcut?: string
+}
+
+/** One choice in a `DropdownMenuRadioGroup`, marked with a dot when it is the current one. */
+export function DropdownMenuRadioItem({
+  description,
+  shortcut,
+  className,
+  children,
+  ...rest
+}: DropdownMenuRadioItemProps) {
+  const row = useMenuRow({ description, shortcut, children })
+
+  return (
+    <DropdownMenuPrimitive.RadioItem
+      className={cn(menuRow({ described: description !== undefined }), className)}
+      {...row.aria}
+      {...rest}
+    >
+      <span className={MENU_INDICATOR}>
+        <DropdownMenuPrimitive.ItemIndicator className="size-1.5 rounded-(--radius-pill) bg-current" />
+      </span>
+      {row.content}
+    </DropdownMenuPrimitive.RadioItem>
+  )
+}
+
+/** Holds a nested menu: its trigger row and its panel. One level, not two. */
+export const DropdownMenuSub = DropdownMenuPrimitive.Sub
+
+export interface DropdownMenuSubTriggerProps
+  extends Omit<ComponentProps<typeof DropdownMenuPrimitive.SubTrigger>, 'asChild'> {
+  /** Optional leading icon, in either spelling. */
+  icon?: IconComponent | ReactNode
+}
+
+/**
+ * The row that opens a nested menu, with a chevron pointing the way it opens.
+ *
+ * Every level is a target the pointer has to travel to without slipping, so
+ * reach for it when a handful of rows would otherwise repeat one verb: Move to,
+ * Export as. A long list wants `SearchableMenu`.
+ */
+export function DropdownMenuSubTrigger({
+  icon,
+  className,
+  children,
+  ...rest
+}: DropdownMenuSubTriggerProps) {
+  return (
+    <DropdownMenuPrimitive.SubTrigger className={cn(menuRow(), className)} {...rest}>
+      {leadingIcon(icon)}
+      {children}
+      <ChevronRight
+        size={14}
+        aria-hidden
+        className="ms-auto shrink-0 text-(--ink-3-aa) [[role=menu][dir=rtl]_&]:-scale-x-100"
+      />
+    </DropdownMenuPrimitive.SubTrigger>
+  )
+}
+
+/** The nested panel, beside the row that opened it. */
+export function DropdownMenuSubContent({
+  className,
+  sideOffset = 4,
+  ...rest
+}: ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const container = useOverlayContainer()
+
+  return (
+    <DropdownMenuPrimitive.Portal container={container ?? undefined}>
+      <DropdownMenuPrimitive.SubContent
+        collisionBoundary={container ?? undefined}
+        collisionPadding={8}
+        sideOffset={sideOffset}
+        data-folio-animated
+        className={cn('z-(--z-dropdown)', MENU_PANEL, 'max-h-(--radix-dropdown-menu-content-available-height)', className)}
+        {...rest}
+      />
+    </DropdownMenuPrimitive.Portal>
   )
 }
 

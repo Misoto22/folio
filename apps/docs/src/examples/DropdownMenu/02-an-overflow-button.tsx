@@ -17,7 +17,7 @@ import { RiDeleteBinLine, RiDownloadLine, RiFileCopyLine, RiMoreLine, RiPushpinL
  * optional — without it the control is announced as an unnamed button. align is
  * end because the panel is at least 11rem wide and would otherwise open back
  * across its own trigger; it collides with 8px of padding against the frame and
- * flips rather than scrolling, since the panel has no maximum height. A row
+ * flips to the side with room, then scrolls if there is still not enough. A row
  * that is not available right now is disabled rather than missing, so the list
  * does not change shape between visits.
  */

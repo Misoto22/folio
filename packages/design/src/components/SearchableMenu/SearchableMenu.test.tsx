@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SearchableMenu, type MenuAction } from './SearchableMenu'
+import { Copy } from '../../icons'
 import { resetWarnings } from '../../lib/warn'
 
 /**
@@ -147,5 +148,39 @@ describe('a label the filter cannot read', () => {
       </SearchableMenu>,
     )
     expect(warned).not.toHaveBeenCalled()
+  })
+})
+
+describe('SearchableMenu rows and trigger', () => {
+  it('draws a leading icon in either spelling, outside the row name', async () => {
+    const user = userEvent.setup()
+    render(
+      <SearchableMenu
+        label="Frame actions"
+        actions={[
+          { id: 'a1', label: 'Duplicate', icon: Copy, onSelect: () => {} },
+          { id: 'a2', label: 'Archive', icon: <i data-testid="own" aria-hidden />, onSelect: () => {} },
+        ]}
+      >
+        Actions
+      </SearchableMenu>,
+    )
+    await user.click(screen.getByRole('button', { name: 'Frame actions' }))
+    expect(screen.getByRole('option', { name: 'Duplicate' }).querySelector('svg')).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Archive' })).toContainElement(screen.getByTestId('own'))
+  })
+
+  it('stays shut while disabled', async () => {
+    const user = userEvent.setup()
+    render(
+      <SearchableMenu label="Frame actions" actions={ACTIONS} disabled>
+        Actions
+      </SearchableMenu>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Frame actions' })
+    expect(trigger).toBeDisabled()
+    await user.tab()
+    expect(trigger).not.toHaveFocus()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

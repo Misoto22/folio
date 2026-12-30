@@ -14,9 +14,9 @@ import { RiArrowUpDownLine, RiEqualizerLine, RiFilterLine, RiLayoutRowLine, RiTa
  * align decides which side of the trigger the panel lines up with, and the
  * panel is at least 11rem wide — so a menu at the end edge left on the default
  * center opens back across its own trigger and then gets shoved by the 8px
- * collision padding. side flips the whole panel above when there is no room
- * below, which is also what happens to a long menu: there is no maximum height
- * here, so it grows until it collides. Past about a dozen rows the list has
+ * collision padding. The panel flips above the trigger when there is no room
+ * below, and scrolls once neither side can hold it. That is a safety net and
+ * not a plan: past about a dozen rows the list has
  * stopped being scannable, and the answer is a SearchableMenu — the same rows
  * with a filter over them — not a submenu.
  */

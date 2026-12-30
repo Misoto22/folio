@@ -1,11 +1,12 @@
 'use client'
 
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { X } from '../../icons'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
+import { useSheetDrag } from './useSheetDrag'
 
 /** Radix Dialog root, trigger and close — a sheet IS a dialog, docked. */
 export const Sheet = DialogPrimitive.Root
@@ -13,6 +14,7 @@ export const SheetTrigger = DialogPrimitive.Trigger
 export const SheetClose = DialogPrimitive.Close
 
 export type SheetSide = 'start' | 'end' | 'top' | 'bottom'
+export type SheetSize = 'sm' | 'md' | 'lg' | 'full'
 
 /**
  * Full literal class strings per edge, because Tailwind only generates what it
@@ -21,21 +23,69 @@ export type SheetSide = 'start' | 'end' | 'top' | 'bottom'
  */
 const SIDE: Record<SheetSide, string> = {
   start:
-    'inset-y-0 start-0 h-full w-[min(24rem,92vw)] border-e data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
-  end: 'inset-y-0 end-0 h-full w-[min(24rem,92vw)] border-s data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
-  top: 'inset-x-0 top-0 w-full max-h-[85vh] border-b data-[state=closed]:-translate-y-full',
+    'inset-y-0 start-0 h-full border-e data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
+  end: 'inset-y-0 end-0 h-full border-s data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
+  top: 'inset-x-0 top-0 w-full border-b data-[state=closed]:-translate-y-full',
   bottom:
-    'inset-x-0 bottom-0 w-full max-h-[85vh] border-t data-[state=closed]:translate-y-full',
+    'inset-x-0 bottom-0 w-full border-t data-[state=closed]:translate-y-full',
+}
+
+/**
+ * How far the panel reaches from its edge, so one word means the same thing on
+ * every side: a width for a column, a height for a band.
+ */
+const REACH: Record<'inline' | 'block', Record<SheetSize, string>> = {
+  inline: {
+    sm: 'w-[min(20rem,92vw)]',
+    md: 'w-[min(24rem,92vw)]',
+    lg: 'w-[min(36rem,92vw)]',
+    full: 'w-full',
+  },
+  block: {
+    sm: 'max-h-[50vh]',
+    md: 'max-h-[85vh]',
+    lg: 'max-h-[95vh]',
+    full: 'h-full',
+  },
+}
+
+/** Where the grab bar lies: along the edge that faces the page. */
+const GRIP: Record<SheetSide, { strip: string; bar: string }> = {
+  start: { strip: 'inset-y-0 end-0 w-6', bar: 'h-9 w-1' },
+  end: { strip: 'inset-y-0 start-0 w-6', bar: 'h-9 w-1' },
+  top: { strip: 'inset-x-0 bottom-0 h-6', bar: 'h-1 w-9' },
+  bottom: { strip: 'inset-x-0 top-0 h-6', bar: 'h-1 w-9' },
 }
 
 export interface SheetContentProps
   extends Omit<ComponentProps<typeof DialogPrimitive.Content>, 'title'> {
   /** Which edge it is docked to. `end` by default. */
   side?: SheetSide
+  /**
+   * How far it reaches from its edge. On `start` and `end` that is a width of
+   * 20, 24 or 36rem; on `top` and `bottom` a height limit of 50, 85 or 95vh.
+   * `full` covers the screen.
+   */
+  size?: SheetSize
   title: ReactNode
   description?: ReactNode
   /** Hide the title visually while keeping it for assistive tech. */
   hideTitle?: boolean
+  /**
+   * The actions, held at the end of the panel while the content scrolls above
+   * them. A filter list whose Apply button is below forty rows has no Apply
+   * button as far as most readers can tell.
+   */
+  footer?: ReactNode
+  /**
+   * Draws a grab bar and lets the panel be dragged off its edge to close.
+   *
+   * For touch, where reaching the X means reaching across the screen. The bar
+   * and the title take the drag and the content does not, so a flick through a
+   * list never closes it. The X stays: a drag can only be an extra way out,
+   * because some readers cannot make one.
+   */
+  handle?: boolean
   /** Accessible close action, supplied by the host locale. */
   closeLabel?: string
 }
@@ -63,25 +113,25 @@ export interface SheetContentProps
  */
 export function SheetContent({
   side = 'end',
+  size = 'md',
   title,
   description,
   hideTitle = false,
+  footer,
+  handle = false,
   closeLabel = 'Close',
   className,
   children,
   ...rest
 }: SheetContentProps) {
   const container = useOverlayContainer()
+  const drag = useSheetDrag(side)
+  const axis = side === 'start' || side === 'end' ? 'inline' : 'block'
+  const holdsStill = handle || footer !== undefined
 
   return (
     <DialogPrimitive.Portal container={container ?? undefined}>
-      <DialogPrimitive.Overlay
-        data-folio-animated
-        className={cn(
-          'inset-0 z-(--z-overlay) bg-(--scrim) data-[state=open]:animate-[folio-fade-in_var(--duration-fast)_var(--ease)] data-[state=closed]:animate-[folio-fade-out_var(--duration-fast)_var(--ease)]',
-          container ? 'absolute' : 'fixed',
-        )}
-      />
+      <ModalScrim contained={container !== null} />
       <DialogPrimitive.Content
         data-side={side}
         // The panel's own assertion that its travel is decorative — the scrim
@@ -96,6 +146,12 @@ export function SheetContent({
           'folio-sheet fixed z-(--z-modal) flex flex-col overflow-y-auto p-6 scroll-slim',
           SURFACE_PANEL,
           SIDE[side],
+          REACH[axis][size],
+          // The content scrolls instead of the panel once something has to hold
+          // still beside it, and the panel stops reserving a gutter it no
+          // longer uses.
+          holdsStill && 'overflow-hidden [scrollbar-gutter:auto]',
+          side === 'bottom' && 'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
           // Docked to the container's edge, and capped by its box — the widths
           // above are read against the viewport and would overflow a frame.
           container && 'absolute max-h-full max-w-full',
@@ -103,25 +159,38 @@ export function SheetContent({
         )}
         {...rest}
       >
-        <div className={cn('mb-4 flex flex-col gap-1 pe-8', hideTitle && 'sr-only')}>
-          <DialogPrimitive.Title className="m-0 font-heading text-[length:var(--fs-item)] font-normal text-(--ink)">
-            {title}
-          </DialogPrimitive.Title>
-          {description !== undefined && (
-            <DialogPrimitive.Description className="m-0 text-sm leading-relaxed text-(--ink-3-aa)">
-              {description}
-            </DialogPrimitive.Description>
-          )}
-        </div>
+        {handle && (
+          <div
+            aria-hidden
+            data-slot="sheet-handle"
+            className={cn(
+              'absolute z-(--z-rule) grid cursor-grab touch-none place-items-center',
+              GRIP[side].strip,
+            )}
+            {...drag}
+          >
+            <span className={cn('rounded-(--radius-pill) bg-(--control-edge)', GRIP[side].bar)} />
+          </div>
+        )}
 
-        <DialogPrimitive.Close
-          aria-label={closeLabel}
-          className="absolute end-3 top-3 grid size-11 place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-        >
-          <X size={16} aria-hidden />
-        </DialogPrimitive.Close>
+        <ModalHeader
+          title={title}
+          description={description}
+          concealed={hideTitle}
+          className={cn(handle && !hideTitle && 'cursor-grab touch-none')}
+          {...(handle ? drag : undefined)}
+        />
 
-        {children}
+        <ModalClose label={closeLabel} />
+
+        {holdsStill ? (
+          <>
+            <ModalBody>{children}</ModalBody>
+            {footer !== undefined && <ModalFooter>{footer}</ModalFooter>}
+          </>
+        ) : (
+          children
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )
