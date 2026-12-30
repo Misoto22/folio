@@ -70,7 +70,7 @@ export function ThemeGallery({ locale }: { locale: Locale }) {
             variant="ghost"
             className="ms-auto gap-1.5"
             onClick={() => apply(RESET_PRESET)}
-            disabled={matching?.id === 'reset'}
+            disabled={matching?.id === RESET_PRESET.id}
           >
             <RiResetLeftLine size={13} aria-hidden />
             {t.appearance.reset}
@@ -96,7 +96,7 @@ export function ThemeGallery({ locale }: { locale: Locale }) {
         <ThemeShowcase />
       </section>
 
-      <section className="flex flex-col gap-5">
+      <section data-reveal="" className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <SectionHeading id="chart-palette">{t.themes.axes.chartPalette}</SectionHeading>
           <p className="m-0 max-w-(--w-reading) text-meta leading-relaxed text-(--ink-2)">

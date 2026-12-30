@@ -5,11 +5,9 @@ import {
   CardBody,
   CardTitle,
   Checkbox,
-  SURFACE_CARD,
   Separator,
   StatusPill,
   Tag,
-  cn,
 } from '@misoto22/folio'
 import type { ReactNode } from 'react'
 
@@ -135,6 +133,6 @@ export function LawDemo({ n }: { n: string }) {
   const demo = DEMOS[n]
   if (!demo) return null
   return (
-    <div className={cn('rounded-(--radius-lg) p-5', SURFACE_CARD)}>{demo}</div>
+    <div className="flex w-full max-w-md flex-wrap justify-center">{demo}</div>
   )
 }

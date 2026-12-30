@@ -2,8 +2,8 @@ import { changelogText } from '@/i18n/changelog'
 import { PAGE_ZH } from '@/i18n/content'
 import type { Locale } from '@/i18n/locales'
 import { fill, getMessages } from '@/i18n/messages'
-import { Badge } from '@misoto22/folio'
-import { ChangelogDetail } from '@/components/ChangelogDetail'
+import { Badge, SURFACE_CARD, cn } from '@misoto22/folio'
+import { Fold } from '@/components/Fold'
 import { PageIntro } from '@/components/PageIntro'
 import { Prose } from '@/components/Prose'
 import changelog from '@/generated/changelog.json'
@@ -69,20 +69,20 @@ export function Changelog({ locale }: { locale: Locale }) {
         crumbs={[{ label: copy?.title ?? t.nav.changelog }]}
       />
 
-      <div className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
+      <div className="flex flex-col gap-5">
         {RELEASES.map((release) => (
           <article
             key={release.version}
-            className="grid gap-6 py-8 md:grid-cols-[8rem_minmax(0,1fr)]"
+            className="folio-release grid gap-4 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8"
           >
             <div className="flex flex-col gap-2 md:sticky md:top-(--scroll-offset) md:self-start">
-              <h2 className="m-0 font-heading text-[length:var(--fs-item)] font-normal text-(--ink)">
+              <h2 className="m-0 font-heading text-[length:var(--fs-item)] font-semibold tabular-nums text-(--ink)">
                 {release.version}
               </h2>
               {release.date && <time className="mono-meta text-(--ink-3-aa)">{release.date}</time>}
             </div>
 
-            <div className="flex flex-col gap-6">
+            <div data-reveal="" className={cn('flex min-w-0 flex-col gap-6 rounded-(--radius-lg) p-6', SURFACE_CARD)}>
               {release.sections.map((section, index) => (
                 <section key={section.title || index} className="flex flex-col gap-4">
                   {section.title && (
@@ -110,7 +110,7 @@ export function Changelog({ locale }: { locale: Locale }) {
                           )}
                         </div>
                         {item.body && item.body.length > 0 && (
-                          <ChangelogDetail
+                          <Fold
                             more={fill(t.changelog.more, { count: item.body.length })}
                             less={t.changelog.less}
                           >
@@ -129,7 +129,7 @@ export function Changelog({ locale }: { locale: Locale }) {
                                 <Prose key={blockIndex} text={changelogText(locale, block.text)} small />
                               ),
                             )}
-                          </ChangelogDetail>
+                          </Fold>
                         )}
                       </div>
                     ) : (

@@ -108,7 +108,7 @@ function ProseSection({ section, copy }: { section: FoundationSection; copy?: Se
       <Prose text={(copy?.body ?? section.body).join('\n\n')} />
 
       {section.rows && (
-        <dl className="m-0 flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
+        <dl data-reveal="" className="m-0 flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
           {section.rows.map((row) => (
             // A description list rather than a Table: these are a term and its
             // gloss, not a grid, and a table would promise columns that are not
@@ -123,7 +123,11 @@ function ProseSection({ section, copy }: { section: FoundationSection; copy?: Se
         </dl>
       )}
 
-      {section.snippets?.map((id) => <CodeBlock key={id} {...snippet(id)} label={id} />)}
+      {section.snippets?.map((id) => (
+        <div key={id} data-reveal="">
+          <CodeBlock {...snippet(id)} label={id} />
+        </div>
+      ))}
       {section.commands?.map((command) => (
         <CommandBlock key={command.source} source={command.source} label={command.label} />
       ))}
@@ -171,7 +175,7 @@ function TypeSpecimen() {
   return (
     <section className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
       {STEPS.map((step) => (
-        <div key={step.token} className="flex flex-col gap-1.5 py-6">
+        <div key={step.token} data-reveal="" className="flex flex-col gap-1.5 py-6">
           <p className="m-0 mono-meta text-(--ink-3-aa)">
             {step.label} · <code>{step.token}</code>
           </p>

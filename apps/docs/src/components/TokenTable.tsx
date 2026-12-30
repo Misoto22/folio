@@ -1,4 +1,5 @@
 import { TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
+import { Fold } from '@/components/Fold'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
 
@@ -115,7 +116,7 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
                   </TD>
                 )}
                 <TD className="max-w-(--measure-record) align-top text-meta leading-relaxed">
-                  {row.comment ?? <span className="text-(--rule-2)">—</span>}
+                  {row.comment ? <Note text={row.comment} more={t.table.more} less={t.table.less} /> : <span className="text-(--rule-2)">—</span>}
                 </TD>
               </TR>
             )
@@ -123,6 +124,23 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
         </TBody>
       </Table>
     </section>
+  )
+}
+
+/** Past this a note is an argument, and one row of it filled a whole screen. */
+const LONG_NOTE = 180
+
+/** A token's note: the first sentence, and the rest of a long one folded under it. */
+function Note({ text, more, less }: { text: string; more: string; less: string }) {
+  const end = text.search(/[.。](\s|$)/) + 1
+  if (text.length <= LONG_NOTE || end === 0 || end >= text.length) return text
+  return (
+    <div className="flex flex-col gap-2">
+      <span>{text.slice(0, end)}</span>
+      <Fold more={more} less={less}>
+        <p className="m-0">{text.slice(end).trim()}</p>
+      </Fold>
+    </div>
   )
 }
 

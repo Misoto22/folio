@@ -5,7 +5,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@misoto22/f
 import type { ReactNode } from 'react'
 
 /**
- * The detail under one changelog headline, folded away until asked for.
+ * Detail under a headline, folded away until asked for: a changelog entry, or a
+ * long note in a token table.
  *
  * The entries in this repository carry their reasoning, which is the reason to
  * read them and the reason the page could not be scanned: a release ran to
@@ -23,7 +24,7 @@ import type { ReactNode } from 'react'
  * evidence of a gap that `CodeBlock` was. The cost is one client boundary
  * around the fold; the page around it stays server-rendered.
  */
-export function ChangelogDetail({
+export function Fold({
   more,
   less,
   children,
