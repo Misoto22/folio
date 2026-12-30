@@ -239,6 +239,12 @@ export function ChartContainer({
           "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-(--chart-grid)",
           "[&_.recharts-dot[stroke='#fff']]:stroke-transparent",
           "[&_.recharts-sector[stroke='#fff']]:stroke-transparent",
+          // The drawing at its own size, and not at its wrapper's. Recharts
+          // resizes the wrapper a commit after the drawing, so an axis that
+          // measured its numbers in between found them shrunk to the
+          // placeholder, reserved too little and set its name on top of them.
+          // Only a chart with no entrance, which redraws nothing, stayed so.
+          '[&_.recharts-wrapper>.recharts-surface]:w-auto! [&_.recharts-wrapper>.recharts-surface]:h-auto!',
           // Keyboard-focusable SVGs use the same global :focus-visible rule as
           // every other control. A utility-level outline reset here overrides
           // that base rule and leaves a working chart with no visible focus.

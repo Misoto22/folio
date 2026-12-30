@@ -72,7 +72,13 @@ for (const path of ['/components/', '/zh/components/', '/components/site-navigat
     // the one that matters; without it on the page this would pass by measuring
     // nothing.
     if (!path.includes('site-navigation')) {
-      await page.locator('main a[href$="/components/site-navigation/"]').scrollIntoViewIfNeeded()
+      // More than once: the thumbnails above it grow as they mount, and carry
+      // the one that matters back down out of reach.
+      const card = page.locator('main a[href$="/components/site-navigation/"]')
+      await expect(async () => {
+        await card.scrollIntoViewIfNeeded()
+        await expect(page.locator('.folio-site-navigation').first()).toBeAttached({ timeout: 500 })
+      }).toPass()
     }
     await expect(page.locator('.folio-site-navigation').first()).toBeAttached()
 
