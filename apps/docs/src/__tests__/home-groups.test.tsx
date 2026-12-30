@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { HomeGroups, type HomeGroupsCopy } from '@/components/HomeGroups'
@@ -38,11 +38,11 @@ describe('the catalogue on the home page', () => {
   })
 })
 
-it('ships every file the scene names', () => {
-  const scene = readFileSync('src/components/HomeScene.tsx', 'utf8')
-  const pieces = [...scene.matchAll(/name: '(\w+)'/g)].map((match) => match[1]!)
-  expect(pieces.length).toBeGreaterThan(0)
-  for (const mode of ['light', 'dark'])
-    for (const name of ['hero-base', 'hero-phone', ...pieces, ...pieces.map((piece) => `${piece}-shadow`)])
-      expect(readFileSync(`public/home/${name}-${mode}.webp`).length, name).toBeGreaterThan(0)
+it('ships every file the scene names, and nothing it does not', () => {
+  const source = ['HomeScene', 'SceneFilm'].map((name) => readFileSync(`src/components/${name}.tsx`, 'utf8')).join()
+  const named = [...source.matchAll(/`\/home\/([\w-]+)-\$\{mode\}\.(\w+)`/g)].flatMap(([, name, type]) =>
+    ['light', 'dark'].map((mode) => `${name}-${mode}.${type}`),
+  )
+  expect(named.length).toBeGreaterThan(0)
+  expect(readdirSync('public/home').sort()).toEqual(named.sort())
 })

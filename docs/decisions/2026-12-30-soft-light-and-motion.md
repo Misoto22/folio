@@ -87,8 +87,15 @@ sits on that light, and grids that share their lines. The light is the accent,
 and the switch in the headline turns it off.
 
 The 3D picture is the ground of the first screen rather than a card on it: it is
-blended into the light, masked into the page, and its loose pieces follow the
-pointer and the scroll. The lists of component names below it are gone; eleven
+blended into the light and masked into the page. It is an eight-second film laid
+over the still it starts from, so the first paint waits for no video; its two
+floating sheets are separate and follow the pointer. A phone and a reader under
+reduced motion get the still alone. The film stops off screen and with the
+headline's switch.
+
+The renders and films in `apps/docs/public/home/` were made for this project in
+Blender from original models, lit by Poly Haven's CC0 studio HDRI, with numerals
+in Inter (OFL). The lists of component names below it are gone; eleven
 groups of working components replace them, and each links to its section.
 
 ## Layout
