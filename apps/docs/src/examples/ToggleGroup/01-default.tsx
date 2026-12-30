@@ -4,8 +4,8 @@ import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
 
 /**
  * The same strip in both of its modes. single has radio semantics and moves one
- * filled pill between its options, so the eye follows a thing travelling;
- * multiple fills each pressed segment on its own, because there is no single
+ * filled pill along a track, so the eye follows a thing travelling; multiple is
+ * a row of joined buttons, each filled on its own, because there is no single
  * selection to travel. The choice is not cosmetic — the wrong one tells a
  * screen reader that picking one format unpicks the others. A single group
  * needs a defaultValue or a value: the pill appears only once it has measured a

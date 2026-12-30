@@ -529,13 +529,13 @@ export const SURFACES = [
         element: 'Edge',
         required: true,
         description:
-          'A --rule-2 hairline on the side the bar sticks to: border-t for bottom, border-b for top. position="static" keeps the rule and drops the stickiness.',
+          'A --rule-2 hairline on the side the bar sticks to: border-t for bottom, border-b for top. position="static" keeps the rule and drops the stickiness; position="inline" is a raised plate at no edge, bordered all round.',
       },
       {
         element: 'Actions',
         required: true,
         description:
-          'children, on a flex-wrap row with a --gap of 3. align places them along the inline axis and defaults to end, which is where a form’s primary action goes.',
+          'children, on a flex-wrap row with a --gap of 3. align places them along the inline axis and defaults to end, which is where a form’s primary action goes. Related controls sit in a ButtonGroup or a ToggleGroup of their own.',
       },
     ],
     practices: [
@@ -568,7 +568,7 @@ export const SURFACES = [
     keyboard: [
       { keys: ['Tab'], does: 'Reaches each control in turn — the bar itself is not a stop.' },
     ],
-    related: ['button', 'app-shell', 'card'],
+    related: ['button', 'button-group', 'toggle-group', 'app-shell', 'card'],
   },
   {
     name: 'AspectRatio',

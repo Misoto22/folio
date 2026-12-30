@@ -891,23 +891,23 @@ export const FORMS = [
         element: 'Strip',
         required: true,
         description:
-          'The filled pill holding the segments, w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
+          'With one value, the filled track holding the segments; with several, no box at all, only the joined segments. w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
       },
       {
         element: 'Travelling pill',
         description:
-          'The --accent block behind the selection, on single-value groups only and only once it has measured a selected segment. It moves rather than cross-fading, so the eye follows one thing.',
+          'The --action block behind the selection, on single-value groups only and only once it has measured a selected segment. It moves rather than cross-fading, so the eye follows one thing.',
       },
       {
         element: 'Segment',
         required: true,
         description:
-          'A button at --control-h-sm. In a single group it changes ink only and lets the pill behind it do the filling; in a multiple group it fills itself, because there is nothing travelling.',
+          'A button, sized by the group so the whole strip is 36, 44 or 48px. In a single group it changes ink only and lets the pill behind it do the filling; in a multiple group it has a ground of its own and fills itself when pressed.',
       },
       {
         element: 'Segment content',
         description:
-          'children, in a gap-2 row. There is no iconOnly path here the way Button has one, so an icon with no words is a segment with no name.',
+          'children, in a gap-2 row. iconOnly makes the segment square for a glyph with no words, and then aria-label is its only name.',
       },
     ],
     practices: [
@@ -921,7 +921,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Give an icon-only segment its own aria-label: nothing strips the text or supplies a name for you here, so a strip of three glyphs announces three unnamed buttons.',
+        text: 'Give an icon-only segment its own aria-label: nothing supplies a name for you, so a strip of three glyphs announces three unnamed buttons.',
       },
       {
         kind: 'dont',
@@ -929,7 +929,7 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Segments are --control-h-sm — 36px comfortable, 30px under data-density="compact" — which is below the 44px pointer floor (WCAG 2.5.5). A strip meant for a thumb needs its own height.',
+        text: 'Do not mix sizes in one row of controls. The strip is 36, 44 or 48px over all, the steps a Button and an Input use, so size="sm" beside an md button is eight pixels short of it.',
       },
       {
         kind: 'dont',
@@ -945,9 +945,9 @@ export const FORMS = [
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the strip — one stop for the group.' },
-      { keys: ['←', '→'], does: 'Moves between segments.' },
+      { keys: ['←', '→'], does: 'Moves between segments. On an orientation="vertical" strip it is ↑ and ↓.' },
       { keys: ['Enter', 'Space'], does: 'Toggles the focused segment.' },
     ],
-    related: ['tabs', 'radio-group'],
+    related: ['tabs', 'radio-group', 'toggle-button'],
   },
 ]

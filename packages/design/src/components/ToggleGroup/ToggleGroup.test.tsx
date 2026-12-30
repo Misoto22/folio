@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { ToggleGroup, ToggleGroupItem } from './ToggleGroup'
 import { Field } from '../Field/Field'
@@ -53,5 +54,54 @@ describe('ToggleGroup before hydration', () => {
   it('hands the fill to the pill once it is measured', () => {
     render(strip)
     expect(screen.getByRole('radio', { name: 'Grid' })).not.toHaveClass('bg-(--action)')
+  })
+})
+
+describe('ToggleGroup layout', () => {
+  const items = (
+    <>
+      <ToggleGroupItem value="a">A</ToggleGroupItem>
+      <ToggleGroupItem value="b">B</ToggleGroupItem>
+    </>
+  )
+
+  it('stacks when vertical, announces it, and moves on the vertical arrows only', async () => {
+    const user = userEvent.setup()
+    render(<ToggleGroup type="multiple" orientation="vertical" aria-label="Marks">{items}</ToggleGroup>)
+    expect(screen.getByRole('toolbar')).toHaveAttribute('aria-orientation', 'vertical')
+    expect(screen.getByRole('toolbar')).toHaveClass('flex-col')
+    await user.tab()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('button', { name: 'A' })).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'B' })).toHaveFocus())
+  })
+
+  it('draws several values as joined buttons and one value as a track', () => {
+    render(
+      <>
+        <ToggleGroup type="multiple" aria-label="Many">{items}</ToggleGroup>
+        <ToggleGroup type="single" aria-label="One">{items}</ToggleGroup>
+      </>,
+    )
+    expect(screen.getByRole('toolbar')).not.toHaveClass('bg-(--control-fill)')
+    expect(screen.getByRole('radiogroup')).toHaveClass('bg-(--control-fill)')
+    expect(screen.getAllByRole('button')[0]).toHaveClass('min-h-(--control-h-md)')
+  })
+
+  it('sizes and stretches the segments from the group', () => {
+    render(<ToggleGroup type="multiple" size="lg" fullWidth aria-label="Many">{items}</ToggleGroup>)
+    for (const item of screen.getAllByRole('button')) expect(item).toHaveClass('min-h-(--control-h-lg)', 'flex-1')
+  })
+
+  it('warns about an icon-only segment with no name', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <ToggleGroup type="single" aria-label="One">
+        <ToggleGroupItem value="a" iconOnly><svg /></ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('TOGGLE_ITEM_ICON_ONLY_UNNAMED'))
+    warn.mockRestore()
   })
 })

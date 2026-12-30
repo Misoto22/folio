@@ -32,10 +32,13 @@ const POSITION_CLASS = { start: 'bottom-20 start-6', end: 'bottom-6 end-6' } as 
  *
  * A translucent paper ground with a backdrop blur rather than a drop shadow —
  * the White Reset has no elevation ramp, so what separates the control from
- * the page under it is the blur and the hairline, not a glow.
+ * the page under it is the blur and the edge, not a glow.
+ *
+ * Always 44px, whatever the density. A compact page shrinks the controls a
+ * mouse aims at; this one is reached by a thumb that is not looking.
  *
  * @example
- * <FloatingIconButton position="right" label="Back to top" onClick={scrollUp}>
+ * <FloatingIconButton position="end" label="Back to top" onClick={scrollUp}>
  *   <ArrowUp size={16} />
  * </FloatingIconButton>
  */
@@ -52,7 +55,7 @@ export function FloatingIconButton({
       type="button"
       aria-label={label}
       className={cn(
-        'fixed z-(--z-drawer) flex size-(--control-h-md) items-center justify-center rounded-(--radius-pill) border border-(--control-edge) bg-(--raised)/90 text-(--ink-2) backdrop-blur-sm transition-colors duration-(--duration-fast) hover:border-(--ink) hover:text-(--ink)',
+        'fixed z-(--z-drawer) flex size-11 items-center justify-center rounded-(--radius-pill) border border-(--control-edge) bg-(--raised)/90 text-(--ink-2) backdrop-blur-sm transition-[color,border-color,scale] duration-(--duration-fast) hover:border-(--ink) hover:text-(--ink) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         POSITION_CLASS[position],
         className,
       )}

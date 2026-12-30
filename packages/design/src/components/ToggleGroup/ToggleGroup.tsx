@@ -3,13 +3,76 @@
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group'
 import { createContext, useContext, useState, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
+import { JOINED_BASE, JOINED_DIVIDER, JOINED_SHAPE } from '../../lib/joined'
+import { DEV, warn } from '../../lib/warn'
 import { useFieldControl } from '../Field/field-control'
 import { useSelectionIndicator } from '../../lib/useSelectionIndicator'
 
-export type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root>
+export type ToggleGroupSize = 'sm' | 'md' | 'lg'
 
-/** Lets an item know whether the group tracks one value or several. */
-const SingleValueContext = createContext<{ value: string; isPillReady: boolean } | null>(null)
+export type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> & {
+  /**
+   * 36 / 44 / 48px for the whole strip, the heights `Button` and `Input` use, so
+   * a strip in a row of controls lines up with them at the same step.
+   */
+  size?: ToggleGroupSize
+  /**
+   * `vertical` stacks the segments and moves the arrow keys onto the up and down
+   * axis with them. For a rail beside a canvas, or labels too long for a row.
+   */
+  orientation?: 'horizontal' | 'vertical'
+  /** Fills the container and gives every segment an equal share. */
+  fullWidth?: boolean
+}
+
+interface ToggleGroupContextValue {
+  /** The chosen value of a single-value group, or null when it holds several. */
+  value: string | null
+  isPillReady: boolean
+  size: ToggleGroupSize
+  isVertical: boolean
+  isFullWidth: boolean
+}
+
+const ToggleGroupContext = createContext<ToggleGroupContextValue>({
+  value: null,
+  isPillReady: false,
+  size: 'md',
+  isVertical: false,
+  isFullWidth: false,
+})
+
+/**
+ * A segment on the track gives up the 4px of air above and below it, so the
+ * STRIP is what measures 36 / 44 / 48. A joined segment has no track around it
+ * and is that height itself.
+ *
+ * On a touch screen the target reaches past the drawn segment to 44px. The
+ * offset is a function of the segment's own height, so it holds in compact too.
+ */
+const TRACK_SIZE: Record<ToggleGroupSize, string> = {
+  sm: 'min-h-[calc(var(--control-h-sm)-0.5rem)] px-3 text-[13px] pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-3.25rem)/2)]',
+  md: 'min-h-[calc(var(--control-h-md)-0.5rem)] px-3.5 text-sm pointer-coarse:after:inset-y-[calc((var(--control-h-md)-3.25rem)/2)]',
+  lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-[15px] pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
+}
+
+const TRACK_ICON: Record<ToggleGroupSize, string> = {
+  sm: 'w-[calc(var(--control-h-sm)-0.5rem)] px-0',
+  md: 'w-[calc(var(--control-h-md)-0.5rem)] px-0',
+  lg: 'w-[calc(var(--control-h-lg)-0.5rem)] px-0',
+}
+
+const JOINED_SIZE: Record<ToggleGroupSize, string> = {
+  sm: 'min-h-(--control-h-sm) px-3 text-[13px] pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-2.75rem)/2)]',
+  md: 'min-h-(--control-h-md) px-4 text-sm',
+  lg: 'min-h-(--control-h-lg) px-5 text-[15px]',
+}
+
+const JOINED_ICON: Record<ToggleGroupSize, string> = {
+  sm: 'w-(--control-h-sm) px-0',
+  md: 'w-(--control-h-md) px-0',
+  lg: 'w-(--control-h-lg) px-0',
+}
 
 /**
  * A segmented control: several options, one strip.
@@ -20,11 +83,12 @@ const SingleValueContext = createContext<{ value: string; isPillReady: boolean }
  * choosing the wrong one is how a "filter by tag" control ends up telling a
  * screen reader that picking one tag unpicks the others.
  *
- * The two look different on purpose. A single-value strip moves ONE filled pill
- * between its options, so the eye follows a thing travelling; a multiple-value
- * strip fills each pressed option separately, because there is no single
- * selection to travel. Two people looking at a screenshot should be able to
- * tell which kind they are looking at, and before this they could not.
+ * The two look different on purpose. A single-value strip is a track with ONE
+ * filled pill that moves between its options, so the eye follows a thing
+ * travelling. A multiple-value strip is a row of joined buttons, each filled on
+ * its own when pressed, because there is no single selection to travel. Two
+ * people looking at a screenshot should be able to tell which kind they are
+ * looking at, even when only one option happens to be on.
  *
  * Distinct from `Tabs`, which switches PANELS and owns a tabpanel relationship.
  * A toggle group changes a value.
@@ -43,9 +107,13 @@ const SingleValueContext = createContext<{ value: string; isPillReady: boolean }
 export function ToggleGroup({
   className,
   children,
+  size = 'md',
+  orientation,
+  fullWidth = false,
   'aria-required': ariaRequired,
   ...props
 }: ToggleGroupProps) {
+  const isVertical = orientation === 'vertical'
   const field = useFieldControl()
   const named = props['aria-label'] != null || props['aria-labelledby'] != null
 
@@ -62,6 +130,8 @@ export function ToggleGroup({
   const root = (
     <ToggleGroupPrimitive.Root
       ref={ref}
+      orientation={orientation}
+      aria-orientation={orientation}
       aria-labelledby={named ? undefined : field?.labelId}
       // Only on the single-value strip. Radix gives that one role="radiogroup",
       // which takes aria-required; a multiple-value strip is a role="toolbar",
@@ -73,7 +143,24 @@ export function ToggleGroup({
         // children to the track by default, and `inline-flex` does not opt out
         // of that. Without it the strip grew to whatever the widest sibling was
         // — a label above it — and left dead space after the last segment.
-        'relative inline-flex w-fit items-center gap-1 rounded-(--radius-pill) bg-(--control-fill) p-1',
+        'relative inline-flex w-fit',
+        single
+          ? cn(
+              'gap-1 bg-(--control-fill) p-1',
+              // A tall box with a pill corner is a stadium that bites into its
+              // first and last segment, so a column takes the panel corner.
+              isVertical ? 'flex-col rounded-(--radius-lg)' : 'items-center rounded-(--radius-pill)',
+            )
+          : cn(
+              JOINED_BASE,
+              JOINED_SHAPE[isVertical ? 'vertical' : 'horizontal'],
+              JOINED_DIVIDER[isVertical ? 'vertical' : 'horizontal'],
+              // Between two pressed neighbours the rule inverts, or they merge
+              // into one long segment. After a pressed one it goes: the change
+              // of ground is already the division.
+              '*:not-first:data-[state=on]:before:bg-(--action-foreground) [&>[data-state=on]+[data-state=off]]:before:hidden',
+            ),
+        fullWidth && 'flex w-full',
         className,
       )}
       {...props}
@@ -86,7 +173,10 @@ export function ToggleGroup({
         <span
           aria-hidden
           data-folio-animated
-          className="absolute rounded-(--radius-pill) bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none"
+          className={cn(
+            'absolute bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none',
+            isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
+          )}
           style={{
             transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
             width: indicator.width,
@@ -100,14 +190,22 @@ export function ToggleGroup({
     </ToggleGroupPrimitive.Root>
   )
 
-  return value !== null ? (
-    <SingleValueContext.Provider value={{ value, isPillReady: indicator.ready }}>{root}</SingleValueContext.Provider>
-  ) : (
-    root
+  return (
+    <ToggleGroupContext.Provider
+      value={{ value, isPillReady: indicator.ready, size, isVertical, isFullWidth: fullWidth }}
+    >
+      {root}
+    </ToggleGroupContext.Provider>
   )
 }
 
-export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.Item>
+export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.Item> & {
+  /**
+   * Square segment carrying a glyph and no word. REQUIRES `aria-label`: nothing
+   * else names it, and a strip without them announces four unnamed buttons.
+   */
+  iconOnly?: boolean
+}
 
 /**
  * One segment.
@@ -115,25 +213,46 @@ export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.It
  * In a single-value group the travelling pill draws the background and the item
  * only changes ink. Until the pill has been measured — in server-rendered HTML,
  * before hydration — the chosen item fills itself, or its light label would sit
- * on the pale strip and vanish. In a multiple-value group every pressed item
- * fills, because there is nothing travelling.
+ * on the pale strip and vanish. In a multiple-value group every segment has a
+ * ground of its own and every pressed one fills, because there is nothing
+ * travelling.
  */
-export function ToggleGroupItem({ className, value, ...props }: ToggleGroupItemProps) {
-  const single = useContext(SingleValueContext)
-  const isSingle = single !== null
-  const active = isSingle && single.value === value
+export function ToggleGroupItem({ className, value, iconOnly = false, ...props }: ToggleGroupItemProps) {
+  const group = useContext(ToggleGroupContext)
+  const isSingle = group.value !== null
+  const active = isSingle && group.value === value
+
+  if (DEV && iconOnly && !props['aria-label']?.trim() && props['aria-labelledby'] == null) {
+    warn({
+      code: 'TOGGLE_ITEM_ICON_ONLY_UNNAMED',
+      problem: 'An iconOnly ToggleGroupItem has no text, so a screen reader announces the segment without saying what it is.',
+      field: 'aria-label',
+      fix: 'Add aria-label with the option the segment stands for, e.g. aria-label="Align left".',
+      component: 'ToggleGroup',
+    })
+  }
 
   return (
     <ToggleGroupPrimitive.Item
       value={value}
       data-indicator-active={active ? 'true' : undefined}
       className={cn(
-        'relative z-1 inline-flex min-h-(--control-h-sm) items-center justify-center gap-2 rounded-(--radius-pill) px-3.5 text-sm font-medium transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        "relative inline-flex items-center justify-center gap-2 font-medium leading-(--control-lh) transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0",
+        isSingle ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
+        iconOnly && (isSingle ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
+        group.isFullWidth && !group.isVertical && 'min-w-0 flex-1',
+        // A stack's targets are its rows. Reaching past one would take the
+        // press meant for the next.
+        group.isVertical && 'pointer-coarse:min-h-11 pointer-coarse:after:hidden',
         isSingle
-          ? active
-            ? cn('text-(--action-foreground)', !single.isPillReady && 'bg-(--action)')
-            : 'text-(--ink-2) hover:text-(--ink)'
-          : 'text-(--ink-2) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',
+          ? cn(
+              'z-1',
+              group.isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
+              active
+                ? cn('text-(--action-foreground)', !group.isPillReady && 'bg-(--action)')
+                : 'text-(--ink-2) hover:text-(--ink)',
+            )
+          : 'rounded-(--radius-control) bg-(--control-fill) text-(--ink-2) hover:bg-(--control-fill-hover) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',
         className,
       )}
       {...props}

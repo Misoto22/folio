@@ -1,5 +1,5 @@
 import { Slot } from '@radix-ui/react-slot'
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from '../../lib/cn'
 import { DEV, warn } from '../../lib/warn'
 import { Spinner } from '../Spinner/Spinner'
@@ -36,9 +36,12 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
  * The transition names its properties rather than using `all`, so a layout
  * change (a width that grows when the label becomes "Saving…") is instant
  * instead of sliding.
+ *
+ * An icon never shrinks. In a narrow container the label is the part that can
+ * wrap, and a flex row left to itself squeezes the glyph first.
  */
 const BASE =
-  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium transition-[opacity,color,border-color,background-color,scale] duration-(--duration-fast) ease-(--ease-out-expo) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none'
+  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium transition-[opacity,color,border-color,background-color,scale] duration-(--duration-fast) ease-(--ease-out-expo) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0'
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-(--action) text-(--action-foreground) border border-(--action) hover:opacity-85',
@@ -59,6 +62,13 @@ const VARIANT: Record<ButtonVariant, string> = {
 }
 
 /**
+ * The 44px touch target around a control drawn smaller than one. The extra
+ * pixel is the border: an inset is measured from inside it.
+ */
+const TOUCH =
+  "relative pointer-coarse:after:absolute pointer-coarse:after:inset-[calc((var(--control-h-sm)-2.75rem)/2-1px)] pointer-coarse:after:content-['']"
+
+/**
  * `min-h` rather than `h`, so a button that wraps to two lines grows instead of
  * clipping.
  *
@@ -74,6 +84,10 @@ const VARIANT: Record<ButtonVariant, string> = {
  * against 48. Every size was two to three pixels taller than the number
  * documenting it, which is also how a masthead sized from `--control-h-sm`
  * ended up with a search field standing proud of every icon beside it.
+ *
+ * `sm` is drawn at 36px and pressed at 44: on a touch screen an unpainted
+ * `::after` carries the target out to the floor. The layout never moves, so a
+ * dense row stays dense and a thumb still lands (see {@link TOUCH}).
  */
 const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-(--control-h-sm) px-(--control-px-sm) py-(--control-py-sm) text-[13px] leading-(--control-lh)',
@@ -86,6 +100,13 @@ const ICON_SIZE: Record<ButtonSize, string> = {
   sm: 'size-(--control-h-sm) p-0',
   md: 'size-(--control-h-md) p-0',
   lg: 'size-(--control-h-lg) p-0',
+}
+
+/** One box for the glyph and for the spinner that stands in for it, so the swap moves nothing. */
+const SLOT_ICON: Record<ButtonSize, string> = {
+  sm: 'inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
+  md: 'inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
+  lg: 'inline-flex size-[18px] shrink-0 items-center justify-center [&>svg]:size-[18px]',
 }
 
 const SPINNER_SIZE: Record<ButtonSize, 'sm' | 'md'> = { sm: 'sm', md: 'sm', lg: 'md' }
@@ -101,14 +122,32 @@ interface CommonProps {
    * the only two places chroma is allowed on a control.
    */
   variant?: ButtonVariant
-  /** 36 / 44 / 48px tall. `md` meets the pointer-target floor on its own. */
+  /**
+   * 36 / 44 / 48px tall. `md` meets the pointer-target floor on its own; `sm`
+   * is drawn smaller and keeps a 44px target on a touch screen.
+   */
   size?: ButtonSize
+  /**
+   * A glyph before the label, sized and hidden from assistive tech for you. It
+   * is a slot rather than a child so that `loading` can put the spinner exactly
+   * where it stood, which is what keeps the button from changing width.
+   */
+  startIcon?: ReactNode
+  /** A glyph after the label: an arrow, a chevron on a button that opens something. */
+  endIcon?: ReactNode
+  /**
+   * Fills the inline size of its container. For the one action of a narrow
+   * card, a sheet or a phone form, where a hugging button leaves the target
+   * smaller than the space already given to it.
+   */
+  fullWidth?: boolean
   /** Optional mono keycap glyph rendered after the label (e.g. "P"). */
   keycap?: string
   /**
    * Swaps the leading content for a spinner and blocks interaction. The label
    * stays put — a button that empties out while it works loses its width, and
-   * the page reflows under the pointer that just clicked it.
+   * the page reflows under the pointer that just clicked it. The spinner takes
+   * the place of `startIcon`, or of the glyph itself when `iconOnly`.
    */
   loading?: boolean
   /**
@@ -122,7 +161,7 @@ interface CommonProps {
    * Use it to hand the styling to a router's `Link` — `asChild` is what keeps
    * this package free of any one router.
    *
-   * The decoration slots (`keycap`, `loading`) are not injected into a slotted
+   * The decoration slots (`startIcon`, `endIcon`, `keycap`, `loading`) are not injected into a slotted
    * child; compose them inside it yourself.
    *
    * @example
@@ -133,16 +172,19 @@ interface CommonProps {
 }
 
 type ButtonAsLink = CommonProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'children'> & { href: string }
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'children'> & { href: string; ref?: Ref<HTMLAnchorElement> }
 
 type ButtonAsButton = CommonProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & { href?: undefined }
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & {
+    href?: undefined
+    ref?: Ref<HTMLButtonElement>
+  }
 
 export type ButtonProps = ButtonAsLink | ButtonAsButton
 
 function Keycap({ glyph }: { glyph: string }) {
   return (
-    <span className="rounded-(--radius-sm) border border-current px-2 py-0.5 font-mono text-[11px] opacity-55">
+    <span className="rounded-(--radius-sm) border border-current px-2 py-0.5 font-mono text-[11px] font-normal">
       {glyph}
     </span>
   )
@@ -161,7 +203,7 @@ function Keycap({ glyph }: { glyph: string }) {
  * @example
  * <Button variant="secondary" keycap="P">View projects</Button>
  * @example
- * <Button loading disabled>Saving…</Button>
+ * <Button startIcon={<Save />} loading={isSaving}>Save</Button>
  * @example
  * <Button iconOnly aria-label="Close"><X size={16} /></Button>
  */
@@ -170,6 +212,9 @@ export function Button(props: ButtonProps) {
     children,
     variant = 'primary',
     size = 'md',
+    startIcon,
+    endIcon,
+    fullWidth = false,
     keycap,
     loading = false,
     iconOnly = false,
@@ -177,7 +222,7 @@ export function Button(props: ButtonProps) {
     className,
   } = props
 
-  const cls = cn(BASE, VARIANT[variant], iconOnly ? ICON_SIZE[size] : SIZE[size], className)
+  const cls = cn(BASE, VARIANT[variant], iconOnly ? ICON_SIZE[size] : SIZE[size], size === 'sm' && TOUCH, fullWidth && 'w-full', className)
 
   if (DEV && iconOnly) {
     // The control renders correctly and is announced as "button" and nothing
@@ -201,16 +246,32 @@ export function Button(props: ButtonProps) {
   // A filled ground needs a spinner in the inherited colour; an outlined one
   // reads better against the page's own rule scale.
   const spinnerTone = variant === 'primary' || variant === 'danger' ? 'current' : 'default'
-  const decoration = (
+  const spinner = <Spinner size={SPINNER_SIZE[size]} tone={spinnerTone} label={null} />
+  // An icon button has room for one glyph. The spinner used to be drawn beside
+  // the icon, and the pair overflowed the square.
+  const decoration = iconOnly ? (
+    loading ? spinner : children
+  ) : (
     <>
-      {loading && <Spinner size={SPINNER_SIZE[size]} tone={spinnerTone} label={null} />}
+      {startIcon != null ? (
+        <span aria-hidden className={SLOT_ICON[size]}>
+          {loading ? spinner : startIcon}
+        </span>
+      ) : (
+        loading && spinner
+      )}
       {children}
+      {endIcon != null && (
+        <span aria-hidden className={SLOT_ICON[size]}>
+          {endIcon}
+        </span>
+      )}
       {keycap && <Keycap glyph={keycap} />}
     </>
   )
 
   if (asChild) {
-    const { children: _c, variant: _v, size: _s, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
+    const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
     return (
       <Slot className={cls} {...rest}>
         {children}
@@ -219,29 +280,34 @@ export function Button(props: ButtonProps) {
   }
 
   if (props.href !== undefined) {
-    const { children: _c, variant: _v, size: _s, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, href, ...rest } = props
+    const isOff = loading || props['aria-disabled'] === true || props['aria-disabled'] === 'true'
+    const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, href, ...rest } = props
     return (
       <a
-        href={href}
-        className={cls}
-        // A link cannot be `disabled`; `aria-disabled` plus the pointer-events
-        // rule in BASE is the accessible equivalent.
-        aria-disabled={loading || undefined}
         {...rest}
+        // A link cannot be `disabled`. Dropping `href` is what stops Enter from
+        // following it — `aria-disabled` only says so, and pointer-events only
+        // stops a mouse — and the role is restated because an anchor without an
+        // `href` has none.
+        {...(isOff ? { role: 'link', 'aria-disabled': true } : { href })}
+        aria-busy={loading || rest['aria-busy']}
+        className={cls}
       >
         {decoration}
       </a>
     )
   }
 
-  const { children: _c, variant: _v, size: _s, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
+  const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
   return (
     <button
+      {...rest}
+      // After the spread: `disabled={!isValid}` passed alongside `loading` would
+      // otherwise put `false` back and let a second submit through.
       type={rest.type ?? 'button'}
-      aria-busy={loading || undefined}
+      aria-busy={loading || rest['aria-busy']}
       disabled={rest.disabled || loading}
       className={cls}
-      {...rest}
     >
       {decoration}
     </button>

@@ -213,8 +213,8 @@ export const SURFACES_ZH: Record<string, ComponentCopyZh> = {
     anatomy: [
       { hash: 'de27d705', element: '栏', description: '一个由 label 命名的 <div role="group">，在 --z-sticky 层级上用一行 flex 装着 children。它不是 role="toolbar"：那个角色承诺的是只占一个 Tab 停靠点、控件之间用方向键走，而这里根本没有实现那套东西。' },
       { hash: '7fdc45ac', element: '底', description: '不透明的 --paper，而且刻意不用模糊。内容是从这条栏底下滚过去的，所以任何半透明都会把表格的最后一行摆到提交按钮背后，两样都变得没法读。' },
-      { hash: 'db89699a', element: '边线', description: '在栏所贴的那一侧画一条 --rule-2 细线：贴底就是 border-t，贴顶就是 border-b。position="static" 保留这条线，只去掉粘性。' },
-      { hash: '10d95f3b', element: '动作', description: 'children，排在一行 --gap 为 3 的可换行 flex 上。align 决定它们在行内轴上的位置，默认是 end，也就是表单主要动作该在的地方。' },
+      { hash: '4f7d5adc', element: '边线', description: '在栏所贴的那一侧画一条 --rule-2 细线：贴底就是 border-t，贴顶就是 border-b。position="static" 保留这条线，只去掉粘性；position="inline" 是一块不贴任何边的板，四周都有边框。' },
+      { hash: '7179741b', element: '动作', description: 'children，排在一行 --gap 为 3 的可换行 flex 上。align 决定它们在行内轴上的位置，默认是 end，也就是表单主要动作该在的地方。相关的控件放进各自的 ButtonGroup 或 ToggleGroup。' },
     ],
     practices: [
       ['7609e7f2', 'label 就写这条栏是什么——「表单动作」「列表筛选」。没有名字的 group 会被播报成“group”，而一个页面上有两条，就把同样的空话播报两遍。'],

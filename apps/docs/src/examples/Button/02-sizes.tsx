@@ -2,9 +2,9 @@ import { Button } from '@misoto22/folio'
 
 /**
  * The three sizes on one variant, so the box is the only thing changing. Reach
- * for md nearly always: sm is 36px at the default density, under the 44px md
- * clears on its own, so a toolbar built out of it is a row of targets a thumb
- * misses (WCAG 2.5.5) — and lg is for the one action a page is actually about.
+ * for md nearly always. sm is drawn at 36px and, on a touch screen only, answers
+ * to 44, so it suits a dense row but still needs a little room above and below.
+ * lg is for the one action a page is actually about.
  */
 export function Example() {
   return (

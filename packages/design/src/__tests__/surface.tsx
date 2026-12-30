@@ -11,6 +11,8 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  ButtonGroup,
+  CloseButton,
   Calendar,
   Card,
   CardBody,
@@ -108,6 +110,7 @@ import {
   Textarea,
   Timestamp,
   Toolbar,
+  ToggleButton,
   ToggleGroup,
   ToggleGroupItem,
   Toaster,
@@ -167,6 +170,14 @@ export const SURFACE: SurfaceEntry[] = [
     <Breadcrumb items={[{ label: 'Home', href: '#/' }, { label: 'Button' }]} />
   ) },
   { dir: 'Button', render: () => <Button keycap="P">View projects</Button> },
+  { dir: 'ButtonGroup', render: () => (
+    <ButtonGroup label="Page">
+      <Button>Previous</Button>
+      <Button>Next</Button>
+    </ButtonGroup>
+  ) },
+  { dir: 'CloseButton', render: () => <CloseButton label="Dismiss notice" /> },
+  { dir: 'ToggleButton', render: () => <ToggleButton defaultPressed>Pin</ToggleButton> },
   { dir: 'Card', render: () => (
     <>
       <Card>

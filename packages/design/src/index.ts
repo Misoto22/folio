@@ -38,6 +38,9 @@ export type { IndicatorStyle } from './lib/useSelectionIndicator'
 
 // ─── Actions ───
 export * from './components/Button/Button'
+export * from './components/ButtonGroup/ButtonGroup'
+export * from './components/CloseButton/CloseButton'
+export * from './components/ToggleButton/ToggleButton'
 export * from './components/FloatingIconButton/FloatingIconButton'
 
 // ─── Display ───
