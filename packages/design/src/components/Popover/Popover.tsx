@@ -2,8 +2,9 @@
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { CloseButton } from '../CloseButton/CloseButton'
-import type { ComponentProps } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { OverlayArrow } from '../../lib/overlay-arrow'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
@@ -58,9 +59,14 @@ export function PopoverContent({
   className,
   sideOffset = 8,
   children,
+  onCloseAutoFocus,
+  onInteractOutside,
   ...rest
 }: PopoverContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
+  // A press elsewhere is the reader going there, so nothing is given back.
+  const hasLeft = useRef(false)
 
   return (
     <PopoverPrimitive.Portal container={container ?? undefined}>
@@ -82,7 +88,17 @@ export function PopoverContent({
           className,
         )}
         {...rest}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (!event.defaultPrevented) hasLeft.current = true
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented && !hasLeft.current) giveFocusBack()
+          hasLeft.current = false
+        }}
       >
+        <RememberOpener into={opener} />
         {children}
         {showClose && (
           <PopoverPrimitive.Close asChild>

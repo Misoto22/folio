@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ComponentProps, ReactNode } from 'react'
 import type { IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { SURFACE_PANEL_THICK } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
@@ -113,9 +114,11 @@ export function DialogContent({
   showClose = true,
   closeLabel = 'Close',
   hideTitle = false,
+  onCloseAutoFocus,
   ...rest
 }: DialogContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
 
   if (DEV && title === undefined) {
     warn({
@@ -145,7 +148,12 @@ export function DialogContent({
           className,
         )}
         {...rest}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented) giveFocusBack()
+        }}
       >
+        <RememberOpener into={opener} />
         <ModalHeader
           title={title}
           description={description}

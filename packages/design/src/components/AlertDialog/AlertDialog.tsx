@@ -14,6 +14,7 @@ import {
 } from 'react'
 import { CircleCheck, Info, TriangleAlert, type IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { useOverlayContainer } from '../../lib/overlay-container'
 import { SURFACE_PANEL_THICK } from '../../lib/surface'
@@ -165,9 +166,11 @@ export function AlertDialogContent({
   children,
   className,
   onEscapeKeyDown,
+  onCloseAutoFocus,
   ...rest
 }: AlertDialogContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
   // Read by the Escape handler, which has to know the answer at the moment the
   // key goes down and never needs to render it.
   const isBusy = useRef(false)
@@ -199,7 +202,12 @@ export function AlertDialogContent({
           className,
         )}
         {...rest}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented) giveFocusBack()
+        }}
       >
+        <RememberOpener into={opener} />
         <ModalHeader
           title={title}
           description={description}
