@@ -424,13 +424,18 @@ export const FORMS = [
       {
         element: 'Label',
         description:
-          'Not rendered here. Unlike RadioGroupItem, nothing wraps the box in a <label>, so the words beside it and the click target they give it are the call site’s job.',
+          'children, inside a <label> round the whole row, so the words are part of the click target. Leave them out and only the box is rendered, for a table row or a layout of your own; naming it is then the call site’s job.',
+      },
+      {
+        element: 'Description',
+        description:
+          'description, a second line under the words. It is inside the click target and outside the name: announced after the state, through aria-describedby.',
       },
     ],
     practices: [
       {
         kind: 'do',
-        text: 'Wrap it and its words in a <label>, or put it in a Field: the control renders no label of its own, so a bare Checkbox has no accessible name and an 18px box is the entire click target.',
+        text: 'Pass the words as children. A Checkbox without them has no accessible name and an 18px box for a click target, so then it needs a <label> round it, a Field, or an aria-label.',
       },
       {
         kind: 'do',
@@ -455,11 +460,74 @@ export const FORMS = [
     ],
     accessibility: [
       'Supports the indeterminate state, which is what a “select all” header needs when only some rows are selected.',
+      'The name is the words alone. The description is announced after the state, so a list of boxes is not read out with its small print in front.',
+      'invalid, or an error on the Field around it, sets aria-invalid and draws the edge in --danger. The colour is never the only sign as long as a message goes with it.',
     ],
     keyboard: [
       { keys: ['Space'], does: 'Toggles it.' },
     ],
-    related: ['switch', 'radio-group'],
+    related: ['checkbox-group', 'switch', 'radio-group'],
+  },
+  {
+    name: 'CheckboxGroup',
+    group: 'Forms',
+    summary: 'Several boxes that answer one question, held as one array.',
+    when: 'More than one answer can be true. If only one can, it is a RadioGroup; if the list is long enough to need its own scroll, a ListBox with multiple.',
+    anatomy: [
+      {
+        element: 'Group',
+        required: true,
+        description:
+          'A <div role="group"> named by its label, or by the label of the Field around it.',
+      },
+      {
+        element: 'Label and description',
+        description:
+          'The question, and a line under it. Both are announced once, on entering the group, rather than with every box.',
+      },
+      {
+        element: 'Box',
+        required: true,
+        description:
+          'A Checkbox with a value. It takes its state, its name and its disabled and invalid states from the group, so nothing but the value and the words is written on it.',
+      },
+      {
+        element: 'Select-all row',
+        description:
+          'CheckboxGroupAll, given the values it stands for. It draws the dash when only some of them are ticked, holds no value of its own and submits nothing.',
+      },
+      {
+        element: 'Error',
+        description: 'error, under the boxes in --danger. It marks every box invalid as well.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Read the submission with getAll. A name is sent once per ticked box, and get returns only the first of them.',
+      },
+      {
+        kind: 'do',
+        text: 'Check a required group yourself, on submit, and pass error. required draws the asterisk and stops there: HTML has no “at least one of these”, and role="group" has nowhere to announce it.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a disabled option in the values of a select-all row. The row would then change an answer the reader is not allowed to change, and could never look complete without it.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not forget the value on a box. Without one it stands for nothing in the array, keeps its own state, and the group never hears about it.',
+      },
+    ],
+    accessibility: [
+      'Every box is its own tab stop, which is the pattern for check boxes. Arrow keys belong to a RadioGroup, where the answers exclude each other.',
+      'The dash of the select-all row is worked out while rendering, so it is right in the server’s HTML before anything has hydrated.',
+    ],
+    keyboard: [
+      { keys: ['Tab'], does: 'Moves to the next box.' },
+      { keys: ['Space'], does: 'Toggles the focused box, or all of them on the select-all row.' },
+    ],
+    related: ['checkbox', 'list-box', 'fieldset'],
   },
   {
     name: 'RadioGroup',
@@ -479,19 +547,33 @@ export const FORMS = [
           'The <label> RadioGroupItem wraps around control and words. It is the click target — a bare 18px circle is below every pointer-target guideline — and it is the only source of the option’s accessible name.',
       },
       {
+        element: 'Description',
+        description:
+          'description on an item: the price or the limit, on a second line. Inside the click target, announced after the name rather than as part of it.',
+      },
+      {
+        element: 'Card',
+        description:
+          'variant="card" puts each row on a --raised box. The chosen one takes a 2px --ink edge and no fill, so it stays as readable as the ones it is compared with.',
+      },
+      {
         element: 'Circle',
         required: true,
         description: 'The 18px control itself, drawn at --control-edge and filling with --accent when chosen.',
       },
       {
         element: 'Dot',
-        description: 'The 10px --accent fill inside the circle, present only on the chosen option.',
+        description: 'The 8px --accent-foreground dot in the filled circle, present only on the chosen option.',
       },
     ],
     practices: [
       {
         kind: 'do',
         text: 'Name the group. Inside a Field its label does it, through aria-labelledby; standing alone it needs its own aria-label, and without either the group is announced as three unlabelled radios.',
+      },
+      {
+        kind: 'do',
+        text: 'Use orientation="horizontal" for two or three short options, and leave longer ones stacked: a column is read down one edge, a wrapped row has to be searched.',
       },
       {
         kind: 'do',
@@ -517,12 +599,126 @@ export const FORMS = [
     accessibility: [
       'One tab stop for the whole group; the arrow keys move between options, per the ARIA radiogroup pattern.',
       'The label is inside the <label>, so the whole row is the click target.',
+      'All four arrow keys work in both orientations, because a row that wraps has an up and a down.',
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the group, and out of it — the whole group is one stop.' },
       { keys: ['↑', '↓', '←', '→'], does: 'Moves between options AND selects as it goes.' },
     ],
-    related: ['checkbox', 'select'],
+    related: ['checkbox', 'select', 'list-box'],
+  },
+  {
+    name: 'ListBox',
+    group: 'Forms',
+    summary: 'A list of options that stays on the page, for choosing one or several.',
+    when: 'The choosing is the job of the panel, so the options should all be in view. Use Select where space matters more than the choices, RadioGroup for four or five, and Combobox when the reader already knows the name of what they want.',
+    anatomy: [
+      {
+        element: 'List',
+        required: true,
+        description:
+          'A role="listbox" on --raised with a --control-edge border. It has no height of its own: give it one with className and it scrolls.',
+      },
+      {
+        element: 'Section',
+        description: 'ListBoxSection: a role="group" named by its eyebrow. The arrow keys walk straight through it.',
+      },
+      {
+        element: 'Option',
+        required: true,
+        description:
+          'ListBoxItem, the whole row being the target. Its children and its description are read out together as its name, so keep the description to a clause; icon is decorative.',
+      },
+      {
+        element: 'Mark',
+        description:
+          'A bare tick for a single choice, a box for several, so the list says how many answers it takes before anyone has given one.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Pass textValue when the visible name does not begin with the word a reader would type, such as an option that starts with a code or a symbol.',
+      },
+      {
+        kind: 'do',
+        text: 'Put it in a Field for a visible label, a hint and an error. The label prop is still required: it names the list wherever there is no Field.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a button, a link or a switch inside an option. The option itself takes focus, so nothing within it can be reached by keyboard; rows with actions are a Table.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use it for actions. An option is an answer that stays chosen; a list of things to do is a DropdownMenu.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not count on a single list to be cleared. Pressing the chosen option again leaves it chosen, as a radio does, so add a “None” where none is a real answer.',
+      },
+    ],
+    accessibility: [
+      'One tab stop. It enters on the chosen option, or on the first enabled one.',
+      'Moving does not choose, unlike a RadioGroup: a long list is read by walking down it.',
+      'Focus is real focus on the option rather than aria-activedescendant, so it scrolls into view and a touch screen reader follows it.',
+      'A disabled option is skipped by the arrows and by typing, so say elsewhere why it is not on offer.',
+    ],
+    keyboard: [
+      { keys: ['↑', '↓'], does: 'Moves between options, and stops at the ends.' },
+      { keys: ['Home', 'End'], does: 'Jumps to the first or last option.' },
+      { keys: ['Enter', 'Space'], does: 'Chooses the focused option, or toggles it in a multiple list.' },
+      { keys: ['A–Z'], does: 'Jumps to the option that starts with what is typed; the same letter again moves to the next match.' },
+      { keys: ['Ctrl', 'A'], does: 'In a multiple list, chooses every enabled option, or clears them if all are chosen.' },
+    ],
+    related: ['select', 'combobox', 'checkbox-group'],
+  },
+  {
+    name: 'Fieldset',
+    group: 'Forms',
+    summary: 'Several fields that answer one question, named and switched off together.',
+    when: 'Fields of different kinds belong together, like the lines of an address. A set of boxes is a CheckboxGroup and a set of radios is a RadioGroup; both already name themselves.',
+    anatomy: [
+      {
+        element: 'Fieldset',
+        required: true,
+        description:
+          'A real <fieldset>, without the browser’s border and without its min-content width, which lets one long select push a form wider than its column.',
+      },
+      {
+        element: 'Legend',
+        required: true,
+        description:
+          'legend, in a real <legend>. That pair is the only one announced on ENTERING the group, whichever field the reader enters by.',
+      },
+      {
+        element: 'Description',
+        description: 'A line under the legend, for what every field below has in common.',
+      },
+      {
+        element: 'Error',
+        description:
+          'error, under the fields, for what is wrong with them taken together. It is announced with the group and marks no single field.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Turn a section off with disabled here rather than on each field. The browser switches off every control inside, and leaves all of their values out of the submission.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use disabled to hide fields that do not apply yet. A reader meets a block of dimmed fields with no reason given; leave them out until they do.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not wrap a whole form in one. The legend is read out on entering, so a group that is the entire page adds a line and separates nothing.',
+      },
+    ],
+    accessibility: [
+      'The name comes from the legend and the description and error from aria-describedby, so all three are announced once, on entering the group.',
+      'disabled reaches Slider and ListBox through context, because neither has a native control for the browser to switch off.',
+    ],
+    related: ['field', 'checkbox-group', 'radio-group'],
   },
   {
     name: 'Switch',
@@ -534,18 +730,23 @@ export const FORMS = [
         element: 'Track',
         required: true,
         description:
-          'A 44×24 <button role="switch"> on a pill radius, filled --control-edge when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
+          'A <button role="switch"> on a pill radius, 36×20, 44×24 or 52×28 by size, filled --control-edge when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
       },
       {
         element: 'Thumb',
         required: true,
         description:
-          'A 24×20 capsule on --raised, not a white disc on a shadow — this system has no shadows. It stretches to 28px while pressed and settles as it lands; motion-reduce drops that entirely.',
+          'A capsule on --raised, wider than it is tall, not a white disc on a shadow — this system has no shadows. It stretches by 4px while pressed and settles as it lands; motion-reduce drops that entirely.',
+      },
+      {
+        element: 'Icon',
+        description:
+          'onIcon and offIcon, on the thumb. Decorative and aria-hidden: they repeat the state for the eye, they do not carry it.',
       },
       {
         element: 'Label',
         description:
-          'Not rendered here either. The Radix root IS a <button>, though, which a <label for> does bind to — so unlike Select or RadioGroup, a Field’s label above a Switch really does click through to it.',
+          'children, inside a <label> round the whole row, with description on a second line. Without children only the track is rendered; its root is a <button>, which a <label for> does bind to, so a Field’s label really does click through to it.',
       },
     ],
     practices: [
@@ -577,7 +778,7 @@ export const FORMS = [
     keyboard: [
       { keys: ['Space', 'Enter'], does: 'Toggles it, and the change applies immediately.' },
     ],
-    related: ['checkbox'],
+    related: ['checkbox', 'field'],
   },
   {
     name: 'Combobox',
@@ -763,6 +964,11 @@ export const FORMS = [
         description:
           'The value as text. Accepts hex, rgb(), hsl(), oklch() and color(display-p3 …) in both syntaxes, and paints itself invalid on anything else.',
       },
+      {
+        element: 'Presets',
+        description:
+          'swatches, as a wrapping row of buttons under the CSS box. The one that matches the current colour is ringed rather than ticked, since no tick reads on every colour.',
+      },
     ],
     practices: [
       {
@@ -780,6 +986,10 @@ export const FORMS = [
       {
         kind: 'dont',
         text: 'Do not pass a named colour. Hex, rgb(), hsl(), oklch() and color(display-p3 …) parse; "rebeccapurple" does not, and the box will show it as invalid. Resolving names needs a table of every CSS keyword or a live DOM, and a picker that takes some names and not others is worse than one that takes none.',
+      },
+      {
+        kind: 'dont',
+        text: 'Give a swatch a label as well as a value. A bare string is announced as its own CSS, and “hash nine a three b” does not tell a reader which of six brand colours it is.',
       },
       {
         kind: 'dont',
@@ -824,6 +1034,11 @@ export const FORMS = [
           'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a 20px circle with an invisible 44px hit area from a before pseudo-element.',
       },
       {
+        element: 'Marks',
+        description:
+          'marks: a dot on the track at each value, and a label under it where one is given. They sit where the thumb would stand, which near the ends is not quite the percentage. Pressing a label moves the thumb there.',
+      },
+      {
         element: 'Value readout',
         description:
           'Only with showValue: a mono row above the track, the names on the start edge and the formatted values on the end, each joined by an en dash and in the thumbs’ own order — so a two-ended range reads “Minimum – Maximum” over “10 – 90”.',
@@ -846,6 +1061,14 @@ export const FORMS = [
       {
         kind: 'do',
         text: 'Turn on editable when the exact number matters. A slider on its own cannot be typed into, and someone who needs 37 rather than roughly 40 is dragging a 20px thumb across a hundred steps to get it — the box in the readout is the way out, and it replaces the second Input this used to ask for.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not expect marks to snap. The thumb still stops at every step, so if only the marked values are allowed, make step the distance between them.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not stand a slider up to save width. orientation="vertical" is for a level that is read by its height, and it needs a parent with a height, or it stays at its 10rem minimum.',
       },
       {
         kind: 'dont',
@@ -875,7 +1098,7 @@ export const FORMS = [
       'Arrows step, Page keys jump, Home and End reach the ends.',
     ],
     keyboard: [
-      { keys: ['←', '→'], does: 'Moves by one step.' },
+      { keys: ['←', '→', '↑', '↓'], does: 'Moves by one step.' },
       { keys: ['Page Up', 'Page Down'], does: 'Moves by a larger step.' },
       { keys: ['Home', 'End'], does: 'Jumps to the minimum or maximum.' },
     ],

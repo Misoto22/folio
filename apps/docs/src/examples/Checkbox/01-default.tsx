@@ -6,14 +6,13 @@ import { useState } from 'react'
 const JOBS = ['Ship on merge', 'Notify the channel', 'Run the smoke tests']
 
 /**
- * A select-all header over the rows it summarises. Some-but-not-all is the
- * indeterminate state, and it has to be driven through the controlled checked
- * prop: the glyph is chosen from props.checked, so an uncontrolled box never
- * draws the dash and reports the opposite of the truth. The state means “some
- * of the things under this one”, so it only belongs on a header — a leaf that
- * draws a dash is claiming a state its own value cannot hold. Note the labels:
- * the control renders none of its own, so the words, and the click target they
- * give it, are the call site's job.
+ * A select-all header over the rows it summarises, wired by hand. Some but not
+ * all is the indeterminate state, and a plain unticked box there would report
+ * the opposite of the truth. The state means “some of the things under this
+ * one”, so it only belongs on a header: a leaf that draws a dash is claiming a
+ * state its own value cannot hold. When the rows are the options of one
+ * question, CheckboxGroup does all of this; write it out like this when they
+ * are something else, such as the rows of a table.
  */
 export function Example() {
   const [checked, setChecked] = useState<string[]>([JOBS[0]!])
@@ -24,34 +23,31 @@ export function Example() {
   const some = checked.length > 0 && !all
 
   return (
-    <div className="flex flex-col gap-3 text-sm text-(--ink-2)">
-      <label className="flex cursor-pointer items-center gap-2.5">
-        <Checkbox
-          checked={some ? 'indeterminate' : all}
-          onCheckedChange={(next) => setChecked(next === true ? JOBS : [])}
-        />
+    <div className="flex flex-col gap-3">
+      <Checkbox
+        checked={some ? 'indeterminate' : all}
+        onCheckedChange={(next) => setChecked(next === true ? JOBS : [])}
+      >
         Select all
-      </label>
+      </Checkbox>
 
-      <div className="ms-6 flex flex-col gap-3 border-s border-(--rule) ps-4">
+      <div className="ms-2 flex flex-col gap-3 border-s border-(--rule-2) ps-5">
         {JOBS.map((job) => (
-          <label key={job} className="flex cursor-pointer items-center gap-2.5">
-            <Checkbox
-              checked={checked.includes(job)}
-              onCheckedChange={(next) =>
-                setChecked((previous) =>
-                  next === true ? [...previous, job] : previous.filter((item) => item !== job),
-                )
-              }
-            />
+          <Checkbox
+            key={job}
+            checked={checked.includes(job)}
+            onCheckedChange={(next) =>
+              setChecked((previous) =>
+                next === true ? [...previous, job] : previous.filter((item) => item !== job),
+              )
+            }
+          >
             {job}
-          </label>
+          </Checkbox>
         ))}
       </div>
 
-      <label className="flex items-center gap-2.5 text-(--ink-3-aa)">
-        <Checkbox disabled /> Requires admin
-      </label>
+      <Checkbox disabled>Requires admin</Checkbox>
     </div>
   )
 }
