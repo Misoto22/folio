@@ -103,3 +103,19 @@ describe('Pagination before hydration', () => {
     expect(host.querySelector('[aria-current="page"]')).toHaveClass('bg-(--action)')
   })
 })
+
+describe('compact Pagination', () => {
+  it('says where you are in one line, with no numbers to press', () => {
+    render(<Pagination page={3} pageCount={12} onPageChange={() => {}} compact />)
+    expect(screen.getByText('Page 3 of 12')).toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('swaps on a phone only once the numbers stop fitting', () => {
+    const { rerender } = render(<Pagination page={1} pageCount={5} onPageChange={() => {}} />)
+    expect(screen.queryByText('Page 1 of 5')).not.toBeInTheDocument()
+    rerender(<Pagination page={1} pageCount={6} onPageChange={() => {}} />)
+    expect(screen.getByText('Page 1 of 6')).toHaveClass('sm:hidden')
+    expect(screen.getByRole('list')).toHaveClass('max-sm:hidden')
+  })
+})

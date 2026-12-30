@@ -3,10 +3,12 @@
 import * as ProgressPrimitive from '@radix-ui/react-progress'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
+import { MEASURE_TONE, measureProgress } from '../../lib/measure'
 import { warnBlankName } from '../../lib/warn'
+import type { StatusTone } from '../StatusDot/StatusDot'
 
 export interface ProgressProps
-  extends Omit<ComponentProps<typeof ProgressPrimitive.Root>, 'value' | 'max'> {
+  extends Omit<ComponentProps<typeof ProgressPrimitive.Root>, 'value' | 'max' | 'getValueLabel'> {
   /**
    * 0 to `max`, which is 100 unless you say otherwise. Omit (or pass `null`)
    * when the duration is genuinely unknown — the bar then sweeps instead of
@@ -27,9 +29,28 @@ export interface ProgressProps
   max?: number
   /** Names what is progressing. Required: a bare bar announces nothing. */
   label: string
-  /** Prints the percentage above the bar. Only meaningful when `value` is set. */
+  /**
+   * Prints the label and the value above the bar. With no `value` the label
+   * stands alone, so the row does not appear and disappear as an estimate comes
+   * and goes.
+   */
   showValue?: boolean
+  /**
+   * Writes the value out: "3 of 12 files". Printed under `showValue` and
+   * announced either way. A percentage by default.
+   */
+  formatValue?: (value: number, max: number) => string
+  /** 4 / 6 / 10px of track. */
+  size?: 'sm' | 'md' | 'lg'
+  /**
+   * The state of the operation: `danger` for one that stopped, `success` for one
+   * that is done. Say it in words as well, because the bar is announced without
+   * its colour.
+   */
+  tone?: StatusTone
 }
+
+const SIZE = { sm: 'h-1', md: 'h-1.5', lg: 'h-2.5' } as const
 
 /**
  * A bar that fills, or sweeps when the end is unknown.
@@ -48,31 +69,37 @@ export function Progress({
   max,
   label,
   showValue = false,
+  formatValue,
+  size = 'md',
+  tone = 'neutral',
   className,
   ...rest
 }: ProgressProps) {
   warnBlankName('Progress', 'label', label, 'the progressbar is announced with no name and its percentage describes nothing')
   const indeterminate = value === null || value === undefined
-  // Radix's own test for a usable max, so the fallback below is the same
-  // fallback it applies — and `max` is forwarded raw, so Radix still prints the
-  // warning rather than this component swallowing a bad prop quietly.
-  const ceiling = typeof max === 'number' && !Number.isNaN(max) && max > 0 ? max : 100
-  const bounded = indeterminate ? 0 : Math.min(ceiling, Math.max(0, value))
-  const percent = (bounded / ceiling) * 100
+  // `max` is still forwarded raw below, so Radix prints its warning rather than
+  // this component swallowing a bad prop quietly.
+  const { bounded, ceiling, percent } = measureProgress(indeterminate ? 0 : value, max)
+  const reading = formatValue ? formatValue(bounded, ceiling) : `${Math.round(percent)}%`
 
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>
-      {showValue && !indeterminate && (
-        <div className="flex items-baseline justify-between mono-meta text-(--ink-3-aa)">
+      {showValue && (
+        <div className="flex items-baseline justify-between gap-4 mono-meta text-(--ink-3-aa)">
           <span>{label}</span>
-          <span className="tabular-nums">{Math.round(percent)}%</span>
+          {!indeterminate && <span className="shrink-0 tabular-nums">{reading}</span>}
         </div>
       )}
       <ProgressPrimitive.Root
         value={indeterminate ? null : bounded}
         max={max}
         aria-label={label}
-        className="relative h-1.5 w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)"
+        getValueLabel={() => reading}
+        className={cn(
+          'relative w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)',
+          SIZE[size],
+          MEASURE_TONE[tone],
+        )}
         {...rest}
       >
         {indeterminate ? (
@@ -91,7 +118,7 @@ export function Progress({
             // Still, it is a quarter of the track at the inline start — the
             // same answer Spinner gives, where a ring that has stopped turning
             // still reads as unfinished because it is not a whole circle.
-            className="absolute inset-y-0 start-0 w-1/4 rounded-(--radius-pill) bg-(--accent) rtl:-scale-x-100 motion-safe:animate-[folio-sweep_1.4s_var(--ease)_infinite]"
+            className="absolute inset-y-0 start-0 w-1/4 rounded-(--radius-pill) bg-current rtl:-scale-x-100 motion-safe:animate-[folio-sweep_1.4s_var(--ease)_infinite]"
           />
         ) : (
           <ProgressPrimitive.Indicator
@@ -99,7 +126,7 @@ export function Progress({
             // in a right-to-left document, and an inline style cannot carry a
             // direction variant — so the bar grew from the wrong edge. Width
             // grows from the inline start on its own, in either direction.
-            className="h-full rounded-(--radius-pill) bg-(--accent) transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)"
+            className="h-full rounded-(--radius-pill) bg-current transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)"
             style={{ width: `${percent}%` }}
           />
         )}

@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { DEV, warn } from '../../lib/warn'
+import { CollapsedCrumbs } from '../../lib/collapsed-crumbs'
 
 export interface Crumb {
   label: ReactNode
@@ -15,6 +16,14 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   label?: string
   /** Rendered between crumbs. A slash by default; it is decorative either way. */
   separator?: ReactNode
+  /**
+   * The most crumbs to show at first. A longer trail keeps its first crumb and
+   * its last ones and holds the middle behind a button that opens it in place.
+   * Counted as at least 2; every crumb shows when omitted.
+   */
+  maxItems?: number
+  /** Names the button that opens the middle. It prints only an ellipsis. */
+  expandLabel?: string
 }
 
 /**
@@ -40,40 +49,65 @@ export function Breadcrumb({
   items,
   label = 'Breadcrumb',
   separator = '/',
+  maxItems,
+  expandLabel = 'Show the full path',
   className,
   ...rest
 }: BreadcrumbProps) {
   if (DEV) warnUnlinked(items)
 
+  const kept = maxItems === undefined ? items.length : Math.max(2, Math.floor(maxItems))
+  const heldBack = Math.max(0, items.length - kept)
+
+  const divider = (
+    <li aria-hidden="true" className="select-none text-(--ink-3)">
+      {separator}
+    </li>
+  )
+
+  const crumb = (item: Crumb, index: number) => {
+    const last = index === items.length - 1
+    const collapsed = index > 0 && index <= heldBack
+    return (
+      <Fragment key={index}>
+        <li className="min-w-0" data-collapsed-crumb={collapsed ? '' : undefined}>
+          {item.href && !last ? (
+            <a
+              href={item.href}
+              className="text-(--ink-3-aa) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-2)"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <span aria-current={last ? 'page' : undefined} className={last ? 'text-(--ink)' : undefined}>
+              {item.label}
+            </span>
+          )}
+        </li>
+        {!last && divider}
+      </Fragment>
+    )
+  }
+
   return (
     <nav aria-label={label} className={cn('font-(family-name:--label-font) text-[13px] text-(--ink-3-aa)', className)} {...rest}>
       <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
-        {items.map((item, index) => {
-          const last = index === items.length - 1
-          return (
-            <Fragment key={index}>
-              <li className="min-w-0">
-                {item.href && !last ? (
-                  <a
-                    href={item.href}
-                    className="text-(--ink-3-aa) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-2)"
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <span aria-current={last ? 'page' : undefined} className={last ? 'text-(--ink)' : undefined}>
-                    {item.label}
-                  </span>
-                )}
-              </li>
-              {!last && (
-                <li aria-hidden="true" className="select-none text-(--ink-3)">
-                  {separator}
-                </li>
-              )}
-            </Fragment>
-          )
-        })}
+        {heldBack === 0 ? (
+          items.map(crumb)
+        ) : (
+          <>
+            {crumb(items[0]!, 0)}
+            {/* Keyed by the trail, so moving to another page folds it again. */}
+            <CollapsedCrumbs
+              key={items.map((item) => item.href).join('|')}
+              label={expandLabel}
+              divider={divider}
+            >
+              {items.slice(1, heldBack + 1).map((item, index) => crumb(item, index + 1))}
+            </CollapsedCrumbs>
+            {items.slice(heldBack + 1).map((item, index) => crumb(item, index + heldBack + 1))}
+          </>
+        )}
       </ol>
     </nav>
   )

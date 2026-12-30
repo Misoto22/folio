@@ -4,8 +4,11 @@ import { cn } from '../../lib/cn'
 export type SkeletonProps = HTMLAttributes<HTMLDivElement>
 
 /**
- * The fill every skeleton part is drawn from: `--stone`, at the height of one
- * line until something says otherwise.
+ * The fill every skeleton part is drawn from: `--control-fill`, at the height of
+ * one line until something says otherwise.
+ *
+ * Translucent ink rather than a surface colour, so the shape shows on paper, in
+ * a card and on a filled panel alike. Drawn in `--stone` it vanished on stone.
  *
  * Deliberately NOT a shimmer. A shimmer sweeps a highlight across the shape,
  * which implies a light source; the White Reset has none, so the sweep reads as
@@ -22,7 +25,7 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement>
  * <Skeleton className="h-3 w-40 rounded-(--radius-pill)" />
  */
 export function Skeleton({ className, ...rest }: SkeletonProps) {
-  return <div aria-hidden="true" className={cn('h-3 bg-(--stone)', className)} {...rest} />
+  return <div aria-hidden="true" className={cn('h-3 bg-(--control-fill)', className)} {...rest} />
 }
 
 /** A line of type. Height is the line's; width is how far it runs. */

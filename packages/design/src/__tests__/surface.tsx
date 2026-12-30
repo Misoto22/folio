@@ -11,7 +11,9 @@ import {
   Article,
   AspectRatio,
   Avatar,
+  AvatarGroup,
   Badge,
+  BadgeAnchor,
   Breadcrumb,
   Button,
   ButtonGroup,
@@ -21,6 +23,8 @@ import {
   CardBody,
   CardFooter,
   CardHeader,
+  CardLink,
+  CardMedia,
   CardTitle,
   Checkbox,
   CheckboxGroup,
@@ -68,11 +72,13 @@ import {
   InputGroup,
   InputOTP,
   Kbd,
+  Link,
   LinkArrow,
   ListBox,
   ListBoxItem,
   ListBoxSection,
   Markdown,
+  Meter,
   Metric,
   NavItem,
   NumberField,
@@ -82,10 +88,12 @@ import {
   PopoverContent,
   PopoverTrigger,
   Progress,
+  ProgressCircle,
   RadioGroup,
   RadioGroupItem,
   NativeSelect,
   ScrollArea,
+  ScrollShadow,
   SearchableMenu,
   SearchField,
   Select,
@@ -117,6 +125,8 @@ import {
   THead,
   TR,
   Table,
+  TableEmpty,
+  TableSelect,
   Tabs,
   TabsContent,
   TabsList,
@@ -182,9 +192,26 @@ export const SURFACE: SurfaceEntry[] = [
     </AppShell>
   ) },
   { dir: 'Avatar', render: () => <Avatar alt="Henry Chen" fallback="HC" /> },
-  { dir: 'Badge', render: () => <Badge tone="success">Deployed</Badge> },
+  { dir: 'AvatarGroup', render: () => (
+    <AvatarGroup label="Reviewers" max={2}>
+      <Avatar alt="Henry Chen" fallback="HC" />
+      <Avatar alt="Rui Wang" fallback="RW" />
+      <Avatar alt="Mia Ito" fallback="MI" />
+    </AvatarGroup>
+  ) },
+  { dir: 'Badge', render: () => (
+    <>
+      <Badge tone="success" dot>Deployed</Badge>
+      <BadgeAnchor label="" badge={<Badge size="sm" variant="solid">3</Badge>}>
+        <Button iconOnly aria-label="Inbox, 3 unread"><Inbox size={18} /></Button>
+      </BadgeAnchor>
+    </>
+  ) },
   { dir: 'Breadcrumb', render: () => (
-    <Breadcrumb items={[{ label: 'Home', href: '#/' }, { label: 'Button' }]} />
+    <Breadcrumb
+      maxItems={2}
+      items={[{ label: 'Home', href: '#/' }, { label: 'Components', href: '#/components' }, { label: 'Button' }]}
+    />
   ) },
   { dir: 'Button', render: () => <Button keycap="P">View projects</Button> },
   { dir: 'ButtonGroup', render: () => (
@@ -208,6 +235,11 @@ export const SURFACE: SurfaceEntry[] = [
       <Card variant="plate">
         <CardHeader><CardTitle>The reversed plate</CardTitle></CardHeader>
         <CardBody>One per screen.</CardBody>
+      </Card>
+      <Card interactive>
+        <CardMedia><img src="/atlas.jpg" alt="" /></CardMedia>
+        <CardHeader><CardTitle><CardLink href="#atlas">Atlas</CardLink></CardTitle></CardHeader>
+        <CardFooter layout="row"><Button size="sm" variant="secondary">Save</Button></CardFooter>
       </Card>
     </>
   ) },
@@ -370,8 +402,17 @@ export const SURFACE: SurfaceEntry[] = [
       <NumberField defaultValue={1.5} min={1} max={3} step={0.1} />
     </Field>
   ) },
-  { dir: 'Kbd', render: () => <p>Press <Kbd>⌘</Kbd> <Kbd>K</Kbd></p> },
+  { dir: 'Kbd', render: () => <p>Press <Kbd label="Command">⌘</Kbd> <Kbd>K</Kbd></p> },
+  { dir: 'Link', render: () => (
+    <p>
+      Read <Link href="#changelog">the changelog</Link> or{' '}
+      <Link href="https://example.com" external target="_blank">the paper</Link>.
+    </p>
+  ) },
   { dir: 'LinkArrow', render: () => <a href="#x">Read the paper<LinkArrow /></a> },
+  { dir: 'Meter', render: () => (
+    <Meter label="Storage" value={82} thresholds={[{ from: 80, tone: 'warning', label: 'Nearly full' }]} />
+  ) },
   { dir: 'Metric', render: () => (
     <Metric label="Rows" value="63,851" detail="newest yesterday" tone="success" />
   ) },
@@ -391,6 +432,12 @@ export const SURFACE: SurfaceEntry[] = [
     <Pagination page={7} pageCount={20} onPageChange={() => {}} />
   ) },
   { dir: 'Progress', render: () => <Progress value={62} label="Uploading photos" showValue /> },
+  { dir: 'ProgressCircle', render: () => (
+    <>
+      <ProgressCircle value={62} label="Uploading photos" size="lg" showValue />
+      <ProgressCircle label="Indexing" size="sm" />
+    </>
+  ) },
   { dir: 'RadioGroup', render: () => (
     <RadioGroup defaultValue="light" aria-label="Appearance">
       <RadioGroupItem value="light">Light</RadioGroupItem>
@@ -473,6 +520,7 @@ export const SURFACE: SurfaceEntry[] = [
     <Table caption="Recent deploys" borders="bordered-grid" density="compact">
       <THead>
         <TR>
+          <TableSelect header label="Select all deploys" checked="indeterminate" />
           <TH>Commit</TH>
           <TH align="end" sortable sortDirection="ascending" onSort={() => {}}>
             Duration
@@ -480,11 +528,13 @@ export const SURFACE: SurfaceEntry[] = [
         </TR>
       </THead>
       <TBody>
-        <TR>
+        <TR selected>
+          <TableSelect label="Select a1b2c3d" checked />
           <TD>a1b2c3d</TD>
           <TD align="end">2m 14s</TD>
         </TR>
       </TBody>
+      <TableEmpty columns={3}>Nothing older.</TableEmpty>
     </Table>
   ) },
   { dir: 'Tabs', render: () => (
@@ -563,6 +613,11 @@ export const SURFACE: SurfaceEntry[] = [
       <p>a1b2c3d deployed</p>
       <p>9f8e7d6 deployed</p>
     </ScrollArea>
+  ) },
+  { dir: 'ScrollShadow', render: () => (
+    <ScrollShadow label="Filters" orientation="horizontal">
+      <div className="flex gap-2"><Tag>Rust</Tag><Tag>TypeScript</Tag></div>
+    </ScrollShadow>
   ) },
   { dir: 'SearchableMenu', opensWith: 'Actions', render: () => (
     <SearchableMenu
