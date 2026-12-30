@@ -98,6 +98,21 @@ describe('DateRangePicker', () => {
 const shown = () => screen.getAllByRole<HTMLInputElement>('spinbutton').map(({ value }) => value)
 
 describe('opening', () => {
+  it('closes the month picker on the first Escape and the calendar on the second', async () => {
+    const user = userEvent.setup()
+    render(<DatePicker label="Publish on" value={new Date(2026, 0, 12)} />)
+    await user.click(screen.getByRole('button', { name: /Publish on/ }))
+    await user.click(screen.getByRole('button', { name: /January 2026/ }))
+    expect(screen.getByRole('dialog', { name: 'Month and year' })).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Month and year' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /January 2026/ })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Publish on' })).not.toBeInTheDocument()
+  })
+
   it('opens on the chosen month rather than on this one', async () => {
     const user = userEvent.setup()
     render(<DatePicker label="Born" defaultValue={new Date(1968, 4, 9)} />)

@@ -357,7 +357,7 @@ function MonthYearPanel({
  * Focus moves in when it opens and the month showing is what receives it, so a
  * keyboard reader lands on the current value rather than at the top of a grid
  * they then have to traverse. Tab then WRAPS inside the panel, because walking
- * out of it goes past the caption that owns the Escape handler.
+ * out of it goes past the caption that Escape is answered in.
  *
  * The day grid underneath is hidden rather than painted over. It keeps its size
  * that way, which is what this panel is measured against, and the panel needs
@@ -466,18 +466,30 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
     was.current = mine
   }, [mine])
 
+  // Escape closes the picker and puts focus back where it came from. A panel
+  // that covers the grid and cannot be dismissed from the keyboard is a trap,
+  // however briefly.
+  //
+  // Listened for on `window`, in the capture phase, because a popover or dialog
+  // around the calendar listens on `document` in that same phase. A handler on
+  // this element ran after it, so one Escape closed the date picker as well.
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!mine) return
+    const close = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || !box.current?.contains(event.target as Node)) return
+      event.stopPropagation()
+      setOpen(null)
+      trigger.current?.focus()
+    }
+    window.addEventListener('keydown', close, true)
+    return () => window.removeEventListener('keydown', close, true)
+  }, [mine, setOpen])
+
   return (
     <div
+      ref={box}
       className={className}
-      // Escape closes the picker and puts focus back where it came from. A
-      // panel that covers the grid and cannot be dismissed from the keyboard is
-      // a trap, however briefly.
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !mine) return
-        event.stopPropagation()
-        setOpen(null)
-        trigger.current?.focus()
-      }}
       {...rest}
     >
       <button

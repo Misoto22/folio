@@ -116,6 +116,7 @@ export function TocRail({
 }: TocRailProps) {
   const [items, setItems] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [hasRead, setHasRead] = useState(false)
 
   useEffect(() => {
     const root = document.querySelector(scope)
@@ -137,6 +138,7 @@ export function TocRail({
     }
 
     read()
+    setHasRead(true)
     // A tab swaps one panel for another without unmounting the page, and an
     // example canvas fills in after hydration. Neither is a navigation, so
     // nothing else here would notice.
@@ -204,7 +206,9 @@ export function TocRail({
     }
   }, [items])
 
-  if (items.length === 0) return null
+  // The outline is only known once the page is in the DOM. Until then the empty
+  // column holds its width, or the whole page slides sideways as the rail lands.
+  if (items.length === 0) return hasRead ? null : <div className={className} />
 
   const numbers = numberToc(items)
   const top = Math.min(...items.map((item) => item.level))

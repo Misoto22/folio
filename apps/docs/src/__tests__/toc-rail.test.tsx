@@ -1,6 +1,7 @@
 import './jsdom-layout'
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { renderToString } from 'react-dom/server'
 import { TocRail, numberToc } from '@/components/TocRail'
 
 /** A page with a real outline, plus one heading inside a preview frame. */
@@ -43,6 +44,10 @@ describe('numberToc', () => {
 })
 
 describe('TocRail', () => {
+  it('holds its column in the static page, before it has read the outline', () => {
+    expect(renderToString(<TocRail label="On this page" className="w-56" />)).toBe('<div class="w-56"></div>')
+  })
+
   it('lists the page outline it reads out of the DOM', async () => {
     render(
       <>
