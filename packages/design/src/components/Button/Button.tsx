@@ -30,7 +30,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
  * wrap, and a flex row left to itself squeezes the glyph first.
  */
 const BASE =
-  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium [white-space:var(--control-wrap,inherit)] pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0 [:where(&>svg)]:mx-(--control-icon-mx,0px)'
+  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium [white-space:var(--control-wrap,inherit)] pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0 [:where(&_svg)]:mx-(--control-icon-mx,0px)'
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-(--action) text-(--action-foreground) border-(length:--control-edge-w,1px) border-transparent shadow-(--control-sheen) hover:bg-(--action-hover) active:bg-(--action-press)',
@@ -77,7 +77,7 @@ const TOUCH =
 const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-(--control-h-sm) px-(--control-px-sm) py-(--control-py-sm) text-(length:--control-text-sm,13px) leading-(--control-lh) [--control-icon:1rem] [--press-own:var(--press-scale-sm)]',
   md: 'min-h-(--control-h-md) px-(--control-px-md) py-(--control-py-md) text-sm leading-(--control-lh)',
-  lg: 'min-h-(--control-h-lg) px-(--control-px-lg) py-(--control-py-lg) text-(length:--control-text-lg,15px) leading-(--control-lh) [--press-own:var(--press-scale-lg)]',
+  lg: 'min-h-(--control-h-lg) px-(--control-px-lg) py-(--control-py-lg) text-(length:--control-text-lg,15px) leading-(--control-lh-lg,var(--control-lh)) [--press-own:var(--press-scale-lg)]',
 }
 
 /** Square, because an icon has no label to give the box its width. */
@@ -89,9 +89,9 @@ const ICON_SIZE: Record<ButtonSize, string> = {
 
 /** One box for the glyph and for the spinner that stands in for it, so the swap moves nothing. */
 const SLOT_ICON: Record<ButtonSize, string> = {
-  sm: 'mx-(--control-icon-mx,0px) inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full',
-  md: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,1rem) shrink-0 items-center justify-center [&>svg]:size-full',
-  lg: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,18px) shrink-0 items-center justify-center [&>svg]:size-full',
+  sm: 'mx-(--control-icon-mx,0px) inline-flex size-4 shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
+  md: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,1rem) shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
+  lg: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,18px) shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
 }
 
 const SPINNER_SIZE: Record<ButtonSize, 'sm' | 'md'> = { sm: 'sm', md: 'sm', lg: 'md' }

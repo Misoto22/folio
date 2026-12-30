@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
-import { Check, X } from '../../icons'
+import { Check, ChevronDown, X } from '../../icons'
 import { assignRef } from '../../lib/assign-ref'
 import { cn } from '../../lib/cn'
 import {
@@ -53,6 +53,18 @@ export interface AutocompleteProps {
   emptyMessage?: ReactNode
   /** Opens the list as the field takes the focus, rather than at the first key. */
   openOnFocus?: boolean
+  /**
+   * Points at the first match while typing, so Enter takes it. Pass `false` and
+   * a row is lit only by the arrow keys or the pointer.
+   */
+  autoHighlight?: boolean
+  /**
+   * Draws a chevron at the end of the field, which opens and closes the list.
+   * The clear button takes its place while there is something to clear.
+   */
+  showChevron?: boolean
+  /** Distance from the field to the list, in px. */
+  sideOffset?: number
   /** Lets an emptied field mean no choice, and offers a button that empties it. */
   clearable?: boolean
   /** Names the clear button. Defaults to "Clear" and the `label`. */
@@ -114,6 +126,9 @@ export function Autocomplete({
   footer,
   emptyMessage = 'Nothing matches.',
   openOnFocus = true,
+  autoHighlight = true,
+  showChevron = false,
+  sideOffset = 6,
   clearable = false,
   clearLabel = `Clear ${label}`,
   loading = false,
@@ -154,13 +169,15 @@ export function Autocomplete({
     (remembered?.value === current ? remembered : undefined)
   const chosenText = chosen?.label ?? ''
   const text = inputValue ?? draft ?? chosenText
+  /** The clear button and the chevron share one place, and the button has it first. */
+  const canClear = clearable && text !== '' && !disabled
 
   const shown = shouldFilter && draft ? options.filter((option) => matches(option, draft)) : options
   const usable = shown.filter((option) => !option.disabled)
   // Typing points at the first match. Opening points at the choice, or at nothing.
   const active =
     usable.find((option) => option.value === highlighted) ??
-    (draft ? usable[0] : usable.find((option) => option.value === current))
+    (draft ? (autoHighlight ? usable[0] : undefined) : usable.find((option) => option.value === current))
   const rowId = (option: ComboboxOption) => `${listId}-${shown.indexOf(option)}`
 
   const groups: { name: string | undefined; items: ComboboxOption[] }[] = []
@@ -317,9 +334,9 @@ export function Autocomplete({
               // Another window took the focus. The reader is coming back.
               if (document.activeElement !== event.target) leave()
             }}
-            className={cn(CONTROL_INNER, clearable && text !== '' && 'pe-10')}
+            className={cn(CONTROL_INNER, canClear ? 'pe-10' : showChevron && 'pe-7')}
           />
-          {clearable && text !== '' && !disabled && (
+          {canClear && (
             <button
               type="button"
               aria-label={clearLabel}
@@ -334,6 +351,28 @@ export function Autocomplete({
               <X size={14} aria-hidden />
             </button>
           )}
+          {showChevron && !canClear && (
+            // Not a stop for the keyboard: the arrow keys open the same list.
+            <span
+              aria-hidden
+              onMouseDown={(event) => {
+                event.preventDefault()
+                if (isOpen) return leave()
+                input.current?.focus()
+                show()
+              }}
+              data-slot="chevron"
+              className={cn(
+                'absolute inset-y-0 end-0 flex cursor-pointer items-center pe-(--select-pe,0.5rem) text-(--ink-3-aa) hover:text-(--ink)',
+                disabled && 'pointer-events-none',
+              )}
+            >
+              <ChevronDown
+                size={16}
+                className={cn('shrink-0 transition-transform duration-(--duration-settle) ease-(--spring)', isOpen && 'rotate-180')}
+              />
+            </span>
+          )}
           {name !== undefined && current !== '' && (
             <input type="hidden" name={name} value={current} disabled={disabled} />
           )}
@@ -345,8 +384,8 @@ export function Autocomplete({
         label={label}
         aria-label={undefined}
         align="start"
-        sideOffset={6}
-        className="flex w-(--radix-popover-trigger-width) flex-col overflow-hidden rounded-(--list-radius,var(--radius-lg)) p-0 [--pop-from:var(--list-from)]"
+        sideOffset={sideOffset}
+        className="flex w-(--list-w,var(--radix-popover-trigger-width)) min-w-(--radix-popover-trigger-width) max-w-(--radix-popover-content-available-width) flex-col overflow-hidden rounded-(--list-radius,var(--radius-lg)) p-0 [--pop-from:var(--list-from)]"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
         // The field is outside the panel and still part of it.

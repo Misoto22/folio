@@ -26,7 +26,10 @@
   --control-py-sm: 0px;
   --control-py-md: 0px;
   --control-py-lg: 0px;
-  --control-lh: 1.25rem;
+  /* An app's own line heights, where it has set them. */
+  --control-lh: var(--text-sm--line-height, 1.25rem);
+  --control-lh-lg: var(--text-base--line-height, 1.5rem);
+  --field-lh: var(--text-base--line-height, 1.5rem);
   --control-gap: 0.5rem;
   --control-wrap: nowrap;
   --control-text-sm: 0.875rem;
@@ -41,13 +44,16 @@
 
   --field-h: 2.5rem;
   --number-h: 2.25rem;
+  --number-py: 0px;
   --field-px: 0.75rem;
   --field-py: 0.5rem;
   --field-edge-w: var(--field-border-width, 0px);
   --field-invalid-w: 1px;
   --field-focus-off: 0px;
   --radius-input: var(--field-radius, calc(var(--radius) * 1.5));
-  --select-pe: 0.5rem;
+  --label-weight: 500;
+  --select-pe: 0.4375rem;
+  --select-gap: 0.1875rem;
   --joined-px-lg: 1rem;
 
   --checkbox-size: 1rem;
@@ -77,21 +83,24 @@
 
   --panel-edge-w: 0px;
   --panel-filter: none;
+  --list-w: max-content;
   --list-radius: min(32px, calc(var(--radius) * 2 + 0.375rem));
   --popover-radius: min(32px, calc(var(--radius) * 3));
   --tooltip-radius: min(32px, calc(var(--radius) * 1.5));
   --tooltip-pad: 0.5rem;
-  --tooltip-lh: 1rem;
+  --tooltip-lh: var(--text-xs--line-height, 1rem);
   --radius-row: calc(var(--radius) * 2);
   --row-h: 2.25rem;
   --row-gap: 0.25rem;
   --row-space: 0.25rem;
   --row-pe: 0.5rem;
+  --row-py: 0.375rem;
   --row-tick-box: 1rem;
-  --row-tick: 0.8125rem;
+  --row-tick: 0.73rem;
 
   --dialog-radius: min(32px, calc(var(--radius) * 3));
   --modal-title-size: 1rem;
+  --modal-title-lh: var(--text-base--line-height, 1.5rem);
   --modal-gap: 0.5rem;
   --modal-actions-gap: 0.5rem;
   --modal-rule-w: 0px;
@@ -101,7 +110,6 @@
   /* On a phone a dialog stands at the foot of the screen. */
   --modal-top: calc(100% - 1rem);
   --modal-shift: -100%;
-  --scrim-filter: blur(12px);
   --close-size: 1.5rem;
 
   --track-radius-sm: calc(var(--radius) * 0.25);
@@ -111,7 +119,7 @@
   --progress-h-lg: 0.75rem;
   --measure-gap: 0.25rem;
   --measure-text: 0.875rem;
-  --measure-lh: 1.25rem;
+  --measure-lh: var(--text-sm--line-height, 1.25rem);
   --measure-weight: 500;
   --skeleton-radius: calc(var(--radius) * 0.5);
   --slider-gap: 0.25rem;
@@ -139,7 +147,7 @@
   --crumb-text: 0.875rem;
   --crumb-lh: 1.25rem;
   --crumb-weight: 500;
-  --crumb-gap: 0.375rem;
+  --crumb-gap: 0.3125rem;
 
   --fast: 0.15s;
   --mid: 0.15s;
@@ -165,6 +173,7 @@
     --control-icon: 1rem;
     --field-h: 2.25rem;
     --field-text: 0.875rem;
+    --field-lh: var(--text-sm--line-height, 1.25rem);
     --modal-max-h: calc(100dvh - 5rem);
     --modal-top: 50%;
     --modal-shift: -50%;
@@ -238,6 +247,7 @@
   --field-edge-hover: var(--field-border-hover, var(--field-edge));
   --field-edge-focus: var(--field-border-focus, var(--field-edge));
   --field-lift: var(--field-shadow, 0 0 #0000);
+  --field-ink: var(--field-foreground, var(--foreground));
   --field-quiet: var(--fill);
   --field-quiet-hover: var(--fill-hover);
   --field-rule: color-mix(in oklab, var(--field-placeholder, var(--muted)) 15%, transparent);
@@ -276,8 +286,11 @@
   --thumb-shadow-on: 0 0 5px rgba(0, 0, 0, 0.02), 0 2px 10px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.3);
   --switch-off: var(--default);
   --switch-off-hover: color-mix(in oklab, var(--default), transparent 20%);
+  --crumb-ink-here: var(--link, var(--foreground));
+  --crumb-divider: var(--muted);
   --crumb-ink-hover: var(--muted);
   --crumb-rule: currentColor;
+  --rule: var(--separator, var(--border));
 }
 [data-look='capsule'][data-mode='dark'],
 [data-look='capsule'] [data-mode='dark'] {
@@ -293,9 +306,9 @@
 }
 
 /* ─── What no value can say ───
-   A glyph put straight into a button takes the button's size, unless it was
+   A glyph in a button takes the button's size, wrapped or not, unless it was
    given a class of its own. */
-[data-look='capsule'] :is([data-slot='button'], [data-slot='toggle-item']) > svg {
+[data-look='capsule'] :is([data-slot='button'], [data-slot='toggle-item']) svg {
   flex-shrink: 0;
   width: var(--control-icon);
   height: var(--control-icon);
@@ -304,15 +317,28 @@
 [data-look='capsule'] :is([data-slot='button'], [data-slot='toggle-item']) {
   --ico-m: var(--control-icon);
 }
+/* HeroUI draws each button on a layer of its own, which decides how its words
+   round to whole pixels where the button sits at a fraction of one. */
+[data-look='capsule'] [data-slot='button'] {
+  transform: translateZ(0);
+}
 [data-look='capsule'] [role='checkbox'] {
   --ico-m: 0.75rem;
   --ico-stroke: 3;
 }
 [data-look='capsule'] [role='option'] {
-  --ico-stroke: 2.5;
+  --ico-stroke: 2.28;
 }
-[data-look='capsule'] :is([data-slot='stepper'], button[role='combobox']) {
-  --ico-stroke: 2.25;
+/* HeroUI's chevron and its plus and minus fill more of their box. */
+[data-look='capsule'] :is(button[role='combobox'], [data-slot='chevron']) > svg:last-child {
+  --ico-stroke: 2;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+[data-look='capsule'] [data-slot='stepper'] > svg {
+  --ico-stroke: 1.9;
+  width: 1.1875rem;
+  height: 1.1875rem;
 }
 [data-look='capsule'] :is(button, select, [role='button'], [data-slot='button']):not(:disabled, [aria-disabled='true']) {
   cursor: pointer;

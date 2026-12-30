@@ -187,7 +187,7 @@ export function Select({
         className={cn(
           CONTROL_BASE,
           FIELD[size],
-          'group flex cursor-pointer items-center justify-between gap-2 pe-(--select-pe,var(--field-px)) text-start outline-offset-(--focus-off) data-[state=open]:border-(--ink) data-[placeholder]:text-(--ink-3-aa)',
+          'group flex cursor-pointer items-center justify-between gap-(--select-gap,0.5rem) pe-(--select-pe,var(--field-px)) text-start outline-offset-(--focus-off) data-[state=open]:border-(--ink) data-[placeholder]:text-(--ink-3-aa)',
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
           variant === 'quiet' && !bad && CONTROL_QUIET,
           className,
@@ -201,17 +201,18 @@ export function Select({
         {/* Wrapped rather than styled directly: Radix's Value drops className.
             The wrapper is also what `aria-labelledby` points at, so the name
             picks up the value and not the chevron. */}
-        <span className="flex min-w-0 flex-col">
+        <span className={cn('flex min-w-0 flex-col', valueContent != null && 'flex-1')}>
           <span id={valueId} className="truncate">
             <SelectPrimitive.Value placeholder={placeholder}>{valueContent}</SelectPrimitive.Value>
           </span>
           {/* The longest option, holding the width without being text on the
               page: a field that hugs its value would otherwise change width
-              with every choice, and stand narrower than its own list. */}
+              with every choice, and stand narrower than its own list. It may wrap,
+              or a phone's column could be no narrower than that option. */}
           <span
             aria-hidden
             data-label={longestLabel(children)}
-            className="invisible h-0 overflow-hidden whitespace-nowrap pe-2 before:content-[attr(data-label)]"
+            className="invisible h-0 overflow-hidden pe-2 before:content-[attr(data-label)]"
           />
         </span>
         {endContent != null ? (

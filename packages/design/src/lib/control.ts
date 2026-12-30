@@ -22,7 +22,7 @@
  * on which utility Tailwind happened to emit last.
  */
 export const CONTROL_BASE =
-  'min-h-(--field-h,var(--control-h-md)) w-full rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) px-(--field-px) py-(--field-py) text-(length:--field-text,1rem)/5 md:text-(length:--field-text,0.875rem)/5 text-(--ink) shadow-(--field-lift,0_0_#0000) outline-offset-(--field-focus-off,var(--focus-off)) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'min-h-(--field-h,var(--control-h-md)) w-full rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) px-(--field-px) py-(--field-py) text-(length:--field-text,1rem)/(--field-lh,1.25rem) md:text-(length:--field-text,0.875rem)/(--field-lh,1.25rem) text-(--field-ink,var(--ink)) shadow-(--field-lift,0_0_#0000) outline-offset-(--field-focus-off,var(--focus-off)) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * A value that can be read and copied but not changed.
@@ -69,7 +69,7 @@ export function isInvalid(invalid?: boolean, ariaInvalid?: boolean | 'true' | 'f
  * and a `<fieldset disabled>` dims it without telling the component.
  */
 export const CONTROL_GROUP =
-  'relative flex min-h-(--field-h,var(--control-h-md)) w-full items-stretch rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-(length:--field-text,1rem)/5 md:text-(length:--field-text,0.875rem)/5 text-(--ink) shadow-(--field-lift,0_0_#0000) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--field-focus-off,var(--focus-off))] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
+  'relative flex min-h-(--field-h,var(--control-h-md)) w-full items-stretch rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-(length:--field-text,1rem)/(--field-lh,1.25rem) md:text-(length:--field-text,0.875rem)/(--field-lh,1.25rem) text-(--field-ink,var(--ink)) shadow-(--field-lift,0_0_#0000) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--field-focus-off,var(--focus-off))] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
 
 /** Resting vs invalid edge for `CONTROL_GROUP`. An invalid one stays `--danger` through hover and focus. */
 export const CONTROL_GROUP_BORDER = {

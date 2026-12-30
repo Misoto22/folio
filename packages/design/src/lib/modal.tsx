@@ -90,7 +90,7 @@ export function ModalHeader({
       )}
       <div className={cn('flex min-w-0 flex-col gap-1', icon && 'pt-1')}>
         {title !== undefined && (
-          <DialogPrimitive.Title className="m-0 font-heading text-(length:--modal-title-size,var(--fs-item)) [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)">
+          <DialogPrimitive.Title className="m-0 font-heading text-(length:--modal-title-size,var(--fs-item)) leading-(--modal-title-lh,inherit) [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)">
             {title}
           </DialogPrimitive.Title>
         )}

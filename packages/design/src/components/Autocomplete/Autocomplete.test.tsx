@@ -95,6 +95,37 @@ describe('Autocomplete', () => {
     expect(input).toHaveValue('Software Engineer')
   })
 
+  it('points at nothing while typing when autoHighlight is off', async () => {
+    const onValueChange = vi.fn()
+    const { user, input } = setup({ onValueChange, autoHighlight: false })
+    await user.type(input, 'developer')
+    expect(input).not.toHaveAttribute('aria-activedescendant')
+    await user.keyboard('{Enter}')
+    expect(onValueChange).not.toHaveBeenCalled()
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('261313')
+  })
+
+  it('opens and closes from its chevron, and keeps the focus in the field', async () => {
+    const { user, input } = setup({ showChevron: true })
+    const chevron = document.querySelector('[data-slot=chevron]')!
+    await user.click(chevron)
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+    expect(input).toHaveFocus()
+    await user.click(chevron)
+    expect(input).toHaveAttribute('aria-expanded', 'false')
+    expect(input).toHaveFocus()
+  })
+
+  it('gives the end of the field to the clear button, or to the chevron, never to both', async () => {
+    const { user, input } = setup({ showChevron: true, clearable: true, defaultValue: '221111' })
+    expect(document.querySelector('[data-slot=chevron]')).toBeNull()
+    expect(input).toHaveClass('pe-10')
+    await user.click(screen.getByRole('button', { name: 'Clear Occupation' }))
+    expect(document.querySelector('[data-slot=chevron]')).not.toBeNull()
+    expect(input).toHaveClass('pe-7')
+  })
+
   it('skips a disabled option and goes round at the ends', async () => {
     const { user, input } = setup()
     await user.click(input)

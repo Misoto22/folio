@@ -63,7 +63,7 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>({
 const TRACK_SIZE: Record<ToggleGroupSize, string> = {
   sm: 'min-h-[calc(var(--control-h-sm)-0.5rem)] px-3 text-(length:--control-text-sm,13px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-3.25rem)/2)]',
   md: 'min-h-[calc(var(--control-h-md)-0.5rem)] px-3.5 text-sm leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-md)-3.25rem)/2)]',
-  lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-(length:--control-text-lg,15px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
+  lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-(length:--control-text-lg,15px) leading-(--control-lh-lg,var(--control-lh)) pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
 }
 
 /**
@@ -85,7 +85,7 @@ const TRACK_ICON: Record<ToggleGroupSize, string> = {
 const JOINED_SIZE: Record<ToggleGroupSize, string> = {
   sm: '[--control-icon:1rem] min-h-(--control-h-sm) px-3 text-(length:--control-text-sm,13px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-2.75rem)/2)]',
   md: 'min-h-(--control-h-md) px-4 text-sm leading-(--control-lh)',
-  lg: 'min-h-(--control-h-lg) px-(--joined-px-lg,1.25rem) text-(length:--control-text-lg,15px) leading-(--control-lh)',
+  lg: 'min-h-(--control-h-lg) px-(--joined-px-lg,1.25rem) text-(length:--control-text-lg,15px) leading-(--control-lh-lg,var(--control-lh))',
 }
 
 const JOINED_ICON: Record<ToggleGroupSize, string> = {
@@ -271,7 +271,7 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
       value={value}
       data-indicator-active={active ? 'true' : undefined}
       className={cn(
-        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0 [:where(&>svg)]:mx-(--control-icon-mx,0px)",
+        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0 [:where(&_svg)]:mx-(--control-icon-mx,0px)",
         isTrack ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
         iconOnly && (isTrack ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
         // No `min-w-0`: a segment that cannot hold its word wraps to the next row

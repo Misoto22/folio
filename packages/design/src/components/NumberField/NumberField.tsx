@@ -273,7 +273,7 @@ export function NumberField({
           CONTROL_BASE,
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
           variant === 'quiet' && !bad && CONTROL_QUIET,
-          'min-h-(--number-h,var(--field-h,var(--control-h-md))) tabular-nums',
+          'min-h-(--number-h,var(--field-h,var(--control-h-md))) py-(--number-py,var(--field-py)) tabular-nums',
           // Full literal strings: Tailwind only emits what it can read here.
           scrub && 'ps-9',
           isSplit && 'ps-[calc(--spacing(10)+var(--field-px))] pe-[calc(--spacing(10)+var(--field-px))]',
@@ -429,7 +429,7 @@ function Stepper({
       // A long press opens a menu on a phone, in the middle of the repeat.
       onContextMenu={(event) => event.preventDefault()}
       className={cn(
-        'group grid h-full touch-manipulation select-none place-items-center text-(--stepper-ink,var(--ink-2)) disabled:pointer-events-none disabled:text-(--ink-3-aa) disabled:opacity-(--disabled-opacity)',
+        'group grid h-full touch-manipulation select-none place-items-center text-(--stepper-ink,var(--ink-2)) disabled:pointer-events-none disabled:text-(--stepper-ink,var(--ink-3-aa)) disabled:opacity-(--disabled-opacity)',
         edge === undefined && 'w-(--control-h-md)',
         // The whole end of the field is the button, parted from the number by a hairline.
         edge && 'absolute inset-y-0 z-1 w-10 border-(--field-rule,var(--field-edge)) transition-colors duration-(--duration-fast) hover:text-(--ink) active:bg-(--stepper-press,var(--control-fill))',

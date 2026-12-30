@@ -268,7 +268,7 @@ describe('a control fits inside its own height', () => {
     for (const size of ['sm', 'md', 'lg']) {
       const line = new RegExp(`^\\s*${size}: '([^']+)'`, 'm').exec(BUTTON)?.[1]
       expect(line, `Button's ${size} size`).toBeDefined()
-      expect(line, `${size} must set the control leading`).toContain('leading-(--control-lh)')
+      expect(line, `${size} must set the control leading`).toMatch(/leading-\((--control-lh|--control-lh-lg,var\(--control-lh\))\)/)
     }
   })
 

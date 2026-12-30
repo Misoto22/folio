@@ -23,7 +23,7 @@ const ROLES = [
 export function Example() {
   return (
     <Field label="Occupation" hint="Start typing, such as “design”." className="w-full max-w-xs">
-      <Autocomplete label="Occupation" options={ROLES} placeholder="What do you do?" clearable />
+      <Autocomplete label="Occupation" options={ROLES} placeholder="What do you do?" clearable showChevron />
     </Field>
   )
 }

@@ -72,7 +72,7 @@ export function Breadcrumb({
   const heldBack = Math.max(0, items.length - kept)
 
   const divider = (
-    <li aria-hidden="true" className="select-none text-(--ink-3)">
+    <li aria-hidden="true" className="select-none text-(--crumb-divider,var(--ink-3))">
       {separator}
     </li>
   )
@@ -93,7 +93,7 @@ export function Breadcrumb({
               {item.label}
             </LinkOrAnchor>
           ) : (
-            <span aria-current={last ? 'page' : undefined} className={last ? 'text-(--ink)' : undefined}>
+            <span aria-current={last ? 'page' : undefined} className={last ? 'text-(--crumb-ink-here,var(--ink))' : undefined}>
               {item.label}
             </span>
           )}

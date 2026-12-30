@@ -210,7 +210,7 @@ export function Field({
   const heading = (labelId || descriptionId) && (
     <div className="flex flex-col gap-1">
       {labelId && (
-        <Label id={labelId} htmlFor={controlId} className="text-sm text-(--ink)">
+        <Label id={labelId} htmlFor={controlId} className="text-sm [font-weight:var(--label-weight,inherit)] text-(--ink)">
           {label}
           {required && (
             <span className="text-(--danger-ink)" aria-hidden="true">
@@ -254,7 +254,7 @@ export function Field({
   }
 
   return (
-    <div className={cn('flex flex-col gap-1.5', className)} {...rest}>
+    <div className={cn('flex min-w-0 flex-col gap-1.5', className)} {...rest}>
       {heading}
       {wired}
       {note}
