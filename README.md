@@ -217,7 +217,7 @@ removed export, a changed default, or a token that no longer resolves is a
 Two entry points, named after what triggers them, over two shared definitions:
 
 ```
-pr-title.yml on: pull_request_target  →  pr-title
+pr-title.yml on: pull_request         →  pr-title
 pr.yml       on: pull_request         →  scope → verify ∥ browser
 release.yml  on: push to main         →  trust → verify ∥ browser → deploy · release → publish → misoto22-site
                                                      ↑         ↑        ↑         ↑           ↑
@@ -246,8 +246,8 @@ release pull request, and `publish` sends the tarball to npmjs when that pull
 request merges — see [docs/releasing.md](docs/releasing.md).
 
 `pr-title.yml` calls the fleet's shared Conventional Commit check. It is its own
-file because it triggers on `pull_request_target`, which a fork's pull request
-needs and which nothing that checks out a branch may use.
+file because it also runs when a title or label changes, which must not restart
+`verify` and `browser`.
 
 ---
 
