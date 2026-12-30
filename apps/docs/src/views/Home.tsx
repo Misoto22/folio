@@ -1,16 +1,23 @@
-import { Badge, Button, FigureBand, StatusPill } from '@misoto22/folio'
-import { RiRulerLine, RiShapesLine } from '@remixicon/react'
+import { Badge, Button, Card, FigureBand } from '@misoto22/folio'
+import { RiArrowRightLine, RiRulerLine, RiShapesLine } from '@remixicon/react'
 import Link from 'next/link'
 import { CodeBlock } from '@/components/CodeBlock'
-import { HomeBand } from '@/components/HomeBand'
+import { ComponentCard } from '@/components/ComponentGallery'
+import { FoundationFigure } from '@/components/FoundationFigure'
+import { HomeStage } from '@/components/HomeStage'
+import { IconTile } from '@/components/IconTile'
+import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { SectionHeading } from '@/components/PageIntro'
+import { GROUP_ICON } from '@/content/icons'
 import { FOUNDATIONS } from '@/content/foundations'
-import { COMPONENTS, groupedComponents } from '@/content/registry'
+import { BY_SLUG, COMPONENTS, groupedComponents } from '@/content/registry'
+import { TEMPLATE_BY_SLUG } from '@/content/templates'
 import STACK from '@/generated/stack.json'
-import { foundationCopy, groupName, PAGE_ZH } from '@/i18n/content'
+import { componentName, foundationCopy, groupName, PAGE_ZH, templateCopy } from '@/i18n/content'
 import { localePath, type Locale } from '@/i18n/locales'
 import { fill, getMessages } from '@/i18n/messages'
 import { BRAND_NAME } from '@/lib/brand'
+import { galleryEntry } from '@/lib/gallery'
 import { packageVersion, radiusSteps, snippet, tokenCount, WARNING_CODES } from '@/lib/docs'
 
 const EN = {
@@ -33,9 +40,37 @@ const EN = {
   },
   installNote:
     'Six runtime dependencies — Radix for the behaviour nobody should re-implement, cmdk for the combobox pattern, react-day-picker for the calendar, Lucide for icons, sonner for toasts, and clsx + tailwind-merge to resolve a class conflict in the caller’s favour. No router, no state library, no CSS-in-JS.',
+  stage: {
+    label: 'Try it',
+    deploy: 'Release',
+    idle: 'Ready',
+    running: 'Deploying',
+    live: 'Live',
+    start: 'Deploy',
+    again: 'Deploy again',
+    team: 'Reviewers',
+    code: 'Confirm the code',
+    codeHint: 'Two digits to go.',
+    codeDone: 'That is all four.',
+    dial: 'Turn a dial',
+    dialNote: 'The whole site follows.',
+    alerts: 'Preferences',
+    digest: 'Weekly digest',
+    autosave: 'Autosave drafts',
+    receipt: 'Email me a copy',
+    traffic: 'Share of traffic',
+  },
+  allComponents: 'All components',
+  allTemplates: 'All templates',
+  templatesNote: 'Whole screens assembled from the package, with nothing styled specially for them.',
   tailwindNote:
     'Take the portable token layers on their own and skip the second copy of the utilities. The mode is an attribute on <html>, so it can be written before the first paint and never flashes the wrong theme.',
 } as const
+
+/** Eight that look nothing like each other: a control, a field, a panel, a chart. */
+const FEATURED = ['button', 'tabs', 'input-otp', 'calendar', 'table', 'area-chart', 'alert', 'command']
+
+const SCREENS = ['dashboard', 'landing']
 
 export function Home({ locale }: { locale: Locale }) {
   const t = getMessages(locale)
@@ -54,7 +89,8 @@ export function Home({ locale }: { locale: Locale }) {
           the build rather than typed here. A landing page is the surface most
           likely to be edited last and least likely to be checked, and every
           number on this one goes stale by itself otherwise. */}
-      <header className="flex flex-col gap-8 border-b border-(--rule) pb-10">
+      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:items-center">
+        <header className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <p className="m-0 eyebrow text-(--ink-3-aa)">{copy.eyebrow}</p>
@@ -84,7 +120,6 @@ export function Home({ locale }: { locale: Locale }) {
               {copy.readPrinciples}
             </Link>
           </Button>
-          <StatusPill>{fill(copy.componentsCount, { count: COMPONENTS.length })}</StatusPill>
         </div>
 
         <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
@@ -98,9 +133,10 @@ export function Home({ locale }: { locale: Locale }) {
             </span>
           ))}
         </div>
-      </header>
+        </header>
 
-      <HomeBand />
+        <HomeStage copy={copy.stage} />
+      </div>
 
       <FigureBand
         label={copy.figures.components}
@@ -136,27 +172,20 @@ export function Home({ locale }: { locale: Locale }) {
 
       <section className="flex flex-col gap-5">
         <SectionHeading id="foundations">{t.nav.foundations}</SectionHeading>
-        {/* The hairlines are the container's ground showing through a 1px gap,
-            which means an unfilled cell is not empty — it is a rule-coloured
-            rectangle. The last card spans both columns when the count is odd,
-            so the grid stays whole however many foundations there are. It was
-            four for a long time and is nine now; the next one should not need
-            a layout change. */}
-        <div className="grid gap-px overflow-hidden rounded-(--radius-lg) border border-(--rule) bg-(--rule) sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
+        {/* Each one drawn as the thing it governs, so the ten of them can be
+            told apart before any of them is read. */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
           {FOUNDATIONS.map((page) => {
             const zh = foundationCopy(locale, page.slug)
             return (
               <Link
                 key={page.slug}
+                data-reveal=""
                 href={localePath(locale, `/foundations/${page.slug}/`)}
-                className="group flex flex-col gap-2 bg-(--paper) p-6 transition-colors duration-(--duration-fast) hover:bg-(--paper-2)"
+                className="group flex flex-col overflow-hidden rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) transition-colors duration-(--duration-fast) hover:border-(--ink)"
               >
-                <span className="font-heading text-[length:var(--fs-item)] text-(--ink)">
-                  {zh.title ?? page.title}
-                </span>
-                <span className="text-meta leading-relaxed text-(--ink-3-aa)">
-                  {zh.summary ?? page.summary}
-                </span>
+                <FoundationFigure slug={page.slug} className="border-b border-(--rule)" />
+                <span className="p-3 text-sm font-medium text-(--ink) sm:px-4">{zh.title ?? page.title}</span>
               </Link>
             )
           })}
@@ -164,24 +193,74 @@ export function Home({ locale }: { locale: Locale }) {
       </section>
 
       <section className="flex flex-col gap-5">
-        <SectionHeading id="components">{t.section.components}</SectionHeading>
-        <div className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
+        <SectionTop
+          id="components"
+          title={t.section.components}
+          href={localePath(locale, '/components/')}
+          more={copy.allComponents}
+        />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {FEATURED.map((slug) => (
+            <ComponentCard key={slug} entry={galleryEntry(locale, BY_SLUG.get(slug)!)} />
+          ))}
+        </div>
+        {/* Every name, still on this page: it is the one place a reader and a
+            crawler can see the whole inventory at once. */}
+        <div className="grid gap-x-10 gap-y-7 pt-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((section) => (
-            <div key={section.group} className="grid gap-4 py-6 md:grid-cols-[10rem_minmax(0,1fr)]">
-              <p className="m-0 eyebrow text-(--ink-3-aa)">{groupName(locale, section.group)}</p>
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <div key={section.group} data-reveal="" className="flex flex-col gap-3 border-t border-(--rule-2) pt-4">
+              <h3 className="m-0 flex items-center gap-2.5 text-sm font-medium text-(--ink)">
+                <IconTile icon={GROUP_ICON[section.group]} size="sm" />
+                {groupName(locale, section.group)}
+                <span className="ms-auto text-meta font-normal text-(--ink-3-aa) tabular-nums">
+                  {section.entries.length}
+                </span>
+              </h3>
+              <div className="flex flex-wrap gap-x-3.5 gap-y-1.5">
                 {section.entries.map((entry) => (
                   <Link
                     key={entry.slug}
                     href={localePath(locale, `/components/${entry.slug}/`)}
-                    className="text-sm text-(--ink-2) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-2)"
+                    className="text-meta text-(--ink-2) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-hard)"
                   >
-                    {entry.name}
+                    {componentName(locale, entry.slug, entry.name)}
                   </Link>
                 ))}
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-5">
+        <SectionTop
+          id="templates"
+          title={t.nav.templates}
+          href={localePath(locale, '/templates/')}
+          more={copy.allTemplates}
+        />
+        <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">{copy.templatesNote}</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {SCREENS.map((slug) => {
+            const template = TEMPLATE_BY_SLUG.get(slug)!
+            return (
+              <Card
+                key={slug}
+                data-reveal=""
+                className="group relative transition-colors duration-(--duration-fast) hover:border-(--ink)"
+              >
+                <LazyTemplateThumb templateId={template.id} />
+                <h3 className="m-0 border-t border-(--rule) px-5 py-4 text-body font-medium text-(--ink)">
+                  <Link
+                    href={localePath(locale, `/templates/${slug}/`)}
+                    className="after:absolute after:inset-0 after:z-1 after:content-['']"
+                  >
+                    {templateCopy(locale, slug).name ?? template.name}
+                  </Link>
+                </h3>
+              </Card>
+            )
+          })}
         </div>
       </section>
 
@@ -268,6 +347,21 @@ export function Home({ locale }: { locale: Locale }) {
           </ul>
         </div>
       </section>
+    </div>
+  )
+}
+
+/** A section's heading with the way on to all of it at the other end of the line. */
+function SectionTop({ id, title, href, more }: { id: string; title: string; href: string; more: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <SectionHeading id={id}>{title}</SectionHeading>
+      <Button asChild size="sm" variant="secondary">
+        <Link href={href}>
+          {more}
+          <RiArrowRightLine size={14} aria-hidden className="rtl:-scale-x-100" />
+        </Link>
+      </Button>
     </div>
   )
 }

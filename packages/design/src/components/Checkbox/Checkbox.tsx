@@ -116,7 +116,12 @@ export function Checkbox({
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
+      <CheckboxPrimitive.Indicator
+        // Keyed, so going from the dash to the tick draws the tick.
+        key={state === 'indeterminate' ? 'dash' : 'tick'}
+        data-folio-animated
+        className="flex items-center justify-center text-current motion-safe:animate-[folio-tick-in_var(--duration-base)_var(--ease)]"
+      >
         {state === 'indeterminate' ? (
           <Minus className="size-3" aria-hidden />
         ) : (

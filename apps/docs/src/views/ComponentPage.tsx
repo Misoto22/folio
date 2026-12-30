@@ -4,12 +4,13 @@ import { exampleCopy, exampleTitle } from '@/i18n/examples'
 import { localePath, type Locale } from '@/i18n/locales'
 import { fill, getMessages } from '@/i18n/messages'
 import { Alert, Badge, Kbd, Separator, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
-import { RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
+import { RiArrowLeftLine, RiArrowRightLine, RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
 import { IconTile } from '@/components/IconTile'
 import { GROUP_ICON, HEADING_ICON } from '@/content/icons'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
+import { ComponentCard } from '@/components/ComponentGallery'
 import { ExampleCanvas } from '@/components/ExampleCanvas'
 import { PageIntro, SectionHeading } from '@/components/PageIntro'
 import { PageTabs } from '@/components/PageTabs'
@@ -17,7 +18,8 @@ import { Prose } from '@/components/Prose'
 import { PropsPlayground } from '@/components/PropsPlayground'
 import { PropsTable } from '@/components/PropsTable'
 import { TocRail } from '@/components/TocRail'
-import { BY_SLUG, COMPONENTS } from '@/content/registry'
+import { BY_SLUG, COMPONENTS, groupedComponents } from '@/content/registry'
+import { galleryEntry } from '@/lib/gallery'
 import { componentExamples, componentSource, componentTypes } from '@/lib/docs'
 
 /**
@@ -106,7 +108,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                     what is worth reading on a component page is under it. */}
                 <h3
                   id={`example-${example.id}`}
-                  className="m-0 scroll-mt-(--scroll-offset) text-body font-medium text-(--ink)"
+                  className="m-0 scroll-mt-(--scroll-offset) text-body font-medium text-(--ink) first-letter:uppercase"
                 >
                   {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
                 </h3>
@@ -136,6 +138,8 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           be the fifth section, under a callout, the import line, the notes,
           the anatomy and the practices — a reader came to see a Button and
           met four screens of prose about one. */}
+      {examplesBlock}
+
       <Glance
         title={t.section.glance}
         keyboardLabel={t.section.keyboard}
@@ -149,8 +153,6 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
         promiseLabel={t.section.accessibility}
         promise={(zh.accessibility ?? entry.accessibility ?? [])[0]}
       />
-
-      {examplesBlock}
 
       <section className="flex flex-col gap-4">
         <SectionHeading id="usage">{t.section.usage}</SectionHeading>
@@ -359,11 +361,9 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           <Separator />
           <section className="flex flex-col gap-4">
             <SectionHeading id="related">{t.section.related}</SectionHeading>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {related.map((item) => (
-                <Link key={item!.slug} href={localePath(locale, `/components/${item!.slug}/`)}>
-                  <Badge tone="outline">{item!.name}</Badge>
-                </Link>
+                <ComponentCard key={item!.slug} entry={galleryEntry(locale, item!)} />
               ))}
             </div>
           </section>
@@ -464,10 +464,48 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
             },
           ]}
         />
+        <Pager locale={locale} slug={entry.slug} />
       </article>
 
       <TocRail label={t.section.onThisPage} glyphs className="hidden w-56 shrink-0 xl:block" />
     </div>
+  )
+}
+
+/** The catalogue's order, which is the rail's, so the pager steps where the eye would. */
+const ORDER = groupedComponents().flatMap((section) => section.entries)
+
+/** The component before this one and the one after it, at the foot of the page. */
+function Pager({ locale, slug }: { locale: Locale; slug: string }) {
+  const t = getMessages(locale)
+  const at = ORDER.findIndex((entry) => entry.slug === slug)
+  const previous = ORDER[at - 1]
+  const next = ORDER[at + 1]
+  const box =
+    'group flex min-h-16 items-center gap-3 rounded-(--radius-lg) border border-(--rule-2) px-4 py-3 transition-colors duration-(--duration-fast) hover:border-(--ink)'
+  const glyph = 'shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-base) ease-(--ease-out-expo) rtl:-scale-x-100 motion-reduce:transition-none'
+
+  return (
+    <nav aria-label={t.pager.label} className="grid gap-3 border-t border-(--rule) pt-8 sm:grid-cols-2">
+      {previous && (
+        <Link rel="prev" href={localePath(locale, `/components/${previous.slug}/`)} className={box}>
+          <RiArrowLeftLine size={18} aria-hidden className={`${glyph} group-hover:-translate-x-1 rtl:group-hover:translate-x-1`} />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-meta text-(--ink-3-aa)">{t.pager.previous}</span>
+            <span className="truncate font-medium text-(--ink)">{componentName(locale, previous.slug, previous.name)}</span>
+          </span>
+        </Link>
+      )}
+      {next && (
+        <Link rel="next" href={localePath(locale, `/components/${next.slug}/`)} className={`${box} justify-end text-end sm:col-start-2`}>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-meta text-(--ink-3-aa)">{t.pager.next}</span>
+            <span className="truncate font-medium text-(--ink)">{componentName(locale, next.slug, next.name)}</span>
+          </span>
+          <RiArrowRightLine size={18} aria-hidden className={`${glyph} group-hover:translate-x-1 rtl:group-hover:-translate-x-1`} />
+        </Link>
+      )}
+    </nav>
   )
 }
 
@@ -499,7 +537,7 @@ const OVERVIEW_ANCHORS = [
 ]
 
 /**
- * The page's "at a glance" row: what a reader checks before reading.
+ * The page's "at a glance" row, under the examples and over the writing.
  *
  * Three cards drawn from data every entry already carries — the first keys of
  * its keyboard contract as keycaps, its props as names, its first accessibility

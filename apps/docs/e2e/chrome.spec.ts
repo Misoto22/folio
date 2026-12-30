@@ -64,8 +64,12 @@ for (const path of ['/components/', '/zh/components/', '/components/site-navigat
       has: page.getByRole('button', { name: /Switch to the (light|dark) theme|切换到(暗|亮)色主题/ }),
     })
     await expect(masthead).toBeVisible()
-    // Thumbnails mount after hydration; without the example on the page this
-    // would pass by measuring nothing.
+    // Thumbnails mount as they come near the window, so the index is scrolled to
+    // the one that matters; without it on the page this would pass by measuring
+    // nothing.
+    if (!path.includes('site-navigation')) {
+      await page.locator('main a[href$="/components/site-navigation/"]').scrollIntoViewIfNeeded()
+    }
     await expect(page.locator('.folio-site-navigation').first()).toBeAttached()
 
     const cover = await masthead.evaluate((header) => {

@@ -122,11 +122,12 @@ export function Progress({
           />
         ) : (
           <ProgressPrimitive.Indicator
+            data-folio-animated
             // Width, not a translate. A `translateX(-N%)` fill has to be negated
             // in a right-to-left document, and an inline style cannot carry a
             // direction variant — so the bar grew from the wrong edge. Width
             // grows from the inline start on its own, in either direction.
-            className="h-full rounded-(--radius-pill) bg-current transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)"
+            className="h-full origin-left rounded-(--radius-pill) bg-current motion-safe:animate-[folio-fill-in_var(--duration-slow)_var(--ease)] rtl:origin-right transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)"
             style={{ width: `${percent}%` }}
           />
         )}

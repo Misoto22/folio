@@ -10,7 +10,9 @@ export interface TokenRow {
 }
 
 /** Values that can be drawn as a chip rather than only printed. */
-function swatchFor(value: string): string | undefined {
+function swatchFor(value: string, category: string): string | undefined {
+  // A duration is a reference too, and there is nothing to paint with it.
+  if (category === 'motion') return undefined
   if (/^(#|rgba?\(|color-mix|oklch)/.test(value)) return value
   // A token whose value is another token still resolves to a colour at runtime,
   // so the chip is drawn from the reference rather than being skipped.
@@ -82,7 +84,7 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
         </THead>
         <TBody>
           {rows.map((row) => {
-            const swatch = swatchFor(row.value)
+            const swatch = swatchFor(row.value, row.category)
             const darkValue = dark?.get(row.name)
             return (
               <TR key={row.name}>

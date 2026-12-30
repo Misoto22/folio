@@ -181,10 +181,20 @@ export function InputOTP({
                 : 'border-(--control-edge) group-hover:border-(--rule-hard) data-active:border-(--ink)',
             )}
           >
-            {current[index] ??
+            {current[index] ? (
+              <span
+                // The digit is the key, so typing over a slot is an arrival too.
+                key={current[index]}
+                data-folio-animated
+                className="motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]"
+              >
+                {current[index]}
+              </span>
+            ) : (
               // Steady, not blinking: the ring already moves, and a caret that
               // flashes is one more animation to switch off.
-              (isActive(index) && <span className="h-5 w-px bg-(--ink)" />)}
+              isActive(index) && <span className="h-5 w-px bg-(--ink)" />
+            )}
           </span>
         </Fragment>
       ))}

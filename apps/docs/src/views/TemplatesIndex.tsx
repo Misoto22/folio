@@ -3,10 +3,12 @@
 import { PAGE_ZH, templateCopy } from '@/i18n/content'
 import { localePath, type Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
-import { Badge, Card, CardBody, CardTitle, Tag, ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
+import { Badge, Card, ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
 import Link from 'next/link'
 import { useState } from 'react'
+import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { PageIntro } from '@/components/PageIntro'
+import { SECTION_ICON } from '@/content/icons'
 import { TEMPLATES, TEMPLATE_CATEGORIES } from '@/content/templates'
 
 /** The strip's "no filter" value. Not a category, so it cannot collide with one. */
@@ -39,13 +41,12 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
       <PageIntro
-        eyebrow={t.nav.start}
         title={copy?.title ?? t.nav.templates}
         summary={
           copy?.summary ??
           'A gallery answers what a Table looks like. These answer the question after it — which components a real screen needs together, and how they space against each other once there are twelve of them rather than one.'
         }
-        crumbs={[{ label: copy?.title ?? t.nav.templates }]}
+        icon={SECTION_ICON.templates}
       />
 
       <div className="flex flex-col gap-4">
@@ -56,11 +57,11 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
           aria-label={t.nav.sections}
           className="flex-wrap"
         >
-          <ToggleGroupItem value={ALL} className="text-meta">
+          <ToggleGroupItem value={ALL}>
             {t.nav.allTemplates}
           </ToggleGroupItem>
           {groups.map((name) => (
-            <ToggleGroupItem key={name} value={name} className="text-meta">
+            <ToggleGroupItem key={name} value={name}>
               {name}
             </ToggleGroupItem>
           ))}
@@ -68,39 +69,39 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
 
         <div className="grid gap-4 md:grid-cols-2">
           {shown.map((template) => (
-            <Link
+            // The card is not the link: it holds a live screen, and that screen
+            // holds anchors of its own.
+            <Card
               key={template.slug}
-              href={localePath(locale, `/templates/${template.slug}/`)}
-              className="group block h-full"
+              data-reveal=""
+              className="group relative flex h-full flex-col transition-colors duration-(--duration-fast) hover:border-(--ink)"
             >
-              <Card className="h-full transition-colors duration-(--duration-fast) group-hover:border-(--rule-hard)">
-                <CardBody className="flex h-full flex-col gap-4">
-                  <p className="m-0 eyebrow text-(--ink-3-aa)">{template.category}</p>
-                  <div className="flex items-center gap-3">
-                    {/* h2: these sit directly under the page title, with no section
-                        heading between. */}
-                    <CardTitle as="h2">
+              <div className="overflow-hidden border-b border-(--rule)">
+                <div className="transition-transform duration-(--duration-slow) ease-(--ease-out-expo) group-hover:scale-[1.02] motion-reduce:transform-none">
+                  <LazyTemplateThumb templateId={template.id} />
+                </div>
+              </div>
+              <div className="flex flex-1 flex-col gap-1.5 px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  {/* h2: these sit directly under the page title, with no section
+                      heading between. */}
+                  <h2 className="m-0 text-body font-medium text-(--ink)">
+                    <Link
+                      href={localePath(locale, `/templates/${template.slug}/`)}
+                      className="after:absolute after:inset-0 after:z-1 after:content-['']"
+                    >
                       {templateCopy(locale, template.slug).name ?? template.name}
-                    </CardTitle>
-                    <Badge tone="outline">
-                      {template.uses.length} {t.section.components.toLowerCase()}
-                    </Badge>
-                  </div>
-                  <p className="m-0 text-meta leading-relaxed text-(--ink-3-aa)">
-                    {templateCopy(locale, template.slug).summary ?? template.summary}
-                  </p>
-                  <p className="m-0 border-s border-(--rule-2) ps-3 text-meta leading-relaxed text-(--ink-2)">
-                    {templateCopy(locale, template.slug).tests ?? template.tests}
-                  </p>
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                    {template.uses.slice(0, 6).map((name) => (
-                      <Tag key={name}>{name}</Tag>
-                    ))}
-                    {template.uses.length > 6 && <Tag>+{template.uses.length - 6}</Tag>}
-                  </div>
-                </CardBody>
-              </Card>
-            </Link>
+                    </Link>
+                  </h2>
+                  <Badge tone="outline">
+                    {template.uses.length} {t.section.components.toLowerCase()}
+                  </Badge>
+                </div>
+                <p className="m-0 text-meta text-(--ink-3-aa)">
+                  {templateCopy(locale, template.slug).summary ?? template.summary}
+                </p>
+              </div>
+            </Card>
           ))}
         </div>
       </div>

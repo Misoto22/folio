@@ -137,7 +137,7 @@ export function ThemeMenu() {
                   className="w-full"
                 >
                   {AXES[axis].map((option) => (
-                    <ToggleGroupItem key={option} value={option} className="flex-1 text-meta">
+                    <ToggleGroupItem key={option} value={option} className="flex-1">
                       {t.themes.values[option] ?? option}
                     </ToggleGroupItem>
                   ))}

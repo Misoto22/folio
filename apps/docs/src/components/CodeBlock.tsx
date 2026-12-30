@@ -96,7 +96,12 @@ export function CodeBlock({ html, source, lang, title, label = 'Code', className
       )}
     >
       {copied ? (
-        <RiCheckLine size={14} aria-hidden />
+        <RiCheckLine
+          size={14}
+          aria-hidden
+          data-folio-animated
+          className="motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]"
+        />
       ) : (
         <RiFileCopyLine size={14} aria-hidden />
       )}

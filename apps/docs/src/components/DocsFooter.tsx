@@ -46,11 +46,11 @@ export function DocsFooter() {
   return (
     <footer className="mt-auto border-t border-(--rule-2) bg-(--paper-2)">
       {/* The measure, and the gutter around it, in the same order `main` puts
-          them: padding outside, `max-w-5xl` inside. Nested the other way the
+          them: padding outside, `max-w-6xl` inside. Nested the other way the
           footer sat a gutter's width inside the page's own left edge, which
           is visible the moment a heading is above it. */}
-      <div className="px-5 pb-8 pt-10 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-8 gap-y-9 lg:grid-cols-[1.5fr_repeat(3,1fr)] lg:gap-x-10">
+      <div className="px-5 pb-8 pt-10 sm:px-8 lg:px-14">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-9 lg:grid-cols-[1.5fr_repeat(3,1fr)] lg:gap-x-10">
           {/* The link columns pair up under `lg`; the brand keeps the full width
               above them. Four groups stacked one per row turned a phone footer
               into three screens of scrolling. */}
@@ -107,8 +107,8 @@ export function DocsFooter() {
         </div>
       </div>
 
-      <div className="px-5 sm:px-8 lg:px-12">
-        <div className="mono-meta mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--rule) py-4 pb-6 text-(--ink-3-aa)">
+      <div className="px-5 sm:px-8 lg:px-14">
+        <div className="mono-meta mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--rule) py-4 pb-6 text-(--ink-3-aa)">
           <span>© {new Date().getFullYear()} Henry Chen · MIT</span>
           <Link
             href={localePath(locale, '/changelog/')}

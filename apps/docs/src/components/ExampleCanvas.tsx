@@ -156,7 +156,12 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           // sidebar instead. An axis attribute describes a subtree; it does not
           // name one.
           data-canvas="preview"
-          className={cn('relative flex min-h-32 items-start justify-center p-8', previewHeight)}
+          className={cn(
+            'relative flex justify-center px-5 py-10 sm:px-8',
+            // Centred, unless the page asked for a tall frame: that room is for
+            // a panel to open into, and it opens downwards.
+            previewHeight ? cn('items-start', previewHeight) : 'min-h-44 items-center',
+          )}
         >
           {/* An overlay portalled to the body is positioned against the viewport,
               so it flipped above this card whenever the card sat low on the
@@ -182,7 +187,12 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
       {view === 'code' && (
         // No language strip here: the canvas already has a toolbar directly
         // above, and two bars stacked read as a header for a header.
-        <CodeBlock html={html} source={snippet} label={exampleKey} className="rounded-none border-0" />
+        <CodeBlock
+          html={html}
+          source={snippet}
+          label={exampleKey}
+          className="rounded-none border-0 motion-safe:animate-[folio-panel-in_var(--duration-base)_var(--ease)]"
+        />
       )}
 
       {view === 'edit' && (
@@ -205,6 +215,10 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
 /**
  * A two-state switch, as a radiogroup rather than a pair of buttons.
  *
+ * Quiet on purpose. It was filled with the accent, which put two ink capsules
+ * on the bar over every example, and on a page about Button the loudest thing
+ * in view was the frame.
+ *
  * The two options are mutually exclusive views of one setting, which is what a
  * radiogroup means. Two independent buttons would be two tab stops and would
  * announce no relationship between them.
@@ -224,7 +238,7 @@ function Toggle<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex items-center rounded-(--radius-pill) border border-(--rule)"
+      className="inline-flex items-center rounded-(--radius-pill) bg-(--control-fill) p-0.5"
     >
       {options.map((option) => (
         <button
@@ -236,7 +250,7 @@ function Toggle<T extends string>({
           className={cn(
             'rounded-(--radius-pill) px-2.5 py-1 mono-meta transition-colors duration-(--duration-fast)',
             value === option.value
-              ? 'bg-(--accent) text-(--accent-foreground)'
+              ? 'bg-(--segment) text-(--ink) ring-1 ring-(--rule-2)'
               : 'text-(--ink-3-aa) hover:text-(--ink)',
           )}
         >

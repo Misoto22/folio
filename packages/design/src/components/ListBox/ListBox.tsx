@@ -367,7 +367,12 @@ export function ListBoxItem({
                 : 'border-(--control-edge) bg-(--raised)',
             )}
           >
-            {isSelected && <Check className="size-3" />}
+            {isSelected && (
+              <Check
+                data-folio-animated
+                className="size-3 motion-safe:animate-[folio-tick-in_var(--duration-base)_var(--ease)]"
+              />
+            )}
           </span>
         ) : (
           // Always there, so choosing an option does not shift its name.

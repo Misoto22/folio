@@ -117,7 +117,9 @@ export function Meter({
         className={cn('relative w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)', SIZE[size])}
       >
         <div
+          data-folio-animated
           className={cn(
+            'origin-left rtl:origin-right motion-safe:animate-[folio-fill-in_var(--duration-slow)_var(--ease)]',
             'h-full rounded-(--radius-pill) bg-current transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)',
             MEASURE_TONE[band?.tone ?? 'neutral'],
           )}

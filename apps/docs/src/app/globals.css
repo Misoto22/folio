@@ -116,27 +116,42 @@
    here was never the site's to own: it re-pointed the package's `--clay`,
    which is the package's argument about what an accent IS. */
 
-/* ─── The landing band ───
-   One track, holding the same row of specimens twice, translated by exactly
-   half its own width — which is why the gap between tiles is a margin on each
-   tile rather than `gap` on the track. With `gap` the halves are one gap apart
-   and the loop jumps every time it wraps.
-
-   Reversed under `dir="rtl"`, so it travels the way the page reads. The band is
-   decoration and says so with `data-folio-animated`, which is what the reduced
-   motion block in the package's keyframe layer removes outright — a reader who
-   asked for less motion gets a still row of components, not a faster one. */
-@keyframes folio-docs-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
+/* ─── Arrivals ───
+   `PageMotion` sets both attributes and explains when. Longer steps than a
+   component takes, because more of the view is moving, and the package's own
+   keyframe and curve so the site and the components move as one thing. A
+   waiting block is shown in print, where nothing will ever scroll to it. */
+[data-page-enter] {
+  animation: folio-route-in var(--duration-slow) var(--ease);
+}
+@media screen {
+  [data-reveal='wait'] {
+    opacity: 0;
   }
 }
+[data-reveal='in'] {
+  animation: folio-route-in var(--duration-slow) var(--ease) backwards;
+  animation-delay: calc(var(--stagger) * var(--reveal-step, 0));
+}
 
-[dir='rtl'] .folio-marquee {
-  animation-direction: reverse;
+/* ─── The motion page's runner ───
+   One mark crossing a track, so a duration or a curve can be watched instead of
+   read. It ends where it lands, which is also all a reader under reduced motion
+   sees of it. */
+@keyframes folio-docs-travel {
+  from {
+    inset-inline-start: 0;
+  }
+  to {
+    inset-inline-start: calc(100% - var(--runner));
+  }
+}
+.folio-runner {
+  --runner: --spacing(5);
+  inset-inline-start: calc(100% - var(--runner));
+  inline-size: var(--runner);
+  block-size: var(--runner);
+  animation: folio-docs-travel var(--run, var(--duration-slow)) var(--run-ease, var(--ease)) backwards;
 }
 
 /* ─── Shiki ───

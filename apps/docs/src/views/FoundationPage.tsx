@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { CommandBlock } from '@/components/CommandBlock'
 import { IconSpecimen } from '@/components/IconSpecimen'
+import { MotionLab } from '@/components/MotionLab'
 import { PageIntro, SectionHeading } from '@/components/PageIntro'
 import { Prose } from '@/components/Prose'
 import { TocRail } from '@/components/TocRail'
@@ -43,6 +44,12 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
 
         {slug === 'typography' && <TypeSpecimen />}
         {slug === 'icons' && <IconSpecimen locale={locale} />}
+        {slug === 'motion' && (
+          <section className="flex flex-col gap-5">
+            <SectionHeading id="see-it-move">{getMessages(locale).motionLab.title}</SectionHeading>
+            <MotionLab />
+          </section>
+        )}
 
         {/* Prose sections come BEFORE the token tables, on the two pages that have
             both. A page whose subject is a set of tokens leads with them; a page

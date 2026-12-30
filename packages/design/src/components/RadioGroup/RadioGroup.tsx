@@ -197,7 +197,10 @@ export function RadioGroupItem({
           )}
           {...props}
         >
-          <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-(--accent-foreground)" />
+          <RadioGroupPrimitive.Indicator
+            data-folio-animated
+            className="size-2 rounded-full bg-(--accent-foreground) motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]"
+          />
         </RadioGroupPrimitive.Item>
       </span>
       {description == null ? (

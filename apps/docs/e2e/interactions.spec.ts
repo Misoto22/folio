@@ -374,5 +374,7 @@ test('toggle group: the sliding pill lands on its segment, scaled or not', async
   // scaled or zoomed container the pill landed short by the scale factor while
   // looking perfectly fine everywhere else.
   await page.goto('/components/')
+  // They mount as they come near the window.
+  await page.locator('main a[href$="/components/toggle-group/"]').scrollIntoViewIfNeeded()
   await landsOnTarget('[inert] [role="radiogroup"]')
 })

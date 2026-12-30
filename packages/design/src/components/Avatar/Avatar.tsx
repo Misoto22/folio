@@ -74,7 +74,12 @@ export function Avatar({ src, alt, fallback, size = 'md', className, ...rest }: 
       {src && (
         // Empty, deliberately: the root above is the one element that names
         // this person, and a second name here is the same person read twice.
-        <AvatarPrimitive.Image src={src} alt="" className="size-full object-cover" />
+        <AvatarPrimitive.Image
+          src={src}
+          alt=""
+          data-folio-animated
+          className="size-full object-cover motion-safe:animate-[folio-fade-in_var(--duration-base)_var(--ease)]"
+        />
       )}
       <AvatarPrimitive.Fallback
         // Nothing to announce: the root carries the identity whether or not the

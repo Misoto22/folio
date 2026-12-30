@@ -291,7 +291,7 @@ export function TocRail({
                                 {numbers[index]}
                               </span>
                             )}
-                            <span>{item.label}</span>
+                            <span className="inline-block first-letter:uppercase">{item.label}</span>
                           </a>
                         </li>
                       )

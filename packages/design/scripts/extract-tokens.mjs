@@ -22,7 +22,11 @@ function* blocks(css) {
   }
 }
 
-/** A comment's text, unwrapped onto one line. */
+/**
+ * A comment's text, unwrapped onto one line, without the ruled heading that opens
+ * a section of the stylesheet: `─── Motion ───` divides the source and says
+ * nothing about the token under it.
+ */
 function note(comment) {
   return comment
     .split('\n')
@@ -30,6 +34,7 @@ function note(comment) {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim()
+    .replace(/^─+ [^─]+ ─+\s*/, '') || undefined
 }
 
 /**

@@ -8,6 +8,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarProvider,
+  useSelectionIndicator,
   useSidebar,
 } from '@misoto22/folio'
 import { RiCloseLine, RiGithubFill, RiMenuFoldLine, RiMenuLine, RiMenuUnfoldLine, RiSearchLine } from '@remixicon/react'
@@ -19,6 +20,7 @@ import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { DocsFooter } from './DocsFooter'
 import { LocaleMenu } from './LocaleMenu'
+import { PageMotion } from './PageMotion'
 import { Sidebar } from './Sidebar'
 import { ThemeToggle } from './ThemeToggle'
 import { SECTION_ICON } from '@/content/icons'
@@ -69,6 +71,7 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
   const t = useMessages()
   const section = sectionFor(pathname)
   const sidebar = HAS_SIDEBAR[section]
+  const [strip, marker] = useSelectionIndicator<HTMLDivElement>(`${locale}/${section}`)
   // The rail's own name, and what it holds: the themes rail is a set of
   // switches, not an index of documents.
   const railLabel = section === 'themes' ? t.themes.title : t.nav.documentation
@@ -163,12 +166,28 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
             phone still sees that templates and themes exist without a second
             sticky strip eating 44px under the masthead. The current tab is a
             raised capsule with its own edge — a state that does not rest on
-            one step of grey. */}
+            one step of grey — and the capsule is one object that slides to the
+            section just opened. Until it has been measured, the current tab
+            draws the capsule itself. */}
         <nav
           aria-label={t.nav.sections}
           className="flex justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          <div className="flex items-center gap-0.5 rounded-(--radius-pill) bg-(--paper-2) p-1">
+          <div ref={strip} className="relative flex items-center gap-0.5 rounded-(--radius-pill) bg-(--paper-2) p-1">
+            {marker.ready && (
+              <span
+                aria-hidden
+                className="absolute rounded-(--radius-pill) border border-(--rule-2) bg-(--paper) transition-[transform,width] duration-(--duration-slow) ease-(--ease-out-expo)"
+                style={{
+                  // Physical, to match the measured offset.
+                  left: 0,
+                  top: 0,
+                  width: marker.width,
+                  height: marker.height,
+                  transform: `translate(${marker.offset}px, ${marker.top}px)`,
+                }}
+              />
+            )}
             {SECTIONS.map((id) => {
               const Icon = SECTION_ICON[id]
               return (
@@ -176,7 +195,9 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
                   key={id}
                   href={localePath(locale, SECTION_ROOT[id])}
                   aria-current={section === id ? 'page' : undefined}
-                  className="flex h-9 shrink-0 items-center gap-2 rounded-(--radius-pill) border border-transparent px-2.5 nav:px-3 text-sm whitespace-nowrap text-(--ink-2) transition-colors duration-(--duration-fast) hover:text-(--ink) aria-[current=page]:border-(--rule-2) aria-[current=page]:bg-(--paper) aria-[current=page]:font-medium aria-[current=page]:text-(--ink)"
+                  data-indicator-active={section === id ? 'true' : undefined}
+                  data-marked={marker.ready || undefined}
+                  className="relative flex h-9 shrink-0 items-center gap-2 rounded-(--radius-pill) border border-transparent px-2.5 nav:px-3 text-sm whitespace-nowrap text-(--ink-2) transition-colors duration-(--duration-fast) hover:text-(--ink) aria-[current=page]:font-medium aria-[current=page]:text-(--ink) not-data-marked:aria-[current=page]:border-(--rule-2) not-data-marked:aria-[current=page]:bg-(--paper)"
                 >
                   <Icon size={16} aria-hidden />
                   <span className="max-nav:sr-only">{SECTION_LABEL[id]}</span>
@@ -277,7 +298,7 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
           {/* `flex-1` on the MAIN and `mt-auto` on the footer, so a short page
               pushes the footer to the bottom of the viewport. */}
           <main id="content" className="min-w-0 flex-1 px-5 pb-16 pt-10 sm:px-8 lg:px-14">
-            {children}
+            <PageMotion>{children}</PageMotion>
           </main>
 
           <DocsFooter />

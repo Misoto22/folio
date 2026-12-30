@@ -207,6 +207,42 @@
   }
 }
 
+/* A tick being drawn: uncovered along the stroke, the way a hand writes one,
+   rather than faded in. Not mirrored in a right-to-left page — a tick is not. */
+@keyframes folio-tick-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A small mark arriving in a box that was already there: a radio's dot, a
+   typed digit, the tick a copy button swaps in. It grows from its own centre,
+   because nothing travelled. */
+@keyframes folio-glyph-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A measured bar filling to its reading the first time it is drawn. Later
+   changes are a transition on its width. */
+@keyframes folio-fill-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* A disclosure panel opening and closing. Radix measures the panel and
    publishes its height as --radix-accordion-content-height, so the panel
    animates to its REAL height rather than to a guessed max-height — which is

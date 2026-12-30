@@ -231,7 +231,9 @@ export function CodeBlock({
               className="ms-auto shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               {copied ? (
-                <Check size={14} aria-hidden />
+                <span data-folio-animated className="grid motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]">
+                  <Check size={14} aria-hidden />
+                </span>
               ) : (
                 <CopyIcon size={14} aria-hidden />
               )}

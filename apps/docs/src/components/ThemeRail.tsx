@@ -56,8 +56,8 @@ function attributes(preset: ThemePreset) {
  * caption underneath was doing that job in the site's own face, so eight
  * previews of eight typographic decisions were all announced in the same
  * lettering, and the axis a reader notices first was the axis the list never
- * showed. It sits over the furniture rather than beside it because at eighty
- * pixels there is only one place to look.
+ * showed. It is the miniature's own heading. Laid across the furniture on a
+ * wash, as it was, the name and the preview each made the other hard to read.
  */
 function ThemeThumb({ preset, name }: { preset: ThemePreset; name: string }) {
   return (
@@ -65,24 +65,17 @@ function ThemeThumb({ preset, name }: { preset: ThemePreset; name: string }) {
       {...attributes(preset)}
       data-accent={preset.values.accent}
       aria-hidden
-      className="relative flex h-[5.25rem] w-full flex-col gap-1.5 overflow-hidden border-b border-(--rule) bg-(--paper) p-2.5"
+      className="relative flex h-24 w-full flex-col gap-1.5 overflow-hidden border-b border-(--rule) bg-(--paper) p-2.5"
     >
-      {/* Over the furniture, and over a wash of the theme's own ground so the
-          letters keep their contrast whatever is drawn under them. */}
-      <span className="pointer-events-none absolute inset-0 z-2 flex items-center justify-center bg-(--paper)/55">
-        <span className="font-heading text-[length:var(--fs-item)] leading-none tracking-tight text-(--ink)">
-          {name}
-        </span>
-      </span>
       {/* The same argument as the full-size specimen, at a quarter of the size:
           one theme is about what is behind a floating panel, so the preview has
           to float one. */}
-      <span className="absolute end-2 top-7 z-1 flex w-14 flex-col gap-0.5 rounded-(--radius) border border-(--panel-border) bg-(--panel-bg) p-1 panel-blur">
+      <span className="absolute end-2 top-9 z-1 flex w-14 flex-col gap-0.5 rounded-(--radius) border border-(--panel-border) bg-(--panel-bg) p-1 panel-blur">
         <span className="h-1 w-full rounded-(--radius-pill) bg-(--ink-3-aa) opacity-40" />
         <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-25" />
       </span>
       <span className="flex items-center justify-between gap-2">
-        <span className="font-heading text-micro leading-none text-(--ink)">Deploys</span>
+        <span className="truncate font-heading text-body leading-none tracking-tight text-(--ink)">{name}</span>
         {/* A status wash, not the accent. The accent is already on the button
             below, and spending it twice in eighty pixels makes the preview look
             like a theme about one colour — which is the reading this whole page
