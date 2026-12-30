@@ -150,3 +150,21 @@ describe('Tag', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Tag disabled', () => {
+  it('turns off the filter and the remove button together', () => {
+    const onClick = vi.fn()
+    const onRemove = vi.fn()
+    render(
+      <Tag active onClick={onClick} onRemove={onRemove} removeLabel="Remove Rust filter" disabled>
+        Rust
+      </Tag>,
+    )
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toBeDisabled()
+      button.click()
+    }
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onRemove).not.toHaveBeenCalled()
+  })
+})

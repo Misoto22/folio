@@ -1,7 +1,9 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from '../../icons'
-import type { HTMLAttributes, TableHTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
+import type { HTMLAttributes, ReactNode, TableHTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import { warnBlankName } from '../../lib/warn'
+import { Checkbox, type CheckboxProps } from '../Checkbox/Checkbox'
+import { SkeletonLine } from '../Skeleton/Skeleton'
 
 export type TableAlign = 'start' | 'center' | 'end'
 
@@ -38,7 +40,7 @@ const ALIGN: Record<TableAlign, string> = {
  * a trailing gap and no leading one.
  */
 const ROWS =
-  '[&_thead]:border-b [&_thead]:border-(--rule-divider) [&_tbody_tr]:border-b [&_tbody_tr]:border-(--rule) [&_tbody_tr:last-child]:border-b-0'
+  '[&_thead]:border-b [&_thead]:border-(--rule-divider) [&_tbody_tr]:border-b [&_tbody_tr]:border-(--rule) [&_tbody_tr:last-child]:border-b-0 [&_tfoot]:border-t [&_tfoot]:border-(--rule-2)'
 const SOFT_HEAD = '[&_thead]:border-(--rule-2)'
 const COLUMNS =
   '[&_th]:border-e [&_td]:border-e [&_th]:border-(--rule) [&_td]:border-(--rule) [&_th:last-child]:border-e-0 [&_td:last-child]:border-e-0'
@@ -62,10 +64,22 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** Prints the caption instead of hiding it. */
   showCaption?: boolean
   /**
-   * Pins the header row while the body scrolls. Needs a bounded height on the
-   * container — otherwise the page scrolls, not the table, and nothing sticks.
+   * Pins the header row while the body scrolls. Needs a bounded height, from
+   * `maxHeight` or from a constraining parent — otherwise the page scrolls, not
+   * the table, and nothing sticks.
    */
   stickyHeader?: boolean
+  /**
+   * The tallest the table may grow before its body scrolls, as a CSS length.
+   * It lands on the scrolling region, which `className` cannot reach.
+   */
+  maxHeight?: string
+  /**
+   * Shades the row under the pointer, for a wide table where the eye loses the
+   * line. It is a reading aid and not a control: a row that opens something
+   * holds a link.
+   */
+  hoverRows?: boolean
   /** Which rules to draw. See {@link TableBorders}. */
   borders?: TableBorders
   /** Tightens the row padding, for a table that is mostly numbers. */
@@ -106,6 +120,8 @@ export function Table({
   caption,
   showCaption = false,
   stickyHeader = false,
+  maxHeight,
+  hoverRows = false,
   borders = 'rows',
   density = 'comfortable',
   className,
@@ -119,13 +135,22 @@ export function Table({
       role="region"
       aria-label={caption}
       data-table-density={density}
-      className={cn('relative w-full overflow-x-auto scroll-slim', BORDERS[borders])}
+      className={cn(
+        // Not `scroll-slim`, which reserves a gutter: the rules and the shaded
+        // rows would stop short of the edge for a bar that is seldom there.
+        'relative w-full overflow-x-auto [scrollbar-color:var(--rule-2)_transparent] [scrollbar-width:thin]',
+        BORDERS[borders],
+        hoverRows && '[&_tbody_tr:hover]:bg-(--control-fill)',
+      )}
+      style={maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' }}
     >
       <table
         className={cn(
           'w-full border-collapse text-start text-sm',
+          // The rule is redrawn as a hard inset line: under `border-collapse` a
+          // sticky header's own border scrolls away with the first row.
           stickyHeader &&
-            '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-(--z-rule) [&_thead]:bg-[var(--table-ground,var(--paper))]',
+            '[&_thead_th]:shadow-[inset_0_-1px_0_var(--rule-2)] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-(--z-rule) [&_thead]:bg-[var(--table-ground,var(--paper))]',
           className,
         )}
         {...rest}
@@ -148,8 +173,29 @@ export function TBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionEle
   return <tbody className={className} {...rest} />
 }
 
-export function TR({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={className} {...rest} />
+/** Totals, or a summary of the rows above. Ruled off by the table's border setting. */
+export function TFoot({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
+  return <tfoot className={cn('font-medium', className)} {...rest} />
+}
+
+export interface TRProps extends HTMLAttributes<HTMLTableRowElement> {
+  /**
+   * Shades the row as chosen. A look only: the `TableSelect` in the row is what
+   * tells a screen reader, so a selected row without one is selected for the eye
+   * alone.
+   */
+  selected?: boolean
+}
+
+/** One record. */
+export function TR({ selected = false, className, ...rest }: TRProps) {
+  return (
+    <tr
+      data-state={selected ? 'selected' : undefined}
+      className={cn(selected && 'bg-(--control-fill)', className)}
+      {...rest}
+    />
+  )
 }
 
 export type SortDirection = 'ascending' | 'descending' | 'none'
@@ -217,7 +263,9 @@ export function TH({
           type="button"
           onClick={onSort}
           className={cn(
-            'group inline-flex items-center gap-1.5 eyebrow transition-colors duration-(--duration-fast) hover:text-(--ink)',
+            // The label is one line of 11px type, so the target is grown past it.
+            "group relative inline-flex items-center gap-1.5 eyebrow before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-['']",
+            'transition-colors duration-(--duration-fast) hover:text-(--ink)',
             sortDirection === 'none' ? 'text-(--ink-3-aa)' : 'text-(--ink)',
           )}
         >
@@ -227,7 +275,7 @@ export function TH({
             aria-hidden
             className={cn(
               'shrink-0 transition-opacity',
-              sortDirection === 'none' && 'opacity-40 group-hover:opacity-100',
+              sortDirection === 'none' && 'opacity-70 group-hover:opacity-100',
             )}
           />
         </button>
@@ -263,6 +311,111 @@ export function TD({ align = 'start', className, ...rest }: TDProps) {
       className={cn(CELL, 'py-[var(--table-pad-y)] align-top text-(--ink-2)', ALIGN[align], className)}
       {...rest}
     />
+  )
+}
+
+export interface TableSelectProps extends Pick<CheckboxProps, 'checked' | 'defaultChecked' | 'onCheckedChange' | 'disabled'> {
+  /**
+   * What the box selects: "Select a1b2c3d" in a row, "Select all deploys" in the
+   * header. A column of boxes all named "Select" cannot be told apart.
+   */
+  label: string
+  /**
+   * Renders the header's cell. Pass `checked="indeterminate"` there while only
+   * some of the rows are chosen.
+   */
+  header?: boolean
+  className?: string
+}
+
+/**
+ * The checkbox cell that selects a row, or all of them from the header.
+ *
+ * It holds no state. Selection belongs to whoever acts on it, usually a toolbar
+ * above the table, so this takes `checked` and reports changes.
+ *
+ * @example
+ * <TR selected={chosen.has(row.id)}>
+ *   <TableSelect label={`Select ${row.name}`} checked={chosen.has(row.id)} onCheckedChange={() => toggle(row.id)} />
+ *   <TD>{row.name}</TD>
+ * </TR>
+ */
+export function TableSelect({ label, header = false, className, ...box }: TableSelectProps) {
+  const Cell = header ? 'th' : 'td'
+  return (
+    <Cell
+      scope={header ? 'col' : undefined}
+      className={cn('w-px py-2 ps-[max(var(--table-pad-x,0px),--spacing(1))] pe-4 text-start align-middle', className)}
+    >
+      <Checkbox
+        aria-label={label}
+        // The drawn box is 18px; the target around it is the whole cell's height.
+        className="relative before:absolute before:-inset-3 before:content-[''] align-middle"
+        {...box}
+      />
+    </Cell>
+  )
+}
+
+export interface TableEmptyProps extends HTMLAttributes<HTMLTableSectionElement> {
+  /** How many columns the message spans. */
+  columns: number
+  /** An `EmptyState` at `size="sm"`, or a sentence. */
+  children: ReactNode
+}
+
+/**
+ * The body of a table with no rows. Use it in place of `TBody`.
+ *
+ * The header stays, which tells the reader what would be listed here.
+ */
+export function TableEmpty({ columns, children, className, ...rest }: TableEmptyProps) {
+  return (
+    <tbody className={className} {...rest}>
+      <tr>
+        {/* An EmptyState brings its own padding; a bare sentence has none. */}
+        <td colSpan={columns} className="py-6 text-center text-(--ink-3-aa) has-[>div]:py-0">
+          {children}
+        </td>
+      </tr>
+    </tbody>
+  )
+}
+
+export interface TableLoadingProps extends Omit<HTMLAttributes<HTMLTableSectionElement>, 'children'> {
+  /** How many columns to hold open. */
+  columns: number
+  /** How many rows. Match the page size, so the table does not jump as they land. */
+  rows?: number
+  /** Says what is loading. The bars themselves are silent. */
+  label: string
+}
+
+/** The body of a table whose rows are on their way. Use it in place of `TBody`. */
+export function TableLoading({ columns, rows = 3, label, className, ...rest }: TableLoadingProps) {
+  return (
+    <tbody
+      aria-busy="true"
+      data-folio-animated
+      className={cn('animate-pulse motion-reduce:animate-none', className)}
+      {...rest}
+    >
+      {Array.from({ length: rows }, (_, row) => (
+        <tr key={row}>
+          {Array.from({ length: columns }, (_, column) => (
+            <td key={column} className={cn(CELL, 'py-[var(--table-pad-y)]')}>
+              {row === 0 && column === 0 && (
+                <span role="status" className="sr-only">
+                  {label}
+                </span>
+              )}
+              {/* As tall as the line of text it stands in for. */}
+              <SkeletonLine className={column === 0 ? 'my-1 w-3/4' : 'my-1 w-1/2'} />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
   )
 }
 

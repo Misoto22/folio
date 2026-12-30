@@ -93,7 +93,12 @@ export const SURFACES = [
         element: 'Box',
         required: true,
         description:
-          'A <div> with the --radius-lg corner and one of three grounds: outline, a hairline round the --raised ground and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. It brings no padding, and it clips to its own corner.',
+          'A <div> with the --radius-lg corner and one of three grounds: outline, a hairline round the --raised ground and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. asChild makes it another element, such as an <li> or an <a>. It brings no padding, and it clips to its own corner.',
+      },
+      {
+        element: 'Media',
+        description:
+          'CardMedia — a picture at the full width of the card, first and above the header. It holds ratio before the file arrives, 16 / 9 unless you say otherwise, and crops to fill it.',
       },
       {
         element: 'Header',
@@ -106,13 +111,23 @@ export const SURFACES = [
           'CardTitle, in the editorial serif at --fs-item. An <h3> unless as says otherwise, and it reads --card-title rather than --ink directly, which is what keeps it legible when plate re-points that variable.',
       },
       {
+        element: 'Description',
+        description:
+          'CardDescription — a line under the title for what the card is. Put the two in one element, because the header sets its children side by side.',
+      },
+      {
+        element: 'Link',
+        description:
+          'CardLink — an <a> round the title’s words, stretched over the whole of an interactive card. Other controls in the card are lifted above it.',
+      },
+      {
         element: 'Body',
         description: 'CardBody — the content well at p-5, --ink-2, relaxed leading.',
       },
       {
         element: 'Footer',
         description:
-          'CardFooter — a quiet last line, mono-meta at --ink-3-aa, for metadata or a secondary action.',
+          'CardFooter — a quiet last line, mono-meta at --ink-3-aa. layout="row" sets its children side by side with a gap, for a pair of buttons.',
       },
     ],
     practices: [
@@ -134,12 +149,20 @@ export const SURFACES = [
       },
       {
         kind: 'dont',
-        text: 'A Card with an onClick is a div with an onClick — not focusable, not announced, unreachable by keyboard. Put a real control inside and let it stretch, so what is announced is a button and the whole card is still the target.',
+        text: 'A Card with an onClick is a div with an onClick — not focusable, not announced, unreachable by keyboard. Set interactive and put a CardLink in the title, so what is announced is a link and the whole card is still the target.',
       },
       {
         kind: 'dont',
         text: 'Do not spend plate more than once on a screen: it is the system’s single reversed surface, and a band of plates is a band with no ground left to reverse against.',
       },
+      {
+        kind: 'dont',
+        text: 'Do not wrap a card that holds a button in an <a> through asChild. A button inside a link is invalid, and the link’s name becomes every word in the card. CardLink has neither problem.',
+      },
+    ],
+    accessibility: [
+      'An interactive card is announced by its CardLink alone, so its name is the title and not the whole card read aloud.',
+      'The focus ring goes round the box, which is what the press will land on.',
     ],
     related: ['table', 'figure-band'],
   },
@@ -440,7 +463,66 @@ export const SURFACES = [
       { keys: ['Tab'], does: 'Moves focus into the region, which is what makes it scrollable at all without a mouse.' },
       { keys: ['↑', '↓', 'Page Up', 'Page Down'], does: 'Scrolls it.' },
     ],
-    related: ['table'],
+    related: ['scroll-shadow', 'table'],
+  },
+  {
+    name: 'ScrollShadow',
+    group: 'Surfaces',
+    summary: 'A scrolling box whose edges fade when there is more past them.',
+    when: 'A strip of chips, or a list inside a card. A long log or panel that needs a scrollbar on every platform is a ScrollArea.',
+    anatomy: [
+      {
+        element: 'Frame',
+        required: true,
+        description:
+          'The outer box, where className lands and so where a height goes. It draws the focus ring, which the fade would otherwise cut off.',
+      },
+      {
+        element: 'Region',
+        required: true,
+        description:
+          'The box that scrolls: role="region", tabIndex 0, named by label. It keeps the platform’s own scrolling, touch and momentum included.',
+      },
+      {
+        element: 'Fade',
+        description:
+          'A mask that thins the content out over 16, 32 or 48px. It is on an edge only while something is past that edge, and it needs no colour, so it is right on any ground.',
+      },
+      {
+        element: 'Content',
+        required: true,
+        description:
+          'A wrapper that is measured for changes. In the horizontal direction it is as wide as its content, so nothing in it wraps.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Give a vertical one a max-height through className. Without it the box grows to fit, nothing overflows and nothing fades.',
+      },
+      {
+        kind: 'do',
+        text: 'Let an item show half cut at the edge before you set hideScrollbar. The fade is then the only sign of more, and it is a quiet one.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not wrap a table in it. Table already scrolls inside its own region, and two regions for one table are two stops that sound the same.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a control in the last few pixels and count on it being seen. An edge fades to nothing by design, so what must always be visible goes outside the box.',
+      },
+    ],
+    accessibility: [
+      'The region is a keyboard stop with a name, because a box with nothing focusable in it cannot otherwise be scrolled without a pointer.',
+      'Scroll padding matches the fade, so an item that takes focus is brought clear of it.',
+      'Nothing fades before the first measurement, so server-rendered content is whole.',
+    ],
+    keyboard: [
+      { keys: ['Tab'], does: 'Moves focus into the region.' },
+      { keys: ['↑', '↓', '←', '→'], does: 'Scrolls it along its axis.' },
+    ],
+    related: ['scroll-area'],
   },
 {
     name: 'DescriptionList',

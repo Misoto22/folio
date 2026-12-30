@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import { Breadcrumb } from './Breadcrumb'
 import { resetWarnings } from '../../lib/warn'
 
@@ -66,5 +67,37 @@ describe('a middle crumb with no destination', () => {
   it('stays quiet for a one-item trail, whose only crumb is the current page', () => {
     render(<Breadcrumb items={[{ label: 'Button' }]} />)
     expect(warned).not.toHaveBeenCalled()
+  })
+})
+
+describe('a long trail', () => {
+  const LONG = ['Home', 'Work', 'Clients', 'Atlas', 'Photos', 'Frame 12'].map((label) => ({
+    label,
+    href: `/${label}`,
+  }))
+
+  it('holds back the middle and keeps both ends', () => {
+    render(<Breadcrumb items={LONG} maxItems={3} />)
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Photos'])
+    expect(screen.getByText('Frame 12')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('opens in place and hands focus to the first crumb it revealed', async () => {
+    render(<Breadcrumb items={LONG} maxItems={3} expandLabel="显示完整路径" />)
+    await userEvent.click(screen.getByRole('button', { name: '显示完整路径' }))
+    expect(screen.getAllByRole('link')).toHaveLength(5)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveFocus()
+  })
+
+  it('shows a trail that fits, with nothing to open', () => {
+    render(<Breadcrumb items={LONG} maxItems={6} />)
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('never drops the current page, however small the limit', () => {
+    render(<Breadcrumb items={LONG} maxItems={0} />)
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument()
+    expect(screen.getByText('Frame 12')).toBeInTheDocument()
   })
 })

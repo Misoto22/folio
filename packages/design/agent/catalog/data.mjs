@@ -45,6 +45,20 @@ export const DATA = [
           'On a sortable header only: a <button> INSIDE the th, with ArrowUp, ArrowDown or a dimmed ChevronsUpDown beside the label, and aria-sort on the th set from sortDirection.',
       },
       {
+        element: 'Selection cell',
+        description:
+          'TableSelect — a Checkbox in a cell of its own, or in the header’s with header. It holds no state, and selected on the TR is what shades the row.',
+      },
+      {
+        element: 'Loading and empty bodies',
+        description:
+          'TableLoading and TableEmpty, each a <tbody> that takes the place of TBody. The header stays through both, so nothing moves when the rows arrive.',
+      },
+      {
+        element: 'Footer',
+        description: 'TFoot — a total or a summary, ruled off from the rows above it.',
+      },
+      {
         element: 'Cells',
         required: true,
         description:
@@ -54,7 +68,7 @@ export const DATA = [
     practices: [
       {
         kind: 'do',
-        text: 'Bound the height from outside for stickyHeader: className and every other prop land on the <table>, not on the scrolling div around it, so only a constraining parent — a flex column with a height — gives that div something to stick within. A max-height on a plain wrapper does not, and the header simply travels with the page.',
+        text: 'Give stickyHeader a maxHeight. It lands on the scrolling div around the table, where className cannot reach, and without a bound the page scrolls instead and the header travels with it. A flex column with a height does the same job.',
       },
       {
         kind: 'do',
@@ -76,9 +90,19 @@ export const DATA = [
         kind: 'dont',
         text: 'Do not expect it to reflow on a phone: nothing stacks, the region scrolls sideways behind a hairline scrollbar, and a column past the fold is reachable only by a reader who works out that it scrolls. Eight columns at 375px wants a different presentation, not a smaller font.',
       },
+      {
+        kind: 'do',
+        text: 'Name each TableSelect after its row — “Select 2024-118”, and “Select all invoices” in the header. Pass checked="indeterminate" there while only some rows are chosen, because an empty box says none are.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put an onClick on a TR. hoverRows is a reading aid and not an affordance, and a row is not a control, so what opens the record is a Link in its first cell.',
+      },
     ],
     accessibility: [
       'caption is required: an unnamed table on a page with three tables is unnavigable.',
+      'A selected row is announced by its checkbox. The shade is for the eye, so selected without a TableSelect says nothing.',
+      'TableLoading marks its body busy and says its label once, and the bars are silent.',
       'Column labels are <th scope="col">, so a cell can be traced back to its heading.',
       'A sortable header is a button INSIDE the th, not a click handler on the cell — a cell with an onClick is not focusable and not announced, so the sort would exist only for a mouse.',
       'aria-sort is set from sortDirection, which is the only way a screen reader learns the table is ordered at all.',
@@ -86,7 +110,8 @@ export const DATA = [
       'The scroll region is a containing block, so a visually-hidden label in a cell stays inside the table rather than escaping it and widening the page.',
     ],
     keyboard: [
-      { keys: ['Tab'], does: 'Reaches the scroll region, and each sortable column header.' },
+      { keys: ['Tab'], does: 'Reaches the scroll region, each sortable column header and each checkbox.' },
+      { keys: ['Space'], does: 'On a checkbox, selects the row, or all of them from the header.' },
       { keys: ['←', '→'], does: 'Scrolls the table sideways once the region has focus.' },
     ],
     related: ['card', 'figure-band'],

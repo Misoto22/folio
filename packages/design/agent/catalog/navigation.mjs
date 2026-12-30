@@ -92,19 +92,19 @@ export const NAVIGATION = [
         element: 'Row',
         required: true,
         description:
-          'AccordionItem — one hairline-ruled record, keyed by the value Radix opens and closes it by. The set is the root above it: type="single" with collapsible for an FAQ, type="multiple" for a stack of settings.',
+          'AccordionItem — one record, keyed by the value Radix opens and closes it by. The set is the root above it: type="single" with collapsible for an FAQ, type="multiple" for a stack of settings. variant on the root dresses every row: ruled by a hairline, contained in one box, or separated into a box each.',
       },
       {
         element: 'Heading',
         required: true,
         description:
-          'Radix’s Accordion.Header, which is an <h3> and takes no level prop. Every row therefore adds an h3 to the document outline, wherever the accordion happens to sit.',
+          'An <h3>, or the level you pass. Every row adds one to the document outline, wherever the accordion happens to sit.',
       },
       {
         element: 'Trigger',
         required: true,
         description:
-          'The full-width button inside that heading: title against the start edge, marker against the end, py-4. It is also what names the open panel.',
+          'The full-width button inside that heading: an optional icon, the title with an optional description under it, and the marker against the end. It is also what names the open panel, so the description is part of that name.',
       },
       {
         element: 'Marker',
@@ -115,7 +115,7 @@ export const NAVIGATION = [
       {
         element: 'Panel',
         description:
-          'Radix’s Content — a role="region" labelled by its trigger, mounted only while open, overflow-hidden so its measured height can animate, with pb-4 pe-8 inside so the text stops short of the marker’s column. It carries data-folio-animated, so the open and close are dropped outright for a reader who asked for less motion.',
+          'Radix’s Content — a role="region" labelled by its trigger, mounted only while open, overflow-hidden so its measured height can animate, with padding at the end so the text stops short of the marker’s column. It carries data-folio-animated, so the open and close are dropped outright for a reader who asked for less motion.',
       },
     ],
     practices: [
@@ -141,7 +141,7 @@ export const NAVIGATION = [
       },
       {
         kind: 'dont',
-        text: 'The trigger is fixed at h3 by Radix’s header, so an accordion under an <h3> lists its rows as that heading’s siblings and the outline goes flat exactly where it should have nested.',
+        text: 'Do not leave level at 3 under an <h3>. The rows are then listed as that heading’s siblings, and the outline goes flat exactly where it should have nested. Pass 4.',
       },
       {
         kind: 'dont',
@@ -169,7 +169,7 @@ export const NAVIGATION = [
         element: 'List',
         required: true,
         description:
-          'An <ol> — the order is the hierarchy, not the reader’s history. It wraps rather than truncating, so a deep path takes a second line instead of losing a level.',
+          'An <ol> — the order is the hierarchy, not the reader’s history. It wraps rather than truncating, so a deep path takes a second line instead of losing a level, unless maxItems folds its middle.',
       },
       {
         element: 'Crumb link',
@@ -186,6 +186,11 @@ export const NAVIGATION = [
         element: 'Separator',
         description:
           'A slash by default, in its own <li aria-hidden> between crumbs. Decorative by construction — it is never part of what is read out.',
+      },
+      {
+        element: 'Ellipsis button',
+        description:
+          'Under maxItems only, in place of the crumbs between the first and the last ones. A real button named by expandLabel. Pressing it opens the trail where it stands and moves focus to the first crumb that appeared.',
       },
     ],
     practices: [
@@ -207,13 +212,17 @@ export const NAVIGATION = [
       },
       {
         kind: 'dont',
-        text: 'Do not hide it on a phone to save a line. That is the layout where the sidebar is behind a drawer, which makes the trail the only way up a level that is on the screen.',
+        text: 'Do not hide it on a phone to save a line. That is the layout where the sidebar is behind a drawer, which makes the trail the only way up a level that is on the screen. Set maxItems instead.',
       },
     ],
     accessibility: [
       'The last crumb is text with aria-current="page", never a link to itself.',
       'Separators are aria-hidden, so the trail is not read as “home slash work slash”.',
       'A middle crumb with no href takes no aria-current and no colour of its own, which is why the omission is reported in development instead of shipped as a crumb that impersonates the current page.',
+    ],
+    keyboard: [
+      { keys: ['Tab'], does: 'Moves through the links, and the ellipsis button when the middle is folded.' },
+      { keys: ['Enter', 'Space'], does: 'On the ellipsis, opens the whole trail.' },
     ],
     related: ['pagination'],
   },
@@ -232,7 +241,7 @@ export const NAVIGATION = [
         element: 'Step buttons',
         required: true,
         description:
-          'Previous and Next, on the control corner at --control-h-sm, named by previousLabel and nextLabel — “Previous page” and “Next page” until a call site says otherwise. Each is disabled at its end of the range, which takes it out of the tab order rather than leaving a control that does nothing.',
+          'Previous and Next, on the control corner at the height size asks for, named by previousLabel and nextLabel — “Previous page” and “Next page” until a call site says otherwise. Each is disabled at its end of the range, which takes it out of the tab order rather than leaving a control that does nothing.',
       },
       {
         element: 'Page list',
@@ -249,6 +258,11 @@ export const NAVIGATION = [
         element: 'Ellipsis',
         description:
           'An aria-hidden <li> wherever the sequence skips more than one page. A single skipped page is printed instead — “1 … 3” is longer than “1 2 3” and says less.',
+      },
+      {
+        element: 'Status line',
+        description:
+          'statusLabel, “Page 3 of 12” by default, in place of the numbers. Shown under compact, and on its own below the sm breakpoint once there are more than five pages.',
       },
     ],
     practices: [
@@ -270,7 +284,7 @@ export const NAVIGATION = [
       },
       {
         kind: 'dont',
-        text: 'Do not put it in a compact region and call it a touch target: the pills are --control-h-sm, 36px comfortable and 30px under data-density="compact", set 4px apart — well under the 44px WCAG 2.5.5 asks of a pointer target.',
+        text: 'Do not put it in a compact region and call it a touch target. sm grows to --control-h-md on a touch screen, which is 44px at the comfortable density and only 36px under data-density="compact", short of what WCAG 2.5.5 asks.',
       },
       {
         kind: 'dont',

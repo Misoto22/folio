@@ -1,4 +1,5 @@
-import type { HTMLAttributes } from 'react'
+import { Slot } from '@radix-ui/react-slot'
+import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { SURFACE_FEATURE } from '../../lib/surface'
 
@@ -11,14 +12,34 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    * draws the rules between cells.
    */
   variant?: 'outline' | 'plate' | 'flat'
+  /**
+   * Gives the card the look of something you can press: a darker edge under the
+   * pointer, and the focus ring round the whole box. Put one `CardLink` inside,
+   * or use `asChild` with a link, or the look promises a press that never lands.
+   */
+  interactive?: boolean
+  /**
+   * Render the child element as the box, keeping these styles: an `<a>` for a
+   * card with no other control in it, an `<li>` or `<article>` for one that is a
+   * record. A link wrapped round a whole card is read out as one long name and
+   * may not hold a button, so prefer `CardLink` once the card has more in it.
+   */
+  asChild?: boolean
 }
 
 const VARIANT = {
   outline: 'border border-(--rule-2) bg-(--raised)',
   plate:
-    `border border-(--feature-surface) ${SURFACE_FEATURE} [--card-title:var(--on-feature)]`,
+    `border border-(--feature-surface) ${SURFACE_FEATURE} [--card-title:var(--on-feature)] [--card-text:var(--on-feature)] [--card-meta:var(--on-feature)]`,
   flat: 'border border-transparent bg-transparent',
 } as const
+
+/**
+ * The card draws the ring for its link, and lifts every other control above the
+ * link's stretched area so a button in the footer still takes its own click.
+ */
+const INTERACTIVE =
+  'relative transition-colors duration-(--duration-fast) hover:border-(--control-edge) has-[[data-card-link]:focus-visible]:outline-(length:--focus-w) has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-(--focus) has-[[data-card-link]:focus-visible]:outline-offset-(--focus-off) [&_:is(a,button,input,select,textarea):not([data-card-link])]:relative [&_:is(a,button,input,select,textarea):not([data-card-link])]:z-1'
 
 /**
  * A bounded surface.
@@ -46,10 +67,88 @@ const VARIANT = {
  *   <CardBody>…</CardBody>
  *   <CardFooter>Updated just now</CardFooter>
  * </Card>
+ * @example
+ * <Card interactive>
+ *   <CardMedia><img src={cover} alt="" /></CardMedia>
+ *   <CardHeader><CardTitle><CardLink href="/work/atlas">Atlas</CardLink></CardTitle></CardHeader>
+ *   <CardBody>…</CardBody>
+ * </Card>
  */
-export function Card({ variant = 'outline', className, children, ...rest }: CardProps) {
+export function Card({
+  variant = 'outline',
+  interactive = false,
+  asChild = false,
+  className,
+  children,
+  ...rest
+}: CardProps) {
+  const Comp = asChild ? Slot : 'div'
   return (
-    <div className={cn('overflow-hidden rounded-(--radius-lg)', VARIANT[variant], className)} {...rest}>
+    <Comp
+      className={cn(
+        // `block` for the slotted anchor, which would otherwise be inline.
+        'block overflow-hidden rounded-(--radius-lg)',
+        VARIANT[variant],
+        interactive && INTERACTIVE,
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </Comp>
+  )
+}
+
+export interface CardLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  children: ReactNode
+  /** Render the child element instead of an `<a>`: a router's own link, or a `<button>`. */
+  asChild?: boolean
+}
+
+/**
+ * The one link an `interactive` card is about, stretched over the whole box.
+ *
+ * It goes round the title's words, so a screen reader hears "Atlas, link" and
+ * not the card read end to end, while a pointer can land anywhere. Other links
+ * and buttons in the card keep working on top of it.
+ */
+export function CardLink({ asChild = false, className, children, ...rest }: CardLinkProps) {
+  const Comp = asChild ? Slot : 'a'
+  return (
+    <Comp
+      data-card-link=""
+      className={cn(
+        "text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none",
+        className,
+      )}
+      {...rest}
+    >
+      {children}
+    </Comp>
+  )
+}
+
+export interface CardMediaProps extends HTMLAttributes<HTMLDivElement> {
+  /** An `<img>`, a `<video>`, or your framework's image component. */
+  children: ReactNode
+  /**
+   * The shape held open for it, as a CSS ratio. Held before the file arrives,
+   * so a grid of cards does not jump as the pictures land.
+   */
+  ratio?: string
+}
+
+/** A picture at the full width of the card, cropped to fill. Goes first, above the header. */
+export function CardMedia({ ratio = '16 / 9', className, style, children, ...rest }: CardMediaProps) {
+  return (
+    <div
+      className={cn(
+        'overflow-hidden bg-(--control-fill) [&_:is(img,video)]:size-full [&_:is(img,video)]:object-cover',
+        className,
+      )}
+      style={{ aspectRatio: ratio, ...style }}
+      {...rest}
+    >
       {children}
     </div>
   )
@@ -100,20 +199,45 @@ export function CardTitle({
   )
 }
 
+/**
+ * A line under the title, for what the card is rather than what it holds. Put it
+ * and the title in one element inside `CardHeader`, whose row sets things side
+ * by side.
+ */
+export function CardDescription({ className, children, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p className={cn('m-0 mt-1 text-sm leading-snug text-[var(--card-meta,var(--ink-3-aa))]', className)} {...rest}>
+      {children}
+    </p>
+  )
+}
+
 /** The content well. */
 export function CardBody({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('p-5 not-first:pt-3 text-sm leading-relaxed text-(--ink-2)', className)} {...rest}>
+    <div className={cn('p-5 not-first:pt-3 text-sm leading-relaxed text-[var(--card-text,var(--ink-2))]', className)} {...rest}>
       {children}
     </div>
   )
 }
 
+export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * `text` is a line of metadata, set as prose. `row` lays its children side by
+   * side with a gap and wraps them, which is what a pair of buttons needs.
+   */
+  layout?: 'text' | 'row'
+}
+
 /** A quiet strip for metadata or secondary actions. */
-export function CardFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export function CardFooter({ layout = 'text', className, children, ...rest }: CardFooterProps) {
   return (
     <div
-      className={cn('px-5 pb-5 mono-meta text-(--ink-3-aa)', className)}
+      className={cn(
+        'px-5 pb-5 mono-meta text-[var(--card-meta,var(--ink-3-aa))]',
+        layout === 'row' && 'flex flex-wrap items-center gap-3',
+        className,
+      )}
       {...rest}
     >
       {children}
