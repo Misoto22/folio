@@ -5,11 +5,12 @@ import {
   useEffect,
   useRef,
   useState,
-  type ComponentProps,
+
   type HTMLAttributes,
   type ReactNode,
 } from 'react'
-import { X, type IconComponent } from '../icons'
+import { CloseButton, type CloseButtonProps } from '../components/CloseButton/CloseButton'
+import { type IconComponent } from '../icons'
 import { cn } from './cn'
 import { iconGlyph } from './icon-slot'
 
@@ -163,16 +164,15 @@ export function ModalFooter({ children }: { children: ReactNode }) {
   )
 }
 
-/** The X in the top-end corner: a 16px glyph in a 44px target. */
-export function ModalClose({ label, ...rest }: ComponentProps<'button'> & { label: string }) {
+/** The X in the top-end corner: drawn at 36px, answering at 44. */
+export function ModalClose({ className, ...rest }: CloseButtonProps) {
   return (
-    <DialogPrimitive.Close
-      data-slot="modal-close"
-      aria-label={label}
-      className="absolute end-3 top-3 z-(--z-rule) grid size-11 place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-      {...rest}
-    >
-      <X size={16} aria-hidden />
+    <DialogPrimitive.Close asChild>
+      <CloseButton
+        data-slot="modal-close"
+        className={cn('absolute end-4 top-4 z-(--z-rule)', className)}
+        {...rest}
+      />
     </DialogPrimitive.Close>
   )
 }

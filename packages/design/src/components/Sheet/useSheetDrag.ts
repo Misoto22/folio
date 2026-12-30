@@ -7,6 +7,8 @@ const DISMISS_SHARE = 0.25
 const DISMISS_SPEED = 0.5
 /** A flick still has to be a movement: a tap with a tremor in it is not one. */
 const FLICK_FLOOR = 12
+/** Held still this long, in milliseconds, the finger has stopped: no flick. */
+const HELD_MS = 80
 
 interface Drag {
   panel: HTMLElement
@@ -58,7 +60,9 @@ export function useSheetDrag(side: SheetSide) {
 
     const travelled = (current.at - current.origin) * outward(element)
     const size = inline ? element.offsetWidth : element.offsetHeight
-    const flicked = travelled > FLICK_FLOOR && current.speed * outward(element) > DISMISS_SPEED
+    // A finger at rest sends no moves, so the last speed outlives the movement.
+    const isHeld = event.timeStamp - current.time > HELD_MS
+    const flicked = !isHeld && travelled > FLICK_FLOOR && current.speed * outward(element) > DISMISS_SPEED
     if (!mayDismiss || !(flicked || travelled > size * DISMISS_SHARE)) {
       settle(element)
       return

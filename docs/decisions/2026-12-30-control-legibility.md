@@ -53,8 +53,39 @@ No prop was removed or renamed. Still monochrome, still no blurred shadow.
 - Cards have no line under the header or over the footer.
 - Fields and unchecked controls have a visibly darker edge.
 
-## Not in this pass
+## Second pass: the whole list
 
-Components HeroUI has and this package does not: InputGroup (prefix and
-suffix), ButtonGroup, SearchField, InputOTP, TimeField, AlertDialog,
-CheckboxGroup, AvatarGroup, Meter and ProgressCircle.
+The owner then asked for the full comparison, missing parts and weak ones alike.
+Seventeen components are new:
+
+| Group | New |
+| --- | --- |
+| Actions | ButtonGroup, CloseButton, ToggleButton |
+| Forms | InputGroup, SearchField, InputOTP, Fieldset, CheckboxGroup, ListBox, DateField, TimeField |
+| Overlays | AlertDialog |
+| Display and feedback | AvatarGroup, Meter, ProgressCircle, ScrollShadow, Link |
+
+A drawer is `Sheet` with `handle`, not a component of its own.
+
+Defaults that look or behave differently without a code change:
+
+- `ToggleGroup type="multiple"` draws joined buttons. It used to look the same
+  as a single choice whenever one value was on.
+- `Pagination` folds to "Page 3 of 12" on phones past five pages.
+- `Tooltip` is 12px sans, and `Toast` has the system's icons and a hard edge.
+- `Combobox` puts `className` on the box around its trigger.
+- Close buttons in Dialog, Sheet, Popover and Alert are all `CloseButton`.
+- `Button` with `loading` can no longer be clicked when `disabled={false}` is
+  passed, and a loading link drops its `href`.
+
+Left out on purpose:
+
+- Colour variants and backdrop blur, which break the system's own laws.
+- Non-Gregorian calendars and time zones, which need another date library.
+- Modal, Dropdown, Disclosure and Chip, which are Dialog, DropdownMenu,
+  Collapsible and Badge or Tag here.
+
+Costs: the stylesheet grows from 113 to 146 kB and the whole package from 454 to
+540 kB, before compression. One component alone stays under its old budget.
+The declaration build ran out of memory at this size, so `tsc` emits the types
+now (`scripts/emit-types.mjs`).

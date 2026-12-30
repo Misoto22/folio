@@ -83,7 +83,7 @@ describe('SheetContent close action', () => {
         <SheetContent title="Filters" closeLabel="Close filters">Body</SheetContent>
       </Sheet>,
     )
-    expect(screen.getByRole('button', { name: 'Close filters' }).className).toContain('size-11')
+    expect(screen.getByRole('button', { name: 'Close filters' }).className).toContain('size-9 after:-inset-1')
   })
 })
 
@@ -124,17 +124,29 @@ describe('SheetContent handle', () => {
     return { onOpenChange, panel, grip }
   }
 
-  /** jsdom has no PointerEvent geometry, so each step carries its own. */
-  function drag(grip: Element, by: { x?: number; y?: number }, release = 'pointerUp' as 'pointerUp' | 'pointerCancel') {
-    const at = (x = 0, y = 0) => ({ pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y })
-    fireEvent.pointerDown(grip, at())
-    fireEvent.pointerMove(grip, at(by.x, by.y))
-    // A pause before letting go: this is a drag by distance, not a flick.
-    const pause = new MouseEvent('pointermove', { bubbles: true, clientX: by.x ?? 0, clientY: by.y ?? 0 })
-    Object.defineProperty(pause, 'pointerId', { value: 1 })
-    Object.defineProperty(pause, 'timeStamp', { value: 1e9 })
-    fireEvent(grip, pause)
-    fireEvent[release](grip, at(by.x, by.y))
+  /**
+   * jsdom has no PointerEvent geometry and no clock worth asserting on, so each
+   * step carries its own. `held` is the pause before letting go: long by
+   * default, which makes this a drag by distance rather than a flick.
+   */
+  function drag(
+    grip: Element,
+    by: { x?: number; y?: number },
+    release = 'pointerup' as 'pointerup' | 'pointercancel',
+    held = 500,
+  ) {
+    const send = (type: string, at: { x?: number; y?: number }, time: number) => {
+      const event = new MouseEvent(type, { bubbles: true, button: 0, clientX: at.x ?? 0, clientY: at.y ?? 0 })
+      Object.defineProperties(event, {
+        pointerId: { value: 1 },
+        isPrimary: { value: true },
+        timeStamp: { value: time },
+      })
+      fireEvent(grip, event)
+    }
+    send('pointerdown', {}, 1000)
+    send('pointermove', by, 1020)
+    send(release, by, 1020 + held)
   }
 
   it('closes once pulled past a quarter of the panel', () => {
@@ -151,9 +163,17 @@ describe('SheetContent handle', () => {
     expect(panel).not.toHaveAttribute('data-dragging')
   })
 
+  it('closes on a short flick, but not once the finger has stopped', () => {
+    const { grip, onOpenChange } = setup()
+    drag(grip, { y: HEIGHT * 0.1 }, 'pointerup', 200)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    drag(grip, { y: HEIGHT * 0.1 }, 'pointerup', 8)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
   it('does not close when the browser takes the gesture away', () => {
     const { grip, onOpenChange } = setup()
-    drag(grip, { y: HEIGHT * 0.9 }, 'pointerCancel')
+    drag(grip, { y: HEIGHT * 0.9 }, 'pointercancel')
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 

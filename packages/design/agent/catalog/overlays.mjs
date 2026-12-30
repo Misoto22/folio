@@ -53,7 +53,7 @@ export const OVERLAYS = [
       {
         element: 'Close',
         description:
-          'The X in the top-end corner, a 16px glyph in a 44px target, rendered while showClose is true (the default) and named by closeLabel.',
+          'The X in the top-end corner, drawn at 36px and answering at 44, rendered while showClose is true (the default) and named by closeLabel.',
       },
     ],
     practices: [
@@ -384,7 +384,7 @@ export const OVERLAYS = [
       {
         element: 'Close',
         description:
-          'PopoverClose, and the X that showClose renders in the top-end corner, drawn at 32px and answering at 44. Off by default, unlike Dialog’s; closeLabel names it.',
+          'PopoverClose, and the X that showClose renders in the top-end corner, drawn at 28px and answering at 44. Off by default, unlike Dialog’s; closeLabel names it.',
       },
       {
         element: 'Arrow',

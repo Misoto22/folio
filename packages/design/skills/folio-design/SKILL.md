@@ -225,7 +225,7 @@ Short enough to inline; everything else comes from `docs <Component>`.
 Every union is exported under the name in brackets, so a wrapper can take one
 without retyping it.
 
-- `Button` — `variant` [`ButtonVariant`]: `primary` `secondary` `ghost` `danger` · `size` [`ButtonSize`]: `sm` `md` `lg` · also `href`, `asChild`, `loading`, `iconOnly`, `keycap`
+- `Button` — `variant` [`ButtonVariant`]: `primary` `secondary` `outline` `ghost` `danger` `danger-soft` · `size` [`ButtonSize`]: `sm` `md` `lg` · also `href`, `asChild`, `loading`, `iconOnly`, `keycap`
 - `Badge` — `tone` [`BadgeTone`]: `neutral` `success` `warning` `danger` `outline`
 - `Alert` — `tone` [`AlertTone`]: `info` `success` `warning` `danger`
 - `Card` — `variant`: `outline` `plate` `flat`

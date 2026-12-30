@@ -1,7 +1,7 @@
 'use client'
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { X } from '../../icons'
+import { CloseButton } from '../CloseButton/CloseButton'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
 import { OverlayArrow } from '../../lib/overlay-arrow'
@@ -85,11 +85,8 @@ export function PopoverContent({
       >
         {children}
         {showClose && (
-          <PopoverPrimitive.Close
-            aria-label={closeLabel}
-            className="absolute end-2 top-2 grid size-8 after:absolute after:-inset-1.5 place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-          >
-            <X size={14} aria-hidden />
+          <PopoverPrimitive.Close asChild>
+            <CloseButton label={closeLabel} size="sm" className="absolute end-2 top-2" />
           </PopoverPrimitive.Close>
         )}
         {arrow && (

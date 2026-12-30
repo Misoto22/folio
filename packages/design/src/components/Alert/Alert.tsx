@@ -1,7 +1,8 @@
-import { CircleCheck, CircleX, Info, TriangleAlert, X, type IconComponent } from '../../icons'
+import { CircleCheck, CircleX, Info, TriangleAlert, type IconComponent } from '../../icons'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { iconGlyph } from '../../lib/icon-slot'
+import { CloseButton } from '../CloseButton/CloseButton'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 
@@ -104,14 +105,7 @@ export function Alert({
         {action && <div className={actionPlacement === 'below' ? 'mt-3' : '-my-2'}>{action}</div>}
       </div>
       {onClose && (
-        <button
-          type="button"
-          aria-label={closeLabel}
-          onClick={onClose}
-          className="relative -my-1 -me-1 grid size-7 shrink-0 place-items-center self-start rounded-(--radius-pill) text-(--ink-2) transition-colors duration-(--duration-fast) after:absolute after:-inset-2 hover:bg-(--control-fill) hover:text-(--ink)"
-        >
-          <X size={16} aria-hidden />
-        </button>
+        <CloseButton label={closeLabel} onClick={onClose} size="sm" className="-my-1 -me-1 self-start" />
       )}
     </div>
   )

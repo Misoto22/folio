@@ -181,7 +181,9 @@ export function ToggleGroup({
             transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
             width: indicator.width,
             height: indicator.height,
-            insetInlineStart: 0,
+            // Physical, to match the measured offset. Pinned to the inline
+            // start, the pill left the strip in a right-to-left page.
+            left: 0,
             top: 0,
           }}
         />

@@ -40,7 +40,7 @@ export const OVERLAYS_ZH: Record<string, ComponentCopyZh> = {
       { hash: 'ad1301e2', element: '描述', description: 'description，标题底下轻声的一行。它和标题共用一个外层容器，所以 hideTitle 是把两个一起藏起来。' },
       { hash: 'db8130a9', element: '图标', description: 'icon，在标题旁边 40px 的底板上画成 20px，两种写法都收，并且是 aria-hidden。hideTitle 会把它和页头其余部分一起藏起来。' },
       { hash: '0e0cc39c', element: '页脚', description: 'footer，靠末端对齐的操作按钮。传了它，滚动的部分会随之改变：页头和页脚不动，中间的内容滚动；还有内容没显示完时，上下会各出现一条细线。' },
-      { hash: '33983138', element: '关闭', description: '顶部末端角上的 X，16px 的字形放在 44px 的点击区域里，在 showClose 为 true（默认值）时渲染，名称由 closeLabel 给。' },
+      { hash: '20208b5d', element: '关闭', description: '顶部末端角上的 X，看上去 36px，点击区域是 44px，在 showClose 为 true（默认值）时渲染，名称由 closeLabel 给。' },
     ],
     practices: [
       ['5553f97d', '设了 hideTitle 也照样要传 title：完全不传时，兜底的无障碍名称就是「Dialog」这个字面字符串，于是应用里每一个没名字的模态，播报出来都是同一句话——而且它一路还能通过自动化可访问性检查，所以这件事由开发环境发警告，而不是留给评审。'],
@@ -151,7 +151,7 @@ export const OVERLAYS_ZH: Record<string, ComponentCopyZh> = {
       { hash: 'e1557520', element: '触发器', description: 'PopoverTrigger，一个透传。写 asChild 就能保住你自己那个控件；面板被 Escape 关掉时，Radix 把焦点送回这里。' },
       { hash: '263e5412', element: '面板', description: '锚定的那个 dialog：宽度写死 18rem，内边距 1rem，离触发器 8px，名字由 label 给。打开时焦点会移进去，但不会被困在里面。比可用空间高时，它会滚动。' },
       { hash: '7d7a92dc', element: '锚点', description: 'PopoverAnchor，用在面板该对着的不是打开它的那个控件时——溢出按钮所作用的那一行，或者正文里的一段选区。' },
-      { hash: '59598c3a', element: '关闭', description: 'PopoverClose，以及 showClose 在顶部末端角上渲染的那个 X，看上去 32px，点击区域是 44px。和 Dialog 不一样，它默认是关的；名称由 closeLabel 给。' },
+      { hash: 'a387ee6b', element: '关闭', description: 'PopoverClose，以及 showClose 在顶部末端角上渲染的那个 X，看上去 28px，点击区域是 44px。和 Dialog 不一样，它默认是关的；名称由 closeLabel 给。' },
       { hash: 'dc05eb53', element: '箭头', description: '设了 arrow 才画，说明面板属于相邻几个控件中的哪一个。它在盒子外面，所以带箭头的面板不会滚动。' },
     ],
     practices: [
