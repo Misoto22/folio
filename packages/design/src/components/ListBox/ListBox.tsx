@@ -245,7 +245,7 @@ export function ListBox(props: ListBoxProps) {
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex w-full flex-col gap-0.5 overflow-y-auto rounded-(--radius-lg) border bg-(--raised) p-1.5 scroll-slim [scrollbar-gutter:auto]',
+        'flex w-full flex-col gap-0.5 overflow-y-auto rounded-(--radius-lg) border bg-(--raised) shadow-(--card-shadow) p-1.5 scroll-slim [scrollbar-gutter:auto]',
         bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
         isDisabled && 'pointer-events-none opacity-(--disabled-opacity)',
         className,

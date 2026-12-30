@@ -5,6 +5,36 @@
    Re-run: pnpm --filter @misoto22/folio build:fonts */
 
 
+/* ─── Onest — 4 weights ─── */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/onest-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/onest-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/onest-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/onest-700.woff2') format('woff2');
+}
+
 /* ─── Hanken Grotesk — 5 weights ─── */
 @font-face {
   font-family: 'Hanken Grotesk';

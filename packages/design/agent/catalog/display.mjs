@@ -913,7 +913,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'size="label" is the mono kicker at 11px and --ink-3-aa, not a small serif heading — it is what levels 5 and 6 should look like, and setting it on an <h2> makes the section title read as metadata.',
+        text: 'size="label" is the mono kicker at 11px and --ink-3-aa, not a small heading — it is what levels 5 and 6 should look like, and setting it on an <h2> makes the section title read as metadata.',
       },
     ],
     accessibility: [

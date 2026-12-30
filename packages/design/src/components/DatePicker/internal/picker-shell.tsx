@@ -33,7 +33,7 @@ export function useWideScreen(): boolean {
 
 /** An icon button seated inside the control: 36px, or the control's own height under a finger. */
 const SEATED =
-  'grid size-9 shrink-0 place-items-center rounded-(--radius-row) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) disabled:pointer-events-none pointer-coarse:size-11'
+  'grid size-9 shrink-0 place-items-center rounded-(--radius-row) text-(--ink-3-aa) pressable hover:bg-(--stone) hover:text-(--ink) disabled:pointer-events-none pointer-coarse:size-11'
 
 /**
  * The control and its panel, for both date pickers.

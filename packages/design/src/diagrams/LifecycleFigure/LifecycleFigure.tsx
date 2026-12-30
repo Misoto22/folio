@@ -238,7 +238,7 @@ function buildModel(
                   y={round(box.y + 15)}
                   className={
                     reversed
-                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:9.5px] opacity-70'
+                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:9.5px]'
                       : 'fill-(--diagram-ink-3) font-mono [font-size:9.5px]'
                   }
                 >
@@ -267,7 +267,7 @@ function buildModel(
                   textAnchor="middle"
                   className={
                     reversed
-                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:10.5px] opacity-70'
+                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:10.5px]'
                       : 'fill-(--diagram-ink-3) font-mono [font-size:10.5px]'
                   }
                 >

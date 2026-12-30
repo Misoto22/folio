@@ -47,13 +47,13 @@ describe('ToggleGroup before hydration', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToString(strip)
     const [grid, list] = host.querySelectorAll('button')
-    expect(grid).toHaveClass('bg-(--action)')
-    expect(list).not.toHaveClass('bg-(--action)')
+    expect(grid).toHaveClass('bg-(--segment)')
+    expect(list).not.toHaveClass('bg-(--segment)')
   })
 
   it('hands the fill to the pill once it is measured', () => {
     render(strip)
-    expect(screen.getByRole('radio', { name: 'Grid' })).not.toHaveClass('bg-(--action)')
+    expect(screen.getByRole('radio', { name: 'Grid' })).not.toHaveClass('bg-(--segment)')
   })
 })
 

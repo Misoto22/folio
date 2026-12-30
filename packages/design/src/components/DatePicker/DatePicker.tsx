@@ -134,7 +134,7 @@ function PresetRail<T>({
             if (blocked(next)) return
             onPick(next)
           }}
-          className="rounded-(--radius-sm) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) aria-pressed:bg-(--accent-muted) aria-pressed:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none pointer-coarse:min-h-11"
+          className="rounded-(--radius-sm) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) aria-pressed:bg-(--accent-muted) aria-pressed:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none pointer-coarse:min-h-11"
         >
           {preset.label}
         </button>

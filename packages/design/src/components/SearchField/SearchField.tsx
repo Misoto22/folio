@@ -109,7 +109,7 @@ export function SearchField({
           disabled={disabled}
           aria-label={clearLabel}
           onClick={clear}
-          className="relative grid size-(--control-h-sm) place-items-center rounded-(--radius-control) text-(--ink-3-aa) transition-colors duration-(--duration-fast) before:absolute before:-inset-1 hover:bg-(--control-fill) hover:text-(--ink)"
+          className="relative grid size-(--control-h-sm) place-items-center rounded-(--radius-control) text-(--ink-3-aa) pressable before:absolute before:-inset-1 hover:bg-(--control-fill) hover:text-(--ink)"
         >
           <X size={16} aria-hidden />
         </button>

@@ -22,6 +22,7 @@ function sources(dir: string): string[] {
  */
 const GROUNDS = [
   { material: 'SURFACE_PANEL or SURFACE_PANEL_QUIET', ground: 'bg-(--panel-bg)' },
+  { material: 'SURFACE_PANEL_THICK', ground: 'bg-(--panel-bg-thick)' },
   { material: 'SURFACE_FEATURE', ground: 'bg-(--feature-surface)' },
 ]
 

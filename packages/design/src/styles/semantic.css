@@ -21,10 +21,7 @@
   --background-elevated: var(--paper-2);
   --code-background: var(--bar);
   --nav-background: var(--paper);
-  /* Kept as an alias rather than removed: the White Reset retired the card
-     surface, so an elevated variant has nothing left to point at. Consumers
-     written against it keep resolving, on paper. */
-  --card-background: var(--paper);
+  --card-background: var(--raised);
 
   /* ─── Text ─────────────────────────────────────────────────────────────── */
   --foreground: var(--ink);
@@ -48,17 +45,17 @@
   --border-subtle: var(--rule);
 
   /* ─── Accent ─────────────────────────────────────────────────────────────
-     One pointer, and in a monochrome system it points at ink — law 7.
+     One pointer, and `data-accent` moves it.
 
      Every surface that marks a CHOICE reads from here rather than from --ink
      directly: a primary button, a checked box, the active tab, the current
      page, a slider's filled range, the selected day. That distinction is the
-     whole point of having a pointer at all. While the accent IS ink the two
-     render identically, which is why it went unnoticed that half the system
-     was reading the primitive — and why re-pointing this one token now
+     whole point of having a pointer at all: re-pointing this one token
      re-skins the system without a component being touched. */
   --accent: var(--red);
-  --accent-hover: var(--red-ink);
+  /* A fill under the pointer: a touch lighter than the mark. */
+  --accent-hover: color-mix(in oklab, var(--red) 92%, #fff);
+  --accent-press: color-mix(in oklab, var(--red) 90%, #000);
   --accent-muted: var(--red-soft);
   --accent-wash: var(--red-soft);
   --accent-foreground: var(--on-red);
@@ -77,6 +74,8 @@
      range) keep the accent. */
   --action: var(--accent);
   --action-foreground: var(--accent-foreground);
+  --action-hover: color-mix(in oklab, var(--action) 92%, #fff);
+  --action-press: color-mix(in oklab, var(--action) 90%, #000);
 
   /* ─── Status ─── bound to state, never to brand. ───────────────────────── */
   --success: var(--ok);
@@ -84,12 +83,12 @@
   --warning: var(--warn);
   --warning-wash: var(--warn-soft);
   --danger-wash: var(--danger-soft);
-  --info: var(--ink-2);
+  --info: var(--red-ink);
   --info-wash: var(--red-soft);
 
   /* The photo scrim is always dark by design, so it takes the ink literal
      rather than the semantic token (which inverts). */
-  --photo-scrim: #101010;
+  --photo-scrim: #18181b;
 
   /* ─── Data ─────────────────────────────────────────────────────────────
      What a chart is allowed to read. The series ramp itself stays a
@@ -100,7 +99,7 @@
      --chart-cursor is deliberately heavier than --chart-grid: the crosshair
      has to be findable against the grid it crosses, and at hairline weight on
      a dashed grid it was not. */
-  --chart-surface: var(--paper);
+  --chart-surface: var(--raised);
   --chart-grid: var(--rule);
   --chart-cursor: var(--rule-2);
   --chart-axis: var(--ink-3-aa);
@@ -111,24 +110,14 @@
   --chart-pattern: var(--rule);
 
   /* ─── Depth ────────────────────────────────────────────────────────────
-     Law 2 — a box-shadow is never blurred. The system has no elevation ramp;
-     depth is a hard offset in ink, applied per component. These three resolve
-     to nothing on purpose, so a component ported from a shadowed system stays
-     flat instead of drawing a blur the White Reset does not have. --lift below
-     is the sanctioned offset idiom for anything that must read as raised. */
-  --shadow-color: transparent;
-  --shadow-sm: none;
-  --shadow: none;
-  --shadow-lg: none;
-  /* The one depth cue the system does have: a hard 3px ink offset, no blur,
-     in the accent rather than a grey because --shadow-offset points at --clay.
-
-     PUBLISHED, NOT CONSUMED. No component in this package sets either one —
-     there is not a single shadow-(--lift) in src/. What the library actually
-     separates with is a hairline, a change of ground, and the reversal that
-     Card variant="plate" reaches for. These two exist so a consumer building a
-     raised plate of their own has the system's answer instead of inventing a
-     blur; do not read them as describing what the library does. */
+     The names other systems use, onto the three shadows this one has. The
+     values and the `flat` alternative belong to the `data-depth` axis. */
+  --shadow-color: var(--ink);
+  --shadow-sm: var(--card-shadow);
+  --shadow: var(--card-shadow-hover);
+  --shadow-lg: var(--panel-lift);
+  /* The White Reset's hard offset, in the accent and never blurred. Published
+     for a consumer's own plate; no component here draws it. */
   --lift: 3px 3px 0 0 var(--shadow-offset);
   --lift-sm: 2px 2px 0 0 var(--shadow-offset);
 
@@ -140,6 +129,9 @@
   --duration-base: var(--mid);
   --duration-slow: var(--slow);
   --duration-wait: var(--wait);
+  --duration-press: var(--press);
+  --duration-exit: var(--exit);
+  --duration-settle: var(--settle);
   --overlay: var(--scrim);
   --disabled-opacity: 0.5;
 
@@ -166,8 +158,8 @@
      sigils, and the only colour a figure spends is --success / --danger on a
      terminal lifecycle state — the same two the rest of the system reserves
      for state and refuses to spend on brand. */
-  --diagram-surface: var(--paper);
-  --diagram-node: var(--paper);
+  --diagram-surface: var(--raised);
+  --diagram-node: var(--raised);
   --diagram-node-2: var(--paper-2);
   --diagram-band: var(--stone);
   --diagram-chip: var(--paper-2);

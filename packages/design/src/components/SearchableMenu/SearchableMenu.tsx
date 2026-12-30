@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '../Command/Command'
+import { COMMAND_DROPDOWN } from '../Command/command-inset'
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover'
 
 export interface MenuAction {
@@ -149,7 +150,7 @@ export function SearchableMenu({
         aria-label={label}
         disabled={disabled}
         className={cn(
-          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-control) bg-(--control-fill) px-4 text-sm font-medium text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--control-fill-hover) data-[state=open]:bg-(--control-fill-hover) disabled:pointer-events-none disabled:opacity-(--disabled-opacity)',
+          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-control) bg-(--control-fill) px-4 text-sm font-medium text-(--ink) pressable hover:bg-(--control-fill-hover) data-[state=open]:bg-(--control-fill-hover) disabled:pointer-events-none disabled:opacity-(--disabled-opacity)',
           className,
         )}
       >
@@ -157,7 +158,7 @@ export function SearchableMenu({
         <ChevronDown size={14} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
       </PopoverTrigger>
       <PopoverContent label={label} align={align} className="w-64 min-w-(--radix-popover-trigger-width) overflow-hidden p-0">
-        <Command label={`${label}: ${searchPlaceholder}`} className="rounded-none border-0">
+        <Command label={`${label}: ${searchPlaceholder}`} className={COMMAND_DROPDOWN}>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>{emptyMessage}</CommandEmpty>

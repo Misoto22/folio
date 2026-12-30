@@ -33,7 +33,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     )
     expect(button('One')).toHaveClass('border-(--control-edge)', 'min-h-(--control-h-sm)')
-    expect(button('Two')).toHaveClass('bg-(--danger)', 'min-h-(--control-h-lg)')
+    expect(button('Two')).toHaveClass('bg-(--danger-fill)', 'min-h-(--control-h-lg)')
   })
 
   it('defaults to secondary, so a plain group is not a row of primaries', () => {

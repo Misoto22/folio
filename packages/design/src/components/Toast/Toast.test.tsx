@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { Toaster, toast } from './Toast'
 
 /**
@@ -61,6 +61,13 @@ describe('Toaster theme', () => {
     await waitFor(() =>
       expect(toaster(baseElement)).toHaveAttribute('data-sonner-theme', 'dark'),
     )
+  })
+
+  it('follows a HeroUI app, which says dark with a class', async () => {
+    const baseElement = await mount(<Toaster />)
+    act(() => document.documentElement.classList.add('dark'))
+    await waitFor(() => expect(toaster(baseElement)).toHaveAttribute('data-sonner-theme', 'dark'))
+    document.documentElement.classList.remove('dark')
   })
 
   it('follows data-mode and not the operating system', async () => {

@@ -16,7 +16,7 @@ import { CircleCheck, Info, TriangleAlert, type IconComponent } from '../../icon
 import { cn } from '../../lib/cn'
 import { ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { useOverlayContainer } from '../../lib/overlay-container'
-import { SURFACE_PANEL } from '../../lib/surface'
+import { SURFACE_PANEL_THICK } from '../../lib/surface'
 import { Button } from '../Button/Button'
 
 export type AlertDialogTone = 'info' | 'success' | 'warning' | 'danger'
@@ -193,8 +193,8 @@ export function AlertDialogContent({
         }}
         className={cn(
           'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-hairline',
-          SURFACE_PANEL,
-          'data-[state=open]:animate-[folio-panel-in_var(--duration-base)_var(--ease)] data-[state=closed]:animate-[folio-fade-out_var(--duration-fast)_var(--ease)]',
+          SURFACE_PANEL_THICK,
+          'data-[state=open]:animate-[folio-dialog-in_var(--duration-slow)_var(--ease-enter)] data-[state=closed]:animate-[folio-dialog-out_var(--duration-exit)_var(--ease-exit)_forwards]',
           container && 'absolute max-h-[calc(100%-2rem)] max-w-[calc(100%-2rem)]',
           className,
         )}

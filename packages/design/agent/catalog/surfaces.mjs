@@ -93,7 +93,7 @@ export const SURFACES = [
         element: 'Box',
         required: true,
         description:
-          'A <div> with the --radius-lg corner and one of three grounds: outline, a hairline round the --raised ground and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. asChild makes it another element, such as an <li> or an <a>. It brings no padding, and it clips to its own corner.',
+          'A <div> with the --radius-lg corner and one of three grounds: outline, white with a faint ring and shadow, and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. asChild makes it another element, such as an <li> or an <a>. It brings no padding, and it clips to its own corner.',
       },
       {
         element: 'Media',
@@ -108,7 +108,7 @@ export const SURFACES = [
       {
         element: 'Title',
         description:
-          'CardTitle, in the editorial serif at --fs-item. An <h3> unless as says otherwise, and it reads --card-title rather than --ink directly, which is what keeps it legible when plate re-points that variable.',
+          'CardTitle, in the heading face at --fs-item. An <h3> unless as says otherwise, and it reads --card-title rather than --ink directly, which is what keeps it legible when plate re-points that variable.',
       },
       {
         element: 'Description',

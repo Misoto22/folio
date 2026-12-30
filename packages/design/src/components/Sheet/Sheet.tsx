@@ -4,7 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
-import { SURFACE_PANEL } from '../../lib/surface'
+import { SURFACE_PANEL_THICK } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
 import { useSheetDrag } from './useSheetDrag'
 
@@ -144,7 +144,7 @@ export function SheetContent({
         data-folio-animated
         className={cn(
           'folio-sheet fixed z-(--z-modal) flex flex-col overflow-y-auto p-6 scroll-slim',
-          SURFACE_PANEL,
+          SURFACE_PANEL_THICK,
           SIDE[side],
           REACH[axis][size],
           // The content scrolls instead of the panel once something has to hold

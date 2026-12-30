@@ -75,7 +75,7 @@ export function CloseButton({
       type={type}
       aria-label={label}
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center rounded-(--radius-pill) transition-[color,background-color,scale] duration-(--duration-fast) after:absolute after:content-[''] active:scale-95 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-(--disabled-opacity)",
+        "relative inline-flex shrink-0 items-center justify-center rounded-(--radius-pill) pressable [--press-scale:0.9] after:absolute after:content-[''] disabled:pointer-events-none disabled:opacity-(--disabled-opacity)",
         SIZE[size],
         VARIANT[variant],
         className,

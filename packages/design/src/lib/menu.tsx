@@ -21,7 +21,7 @@ import { SURFACE_PANEL } from './surface'
 export const MENU_PANEL = cn(
   'min-w-44 overflow-x-hidden overflow-y-auto overscroll-contain rounded-(--radius-lg) border p-1.5',
   SURFACE_PANEL,
-  'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-out-expo)] data-[state=closed]:animate-[folio-pop-out_var(--duration-fast)_var(--ease)] origin-(--radix-popper-transform-origin)',
+  'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-pop-out_var(--duration-exit)_var(--ease-exit)_forwards] origin-(--radix-popper-transform-origin)',
 )
 
 /**
@@ -33,8 +33,8 @@ export function menuRow({ destructive = false, described = false } = {}): string
     'flex cursor-pointer items-center gap-2.5 rounded-(--radius-row) px-2.5 py-2 text-sm outline-none transition-colors duration-(--duration-fast) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity) pointer-coarse:min-h-11',
     described && 'items-start',
     destructive
-      ? 'text-(--danger) data-[highlighted]:bg-(--danger-soft)'
-      : 'text-(--ink-2) data-[highlighted]:bg-(--stone) data-[highlighted]:text-(--ink) data-[state=open]:bg-(--stone) data-[state=open]:text-(--ink)',
+      ? 'text-(--danger-ink) data-[highlighted]:bg-(--danger-soft)'
+      : 'text-(--ink-2) data-[highlighted]:bg-(--control-fill) data-[highlighted]:text-(--ink) data-[state=open]:bg-(--control-fill) data-[state=open]:text-(--ink)',
   )
 }
 

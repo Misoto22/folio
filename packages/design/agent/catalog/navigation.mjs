@@ -73,7 +73,7 @@ export const NAVIGATION = [
     ],
     accessibility: [
       'The strip scrolls rather than wrapping: a wrapped second row moves every tab below it and the reader loses the one they were about to click.',
-      '44px tall in the line variant, because a tab is a pointer target like any other. Segmented tabs are 36px, so keep them out of a phone’s main navigation.',
+      'Both variants are 44px tall on a touch screen, because a tab is a pointer target like any other.',
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the strip, and out of it — the whole strip is one stop.' },
@@ -284,7 +284,7 @@ export const NAVIGATION = [
       },
       {
         kind: 'dont',
-        text: 'Do not put it in a compact region and call it a touch target. sm grows to --control-h-md on a touch screen, which is 44px at the comfortable density and only 36px under data-density="compact", short of what WCAG 2.5.5 asks.',
+        text: 'Do not put it in a compact region and call it a touch target. sm grows to --control-h-md on a touch screen, and a compact region draws everything around it tighter than a thumb wants.',
       },
       {
         kind: 'dont',
@@ -476,7 +476,7 @@ export const NAVIGATION = [
       },
       {
         kind: 'dont',
-        text: 'Do not tighten the row further: it is --control-h-sm, which is 36px comfortable and 30px under data-density="compact", and a py class below that leaves a column of targets a thumb has to aim at.',
+        text: 'Do not tighten the row further: it is --control-h-sm, which is 32px comfortable and 28px under data-density="compact", and a py class below that leaves a column of targets a thumb has to aim at.',
       },
     ],
     accessibility: [

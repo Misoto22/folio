@@ -96,7 +96,7 @@ const SIZE = {
 const TYPE = { sm: 'text-[13px]', md: 'text-sm', lg: 'text-[15px]' } as const
 
 const STEP =
-  'inline-flex shrink-0 items-center justify-center rounded-(--radius-control) border transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'inline-flex shrink-0 items-center justify-center rounded-(--radius-control) border pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * Numbered pagination.
@@ -175,7 +175,7 @@ export function Pagination({
             <span
               aria-hidden
               data-folio-animated
-              className="absolute rounded-(--radius-control) bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none"
+              className="absolute rounded-(--radius-control) bg-(--action) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none"
               style={{
                 transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
                 width: indicator.width,

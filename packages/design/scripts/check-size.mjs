@@ -27,6 +27,10 @@ const BUDGET = {
   /**
    * The compiled stylesheet, without the vendored font files.
    *
+   * 150 → 170 for the glass and the motion of the same month (164.5 kB
+   * measured): a material on every floating surface, held and pressed states on
+   * the switch and the slider, and three sizes of Select.
+   *
    * 115 → 150 for the December 2026 pass against HeroUI: seventeen new
    * components and new states on thirty-odd existing ones (145.9 kB measured, up
    * from 112.9). Tailwind emits a rule once per distinct utility, so this follows
@@ -39,7 +43,7 @@ const BUDGET = {
    * families (206.4 kB measured). Website compositions have their own JS entry
    * and tree-shaking checks below.
    */
-  styles: 150,
+  styles: 170,
   /**
    * Everything, bundled and minified — the worst case a consumer can hit.
    *

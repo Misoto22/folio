@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from '../../icons'
 import type { HTMLAttributes, ReactNode, TableHTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import { SURFACE_CARD } from '../../lib/surface'
 import { warnBlankName } from '../../lib/warn'
 import { Checkbox, type CheckboxProps } from '../Checkbox/Checkbox'
 import { SkeletonLine } from '../Skeleton/Skeleton'
@@ -44,7 +45,7 @@ const ROWS =
 const SOFT_HEAD = '[&_thead]:border-(--rule-2)'
 const COLUMNS =
   '[&_th]:border-e [&_td]:border-e [&_th]:border-(--rule) [&_td]:border-(--rule) [&_th:last-child]:border-e-0 [&_td:last-child]:border-e-0'
-const BOXED = 'rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) [--table-ground:var(--raised)] [--table-pad-x:0.75rem] [&_caption:not(.sr-only)]:px-3 [&_caption:not(.sr-only)]:pt-3'
+const BOXED = `rounded-(--radius-lg) ${SURFACE_CARD} [--table-ground:var(--raised)] [--table-pad-x:0.75rem] [&_caption:not(.sr-only)]:px-3 [&_caption:not(.sr-only)]:pt-3`
 
 const BORDERS: Record<TableBorders, string> = {
   rows: ROWS,

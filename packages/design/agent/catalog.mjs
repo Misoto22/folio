@@ -181,7 +181,7 @@ export const CATALOG = [
  * table and the stylesheets disagree.
  *
  * What IS authored is the half a selector cannot say: what an unset axis gives
- * you. Every axis has an unset default — the White Reset is what you get by
+ * you. Every axis has an unset default — Soft Light is what you get by
  * writing no attribute at all — and a reader who does not know that reads the
  * value list as exhaustive and sets one needlessly.
  *
@@ -195,19 +195,20 @@ export const CATALOG = [
  */
 export const AXIS_DEFAULTS = {
   'data-mode': 'follows the app',
-  // Law 7: the accent IS ink, and `ink` is that stated as a value rather than
-  // as an absence — an unset accent inside a themed subtree is the ancestor's,
-  // not the system's.
-  'data-accent': 'ink',
+  // Each default is also a value: an unset axis inside a themed subtree is the
+  // ancestor's, not the system's, so opting back out has to be sayable.
+  'data-accent': 'blue',
   'data-action': 'accent',
-  'data-surface': 'paper',
+  'data-surface': 'soft',
+  // How a card, a panel and a field stand off the ground.
+  'data-depth': 'soft',
   'data-radius': 'the default radius ladder',
   // Buttons and other pressable controls; fields and plates keep `--radius`.
-  'data-controls': 'the control step of the radius ladder',
+  'data-controls': 'pill',
   'data-rules': 'hairline',
-  'data-type': 'editorial',
+  'data-type': 'modern',
   'data-motion': 'calm',
-  'data-voice': 'display',
+  'data-voice': 'clear',
   'data-density': 'comfortable',
   // Set by `<Table density>` rather than by hand, and scoped to one table on
   // purpose: a dashboard often wants a dense grid inside comfortable chrome.

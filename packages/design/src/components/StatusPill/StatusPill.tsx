@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { SURFACE_CARD } from '../../lib/surface'
 import { StatusDot, type StatusTone } from '../StatusDot/StatusDot'
 
 export interface StatusPillProps extends HTMLAttributes<HTMLSpanElement> {
@@ -54,7 +55,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5 rounded-(--radius-pill) border border-(--rule-2) bg-(--raised) py-1.5 ps-2.5 pe-3 eyebrow tracking-[calc(0.12em*var(--label-tracking-scale))] text-(--ink-2)',
+        `inline-flex items-center gap-2.5 rounded-(--radius-pill) ${SURFACE_CARD} py-1.5 ps-2.5 pe-3 eyebrow tracking-[calc(0.12em*var(--label-tracking-scale))] text-(--ink-2)`,
         className,
       )}
       {...rest}

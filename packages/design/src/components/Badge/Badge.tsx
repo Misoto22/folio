@@ -40,14 +40,14 @@ const SOLID: Record<BadgeTone, string> = {
   success: 'bg-(--ok) text-(--paper) border-transparent',
   warning: 'bg-(--warn) text-(--paper) border-transparent',
   danger: 'bg-(--danger) text-(--paper) border-transparent',
-  outline: 'bg-(--raised) text-(--ink-2) border-(--control-edge)',
+  outline: 'bg-(--raised) text-(--ink-2) border-(--rule-2)',
 }
 
 const TONE: Record<BadgeTone, string> = {
   neutral: 'bg-(--control-fill) text-(--ink-2) border-transparent',
   success: 'bg-(--ok-soft) text-(--ok) border-transparent',
   warning: 'bg-(--warn-soft) text-(--warn) border-transparent',
-  danger: 'bg-(--danger-soft) text-(--danger) border-transparent',
+  danger: 'bg-(--danger-soft) text-(--danger-ink) border-transparent',
   outline: 'bg-transparent text-(--ink-2) border-(--rule-2)',
 }
 
@@ -80,7 +80,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-(--radius-chip) border font-(family-name:--label-font) font-medium tabular-nums tracking-[calc(0.025em*var(--label-tracking-scale))]',
+        'inline-flex items-center justify-center rounded-(--radius-chip) border font-(family-name:--label-font) font-medium tracking-[calc(0.025em*var(--label-tracking-scale))]',
         SIZE[size],
         variant === 'solid' ? SOLID[tone] : TONE[tone],
         className,

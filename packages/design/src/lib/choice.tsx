@@ -51,7 +51,7 @@ export function ChoiceWords({
       <span id={labelId}>
         {children}
         {required && (
-          <span className="text-(--danger)" aria-hidden="true">
+          <span className="text-(--danger-ink)" aria-hidden="true">
             {' '}
             *
           </span>

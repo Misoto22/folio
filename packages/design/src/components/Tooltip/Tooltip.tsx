@@ -79,7 +79,7 @@ export function Tooltip({
           className={cn(
             'z-(--z-toast) max-w-64 rounded-(--radius) px-2.5 py-1.5 font-sans text-xs leading-snug wrap-anywhere',
             SURFACE_FEATURE,
-            'data-[state=delayed-open]:animate-[folio-fade-in_var(--duration-fast)_var(--ease)]',
+            'origin-(--radix-tooltip-content-transform-origin) data-[state=delayed-open]:animate-[folio-tip-in_var(--duration-fast)_var(--ease-enter)]',
           )}
         >
           {shortcut === undefined ? (

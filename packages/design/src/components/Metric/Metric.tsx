@@ -2,17 +2,18 @@ import { Slot, Slottable } from '@radix-ui/react-slot'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { StatusDot, type StatusTone } from '../StatusDot/StatusDot'
 import { cn } from '../../lib/cn'
+import { SURFACE_CARD, SURFACE_CARD_LIFT } from '../../lib/surface'
 
 /**
  * The parts, named. A caller adjusts the tile's placement with `className` and
  * never has to reach for one of these.
  */
 const CLASS = {
-  card: 'flex flex-col gap-1 rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) p-4',
+  card: `flex flex-col gap-1 rounded-(--radius-lg) ${SURFACE_CARD} p-4`,
   /* The link affordance, and only under `asChild`: a plate that lifts under the
      pointer when nothing happens on a click is a plate that has promised
      something. */
-  link: 'no-underline transition-colors duration-(--duration-fast) hover:border-(--control-edge)',
+  link: `no-underline ${SURFACE_CARD_LIFT}`,
   head: 'flex items-start justify-between gap-2',
   label: 'eyebrow text-(--ink-3-aa)',
   /* Mono and tabular: the figures line up between tiles and stay comparable

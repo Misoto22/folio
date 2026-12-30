@@ -306,7 +306,7 @@ export const SURFACE: SurfaceEntry[] = [
   ) },
   { dir: 'Heading', render: () => (
     <>
-      <Heading level={1}>The White Reset</Heading>
+      <Heading level={1}>Soft Light</Heading>
       {/* The outline says second level; the design says page title. Both, which
           is the pair of props this component exists to keep apart. */}
       <Heading level={2} size="title">Colour</Heading>
@@ -332,7 +332,7 @@ export const SURFACE: SurfaceEntry[] = [
   ) },
   { dir: 'Article', render: () => (
     <Article>
-      <h1>The White Reset</h1>
+      <h1>Soft Light</h1>
       <p className="lead">A monochrome system for software and writing.</p>
       <p>A paragraph with <a href="#x">a link</a> and <code>some code</code>.</p>
     </Article>

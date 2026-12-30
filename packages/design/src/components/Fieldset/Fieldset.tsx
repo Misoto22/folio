@@ -94,7 +94,7 @@ export function Fieldset({
         <FieldsetDisabledProvider value={isDisabled}>{children}</FieldsetDisabledProvider>
       </div>
       {error != null && (
-        <p id={errorId} className="m-0 mt-3 text-xs text-(--danger)">
+        <p id={errorId} className="m-0 mt-3 text-xs text-(--danger-ink)">
           {error}
         </p>
       )}

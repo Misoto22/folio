@@ -25,7 +25,7 @@ export const DIAGRAMS = [
         element: 'Figure shell',
         required: true,
         description:
-          'The frame all five figures sit in — a serif title, the scrolling paper surface, the role="img" svg. What a map hands it is the relationship list: every connection published as "CloudFront → API: HTTPS", which is the sentence this diagram type exists to make.',
+          'The frame all five figures sit in — a title, the scrolling paper surface, the role="img" svg. What a map hands it is the relationship list: every connection published as "CloudFront → API: HTTPS", which is the sentence this diagram type exists to make.',
       },
       {
         element: 'Grid',

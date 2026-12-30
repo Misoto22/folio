@@ -92,3 +92,29 @@
   );
   scroll-padding-block: 14px;
 }
+
+/* ─── Pressable ───
+   What every control does under a finger, in one place. Down on a short eased
+   step so the press lands with the click, back up on the spring so the release
+   feels let go rather than played. Colour has its own short step and never
+   waits for the movement.
+
+   `scale`, not `transform`: a control may already be placed by one. A menu's
+   trigger stays still, because its panel is anchored to its box. */
+@utility pressable {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration:
+    var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--settle);
+  transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, var(--spring);
+  &:active:not(:disabled, [aria-disabled='true'], [aria-haspopup]) {
+    scale: var(--press-scale);
+    transition-duration:
+      var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--press);
+    transition-timing-function: ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none !important;
+    }
+  }
+}

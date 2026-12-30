@@ -1,7 +1,7 @@
 import { Slot } from '@radix-ui/react-slot'
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { SURFACE_FEATURE } from '../../lib/surface'
+import { SURFACE_CARD, SURFACE_CARD_LIFT, SURFACE_FEATURE } from '../../lib/surface'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -13,7 +13,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
    */
   variant?: 'outline' | 'plate' | 'flat'
   /**
-   * Gives the card the look of something you can press: a darker edge under the
+   * Gives the card the look of something you can press: it lifts under the
    * pointer, and the focus ring round the whole box. Put one `CardLink` inside,
    * or use `asChild` with a link, or the look promises a press that never lands.
    */
@@ -28,7 +28,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT = {
-  outline: 'border border-(--rule-2) bg-(--raised)',
+  outline: SURFACE_CARD,
   plate:
     `border border-(--feature-surface) ${SURFACE_FEATURE} [--card-title:var(--on-feature)] [--card-text:var(--on-feature)] [--card-meta:var(--on-feature)]`,
   flat: 'border border-transparent bg-transparent',
@@ -39,13 +39,13 @@ const VARIANT = {
  * link's stretched area so a button in the footer still takes its own click.
  */
 const INTERACTIVE =
-  'relative transition-colors duration-(--duration-fast) hover:border-(--control-edge) has-[[data-card-link]:focus-visible]:outline-(length:--focus-w) has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-(--focus) has-[[data-card-link]:focus-visible]:outline-offset-(--focus-off) [&_:is(a,button,input,select,textarea):not([data-card-link])]:relative [&_:is(a,button,input,select,textarea):not([data-card-link])]:z-1'
+  `relative ${SURFACE_CARD_LIFT} has-[[data-card-link]:focus-visible]:outline-(length:--focus-w) has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-(--focus) has-[[data-card-link]:focus-visible]:outline-offset-(--focus-off) [&_:is(a,button,input,select,textarea):not([data-card-link])]:relative [&_:is(a,button,input,select,textarea):not([data-card-link])]:z-1`
 
 /**
  * A bounded surface.
  *
- * No shadow, by law: depth in this system is a hairline and a change of ground,
- * never a blur. A card that needs to read as raised is a `plate`, which
+ * White on the page's grey, with the faintest ring and shadow, both read from
+ * the `data-depth` axis. A card that must stand out is a `plate`, which
  * separates by reversal instead.
  *
  * The parts are separated by space, not by rules. A line under the header and
@@ -189,7 +189,7 @@ export function CardTitle({
       // 1.25:1 — invisible, and invisible only on the one variant whose whole
       // job is to be different.
       className={cn(
-        'm-0 font-heading text-[length:var(--fs-item)] font-normal text-[var(--card-title,var(--ink))]',
+        'm-0 font-heading text-[length:var(--fs-item)] [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-[var(--card-title,var(--ink))]',
         className,
       )}
       {...rest}

@@ -56,7 +56,7 @@ export function FigureBand({
       <dl
         aria-label={label}
         className={cn(
-          'm-0 flex w-full flex-wrap gap-px overflow-hidden rounded-(--radius-lg) border border-(--rule-2) bg-(--rule)',
+          'm-0 flex w-full flex-wrap gap-px overflow-hidden rounded-(--radius-lg) border border-(--card-edge) shadow-(--card-shadow) bg-(--rule)',
           className,
         )}
         {...rest}
@@ -67,7 +67,7 @@ export function FigureBand({
             className={cn('min-w-0 grow basis-[calc(50%-.5px)] bg-(--raised) px-5 py-5 @xl:px-6 @xl:py-6', columnClass)}
           >
             <dt className="mb-2 font-sans text-[13px] font-normal leading-normal text-(--ink-3-aa)">{figure.label}</dt>
-            <dd className={cn('m-0 font-heading font-normal text-(--ink)', VALUE_SCALE[scale])}>
+            <dd className={cn('m-0 font-heading [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)', VALUE_SCALE[scale])}>
               {figure.value}
             </dd>
             {figure.note !== undefined && figure.note !== null && (

@@ -107,7 +107,7 @@ export function SegmentBox({
         // The ring a text input gets, drawn on the box: the thing being edited
         // is the field, and the segment inside it is marked by its own fill.
         // Only while a SEGMENT has focus — a button in the box rings itself.
-        'has-[[role=spinbutton]:focus]:border-(--ink) has-[[role=spinbutton]:focus-visible]:outline-(length:--focus-w) has-[[role=spinbutton]:focus-visible]:outline-offset-(--focus-off) has-[[role=spinbutton]:focus-visible]:outline-(--focus)',
+        'has-[[role=spinbutton]:focus]:border-(--field-edge-focus) has-[[role=spinbutton]:focus]:bg-(--field-fill-focus) has-[[role=spinbutton]:focus-visible]:outline-(length:--focus-w) has-[[role=spinbutton]:focus-visible]:outline-offset-(--focus-off) has-[[role=spinbutton]:focus-visible]:outline-(--focus)',
         invalid ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
         disabled && 'pointer-events-none opacity-(--disabled-opacity)',
         className,
@@ -388,7 +388,7 @@ export function SegmentGroup<T>({
           className={cn(
             'absolute inset-0 size-full cursor-text rounded-(--radius-xs) border-0 bg-transparent p-0 text-center tabular-nums text-inherit caret-transparent',
             'placeholder:text-(--ink-3-aa) focus:bg-(--accent) focus:text-(--accent-foreground) focus:outline-none focus:placeholder:text-(--accent-foreground)',
-            invalid && 'not-focus:text-(--danger)',
+            invalid && 'not-focus:text-(--danger-ink)',
           )}
         />
       </span>

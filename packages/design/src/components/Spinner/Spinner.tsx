@@ -46,9 +46,7 @@ export const SPINNER_TURN_MS = 700
 /**
  * The system's one "working" indicator.
  *
- * A ring, not a blurred glow and not a shimmer: the White Reset has no light
- * source, so depth and softness are not available to it. The leading quarter is
- * the only thing that distinguishes the ring from a plain circle, which is why
+ * A ring, not a blurred glow and not a shimmer. The leading quarter is the only thing that distinguishes the ring from a plain circle, which is why
  * the track stays a hairline — a spinner is a hint that time is passing, not a
  * feature of the page.
  *

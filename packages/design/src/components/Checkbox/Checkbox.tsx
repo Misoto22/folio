@@ -109,7 +109,7 @@ export function Checkbox({
       aria-describedby={joinIds(describedBy, hasWords && description != null && descriptionId)}
       aria-invalid={bad || undefined}
       className={cn(
-        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-(--radius-xs) border border-(--control-edge) bg-(--raised) text-(--accent-foreground) transition-colors duration-(--duration-fast) hover:border-(--ink) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-(--radius-xs) border border-(--control-edge) bg-(--raised) text-(--accent-foreground) pressable [--press-scale:0.88] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         bad &&
           'border-(--danger) hover:border-(--danger) data-[state=checked]:border-(--danger) data-[state=indeterminate]:border-(--danger)',
         !hasWords && className,
@@ -120,7 +120,7 @@ export function Checkbox({
         // Keyed, so going from the dash to the tick draws the tick.
         key={state === 'indeterminate' ? 'dash' : 'tick'}
         data-folio-animated
-        className="flex items-center justify-center text-current motion-safe:animate-[folio-tick-in_var(--duration-base)_var(--ease)]"
+        className="flex items-center justify-center text-current motion-safe:animate-[folio-tick-in_var(--duration-base)_var(--ease-enter)]"
       >
         {state === 'indeterminate' ? (
           <Minus className="size-3" aria-hidden />

@@ -155,7 +155,7 @@ export function TabsTrigger({ className, onMouseDown, onClick, ...rest }: Compon
       onMouseDown={event => { onMouseDown?.(event); if (motion?.swipe && !event.defaultPrevented && event.button === 0) event.preventDefault() }}
       onClick={event => { onClick?.(event); if (motion?.swipe && !event.defaultPrevented) { const alreadyFocused = document.activeElement === event.currentTarget; event.currentTarget.focus(); if (!motion.automatic || alreadyFocused) motion.change(rest.value) } }}
       className={cn(
-        '-mb-px min-h-(--control-h-md) shrink-0 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) data-[state=active]:border-(--accent) data-[state=active]:text-(--accent-on-muted)',
+        '-mb-px inline-flex min-h-(--control-h-md) shrink-0 items-center justify-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) data-[state=active]:border-(--accent) data-[state=active]:text-(--accent-on-muted)',
         className,
       )}
       {...rest}

@@ -174,7 +174,7 @@ export function ToggleGroup({
           aria-hidden
           data-folio-animated
           className={cn(
-            'absolute bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none',
+            'absolute bg-(--segment) shadow-(--thumb-shadow) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none',
             isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
           )}
           style={{
@@ -214,8 +214,8 @@ export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.It
  *
  * In a single-value group the travelling pill draws the background and the item
  * only changes ink. Until the pill has been measured — in server-rendered HTML,
- * before hydration — the chosen item fills itself, or its light label would sit
- * on the pale strip and vanish. In a multiple-value group every segment has a
+ * before hydration — the chosen item fills itself, or its label would sit on
+ * the bare strip and read as one more option. In a multiple-value group every segment has a
  * ground of its own and every pressed one fills, because there is nothing
  * travelling.
  */
@@ -251,7 +251,7 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
               'z-1',
               group.isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
               active
-                ? cn('text-(--action-foreground)', !group.isPillReady && 'bg-(--action)')
+                ? cn('text-(--ink)', !group.isPillReady && 'bg-(--segment)')
                 : 'text-(--ink-2) hover:text-(--ink)',
             )
           : 'rounded-(--radius-control) bg-(--control-fill) text-(--ink-2) hover:bg-(--control-fill-hover) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',

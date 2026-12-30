@@ -136,16 +136,16 @@ describe('the real stylesheet', () => {
   })
 
   it.each([
-    ['control-h-sm', '2.25rem'],
-    ['control-h-md', '2.75rem'],
-    ['control-h-lg', '3rem'],
-    ['field-px', '0.875rem'],
-    ['table-pad-y', '0.875rem'],
+    ['control-h-sm', '2rem'],
+    ['control-h-md', '2.25rem'],
+    ['control-h-lg', '2.5rem'],
+    ['field-px', '0.75rem'],
+    ['table-pad-y', '0.75rem'],
   ])('publishes --%s at its comfortable default', (name, value) => {
     expect(find(real.light, name)?.value).toBe(value)
   })
 
   it('notes the medium control with the target size it clears', () => {
-    expect(find(real.light, 'control-h-md')?.comment).toBe('44px — WCAG 2.5.5')
+    expect(find(real.light, 'control-h-md')?.comment).toBe('36px, and 44px on a coarse pointer')
   })
 })

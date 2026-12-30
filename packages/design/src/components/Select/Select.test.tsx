@@ -51,4 +51,32 @@ describe('Select', () => {
     expect(option).toHaveAccessibleDescription('Reads everything, changes nothing.')
     expect(document.querySelector('[role=combobox]')).toHaveTextContent(/^RoleViewer$/)
   })
+
+  it('holds the width of its longest option, so a choice never resizes the field', () => {
+    const { container } = render(
+      <Select label="Role" defaultValue="edit">
+        <SelectItem value="edit">Edit</SelectItem>
+        <>
+          <SelectItem value="admin">Administrator</SelectItem>
+        </>
+      </Select>,
+    )
+    const holder = container.querySelector('[data-label]')
+    expect(holder).toHaveAttribute('data-label', 'Administrator')
+    // An attribute, not text: a page must not read an option nobody chose.
+    expect(holder).toBeEmptyDOMElement()
+    expect(holder).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it.each(['sm', 'md', 'lg'] as const)('gives a %s field and its options one height', async (size) => {
+    render(
+      <Select label="Role" size={size} defaultOpen defaultValue="edit">
+        <SelectItem value="edit">Edit</SelectItem>
+      </Select>,
+    )
+    const height = `var(--control-h-${size})`
+    expect(await screen.findByRole('listbox')).toHaveClass(`[--select-row:${height}]`)
+    expect(screen.getByRole('option')).toHaveClass('min-h-(--select-row)')
+    expect(document.querySelector('[role=combobox]')).toHaveClass(`min-h-(--control-h-${size})`)
+  })
 })

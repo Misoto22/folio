@@ -170,10 +170,10 @@ export function RadioGroupItem({
         // Centred until there is a second line to centre against.
         description == null && 'items-center',
         look.variant === 'card' && [
-          'rounded-(--radius-lg) border border-(--control-edge) bg-(--raised) p-4 transition-colors duration-(--duration-fast) hover:border-(--ink)',
+          'rounded-(--radius-lg) border border-(--control-edge) bg-(--raised) p-4 transition-[border-color,box-shadow,background-color] duration-(--duration-fast) hover:border-(--ink-3-aa)',
           // Two pixels of edge rather than a fill: the chosen card has to stay
           // as readable as the ones it is being compared with.
-          'has-data-[state=checked]:border-(--ink) has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--ink)]',
+          'has-data-[state=checked]:border-(--accent) has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--accent)]',
           'has-disabled:pointer-events-none',
           look.isInvalid && 'border-(--danger) hover:border-(--danger)',
         ],
@@ -191,7 +191,7 @@ export function RadioGroupItem({
           aria-labelledby={description != null ? labelId : undefined}
           aria-describedby={joinIds(describedBy, description != null && descriptionId)}
           className={cn(
-            'grid size-[18px] shrink-0 place-items-center rounded-full border border-(--control-edge) bg-(--raised) transition-colors duration-(--duration-fast) hover:border-(--ink) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+            'grid size-[18px] shrink-0 place-items-center rounded-full border border-(--control-edge) bg-(--raised) pressable [--press-scale:0.88] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
             look.isInvalid &&
               'border-(--danger) hover:border-(--danger) data-[state=checked]:border-(--danger)',
           )}
@@ -199,7 +199,7 @@ export function RadioGroupItem({
         >
           <RadioGroupPrimitive.Indicator
             data-folio-animated
-            className="size-2 rounded-full bg-(--accent-foreground) motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]"
+            className="size-2 rounded-full bg-(--accent-foreground) motion-safe:animate-[folio-glyph-in_var(--duration-settle)_var(--spring-lively)]"
           />
         </RadioGroupPrimitive.Item>
       </span>

@@ -32,5 +32,5 @@ export const MEASURE_TONE = {
   neutral: 'text-(--accent)',
   success: 'text-(--ok)',
   warning: 'text-(--warn)',
-  danger: 'text-(--danger)',
+  danger: 'text-(--danger-ink)',
 } as const

@@ -78,7 +78,7 @@ export function PopoverContent({
           !arrow &&
             'max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain',
           SURFACE_PANEL,
-          'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-out-expo)] data-[state=closed]:animate-[folio-pop-out_var(--duration-fast)_var(--ease)] origin-(--radix-popper-transform-origin)',
+          'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-pop-out_var(--duration-exit)_var(--ease-exit)_forwards] origin-(--radix-popper-transform-origin)',
           className,
         )}
         {...rest}

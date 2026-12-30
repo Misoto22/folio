@@ -14,6 +14,7 @@
 import { cp, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { composeHeroui } from './heroui-css.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = join(ROOT, 'src', 'styles')
@@ -41,4 +42,12 @@ const fonts = await readFile(join(SRC, 'fonts.css'), 'utf8')
 const bundle = await readFile(join(DIST, 'styles.css'), 'utf8')
 await writeFile(join(DIST, 'styles.css'), `${bundle}\n${fonts}`)
 
-console.log(`copy-portable-css: ${PORTABLE.join(', ')} + fonts/ → dist/`)
+await writeFile(
+  join(DIST, 'heroui.css'),
+  composeHeroui({
+    layers: await Promise.all(['tokens.css', 'semantic.css', 'themes.css'].map((file) => readFile(join(SRC, file), 'utf8'))),
+    bridge: await readFile(join(SRC, 'heroui.css'), 'utf8'),
+  }),
+)
+
+console.log(`copy-portable-css: ${PORTABLE.join(', ')} + heroui.css + fonts/ → dist/`)

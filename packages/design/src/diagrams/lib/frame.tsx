@@ -170,7 +170,7 @@ export function DiagramFrame({
           the meta voice underneath it. */}
       {heading && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="m-0 font-heading text-[length:var(--fs-sub)] font-normal leading-[1.15] tracking-[-0.015em] text-(--ink)">
+          <h3 className="m-0 font-heading text-[length:var(--fs-sub)] [font-weight:var(--heading-weight)] leading-[1.15] tracking-(--heading-tracking) text-(--ink)">
             {meta.title}
           </h3>
           {meta.subtitle && <span className="mono-meta text-(--ink-3-aa)">{meta.subtitle}</span>}

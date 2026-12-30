@@ -157,10 +157,10 @@ const FLIPS = 'rtl:-scale-x-100'
 
 /** The calendar's chrome buttons: the same corner every other control draws, and a finger's width under a finger. */
 const STEP =
-  'grid size-8 shrink-0 place-items-center pointer-coarse:size-11 rounded-(--radius) text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'grid size-8 shrink-0 place-items-center pointer-coarse:size-11 rounded-(--radius) text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 const CELL =
-  'rounded-(--radius-row) py-2 pointer-coarse:min-h-10 text-sm transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'rounded-(--radius-row) py-2 pointer-coarse:min-h-10 text-sm pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 /**
  * A day's box: 36px under a mouse, 44px under a finger.
  *
@@ -314,7 +314,7 @@ function MonthYearPanel({
         <button
           type="button"
           onClick={() => setOpen({ index, view: 'years', anchor })}
-          className="rounded-(--radius-row) px-3 py-1 font-heading text-[length:var(--fs-item)] tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--stone)"
+          className="rounded-(--radius-row) px-3 py-1 font-heading text-[length:var(--fs-item)] tabular-nums text-(--ink) pressable hover:bg-(--stone)"
         >
           {year}
         </button>
@@ -497,7 +497,7 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
         type="button"
         aria-expanded={mine}
         onClick={() => setOpen(mine ? null : { index: displayIndex, view: 'months' })}
-        className="group flex items-center gap-1.5 rounded-(--radius-row) px-2 py-1 font-heading text-[length:var(--fs-item)] text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--stone)"
+        className="group flex items-center gap-1.5 rounded-(--radius-row) px-2 py-1 font-heading text-[length:var(--fs-item)] text-(--ink) pressable hover:bg-(--stone)"
       >
         {/* The library marks its own caption `role="status"`, and this replaces
             it — so the live region has to come along, or stepping a month
@@ -696,7 +696,7 @@ export function Calendar({
           day: 'relative p-0 text-center',
           day_button: cn(
             DAY,
-            'relative z-1 inline-flex items-center justify-center rounded-(--radius-pill) text-sm tabular-nums text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+            'relative z-1 inline-flex items-center justify-center rounded-(--radius-pill) text-sm text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink)',
           ),
           selected: isRange ? '' : FILL,
           // Today is an outline, not a fill — it is a fact about the calendar,

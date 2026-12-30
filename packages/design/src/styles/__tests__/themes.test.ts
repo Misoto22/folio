@@ -168,13 +168,15 @@ describe('themes.css', () => {
    * Re-typing the steps is what let the ladder go out of proportion with
    * itself, and a corner nested inside another corner is only ever right while
    * the two stay in proportion. One number keeps every step — the pill
-   * included — on the same ratio at every setting. The two ROLES are the only
+   * included — on the same ratio at every setting. `--radius-lg-step` is the
+   * card step's base, which the default holds at 16 and the older themes at
+   * 12; it is multiplied by the factor like the rest. The two ROLES are the only
    * other names a theme may set, and only to point them at a step, never at a
    * number.
    */
   it('themes the radius through the factor alone', () => {
     const touched = [...declared(THEMES)].filter((name) => name.startsWith('radius'))
-    expect(touched).toEqual(['radius-factor', 'radius-control', 'radius-chip'])
+    expect(touched).toEqual(['radius-factor', 'radius-lg-step', 'radius-control', 'radius-chip'])
     expect(THEMES).toMatch(/--radius-control:\s*var\(--radius-pill\);/)
     expect(THEMES).toMatch(/--radius-chip:\s*var\(--radius-pill\);/)
   })

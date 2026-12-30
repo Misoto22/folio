@@ -58,7 +58,7 @@ const RICH_STYLE = {
  */
 const TONE_ICONS: ToasterProps['icons'] = {
   success: <CircleCheck size={18} className="text-(--ok)" aria-hidden />,
-  error: <CircleX size={18} className="text-(--danger)" aria-hidden />,
+  error: <CircleX size={18} className="text-(--danger-ink)" aria-hidden />,
   warning: <TriangleAlert size={18} className="text-(--warn)" aria-hidden />,
   info: <Info size={18} className="text-(--ink-2)" aria-hidden />,
   loading: <Spinner size="sm" label={null} />,
@@ -84,7 +84,7 @@ const TOAST_CLASS = {
   loader: 'flex!',
   icon: 'm-0! size-[18px]! justify-center! self-start!',
   actionButton:
-    'h-(--control-h-sm)! rounded-(--radius-control)! bg-(--action)! px-(--control-px-sm)! text-[13px]! text-(--action-foreground)! hover:opacity-85! focus-visible:outline-(length:--focus-w)! focus-visible:outline-(--focus)! focus-visible:outline-solid! focus-visible:outline-offset-(--focus-off)!',
+    'h-(--control-h-sm)! rounded-(--radius-control)! bg-(--action)! px-(--control-px-sm)! text-[13px]! text-(--action-foreground)! hover:bg-(--action-hover)! focus-visible:outline-(length:--focus-w)! focus-visible:outline-(--focus)! focus-visible:outline-solid! focus-visible:outline-offset-(--focus-off)!',
   cancelButton:
     'h-(--control-h-sm)! rounded-(--radius-control)! bg-(--control-fill)! px-(--control-px-sm)! text-[13px]! text-(--ink)! hover:bg-(--control-fill-hover)! focus-visible:outline-(length:--focus-w)! focus-visible:outline-(--focus)! focus-visible:outline-solid! focus-visible:outline-offset-(--focus-off)!',
   closeButton:
@@ -114,12 +114,17 @@ function mergeClassNames(own: ToastClassNames | undefined, isRich: boolean): Toa
  * `prefers-color-scheme` directly, so a reader on a dark machine reading a
  * light page would get a dark toast over a white page — the same defect as the
  * one this exists to fix, pointing the other way.
+ *
+ * An app on HeroUI has no `data-mode` and says dark with a class or with
+ * `data-theme`, which `heroui.css` answers to and so does this.
  */
 type Mode = 'light' | 'dark'
 
 function readMode(): Mode {
   if (typeof document === 'undefined') return 'light'
-  return document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'
+  const { dataset, classList } = document.documentElement
+  const mode = dataset.mode ?? dataset.theme ?? (classList.contains('dark') ? 'dark' : 'light')
+  return mode === 'dark' ? 'dark' : 'light'
 }
 
 /** Light on a server, which is what the pre-paint script also assumes. */
@@ -130,7 +135,7 @@ function readModeOnServer(): Mode {
 function subscribeToMode(onChange: () => void): () => void {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => {}
   const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'data-theme', 'class'] })
   return () => observer.disconnect()
 }
 
@@ -169,8 +174,8 @@ function useMode(): Mode {
  * it reads the OS rather than the attribute the page is actually painted from.
  *
  * `richColors` stays off by default: sonner's rich palette is not this system's
- * status scale, and turning it on reintroduces chroma the White Reset spends
- * only on state.
+ * status scale, and turning it on paints whole messages in colours no token
+ * holds.
  *
  * @example
  * // app root

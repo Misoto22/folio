@@ -55,9 +55,8 @@ const SIZE = { sm: 'h-1', md: 'h-1.5', lg: 'h-2.5' } as const
 /**
  * A bar that fills, or sweeps when the end is unknown.
  *
- * Flat: a track in `--stone`, a fill in `--ink`. The White Reset has no
- * gradient and no glow, so the only thing carrying the reading is the boundary
- * between the two.
+ * Flat: one tint for the track and one solid colour for the fill, so the only
+ * thing carrying the reading is the boundary between the two.
  *
  * @example
  * <Progress value={62} label="Uploading photos" showValue />

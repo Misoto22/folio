@@ -26,7 +26,7 @@ describe('Meter', () => {
   it.each([
     [69, 'text-(--accent)', '69%'],
     [70, 'text-(--warn)', '70%, Filling up'],
-    [95, 'text-(--danger)', '95%, Almost full'],
+    [95, 'text-(--danger-ink)', '95%, Almost full'],
   ])('puts %i in its band and says so in words', (value, tone, text) => {
     render(<Meter label="Storage" value={value} thresholds={DISK} />)
     expect(fill()).toHaveClass(tone)

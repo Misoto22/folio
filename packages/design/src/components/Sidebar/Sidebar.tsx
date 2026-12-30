@@ -665,7 +665,7 @@ export function SidebarTrigger({
         onClick?.(event)
       }}
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-(--radius) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+        'grid size-8 shrink-0 place-items-center rounded-(--radius) text-(--ink-3-aa) pressable hover:bg-(--stone) hover:text-(--ink)',
         className,
       )}
       {...rest}
@@ -891,7 +891,7 @@ export function SidebarBranch({
           type="button"
           aria-label={label}
           className={cn(
-            'flex min-h-(--control-h-sm) items-center justify-center rounded-(--radius) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+            'flex min-h-(--control-h-sm) items-center justify-center rounded-(--radius) text-(--ink-3-aa) pressable hover:bg-(--stone) hover:text-(--ink)',
             className,
           )}
         >

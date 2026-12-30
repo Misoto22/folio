@@ -20,6 +20,6 @@ describe('NativeSelect', () => {
         <option value="au">Australia</option>
       </NativeSelect>,
     )
-    expect(container.querySelector('select')?.className).toContain('border-(--control-edge)')
+    expect(container.querySelector('select')?.className).toContain('border-(--field-edge)')
   })
 })

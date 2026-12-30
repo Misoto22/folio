@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { SURFACE_CARD } from '../../lib/surface'
 
 /**
  * Which edge the bar sticks to, or neither.
@@ -35,7 +36,7 @@ const POSITION: Record<ToolbarPosition, string> = {
   static: 'gap-3 bg-(--paper) px-4 py-3 border-t border-(--rule-2)',
   /* 4px of air around an 8px control inside a 12px plate, so the corners are
      concentric. */
-  inline: 'w-fit max-w-full gap-1 rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) p-1',
+  inline: `w-fit max-w-full gap-1 rounded-(--radius-lg) ${SURFACE_CARD} p-1`,
 }
 
 const ALIGN: Record<ToolbarAlign, string> = {

@@ -35,12 +35,12 @@ const TONE: Record<
   AlertTone,
   { surface: string; mark: string; icon: typeof Info; live: 'polite' | 'assertive' }
 > = {
-  info: { surface: 'border-(--rule-2) bg-(--paper-2)', mark: 'text-(--ink-2)', icon: Info, live: 'polite' },
+  info: { surface: 'border-transparent bg-(--info-wash)', mark: 'text-(--info)', icon: Info, live: 'polite' },
   success: { surface: 'border-transparent bg-(--ok-soft)', mark: 'text-(--ok)', icon: CircleCheck, live: 'polite' },
   warning: { surface: 'border-transparent bg-(--warn-soft)', mark: 'text-(--warn)', icon: TriangleAlert, live: 'polite' },
   /* Assertive: a danger alert interrupts because whatever the reader is doing
      is already failing. The other three wait for a pause in speech. */
-  danger: { surface: 'border-transparent bg-(--danger-soft)', mark: 'text-(--danger)', icon: CircleX, live: 'assertive' },
+  danger: { surface: 'border-transparent bg-(--danger-soft)', mark: 'text-(--danger-ink)', icon: CircleX, live: 'assertive' },
 }
 
 /**

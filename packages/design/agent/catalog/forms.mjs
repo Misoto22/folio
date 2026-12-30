@@ -188,7 +188,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Use Button at size="sm" for the action. It is the size that fits inside a 44px field with air on every side.',
+        text: 'Use Button at size="sm" for the action. It is the size that fits inside a field with air on every side.',
       },
       {
         kind: 'dont',
@@ -923,7 +923,7 @@ export const FORMS = [
         element: 'Thumb',
         required: true,
         description:
-          'A capsule on --raised, wider than it is tall, not a white disc on a shadow — this system has no shadows. It stretches by 4px while pressed and settles as it lands; motion-reduce drops that entirely.',
+          'A white capsule, wider than it is tall, with the short shadow every moving part has. It stretches by 4px while pressed and settles as it lands; motion-reduce drops that entirely.',
       },
       {
         element: 'Icon',
@@ -959,7 +959,7 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Do not add transition-all from a call site. It replaces transition-[transform,width] wholesale, which puts the track’s colour on the thumb’s longer duration and turns a flip into a fade.',
+        text: 'Do not add transition-all from a call site. It replaces transition-[translate,width] wholesale, which puts the track’s colour on the thumb’s longer duration and turns a flip into a fade.',
       },
     ],
     keyboard: [
@@ -1195,7 +1195,7 @@ export const FORMS = [
       'Each part is a spin button named in the reader’s language by Intl.DisplayNames, inside a group named by the label.',
       'A date out of range is marked aria-invalid on every part and reported as typed. Moving it into range would store a day nobody entered.',
       'The 31st survives while the month passes through February, and settles on the last day only when the field is left.',
-      'Parts are 32px tall inside a 44px box, 40px under a finger, and the whole box takes the press.',
+      'The whole box takes the press, 44px tall under a finger.',
     ],
     keyboard: [
       { keys: ['0–9'], does: 'Fills the part, and moves to the next when it can hold no more.' },
@@ -1375,7 +1375,7 @@ export const FORMS = [
       {
         element: 'Thumb',
         description:
-          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a 20px circle with an invisible 44px hit area from a before pseudo-element.',
+          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a capsule 28 by 20 with an invisible 44px hit area from a before pseudo-element.',
       },
       {
         element: 'Marks',
@@ -1437,7 +1437,7 @@ export const FORMS = [
     ],
     accessibility: [
       'label is required. A thumb that announces "42" and nothing else leaves a screen reader user with a number and no idea what it measures.',
-      'A 44px hit area sits invisibly around the 20px thumb.',
+      'A 44px hit area sits invisibly around the thumb.',
       'format is announced as aria-valuetext, so a thumb showing “$1,200” says that rather than 1200.',
       'Arrows step, Page keys jump, Home and End reach the ends.',
     ],

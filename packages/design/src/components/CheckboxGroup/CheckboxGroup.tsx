@@ -128,7 +128,7 @@ export function CheckboxGroup({
         <span id={labelId} className="text-sm text-(--ink)">
           {label}
           {required && (
-            <span className="text-(--danger)" aria-hidden="true">
+            <span className="text-(--danger-ink)" aria-hidden="true">
               {' '}
               *
             </span>
@@ -162,7 +162,7 @@ export function CheckboxGroup({
         </CheckboxGroupProvider>
       </div>
       {error != null && (
-        <p id={errorId} className="m-0 mt-1 text-xs text-(--danger)">
+        <p id={errorId} className="m-0 mt-1 text-xs text-(--danger-ink)">
           {error}
         </p>
       )}

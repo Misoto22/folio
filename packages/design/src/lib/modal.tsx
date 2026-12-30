@@ -28,7 +28,7 @@ const PLATE: Record<ModalTone, string> = {
   info: 'bg-(--control-fill) text-(--ink)',
   success: 'bg-(--ok-soft) text-(--ok)',
   warning: 'bg-(--warn-soft) text-(--warn)',
-  danger: 'bg-(--danger-soft) text-(--danger)',
+  danger: 'bg-(--danger-soft) text-(--danger-ink)',
 }
 
 /** The layer behind the panel. `contained` sizes it to a named container. */
@@ -37,7 +37,7 @@ export function ModalScrim({ contained }: { contained: boolean }) {
     <DialogPrimitive.Overlay
       data-folio-animated
       className={cn(
-        'inset-0 z-(--z-overlay) bg-(--scrim) data-[state=open]:animate-[folio-fade-in_var(--duration-fast)_var(--ease)] data-[state=closed]:animate-[folio-fade-out_var(--duration-fast)_var(--ease)]',
+        'inset-0 z-(--z-overlay) bg-(--scrim) data-[state=open]:animate-[folio-fade-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-fade-out_var(--duration-exit)_var(--ease-exit)_forwards]',
         contained ? 'absolute' : 'fixed',
       )}
     />
@@ -90,7 +90,7 @@ export function ModalHeader({
       )}
       <div className={cn('flex min-w-0 flex-col gap-1', icon && 'pt-1')}>
         {title !== undefined && (
-          <DialogPrimitive.Title className="m-0 font-heading text-[length:var(--fs-item)] font-normal text-(--ink)">
+          <DialogPrimitive.Title className="m-0 font-heading text-[length:var(--fs-item)] [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)">
             {title}
           </DialogPrimitive.Title>
         )}

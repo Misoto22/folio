@@ -656,7 +656,7 @@ export const OVERLAYS = [
       },
       {
         kind: 'dont',
-        text: 'The trigger is --control-h-sm — 36px comfortable, 30px under data-density="compact" — which is below the 44px pointer target (WCAG 2.5.5), and it is not the system Button, so variant and size do not reach it.',
+        text: 'The trigger is --control-h-sm — 32px comfortable, 28px under data-density="compact" — which is below the 44px pointer target (WCAG 2.5.5), and it is not the system Button, so variant and size do not reach it.',
       },
     ],
     accessibility: [

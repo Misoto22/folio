@@ -114,7 +114,7 @@ export function Switch({
       }
       aria-describedby={joinIds(describedBy, hasWords && description != null && descriptionId)}
       className={cn(
-        'group inline-flex shrink-0 cursor-pointer items-center rounded-(--radius-pill) bg-(--control-edge) p-0.5 transition-colors duration-(--duration-fast) hover:bg-(--ink-3-aa) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'group inline-flex shrink-0 cursor-pointer items-center rounded-(--radius-pill) bg-(--control-edge) p-0.5 shadow-(--track-shade) transition-colors duration-(--duration-base) hover:bg-(--ink-3-aa) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         look.track,
         !hasWords && className,
       )}
@@ -122,11 +122,11 @@ export function Switch({
     >
       {/* The thumb stretches toward the far side while it is held and settles
           when it lands, which is what makes a 16px slide read as a deliberate
-          flip rather than a jump. `transition-[transform,width]` and not `all`, so
+          flip rather than a jump. `transition-[translate,width]` and not `all`, so
           the track's own colour change keeps its shorter duration. */}
       <SwitchPrimitive.Thumb
         className={cn(
-          'grid translate-x-0 place-items-center rounded-(--radius-pill) bg-(--raised) text-(--ink) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) data-[state=checked]:bg-(--accent-foreground) data-[state=checked]:text-(--accent) motion-reduce:transition-none',
+          'grid translate-x-0 place-items-center rounded-(--radius-pill) bg-(--thumb) text-(--action) shadow-(--thumb-shadow) transition-[translate,width,scale,background-color] duration-(--duration-settle) ease-(--spring) motion-safe:group-active:scale-115 group-active:bg-(--thumb)/60 group-active:data-[state=checked]:bg-(--accent-foreground)/60 data-[state=checked]:bg-(--accent-foreground) data-[state=checked]:text-(--accent) motion-reduce:transition-none',
           look.thumb,
         )}
       >

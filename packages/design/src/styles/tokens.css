@@ -1,17 +1,17 @@
 /* ==========================================================================
-   WHITE RESET — design tokens
+   SOFT LIGHT: design tokens
    --------------------------------------------------------------------------
    The portable layer of @misoto22/folio: plain CSS custom properties, no
-   Tailwind dependency. Import this alone and any consumer — a Tailwind app, a
-   plain-CSS app, a preview sandbox — gets the same look.
+   Tailwind dependency. Import this alone and any consumer (a Tailwind app, a
+   plain-CSS app, a preview sandbox) gets the same look.
 
-   A pure-white monochrome system for software, writing, and photography. The
-   ground is paper-white, the mark is near-black, and the only chroma left in
-   the file is status, which is bound to state and never to brand.
+   A pale grey ground, white cards with large corners, a faint shadow, and one
+   accent a consumer can swap. The White Reset this package shipped until 0.24
+   is still here in full, one attribute per axis, in `themes.css`.
 
    Two blocks, and only two: the primitives below, and the semantic aliases in
    `semantic.css` that name what a primitive is FOR. A component never reads a
-   primitive directly — it reads the alias — so recolouring the system is one
+   primitive directly, it reads the alias, so recolouring the system is one
    edit here rather than a sweep through every component.
 
    Hex mirrors for surfaces that cannot read CSS custom properties (OpenGraph
@@ -19,24 +19,16 @@
    holds the two in sync.
    ========================================================================== */
 
-/* `[data-surface='paper']` is the surface axis's own default, WRITTEN. Every
-   other axis value has a name; this one was "leave the attribute off", which
-   works exactly once — at the root. A subtree cannot say "the White Reset"
-   inside a page whose root is warm, so five theme specimens on one page each
-   inherited whichever surface the reader had applied to the site and every one
-   of them showed the same colours. Naming the default is what lets a subtree
-   opt out of an ancestor's theme rather than only into a different one.
-
-   It sits on the ROOT's own rule rather than restating the values, so there is
-   nothing here to drift. Specificity ties with `[data-surface='warm']` in
-   themes.css and loses on source order, which is correct: a wrapper that says
-   `warm` does not match this selector at all. */
+/* `[data-surface='soft']` and `[data-rules='hairline']` are defaults, WRITTEN.
+   A subtree cannot say "the default" inside a page whose root is warm unless
+   the default has a name. They sit on the root's own rule rather than
+   restating the values, so there is nothing here to drift. */
 :root,
 [data-mode='light'],
-[data-surface='paper'],
+[data-surface='soft'],
 [data-rules='hairline'] {
-  --paper: #ffffff;
-  --paper-2: #f7f7f5;
+  --paper: #f5f5f7;
+  --paper-2: #eeeef1;
   --bar: var(--stone);
   --bar-2: var(--stone);
 
@@ -44,46 +36,42 @@
      AA on white at 6.7:1, and every step above it is darker. --ink-3 is the
      same weight expressed as alpha, for rules and washes that must sit over a
      photograph as well as over paper. */
-  --ink: #101010;
-  --ink-2: #4a4a4a;
-  --ink-3: rgba(16, 16, 16, 0.55);
-  --ink-3-aa: #5c5c5c;
+  --ink: #18181b;
+  --ink-2: #3f3f47;
+  --ink-3: rgba(24, 24, 27, 0.55);
+  --ink-3-aa: #5e5e68;
 
   /* The second editorial voice is not a hue — it is one more neutral step,
      sitting between --ink and --ink-2, so a byline separates from body copy
      without introducing colour. */
-  --forest: #3a3a3a;
+  --forest: #33333a;
   --mist: var(--stone);
-  --stone: #f2f1ee;
+  --stone: #e9e9ed;
 
-  /* Monochrome collapses the pointer onto the mark: the accent IS ink. What
-     used to be carried by hue is now carried by weight, rule and reversal —
-     an ink pill, an ink underline, an ink-filled plate. */
-  --clay: var(--ink);
-  --clay-ink: var(--clay);
+  /* The accent. `--clay` is the MARK (a fill, a pill, a tick) and
+     `--clay-ink` is the same colour set as TEXT, which has to clear AA on the
+     ground and on its own wash. `data-accent` re-points both. */
+  --clay: #2f56f5;
+  --clay-ink: #2746c9;
 
-  /* The one reversed plate, and the one place the ramp needs a tenth step.
-     Set to var(--ink) it was the page's darkest possible mark used as a field,
-     which on a white page reads as a hole punched through it rather than as a
-     panel. Two steps lighter keeps the reversal — 15.1:1 for paper-white type
-     on it — and matches the dark side. */
-  --feature-surface: #262626;
-  --on-feature: var(--paper);
+  /* The one reversed plate: a tooltip, a feature card. */
+  --feature-surface: #27272a;
+  --on-feature: #ffffff;
   --focus-on-feature: var(--on-feature);
-  --on-photo: var(--paper);
+  --on-photo: #ffffff;
   --photo-caption-surface: var(--ink);
   --photo-shadow: 0 1px 6px rgb(0 0 0 / 0.72);
 
-  /* Three rule weights, because a monochrome page has no colour left to
-     separate one band from the next: hairline, edge, and hard. */
-  --rule: #edebe6;
-  --rule-2: #dbdbd6;
+  /* Three rule weights, for what a change of ground
+     does not already separate: hairline, edge, and hard. */
+  --rule: #e6e6ea;
+  --rule-2: #d5d5db;
   --rule-hard: var(--ink);
   /* The hard rule as a section DIVIDER — under a band heading, above a form,
      between groups. Its own name so the rules axis can take dividers away
      without touching the hard edges controls draw (a slider track, a table
      head, a quotation bar). */
-  --rule-divider: var(--rule-hard);
+  --rule-divider: var(--rule);
 
   /* ─── Controls ───────────────────────────────────────────────────────────
      What a control is drawn with, kept apart from the rules above on purpose.
@@ -98,24 +86,24 @@
 
      `--raised` is the ground a thing you can act on or pick up sits on: a
      field, a card, a menu, a thumb. On the White Reset it is the page itself;
-     on every tinted surface it is one step nearer the light.
+     everywhere else it is one step nearer the light.
 
      `--control-fill` is translucent ink rather than a step of the surface
      ladder, so a filled control keeps its weight on paper, inside a card and
      over an alert's wash alike. */
   --raised: #ffffff;
   --segment: #ffffff;
-  --control-edge: rgba(16, 16, 16, 0.5);
-  --control-fill: rgba(16, 16, 16, 0.07);
-  --control-fill-hover: rgba(16, 16, 16, 0.12);
+  --control-edge: rgba(24, 24, 40, 0.5);
+  --control-fill: rgba(24, 24, 40, 0.055);
+  --control-fill-hover: rgba(24, 24, 40, 0.09);
 
   /* Historic role names, kept so a consumer written against the previous
-     palette keeps resolving. Their hue is now ink; the role remains "the
+     palette keeps resolving. The role remains "the
      single editorial pointer". */
   --red: var(--clay);
-  --red-ink: var(--clay);
-  --red-soft: rgba(16, 16, 16, 0.07);
-  --on-red: var(--paper);
+  --red-ink: var(--clay-ink);
+  --red-soft: rgba(47, 86, 245, 0.1);
+  --on-red: #ffffff;
 
   --shadow-offset: var(--clay);
 
@@ -158,7 +146,7 @@
   /* The empty ground a part-of-whole mark is drawn against — the unfilled
      remainder of a radial bar, the track behind a gauge. Not --rule: a track
      is a field, and a field that reads as a hairline disappears at radius. */
-  --series-track: #eeece7;
+  --series-track: #e9e9ed;
 
   /* How solid a translucent mark is, and the one pair of tokens in the file
      that is NOT the same number on both grounds.
@@ -187,26 +175,26 @@
    — `<html data-mode="dark" data-surface="paper">` — where a descendant
    selector matches nothing. Written descendant-only, every dark page took the
    light rule above and painted light ink on a dark ground. */
-[data-mode='dark'][data-surface='paper'],
-[data-mode='dark'] [data-surface='paper'],
+[data-mode='dark'][data-surface='soft'],
+[data-mode='dark'] [data-surface='soft'],
 [data-mode='dark'][data-rules='hairline'],
 [data-mode='dark'] [data-rules='hairline'] {
-  --paper: #0d0d0d;
-  --paper-2: #161616;
+  --paper: #0c0c0e;
+  --paper-2: #131316;
   --bar: var(--stone);
   --bar-2: var(--stone);
 
-  --ink: #f4f4f2;
-  --ink-2: #b4b4b0;
-  --ink-3: rgba(244, 244, 242, 0.55);
-  --ink-3-aa: #9a9a96;
+  --ink: #f6f6f8;
+  --ink-2: #cfcfd6;
+  --ink-3: rgba(246, 246, 248, 0.55);
+  --ink-3-aa: #9d9da8;
 
-  --forest: #c9c9c5;
+  --forest: #dcdce2;
   --mist: var(--stone);
-  --stone: #1f1f1f;
-  --clay: var(--ink);
-  --clay-ink: var(--clay);
-  --feature-surface: #1a1a1a;
+  --stone: #232328;
+  --clay: #4468f7;
+  --clay-ink: #a5b7ff;
+  --feature-surface: #2e2e34;
   --on-feature: var(--ink);
   --focus-on-feature: var(--on-feature);
 
@@ -217,28 +205,27 @@
   --photo-caption-surface: var(--paper);
   --photo-shadow: 0 1px 6px rgb(0 0 0 / 0.72);
 
-  --rule: rgba(244, 244, 242, 0.14);
-  --rule-2: rgba(244, 244, 242, 0.26);
+  --rule: #27272c;
+  --rule-2: #3a3a41;
   --rule-hard: var(--ink);
   /* The hard rule as a section DIVIDER — under a band heading, above a form,
      between groups. Its own name so the rules axis can take dividers away
      without touching the hard edges controls draw (a slider track, a table
      head, a quotation bar). */
-  --rule-divider: var(--rule-hard);
+  --rule-divider: var(--rule);
 
   /* A thumb on a filled track is lighter than the track on both grounds, so
      `--segment` cannot simply be `--raised` here: that is darker than the
      fill it would sit on. */
-  --raised: #161616;
-  --segment: rgba(244, 244, 242, 0.2);
-  --control-edge: rgba(244, 244, 242, 0.42);
-  --control-fill: rgba(244, 244, 242, 0.12);
-  --control-fill-hover: rgba(244, 244, 242, 0.18);
+  --raised: #18181b;
+  --segment: #3c3c43;
+  --control-edge: rgba(246, 246, 248, 0.42);
+  --control-fill: rgba(255, 255, 255, 0.075);
+  --control-fill-hover: rgba(255, 255, 255, 0.115);
 
   --red: var(--clay);
-  --red-ink: var(--clay);
-  --red-soft: rgba(244, 244, 242, 0.12);
-  --on-red: var(--paper);
+  --red-ink: var(--clay-ink);
+  --red-soft: rgba(98, 130, 255, 0.2);
 
   --shadow-offset: var(--clay);
 
@@ -250,7 +237,7 @@
   --series-6: #727272;
   --series-7: #b0b0b0;
   --series-8: #636363;
-  --series-track: #232323;
+  --series-track: #2a2a30;
 
   --chart-fill: 0.3;
   --chart-texture: 0.72;
@@ -260,7 +247,8 @@
 
 :root {
   /* ─── Type ───────────────────────────────────────────────────────────────
-     Three faces and their CJK companions.
+     A sans, a serif and a mono, and their CJK companions. The interface is set
+     in Onest; the `data-type` themes bring back Hanken Grotesk.
 
      EVERY `var()` here carries a fallback, and that is load-bearing rather than
      tidy. A `var(--font-hanken)` with no fallback, in a host that does not
@@ -279,7 +267,9 @@
      The CJK stacks deliberately end WITHOUT a generic family. They are spliced
      into the middle of the three stacks above, and a generic in the middle
      terminates a font stack — everything listed after it is unreachable. */
-  --sans: var(--font-hanken, 'Hanken Grotesk'), var(--cjk-sans), 'Helvetica Neue', Arial, sans-serif;
+  --sans-onest: var(--font-onest, 'Onest'), var(--cjk-sans), 'Helvetica Neue', Arial, sans-serif;
+  --sans-hanken: var(--font-hanken, 'Hanken Grotesk'), var(--cjk-sans), 'Helvetica Neue', Arial, sans-serif;
+  --sans: var(--sans-onest);
   --serif: var(--font-newsreader, 'Newsreader'), var(--cjk-serif), Georgia, serif;
   --mono: var(--font-plex-mono, 'IBM Plex Mono'), var(--cjk-sans), ui-monospace, SFMono-Regular, Menlo,
     monospace;
@@ -362,14 +352,16 @@
    `themes.css` can quiet them. Declared on the root only — never on a fluid
    frame — so an axis set on an ancestor is not reset inside one. */
 :root {
-  --display-scale: 1;
-  --display-weight: 300;
-  --label-font: var(--font-mono);
-  --label-case: uppercase;
-  --label-tracking-scale: 1;
-  /* Running text: the White Reset sets it light; a quiet voice sets it at a
-     regular weight to match its regular-weight headings. */
-  --body-weight: 300;
+  --display-scale: 0.85;
+  --display-weight: 600;
+  /* A heading inside the page: a card's title, a dialog's, a section's. */
+  --heading-weight: 600;
+  --heading-tracking: -0.02em;
+  --label-font: var(--font-sans);
+  --label-case: none;
+  --label-tracking-scale: 0;
+  /* Running text. */
+  --body-weight: 400;
 }
 
 /* The fluid ramp, computed wherever `--fluid` is set.
@@ -468,36 +460,123 @@
    ladder written only on `:root` bakes in the root's factor and a themed
    subtree deeper in the page never reaches it — the same trap `--fluid` above
    documents, and the reason five themes can share the themes page at all. */
+/* ─── Depth ────────────────────────────────────────────────────────────────
+   How a surface stands off the ground. `soft` is a one-pixel ring of shade and
+   a shadow you notice only when it is gone; `flat` (themes.css) draws the
+   White Reset's border instead. A resting card takes the first pair, a card
+   under the pointer the second, and anything that floats over the page the
+   third. On the dark ground a shadow is invisible, so the ring is light and
+   carries the edge alone.
+
+    Glass is part of depth, because it is how the soft theme says a thing
+   floats. A panel lets the page through it, blurred and with its colour pushed
+   back up (a blur alone averages to fog), and carries a bright upper edge, the
+   one cue that says "sheet" rather than "smudge". `--panel-bg-thick` is the same
+   glass for what a reader reads in: a dialog, a sheet. A control you press
+   catches the same light on its own body: `--control-sheen` on a filled one,
+   `--control-sheen-quiet` on a quiet one, `--track-shade` in a groove. A card
+   is never glass. It lies on the page, so there is nothing behind it to see.
+
+  A field is here too, because it is the same decision: a fill with no line
+   around it, or a line with no fill. */
+:root,
+[data-mode='light'],
+[data-depth='soft'] {
+  --card-edge: transparent;
+  --card-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 1px 2px rgba(24, 24, 40, 0.05);
+  --card-shadow-hover: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 4px 12px rgba(24, 24, 40, 0.06), 0 16px 32px -12px rgba(24, 24, 40, 0.12);
+  --panel-edge: transparent;
+  --panel-bg: color-mix(in srgb, var(--raised) 80%, transparent);
+  --panel-bg-thick: color-mix(in srgb, var(--raised) 90%, transparent);
+  --panel-border: rgba(255, 255, 255, 0.75);
+  --panel-filter: blur(24px) saturate(180%);
+  --panel-lift: 0 0 0 1px rgba(24, 24, 40, 0.06), 0 2px 8px rgba(24, 24, 40, 0.06), 0 20px 40px -12px rgba(24, 24, 40, 0.2), inset 0 1px 0 #ffffff, inset 0 16px 20px -18px #ffffff;
+  --thumb-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 2px 6px rgba(24, 24, 40, 0.18), inset 0 1px 1px #ffffff, inset 0 -4px 6px -4px rgba(24, 24, 40, 0.18);
+  --track-shade: inset 0 1px 3px rgba(24, 24, 40, 0.16);
+  --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 12px 14px -10px rgba(255, 255, 255, 0.36), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(24, 24, 40, 0.16), 0 6px 14px -8px rgba(24, 24, 40, 0.4);
+  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(24, 24, 40, 0.03);
+  --field-fill: rgba(24, 24, 40, 0.055);
+  --field-fill-hover: rgba(24, 24, 40, 0.09);
+  --field-fill-focus: #ffffff;
+  --field-edge: transparent;
+  --field-edge-hover: transparent;
+  --field-edge-focus: var(--clay);
+}
+[data-mode='dark'],
+[data-mode='dark'][data-depth='soft'],
+[data-mode='dark'] [data-depth='soft'] {
+  --card-edge: transparent;
+  --card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --card-shadow-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px -12px #000;
+  --panel-edge: transparent;
+  --panel-bg: color-mix(in srgb, #212126 74%, transparent);
+  --panel-bg-thick: color-mix(in srgb, #1c1c20 90%, transparent);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --panel-filter: blur(24px) saturate(170%);
+  --panel-lift: 0 20px 40px -12px #000, inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 16px 20px -18px rgba(255, 255, 255, 0.2);
+  --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -4px 6px -4px rgba(0, 0, 0, 0.3);
+  --track-shade: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 12px 14px -10px rgba(255, 255, 255, 0.28), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.3), 0 6px 16px -8px #000;
+  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --field-fill: rgba(255, 255, 255, 0.075);
+  --field-fill-hover: rgba(255, 255, 255, 0.115);
+  --field-fill-focus: #101013;
+  --field-edge: transparent;
+  --field-edge-hover: transparent;
+  --field-edge-focus: var(--clay);
+}
+
+/* The same surfaces, solid: for a reader who asked for less transparency, and
+   for a browser that would show the page through a panel without blurring it.
+   `!important` because every theme sets these on its own element. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-mode],
+  [data-surface],
+  [data-depth] {
+    --panel-bg: var(--raised) !important;
+    --panel-bg-thick: var(--raised) !important;
+    --panel-filter: none !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  [data-mode],
+  [data-surface],
+  [data-depth] {
+    --panel-bg: var(--raised) !important;
+    --panel-bg-thick: var(--raised) !important;
+  }
+}
+
 :root,
 [data-radius] {
-  --radius-factor: 1;
+  --radius-factor: 1.5;
+  --radius-lg-step: 16px;
   /* Clamps the factor at 1 for the ADDING direction only. A frame's air is a
      fixed number of pixels, so `--radius-lg + 16px` would leave a rounded
      frame around a square panel the moment the theme went square; gated, it
      collapses to nothing along with everything else. */
   --radius-gate: min(1, var(--radius-factor));
 
-  /* The numbers are the ones the rest of the industry settled on, and that is
-     the argument for them: 8px for a control, 12px for a panel, and 4/6 for the
-     small marks inside one. Tailwind's own scale, shadcn's `--radius` ± 2 and
-     ± 4, Radix Themes' steps 3 and 4, and Material's `xs`/`sm`/`md` all agree
-     within a pixel of this. The previous 2/4/6/10 was a step tighter than any
-     of them, which is what made a card read as a rectangle with the corners
-     shaved rather than as a rounded panel. */
+  /* At the default factor: 6 for a mark, 9 for a chip or a row, 12 for a
+     field, 24 for a card. The card step has its own base because a soft card
+     is rounder against its fields than a sharp one is; the `data-radius`
+     themes set it back to 12. */
   --radius-xs: calc(4px * var(--radius-factor)); /* a mark inside a tight box */
   --radius-sm: calc(6px * var(--radius-factor)); /* chips, keys, list rows */
   --radius: calc(8px * var(--radius-factor)); /* inputs, code, small plates */
-  --radius-lg: calc(12px * var(--radius-factor)); /* cards, dialogs, menu panels */
+  --radius-lg: calc(var(--radius-lg-step) * var(--radius-factor)); /* cards, dialogs, menu panels */
   --radius-pill: calc(999px * var(--radius-factor)); /* capsules and counters */
-  /* The corner every pressable control shares — a button, an icon button, a
-     launcher. A role rather than a step, so a theme can make controls capsules
-     without re-shaping the inputs and plates that also sit on `--radius`. The
-     `data-controls` axis in themes.css is the only thing that moves it. */
-  --radius-control: var(--radius);
+  /* The corner every pressable control shares: a button, an icon button, a
+     launcher. A role rather than a step, so controls can be capsules while the
+     fields and plates beside them keep a corner. `data-controls="fitted"`
+     hands it back to `--radius`. */
+  --radius-control: var(--radius-pill);
   /* The same decision for the small labels that sit among controls — a badge,
      a tag. Moved with the controls, so capsule buttons do not stand beside
      square chips. */
-  --radius-chip: var(--radius-sm);
+  --radius-chip: var(--radius-pill);
 
   /* The nesting law, applied to the two insets this system actually uses. */
   --radius-row: max(0px, calc(var(--radius-lg) - 0.375rem)); /* a row in a 6px-padded panel */
@@ -517,29 +596,30 @@
      The second theming axis, and the only other one. Light/dark swaps colour;
      density swaps the size of anything a finger or a pointer has to hit.
 
-     `comfortable` is the default, and 44px is not an arbitrary number: it is
-     the pointer-target size WCAG 2.5.5 (AAA) asks for.
+     `comfortable` is the default: 32, 36 and 40px under a mouse, and 44 to 48
+     under a finger, which is the pointer target WCAG 2.5.5 (AAA) asks for. The
+     size follows the pointer because the two want different things: a mouse
+     wants the page dense and a thumb wants something to land on.
 
-     `compact` is for a dense desktop tool driven by a mouse — a data grid, an
-     admin console — and it is a real trade, stated rather than hidden. At 36px
-     it still clears WCAG 2.5.8 (AA, 24px) with room to spare, and no longer
-     meets 2.5.5. Do not put it on a page a phone will open.
+     `compact` takes four pixels off each and holds them on a touch screen too.
+     It clears WCAG 2.5.8 (AA, 24px) and does not meet 2.5.5, so keep it for a
+     desktop tool and off a page a phone will open.
 
      Set it on any container: `<div data-density="compact">`. Controls read
      these tokens, so the whole subtree changes together and nothing has to be
      told twice. */
-  --control-h-sm: 2.25rem; /* 36px */
-  --control-h-md: 2.75rem; /* 44px — WCAG 2.5.5 */
-  --control-h-lg: 3rem; /* 48px */
-  --control-px-sm: 0.875rem;
-  --control-px-md: 1.25rem;
-  --control-px-lg: 1.5rem;
+  --control-h-sm: 2rem;
+  --control-h-md: 2.25rem; /* 36px, and 44px on a coarse pointer */
+  --control-h-lg: 2.5rem;
+  --control-px-sm: 0.75rem;
+  --control-px-md: 1rem;
+  --control-px-lg: 1.125rem;
   /* The vertical padding is part of the axis too, and has to be: a control
      whose padding alone exceeds the compact height never shrinks, because
      `min-height` is a floor and not a ceiling. */
-  --control-py-sm: 0.5rem;
-  --control-py-md: 0.75rem;
-  --control-py-lg: 0.75rem;
+  --control-py-sm: 0.375rem;
+  --control-py-md: 0.5rem;
+  --control-py-lg: 0.5rem;
   /* And so is the LEADING, which is the term that guard was missing.
      `min-height` is a floor, and what has to stay under it is the whole box:
      the line, the padding and the border. The padding was scaled and the line
@@ -555,16 +635,16 @@
      at every density inside its own height with room to spare. The test in
      `tokens.test.ts` is what keeps that true. */
   --control-lh: 1.2;
-  --control-gap: 0.625rem;
+  --control-gap: 0.375rem;
   /* Text inputs are measured separately: they are read as much as they are
      hit, so their padding tracks the type rather than the target. */
-  --field-px: 0.875rem;
-  --field-py: 0.625rem;
+  --field-px: 0.75rem;
+  --field-py: 0.375rem;
 
   /* A table's own row padding. Separate from the control scale because a table
      row is neither a control nor a field — it is a line of text with a rule
      under it, and it tightens on its own axis. */
-  --table-pad-y: 0.875rem;
+  --table-pad-y: 0.75rem;
   /* `0px`, not `0`. The cell rule adds to this inside a calc, and a unitless
      zero makes `calc(0 + 1.5rem)` invalid at computed-value time — the whole
      declaration is dropped and every column loses its gutter in silence. */
@@ -607,7 +687,7 @@
      56px of bar around 39px of search field, holding room for a target that is
      not on screen when a mouse is.
 
-     48px comfortable / 42px compact with a pointer, 56px / 48px with a finger.
+     44px with a pointer and 56px with a finger, at the default density.
      A bar cannot be set to a height its own controls do not fit in.
 
      It was five literals before, in two packages, and they did not agree:
@@ -619,52 +699,46 @@
      two answers its author had on screen. It now derives from this. */
   --bar-h: calc(var(--control-h-sm) + 0.75rem);
 
-  /* ─── Floating surfaces ──────────────────────────────────────────────────
-     What a panel that FLOATS fills with, and what it does to whatever is
-     behind it. A dialog, a menu, a popover, a palette — the surfaces that sit
-     OVER the page rather than in it, and therefore the only ones with anything
-     behind them to treat.
+  /* ─── Motion ───────────────────────────────────────────────────────────────
+     Four curves, each for one kind of movement, and durations by what moves.
+     The reasoning and the measurements are in
+     `docs/decisions/2026-12-30-soft-light-and-motion.md`.
 
-     Both default to the plain surface and cost nothing. `--panel-filter: none`
-     matters more than it looks: a `backdrop-filter` of any value, `blur(0px)`
-     included, promotes its element to its own compositing layer and makes it a
-     containing block for fixed descendants. Paid on every menu in the system,
-     for a theme most readers will never turn on. `none` is not a blur of zero;
-     it is no filter at all.
+       --ease         something already on screen going to a new place or size
+       --ease-enter   something arriving: fast at first, long settle
+       --ease-exit    something leaving, which should never be waited for
+       --spring       something the hand moved: a thumb, a pill, a button let go
 
-     A card is deliberately NOT on this list. It sits on the page ground, so
-     there is nothing behind it to see through, and a card that blurs its own
-     background is drawing an effect rather than an object. */
-  --panel-bg: var(--raised);
-  --panel-border: var(--rule-2);
-  --panel-filter: none;
-
-  /* The offset under a floating panel, and it does not break Law 2: the law
-     says a box-shadow is never BLURRED, not that there is never one. This is
-     the same hard-offset idiom as `--lift`, in the rule colour rather than the
-     accent — every menu in the system wearing a clay drop shadow would be a
-     louder claim than "this sits above the page".
-     Two steps, because one reads as a second border: a firm edge just below the
-     panel and a softer one below that is a stack seen from the front, which is
-     the flattest way to say depth without drawing light. */
-  --panel-lift: 0 2px 0 0 var(--rule-2), 0 5px 0 -1px var(--rule);
-
-  /* ─── Motion ─── */
-  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-  --fast: 0.13s;
-  --mid: 0.22s;
-  --slow: 0.34s;
+     --fast is a colour, --mid a small panel, --slow a dialog, a sheet or a
+     disclosure. --press is the way DOWN on a click, --exit any way out, and
+     --settle how long a spring takes to come to rest. */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Damping ratio 0.82: past the mark by about one percent, once. */
+  --spring: linear(0, 0.04, 0.135, 0.256, 0.384, 0.506, 0.617, 0.712, 0.79, 0.853, 0.902, 0.939, 0.965, 0.984, 0.997, 1.004, 1.009, 1.011, 1.011, 1.011, 1.009, 1.008, 1.007, 1.005, 1.004, 1.003, 1.002, 1.002, 1);
+  /* Damping ratio 0.62, for a mark no bigger than a fingertip: a tick, a dot. */
+  --spring-lively: linear(0, 0.064, 0.214, 0.4, 0.586, 0.749, 0.88, 0.975, 1.037, 1.07, 1.083, 1.081, 1.07, 1.055, 1.039, 1.025, 1.013, 1.004, 0.998, 0.995, 0.993, 0.993, 0.994, 0.995, 0.996, 0.998, 0.999, 0.999, 1);
+  --press: 0.09s;
+  --fast: 0.15s;
+  --exit: 0.14s;
+  --mid: 0.26s;
+  --slow: 0.42s;
+  --settle: 0.5s;
+  /* How far down a pressed control goes. */
+  --press-scale: 0.97;
+  /* What an arriving glyph is out of focus by, so a swap reads as one change. */
+  --blur-swap: 3px;
   /* How long a page waits before it admits it is loading. Under this, a
      skeleton would only flash; over it, the reader needs to see something. */
   --wait: 0.3s;
   /* One step of a cascade: the gap between parts that arrive one after
-     another — a panel's field, its groups, its footer; a list's rows. A third
-     of a fast step, so six parts land inside one slow step and read as one
-     arrival rather than a queue. */
-  --stagger: calc(var(--fast) / 3);
+     another — a panel's field, its groups, its footer; a list's rows. Short
+     enough that eight parts read as one arrival rather than a queue. */
+  --stagger: calc(var(--fast) / 4);
   /* How much a modal's backdrop softens the page behind it: enough that the
      page reads as set aside, not so much that it stops being the same page. */
-  --backdrop-blur: 6px;
+  --backdrop-blur: 4px;
 
   /* ─── Stacking ─── seven ranks, named for what sits at each.
      Every overlay in the package portals to document.body, so all of them are
@@ -693,10 +767,14 @@
   --z-anchored: 220;
   --z-toast: 300;
 
+  /* A switch's thumb while it is off: white on both grounds, the way the knob
+     of a real switch is. On, it takes the accent's own foreground. */
+  --thumb: #ffffff;
+
   /* ─── Focus ─── */
   --focus: var(--red);
   --focus-w: 2px;
-  --focus-off: 3px;
+  --focus-off: 2px;
 
   /* ─── Icons ─── three sizes and one weight. The glyphs are strokes on a 24
      grid, so the weight is a number on that grid: 1.75 lands at 1.17px on a
@@ -707,24 +785,32 @@
   --ico-l: 20px;
   --ico-stroke: 1.75;
 
-  /* ─── Status ─── the only chroma in the system, and it is bound to state. */
-  --ok: #3d6b34;
-  --ok-soft: rgba(61, 107, 52, 0.13);
-  --warn: #8a5a00;
+  /* ─── Status ─── bound to state, never to brand. */
+  --ok: #0c6a42;
+  --ok-soft: rgba(15, 122, 77, 0.11);
+  --warn: #7a4f00;
   --warn-soft: rgba(138, 90, 0, 0.13);
-  --danger: #a83214;
-  --danger-soft: rgba(168, 50, 20, 0.14);
-  --scrim: color-mix(in srgb, var(--ink) 62%, transparent);
+  --danger: #c92438;
+  /* The same red set as text, under a name no other system uses: an app's own
+     --danger may be a fill that does not clear AA as words. */
+  --danger-ink: #b01e31;
+  --danger-soft: rgba(211, 41, 61, 0.1);
+  /* The destructive button's own ground. One red on both grounds: --danger is
+     picked to be read as text, and in dark that is a pink no one presses. */
+  --danger-fill: #cf2a3f;
+  --on-danger: #ffffff;
+  --scrim: rgba(10, 10, 16, 0.4);
 }
 
 [data-mode='dark'] {
-  --ok: #84b47b;
-  --ok-soft: rgba(132, 180, 123, 0.16);
+  --ok: #5fd3a0;
+  --ok-soft: rgba(80, 210, 150, 0.14);
   --warn: #d9a55d;
   --warn-soft: rgba(217, 165, 93, 0.16);
-  --danger: #ee8b68;
-  --danger-soft: rgba(238, 139, 104, 0.16);
-  --scrim: color-mix(in srgb, #000 72%, transparent);
+  --danger: #ff8593;
+  --danger-ink: var(--danger);
+  --danger-soft: rgba(240, 70, 90, 0.17);
+  --scrim: rgba(0, 0, 0, 0.6);
 }
 
 /* The bar, on a finger.
@@ -739,25 +825,36 @@
 @media (pointer: coarse) {
   :root,
   [data-mode='light'],
-  [data-surface='paper'],
+  [data-surface='soft'],
   [data-rules='hairline'] {
     --bar-h: calc(var(--control-h-md) + 0.75rem);
   }
 }
 
+/* The controls themselves, on a finger. Before the compact block, so a subtree
+   that asks for compact still gets it. */
+@media (pointer: coarse) {
+  :root,
+  [data-density='comfortable'] {
+    --control-h-sm: 2.75rem;
+    --control-h-md: 2.75rem;
+    --control-h-lg: 3rem;
+  }
+}
+
 [data-density='compact'] {
-  --control-h-sm: 1.875rem; /* 30px */
-  --control-h-md: 2.25rem; /* 36px — clears WCAG 2.5.8, not 2.5.5 */
-  --control-h-lg: 2.5rem; /* 40px */
-  --control-px-sm: 0.75rem;
-  --control-px-md: 1rem;
-  --control-px-lg: 1.25rem;
+  --control-h-sm: 1.75rem;
+  --control-h-md: 2rem;
+  --control-h-lg: 2.25rem;
+  --control-px-sm: 0.625rem;
+  --control-px-md: 0.75rem;
+  --control-px-lg: 1rem;
   --control-py-sm: 0.25rem;
-  --control-py-md: 0.375rem;
-  --control-py-lg: 0.5rem;
-  --control-gap: 0.5rem;
+  --control-py-md: 0.25rem;
+  --control-py-lg: 0.375rem;
+  --control-gap: 0.375rem;
   --field-px: 0.625rem;
-  --field-py: 0.375rem;
+  --field-py: 0.25rem;
   --table-pad-y: 0.5rem;
 }
 

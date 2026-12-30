@@ -15,14 +15,14 @@ export const ACTIONS = [
   {
     name: 'Button',
     group: 'Actions',
-    summary: 'The system’s action, on the same corner as the field beside it.',
+    summary: 'The system’s action, a capsule in six variants and three sizes.',
     when: 'Anything that DOES something. If it navigates and looks like text, it is a link, not a ghost button.',
     anatomy: [
       {
         element: 'Control box',
         required: true,
         description:
-          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the same --radius corner as the field beside it.',
+          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the --radius-control corner, a capsule unless data-controls says otherwise.',
       },
       {
         element: 'Label',
@@ -68,7 +68,7 @@ export const ACTIONS = [
       },
       {
         kind: 'dont',
-        text: 'Do not stack sm buttons tight against each other. sm is drawn at 36px and reaches 44 on a touch screen by spilling 4px past its box, so two rows with no gap between them share that strip and the later one takes the press.',
+        text: 'Do not stack sm buttons tight against each other. sm is drawn at 32px, and two rows of them with no gap between are easy to mispress.',
       },
       {
         kind: 'dont',
@@ -256,7 +256,7 @@ export const ACTIONS = [
         element: 'Ground',
         required: true,
         description:
-          'A 90% --raised fill over a backdrop blur, inside a --control-edge border. The White Reset has no elevation ramp, so the blur and the edge are what lift it off the page — not a shadow.',
+          'A 90% --raised fill over a backdrop blur, inside a --control-edge border. The blur, the edge and the panel’s own shadow are what lift it off the page.',
       },
       {
         element: 'Name',

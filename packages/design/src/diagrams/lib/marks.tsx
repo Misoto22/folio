@@ -355,7 +355,7 @@ export function NodePlate({
           y={round(box.y + PLATE.eyebrow)}
           className={cn(
             'font-mono [font-size:8.5px] [letter-spacing:0.13em] uppercase',
-            reversed ? 'fill-(--diagram-plate-ink) opacity-70' : 'fill-(--diagram-ink-3)',
+            reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink-3)',
           )}
         >
           {eyebrow}
@@ -451,7 +451,7 @@ export function Chip({
         textAnchor="middle"
         className={cn(
           'font-mono [font-size:9px] [letter-spacing:0.05em]',
-          reversed ? 'fill-(--diagram-plate-ink) opacity-70' : 'fill-(--diagram-ink-3)',
+          reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink-3)',
         )}
       >
         {text}

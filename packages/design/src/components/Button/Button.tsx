@@ -16,49 +16,37 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 /**
  * The base every variant shares.
  *
- * It reads `--radius-control`, which defaults to `--radius`, the same corner an
- * `Input`, a `Select` trigger and a `Textarea` draw. It used to be a hard-coded
- * pill, and a pill beside an 8px field that nobody chose is two different ideas
- * of what a control is. The shape is now a theme decision: the `data-controls`
- * axis sets it for every button at once (the Workbench preset makes them
- * capsules), so a host never re-rounds a single button by hand.
+ * It reads `--radius-control`, a capsule by default. The shape is a theme
+ * decision: `data-controls="fitted"` gives every button the corner of the field
+ * beside it, so a host never re-rounds a single button by hand.
  *
- * Pressed, it gives a hair — 98% for the length of the press — so the hand
- * feels the click land before anything else answers; a menu trigger is left
- * alone because its menu is the answer. Reduced motion keeps it still.
- *
- * It does not move on hover. An earlier base lifted a pixel and asked for a
- * shadow the White Reset does not have — `--shadow` resolves to `none`, so that
- * hover state was invisible on every button in the system while still costing a
- * transition. Opacity carries the filled hover; the fill or the border carries
- * the others.
- *
- * The transition names its properties rather than using `all`, so a layout
- * change (a width that grows when the label becomes "Saving…") is instant
- * instead of sliding.
+ * `pressable` is the whole of its motion: down fast under the finger, back on a
+ * spring when it is let go. A menu trigger is left alone because its menu is the
+ * answer, and because the panel is anchored to a box that must not move. Colour
+ * carries the hover; nothing travels.
  *
  * An icon never shrinks. In a narrow container the label is the part that can
  * wrap, and a flex row left to itself squeezes the glyph first.
  */
 const BASE =
-  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium transition-[opacity,color,border-color,background-color,scale] duration-(--duration-fast) ease-(--ease-out-expo) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0'
+  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-(--action) text-(--action-foreground) border border-(--action) hover:opacity-85',
+  primary: 'bg-(--action) text-(--action-foreground) border border-transparent shadow-(--control-sheen) hover:bg-(--action-hover) active:bg-(--action-press)',
   /* A fill, not an outline. An outlined button beside an outlined field is two
      boxes of the same weight, and over an alert's wash its hairline vanished
      and left a floating word. Translucent, so it holds on any ground. */
   secondary:
-    'border border-transparent text-(--ink) bg-(--control-fill) hover:bg-(--control-fill-hover)',
+    'border border-transparent text-(--ink) bg-(--control-fill) shadow-(--control-sheen-quiet) hover:bg-(--control-fill-hover)',
   outline:
-    'border border-(--control-edge) text-(--ink) bg-transparent hover:border-(--ink) hover:bg-(--control-fill)',
-  ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--control-fill)',
+    'border border-(--control-edge) text-(--ink) bg-transparent hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
+  ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
   /* The one place chroma is allowed on a control, and only because the action
      is destructive — that is a state, not a brand colour. */
-  danger: 'bg-(--danger) text-(--paper) border border-(--danger) hover:opacity-85',
+  danger: 'bg-(--danger-fill) text-(--on-danger) border border-transparent shadow-(--control-sheen) hover:bg-[color-mix(in_oklab,var(--danger-fill)_92%,var(--raised))] active:bg-[color-mix(in_oklab,var(--danger-fill)_90%,#000)]',
   /* The way IN to a destructive action, where the solid one would outshout the
      screen it sits on. */
-  'danger-soft': 'bg-(--danger-soft) text-(--danger) border border-transparent hover:border-(--danger)',
+  'danger-soft': 'bg-(--danger-soft) text-(--danger-ink) border border-transparent hover:bg-[color-mix(in_oklab,var(--danger-soft)_88%,var(--danger))]',
 }
 
 /**
@@ -74,20 +62,13 @@ const TOUCH =
  *
  * The heights come from the density tokens rather than from a literal, so a
  * subtree marked `data-density="compact"` shrinks its controls without a single
- * call site being told. At the default density `md` is 44px — the pointer
- * target WCAG 2.5.5 asks for.
+ * call site being told, and a touch screen gets the 44px target WCAG 2.5.5 asks
+ * for.
  *
- * `--control-lh` is what makes those numbers true rather than aspirational. A
- * floor only binds while the box is under it, and the box is the line plus the
- * padding plus the border — so a label inheriting the body's 1.6 leading put
- * `sm` at 39px against its own 36px token, `md` at 46 against 44 and `lg` at 50
- * against 48. Every size was two to three pixels taller than the number
- * documenting it, which is also how a masthead sized from `--control-h-sm`
- * ended up with a search field standing proud of every icon beside it.
- *
- * `sm` is drawn at 36px and pressed at 44: on a touch screen an unpainted
- * `::after` carries the target out to the floor. The layout never moves, so a
- * dense row stays dense and a thumb still lands (see {@link TOUCH}).
+ * `--control-lh` is what makes those numbers true: a label that inherited the
+ * body's leading would outgrow the floor. In a compact subtree an unpainted
+ * `::after` still carries a small button's touch target out to 44px (see
+ * {@link TOUCH}).
  */
 const SIZE: Record<ButtonSize, string> = {
   sm: 'min-h-(--control-h-sm) px-(--control-px-sm) py-(--control-py-sm) text-[13px] leading-(--control-lh)',
@@ -123,8 +104,7 @@ interface CommonProps {
    */
   variant?: ButtonVariant
   /**
-   * 36 / 44 / 48px tall. `md` meets the pointer-target floor on its own; `sm`
-   * is drawn smaller and keeps a 44px target on a touch screen.
+   * 32 / 36 / 40px tall under a mouse, and never under 44 on a touch screen.
    */
   size?: ButtonSize
   /**

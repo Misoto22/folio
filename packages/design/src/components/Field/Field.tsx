@@ -213,7 +213,7 @@ export function Field({
         <Label id={labelId} htmlFor={controlId} className="text-sm text-(--ink)">
           {label}
           {required && (
-            <span className="text-(--danger)" aria-hidden="true">
+            <span className="text-(--danger-ink)" aria-hidden="true">
               {' '}
               *
             </span>
@@ -231,7 +231,7 @@ export function Field({
   const note = messageId && (
     <p
       id={messageId}
-      className={cn('m-0 text-xs', wrong ? 'text-(--danger)' : 'text-(--ink-3-aa)')}
+      className={cn('m-0 text-xs', wrong ? 'text-(--danger-ink)' : 'text-(--ink-3-aa)')}
     >
       {message}
     </p>

@@ -10,16 +10,17 @@
  * `data-density="compact"` tightens its fields along with its buttons.
  * Mobile text stays at 16px so iOS does not zoom the viewport on focus.
  *
- * The ground is `--raised` and the resting edge `--control-edge`, never the
- * page's own `--rule-2`: a hairline a theme may dim to nothing cannot be the
- * only thing that says where to type.
+ * The ground and the edge are the `--field-*` tokens, which the `data-depth`
+ * axis owns: a soft theme fills the box and draws no line, a flat one draws the
+ * line at 3:1. Never the page's own `--rule-2`, which a theme may dim to
+ * nothing.
  *
  * The border COLOUR is deliberately not in here. It is toggled per control so
  * the invalid state reliably wins over the resting border rather than relying
  * on which utility Tailwind happened to emit last.
  */
 export const CONTROL_BASE =
-  'min-h-(--control-h-md) w-full rounded-(--radius) border bg-(--raised) px-(--field-px) py-(--field-py) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:border-(--rule-hard) focus:border-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'min-h-(--control-h-md) w-full rounded-(--radius) border bg-(--field-fill) px-(--field-px) py-(--field-py) text-base md:text-sm text-(--ink) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * A value that can be read and copied but not changed.
@@ -37,7 +38,7 @@ export const CONTROL_READONLY = '[&[readonly]]:bg-(--control-fill)'
  * moved in to fix it.
  */
 export const CONTROL_BORDER = {
-  resting: 'border-(--control-edge)',
+  resting: 'border-(--field-edge) hover:border-(--field-edge-hover) focus:border-(--field-edge-focus) data-[state=open]:border-(--field-edge-focus)',
   invalid:
     'border-(--danger) hover:border-(--danger) focus:border-(--danger) data-[state=open]:border-(--danger)',
 } as const
@@ -66,12 +67,12 @@ export function isInvalid(invalid?: boolean, ariaInvalid?: boolean | 'true' | 'f
  * and a `<fieldset disabled>` dims it without telling the component.
  */
 export const CONTROL_GROUP =
-  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius) border bg-(--raised) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
+  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius) border bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
 
 /** Resting vs invalid edge for `CONTROL_GROUP`. An invalid one stays `--danger` through hover and focus. */
 export const CONTROL_GROUP_BORDER = {
   resting:
-    'border-(--control-edge) hover:border-(--rule-hard) has-[[data-control]:focus]:border-(--ink) has-[[data-control][data-state=open]]:border-(--ink)',
+    'border-(--field-edge) hover:border-(--field-edge-hover) has-[[data-control]:focus]:border-(--field-edge-focus) has-[[data-control][data-state=open]]:border-(--field-edge-focus)',
   invalid: 'border-(--danger)',
 } as const
 
@@ -82,4 +83,4 @@ export const CONTROL_GROUP_BORDER = {
  * input alone, which splits one field into a tinted half and a plain half.
  */
 export const CONTROL_INNER =
-  'min-w-0 flex-1 bg-transparent px-(--field-px) py-(--field-py) outline-none placeholder:text-(--ink-3-aa) autofill:shadow-[inset_0_0_0_100vmax_var(--raised)] autofill:[-webkit-text-fill-color:var(--ink)]'
+  'min-w-0 flex-1 bg-transparent px-(--field-px) py-(--field-py) outline-none placeholder:text-(--ink-3-aa) autofill:shadow-[inset_0_0_0_100vmax_var(--field-fill-focus)] autofill:[-webkit-text-fill-color:var(--ink)]'

@@ -14,6 +14,7 @@ import {
   CommandItem,
   CommandList,
 } from '../Command/Command'
+import { COMMAND_DROPDOWN } from '../Command/command-inset'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../Popover/Popover'
 import { Spinner } from '../Spinner/Spinner'
 import { Tag } from '../Tag/Tag'
@@ -354,7 +355,7 @@ export function Combobox(props: ComboboxProps) {
               aria-label={clearLabel}
               disabled={disabled}
               onClick={() => remove([])}
-              className="absolute inset-y-0 end-8 my-auto grid size-7 place-items-center rounded-(--radius-control) text-(--ink-3-aa) transition-colors duration-(--duration-fast) before:absolute before:-inset-y-2 before:-inset-x-0.5 hover:bg-(--control-fill) hover:text-(--ink)"
+              className="absolute inset-y-0 end-8 my-auto grid size-7 place-items-center rounded-(--radius-control) text-(--ink-3-aa) pressable before:absolute before:-inset-y-2 before:-inset-x-0.5 hover:bg-(--control-fill) hover:text-(--ink)"
             >
               <X size={14} aria-hidden />
             </button>
@@ -377,7 +378,7 @@ export function Combobox(props: ComboboxProps) {
           label={`${label}: ${searchPlaceholder}`}
           shouldFilter={shouldFilter}
           {...(shouldFilter === false && { value: answer, onValueChange: setHighlighted })}
-          className="rounded-none border-0"
+          className={COMMAND_DROPDOWN}
         >
           {/* The panel's own name is "<label>: <placeholder>", set on Command
               above. cmdk points the input's aria-labelledby at it, and
@@ -411,20 +412,17 @@ export function Combobox(props: ComboboxProps) {
                       // highlighted row by it.
                       aria-checked={selected}
                     >
-                      <span
-                        className={cn(
-                          'grid size-4 shrink-0 place-items-center transition-opacity duration-(--duration-fast)',
-                          multiple &&
-                            'rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)',
-                        )}
-                        data-on={selected}
-                      >
-                        <Check
-                          size={12}
-                          aria-hidden
-                          className={selected ? 'opacity-100' : 'opacity-0'}
-                        />
-                      </span>
+                      {/* Several answers are boxes to fill, read before the
+                          label. One answer is a tick at the end of its row, as
+                          in Select, so the label starts where the field's does. */}
+                      {multiple && (
+                        <span
+                          data-on={selected}
+                          className="grid size-4 shrink-0 place-items-center rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) transition-colors duration-(--duration-fast) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)"
+                        >
+                          {selected && <Check size={12} aria-hidden />}
+                        </span>
+                      )}
                       {option.description === undefined ? (
                         option.label
                       ) : (
@@ -432,6 +430,9 @@ export function Combobox(props: ComboboxProps) {
                           {option.label}
                           <span className="text-xs text-(--ink-3-aa)">{option.description}</span>
                         </span>
+                      )}
+                      {!multiple && selected && (
+                        <Check size={14} aria-hidden className="ms-auto shrink-0 text-(--ink)" />
                       )}
                     </CommandItem>
                   )

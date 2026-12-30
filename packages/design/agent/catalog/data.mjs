@@ -62,7 +62,7 @@ export const DATA = [
         element: 'Cells',
         required: true,
         description:
-          'TD — top-aligned at --ink-2, sharing --table-pad-x with the header so the columns line up, and taking their row height from --table-pad-y, which density halves from 14px to 8px.',
+          'TD — top-aligned at --ink-2, sharing --table-pad-x with the header so the columns line up, and taking their row height from --table-pad-y, which density halves from 12px to 6px.',
       },
     ],
     practices: [
@@ -428,7 +428,7 @@ export const DATA = [
         element: 'Plate',
         required: true,
         description:
-          'An <article> at --radius with a hairline round it and 12px of padding, or whatever asChild is handed. It has no heading and no landmark: a row of four is a row of readings, not four sections.',
+          'An <article> on the card’s own ground, edge and shadow, or whatever asChild is handed. It has no heading and no landmark: a row of four is a row of readings, not four sections.',
       },
       {
         element: 'Label',

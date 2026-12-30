@@ -174,11 +174,11 @@ export function InputOTP({
             data-slot-index={index}
             data-active={isActive(index) || undefined}
             className={cn(
-              'grid h-(--control-h-md) w-(--control-h-md) min-w-0 shrink place-items-center rounded-(--radius) border bg-(--raised) text-lg leading-none font-medium text-(--ink) tabular-nums transition-colors duration-(--duration-fast)',
-              'data-active:[outline:var(--focus-w)_solid_var(--focus)] data-active:[outline-offset:var(--focus-off)]',
+              'grid h-(--control-h-md) w-(--control-h-md) min-w-0 shrink place-items-center rounded-(--radius) border bg-(--field-fill) data-active:bg-(--field-fill-focus) text-lg leading-none font-semibold text-(--ink) tabular-nums transition-colors duration-(--duration-fast)',
+              'data-active:[outline:var(--focus-w)_solid_var(--focus)] data-active:[outline-offset:-1px]',
               bad
                 ? 'border-(--danger)'
-                : 'border-(--control-edge) group-hover:border-(--rule-hard) data-active:border-(--ink)',
+                : 'border-(--field-edge) group-hover:border-(--field-edge-hover) data-active:border-(--field-edge-focus)',
             )}
           >
             {current[index] ? (
@@ -186,7 +186,7 @@ export function InputOTP({
                 // The digit is the key, so typing over a slot is an arrival too.
                 key={current[index]}
                 data-folio-animated
-                className="motion-safe:animate-[folio-glyph-in_var(--duration-base)_var(--ease)]"
+                className="motion-safe:animate-[folio-digit-in_var(--duration-settle)_var(--spring)]"
               >
                 {current[index]}
               </span>

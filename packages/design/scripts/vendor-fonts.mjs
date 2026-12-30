@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Copies the three White Reset webfaces out of their @fontsource packages into
+ * Copies the webfaces out of their @fontsource packages into
  * `src/styles/fonts/`, and regenerates `src/styles/fonts.css` to match.
  *
  * Why vendor at all: the token layer names its families through `var(--sans)`
- * etc., with literal fallbacks (`Hanken Grotesk`, `Newsreader`, `IBM Plex
- * Mono`). A host app that loads fonts itself — next/font, say — sets those
+ * etc., with literal fallbacks (`Onest`, `Hanken Grotesk`,
+ * `Newsreader`, `IBM Plex Mono`). A host app that loads fonts itself — next/font, say — sets those
  * variables and never reaches the fallback. A standalone consumer has no such
  * variables, so these @font-face rules, declared under the EXACT fallback
  * family names, are what make the package render on-brand instead of in system
@@ -40,6 +40,7 @@ const resolvePkgDir = (pkg) => dirname(require.resolve(`${pkg}/package.json`))
  * @fontsource directory; `file` is that package's latin file for the weight.
  */
 const FACES = [
+  { slug: 'onest', family: 'Onest', pkg: '@fontsource/onest', weights: [400, 500, 600, 700] },
   { slug: 'hanken-grotesk', family: 'Hanken Grotesk', pkg: '@fontsource/hanken-grotesk', weights: [300, 400, 500, 600, 700] },
   { slug: 'newsreader', family: 'Newsreader', pkg: '@fontsource/newsreader', weights: [300, 400, 500, 600] },
   { slug: 'ibm-plex-mono', family: 'IBM Plex Mono', pkg: '@fontsource/ibm-plex-mono', weights: [400, 500, 600] },

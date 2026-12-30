@@ -2,7 +2,7 @@
   "name": "@misoto22/folio",
   "version": "0.24.0",
   "private": false,
-  "description": "Monochrome design system — CSS tokens and accessible React primitives",
+  "description": "Soft Light design system: CSS tokens and accessible React components",
   "license": "MIT",
   "author": "Henry Chen",
   "type": "module",
@@ -57,6 +57,7 @@
       "import": "./dist/tokens.js"
     },
     "./themes.css": "./dist/themes.css",
+    "./heroui.css": "./dist/heroui.css",
     "./article.css": "./dist/article.css",
     "./brand": {
       "types": "./dist/tokens/brand.d.ts",
@@ -82,7 +83,7 @@
     "check:publish": "node scripts/check-publish.mjs"
   },
   "peerDependencies": {
-    "motion": "^12.23.26 || ^14.0.0",
+    "motion": "^12.23.26 || ^14.0.0 || ^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.8.0"
@@ -119,6 +120,7 @@
     "@fontsource/hanken-grotesk": "^5.2.5",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/newsreader": "^5.2.5",
+    "@fontsource/onest": "^5.3.2",
     "@tailwindcss/cli": "4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",

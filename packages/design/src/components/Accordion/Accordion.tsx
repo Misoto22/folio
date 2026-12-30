@@ -4,6 +4,7 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react'
 import { Plus, type IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
+import { SURFACE_CARD } from '../../lib/surface'
 
 export type AccordionVariant = 'ruled' | 'contained' | 'separated'
 
@@ -22,7 +23,7 @@ export type AccordionProps = ComponentProps<typeof AccordionPrimitive.Root> & {
 
 const SET: Record<AccordionVariant, string> = {
   ruled: '',
-  contained: 'rounded-(--radius-lg) border border-(--rule-2) bg-(--raised)',
+  contained: `rounded-(--radius-lg) ${SURFACE_CARD}`,
   separated: 'flex flex-col gap-2',
 }
 
@@ -64,7 +65,7 @@ export interface AccordionItemProps
 const ITEM: Record<AccordionVariant, string> = {
   ruled: 'border-b border-(--rule)',
   contained: 'border-b border-(--rule) last:border-b-0',
-  separated: 'rounded-(--radius-lg) border border-(--rule-2) bg-(--raised)',
+  separated: `rounded-(--radius-lg) ${SURFACE_CARD}`,
 }
 
 /** A boxed row holds its text off the box; a ruled one lines up with the page. */
@@ -124,14 +125,14 @@ export function AccordionItem({
             <Plus
               size={16}
               aria-hidden
-              className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-data-[state=open]:rotate-45"
+              className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-settle) ease-(--spring) group-data-[state=open]:rotate-45"
             />
           </AccordionPrimitive.Trigger>
         </Title>
       </AccordionPrimitive.Header>
       <AccordionPrimitive.Content
         data-folio-animated
-        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-accordion-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-accordion-down_var(--duration-base)_var(--ease)]"
+        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-accordion-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-accordion-down_var(--duration-slow)_var(--ease)]"
       >
         <div className={cn('pb-4', INSET[variant], variant === 'ruled' ? 'pe-8' : 'pe-12')}>{children}</div>
       </AccordionPrimitive.Content>

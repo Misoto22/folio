@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Settings as SettingsIcon } from '../../icons'
+import { COMMAND_INSET } from './command-inset'
 import {
   Command,
   CommandDialog,
@@ -116,18 +117,20 @@ describe('CommandItem icon', () => {
 })
 
 /**
- * The active row's leading accent bar is an absolutely-positioned `::before`,
- * which a rounded parent does not clip on its own — only `overflow-hidden` on
- * the row makes the bar follow `--radius-row` instead of sticking out past it
- * at a large radius. Asserting the class rather than a rendered geometry is
- * what the rest of this file already does for the icon prop, and it is the
- * one guarantee that survives a Tailwind class reorder.
+ * A palette in a panel once kept its own square ground, and the panel's corners
+ * cut it: the edge went missing around both of them.
  */
-describe('CommandItem accent bar', () => {
-  it('clips the row to its own radius, so the bar cannot outgrow a rounded corner', () => {
-    const { container } = palette(<CommandItem>Settings</CommandItem>)
-    const item = container.querySelector('[cmdk-item]')
-    expect(item?.className).toContain('overflow-hidden')
+describe('COMMAND_INSET', () => {
+  it('leaves the surface to the panel around it', () => {
+    const { container } = render(
+      <Command label="Palette" className={COMMAND_INSET}>
+        <CommandList />
+      </Command>,
+    )
+    const root = container.querySelector('[cmdk-root]')
+    expect(root).toHaveClass('bg-transparent', 'shadow-none', 'border-0', 'rounded-[inherit]')
+    expect(root).not.toHaveClass('bg-(--panel-bg)')
+    expect(root).not.toHaveClass('shadow-(--panel-lift)')
   })
 })
 
@@ -135,7 +138,7 @@ describe('CommandItem destructive', () => {
   it('keeps the danger colour on the highlighted row', () => {
     const { container } = palette(<CommandItem destructive>Delete</CommandItem>)
     const item = container.querySelector('[cmdk-item]')
-    expect(item).toHaveClass('text-(--danger)', 'data-[selected=true]:text-(--danger)')
+    expect(item).toHaveClass('text-(--danger-ink)', 'data-[selected=true]:text-(--danger-ink)')
     expect(item).not.toHaveClass('data-[selected=true]:text-(--ink)')
   })
 })
