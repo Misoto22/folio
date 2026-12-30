@@ -28,7 +28,12 @@ import { ProductImage } from './ProductImage'
  * example and typed `<Badge>` got a small grey outline with no error to explain
  * it. The playground belongs to the package, so the package still wins.
  */
-const SCOPE = { ...React, ...Icons, ...FolioIcons, ...Website, ...Diagrams, ...Charts, ...Design, ProductImage }
+const SCOPE = Object.fromEntries(
+  Object.entries({ ...React, ...Icons, ...FolioIcons, ...Website, ...Diagrams, ...Charts, ...Design, ProductImage })
+    // Every name here becomes a parameter of the function the snippet runs in,
+    // and React's `default` export is not a name a parameter can have.
+    .filter(([name]) => name !== 'default'),
+)
 
 export interface PlaygroundProps {
   /** The snippet, exactly as the code block shows it. */

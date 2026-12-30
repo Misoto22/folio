@@ -1,10 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { ready } from './settle'
 
 /** The site's own chrome hydrates before its shortcuts work; wait for that. */
-async function ready(page: Page) {
-  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
-}
-
 test.describe('command palette', () => {
   test('opens on ⌘K from anywhere and navigates', async ({ page }) => {
     await page.goto('/components/badge/')
@@ -183,7 +180,7 @@ test.describe('theme', () => {
     // eight preset cards side by side; it is the rail's now, because eight
     // things can only be compared at the size the rail draws them and the page
     // is for judging one at full size.
-    const thumbs = page.locator('nav[aria-label] button span[data-surface]')
+    const thumbs = page.locator('nav[aria-label] button span[data-surface]:has([class*="bg-(--action)"]):has-text("Aa")')
     const look = () =>
       thumbs.evaluateAll((els) =>
         els.map((el) => {

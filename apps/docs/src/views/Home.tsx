@@ -229,7 +229,7 @@ export function Home({ locale }: { locale: Locale }) {
                 key={slug}
                 data-reveal="" data-sheen=""
                 interactive
-                className="group relative"
+                className="group relative [--radius-panel:var(--radius-lg)]"
               >
                 <LazyTemplateThumb templateId={template.id} />
                 <h3 className="m-0 px-5 py-4 text-body font-medium text-(--ink)">
