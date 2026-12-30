@@ -1,0 +1,327 @@
+/*
+ * The `capsule` look: `<html data-look="capsule">`.
+ *
+ * For an app that was drawn with HeroUI 3 and now draws the same screens with
+ * these components. It keeps HeroUI's measures (capsule buttons, fields with a
+ * ring of shade and no border, a 16px tick box) and reads the palette the app
+ * already declares: `--background`, `--surface`, `--overlay`, `--default`,
+ * `--accent`, `--field-*`, `--surface-shadow`, `--overlay-shadow`, `--radius`.
+ *
+ * Only values are here. A component names a value it lets a look change with
+ * its own as the fallback, `size-(--checkbox-size,18px)`, so without the
+ * attribute nothing in this file is read.
+ *
+ * On the root element, because a menu or a dialog is drawn at the end of the
+ * body and inherits from nowhere else.
+ */
+
+/* ─── Measures and motion ─── */
+[data-look='capsule'] {
+  --control-h-sm: 2.25rem;
+  --control-h-md: 2.5rem;
+  --control-h-lg: 2.75rem;
+  --control-px-sm: 0.75rem;
+  --control-px-md: 1rem;
+  --control-px-lg: 1rem;
+  --control-py-sm: 0px;
+  --control-py-md: 0px;
+  --control-py-lg: 0px;
+  --control-lh: 1.25rem;
+  --control-gap: 0.5rem;
+  --control-wrap: nowrap;
+  --control-text-sm: 0.875rem;
+  --control-text-lg: 1rem;
+  --control-icon: 1.25rem;
+  --control-icon-mx: -0.125rem;
+  --control-edge-w: 0px;
+  --press-scale-sm: 0.98;
+  --press-scale-lg: 0.96;
+  --press-scale-tick: 0.95;
+  --radius-control: calc(var(--radius) * 3);
+
+  --field-h: 2.5rem;
+  --number-h: 2.25rem;
+  --field-px: 0.75rem;
+  --field-py: 0.5rem;
+  --field-edge-w: var(--field-border-width, 0px);
+  --field-invalid-w: 1px;
+  --field-focus-off: 0px;
+  --radius-input: var(--field-radius, calc(var(--radius) * 1.5));
+  --select-pe: 0.5rem;
+  --joined-px-lg: 1rem;
+
+  --checkbox-size: 1rem;
+  --radius-tick: calc(var(--radius) * 0.75);
+  --choice-gap: 0.75rem;
+  --choice-weight: 500;
+  --choice-py: 0px;
+
+  --radius-chip: calc(var(--radius) * 2);
+  --badge-edge-w: 0px;
+  --badge-gap: 0.25rem;
+  --badge-px-sm: 0.375rem;
+  --badge-px: 0.625rem;
+  --badge-px-lg: 0.875rem;
+  --badge-py: 0.125rem;
+  --badge-py-lg: 0.25rem;
+  --badge-text-sm: 0.75rem;
+  --badge-lh: 1.25rem;
+
+  --card-radius: min(32px, calc(var(--radius) * 3));
+  --card-pad: 1rem;
+  --card-edge-w: 0px;
+  --card-overflow: visible;
+  --card-title-size: 0.875rem;
+  --heading-weight: 500;
+  --heading-tracking: 0em;
+
+  --panel-edge-w: 0px;
+  --panel-filter: none;
+  --list-radius: min(32px, calc(var(--radius) * 2 + 0.375rem));
+  --popover-radius: min(32px, calc(var(--radius) * 3));
+  --tooltip-radius: min(32px, calc(var(--radius) * 1.5));
+  --tooltip-pad: 0.5rem;
+  --tooltip-lh: 1rem;
+  --radius-row: calc(var(--radius) * 2);
+  --row-h: 2.25rem;
+  --row-gap: 0.25rem;
+  --row-space: 0.25rem;
+  --row-pe: 0.5rem;
+  --row-tick-box: 1rem;
+  --row-tick: 0.8125rem;
+
+  --dialog-radius: min(32px, calc(var(--radius) * 3));
+  --modal-title-size: 1rem;
+  --modal-gap: 0.5rem;
+  --modal-actions-gap: 0.5rem;
+  --modal-rule-w: 0px;
+  --modal-body-py: 0.1875rem;
+  --modal-max-w: calc(100vw - 2rem);
+  --modal-max-h: calc(100dvh - 2rem);
+  /* On a phone a dialog stands at the foot of the screen. */
+  --modal-top: calc(100% - 1rem);
+  --modal-shift: -100%;
+  --scrim-filter: blur(12px);
+  --close-size: 1.5rem;
+
+  --track-radius-sm: calc(var(--radius) * 0.25);
+  --track-radius: calc(var(--radius) * 0.5);
+  --track-radius-lg: calc(var(--radius) * 0.75);
+  --progress-h: 0.5rem;
+  --progress-h-lg: 0.75rem;
+  --measure-gap: 0.25rem;
+  --measure-text: 0.875rem;
+  --measure-lh: 1.25rem;
+  --measure-weight: 500;
+  --skeleton-radius: calc(var(--radius) * 0.5);
+  --slider-gap: 0.25rem;
+  --slider-py: 0px;
+
+  --switch-h-sm: 1rem;
+  --switch-w-sm: 2rem;
+  --switch-thumb-sm: 1.03125rem;
+  --switch-h: 1.25rem;
+  --switch-w: 2.5rem;
+  --switch-thumb: 1.375rem;
+  --switch-h-lg: 1.5rem;
+  --switch-w-lg: 3rem;
+  --switch-thumb-lg: 1.71875rem;
+  --switch-radius: calc(var(--radius) * 1.5);
+  --switch-thumb-radius-sm: calc(var(--radius) * 0.75);
+  --switch-thumb-radius: var(--radius);
+  --switch-thumb-radius-lg: calc(var(--radius) * 1.5);
+  --switch-row-py: 0px;
+  --switch-row-py-lg: 0.125rem;
+  --switch-stretch: 0px;
+  --thumb-grab: 1;
+  --thumb-held: 100%;
+
+  --crumb-text: 0.875rem;
+  --crumb-lh: 1.25rem;
+  --crumb-weight: 500;
+  --crumb-gap: 0.375rem;
+
+  --fast: 0.15s;
+  --mid: 0.15s;
+  --exit: 0.1s;
+  --slow: 0.25s;
+  --settle: 0.25s;
+  --spring: ease;
+  --duration-collapse: 0.2s;
+  --fill-in: 0s;
+  --fill-move: 0.3s;
+  --list-from: 0.95;
+  --popover-from: 0.9;
+  --pop-to: 1;
+  --dialog-from: scale(1.05);
+
+  /* HeroUI's own constants, for an app that no longer loads them. An app that
+     declares one keeps its own: this layer is the lowest there is. */
+  --disabled-opacity: 0.5;
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+@media (width >= 40rem) {
+  [data-look='capsule'] {
+    --control-icon: 1rem;
+    --field-h: 2.25rem;
+    --field-text: 0.875rem;
+    --modal-max-h: calc(100dvh - 5rem);
+    --modal-top: 50%;
+    --modal-shift: -50%;
+  }
+}
+@media (width >= 48rem) {
+  [data-look='capsule'] {
+    --control-h-sm: 2rem;
+    --control-h-md: 2.25rem;
+    --control-h-lg: 2.5rem;
+  }
+}
+
+/* ─── Colours ───
+   Written again wherever a subtree changes mode, or it would keep the mixes of
+   the page around it. */
+[data-look='capsule'],
+[data-look='capsule'] [data-mode='light'],
+[data-look='capsule'] [data-mode='dark'] {
+  /* The mixes HeroUI makes of an app's palette. */
+  --focus: var(--accent);
+  --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground, var(--foreground)) 4%);
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+  --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
+  --field-hover: color-mix(in oklab, var(--field-background, var(--default)) 90%, var(--field-foreground, var(--foreground)) 2%);
+  --field-focus: var(--field-background, var(--default));
+  --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+  --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
+  --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+  --danger-soft-foreground: color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%);
+  --danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+  --warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
+  --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 70%);
+  --success-soft: color-mix(in oklab, var(--success) 15%, transparent);
+  --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 60%);
+
+  /* What the components read. */
+  --control-fill: var(--default);
+  --control-fill-hover: var(--default-hover);
+  --control-sheen: 0 0 #0000;
+  --control-sheen-quiet: 0 0 #0000;
+  --action-hover: var(--accent-hover);
+  --action-press: var(--accent-hover);
+  --quiet-fill: var(--default);
+  --quiet-fill-hover: var(--default-hover);
+  --quiet-edge: transparent;
+  --quiet-ink: var(--accent-soft-foreground);
+  --outline-edge: var(--border);
+  --outline-fill: color-mix(in srgb, var(--default) 60%, transparent);
+  --ghost-ink: var(--default-foreground, var(--foreground));
+  --danger-fill: var(--danger);
+  --danger-fill-hover: var(--danger-hover);
+  --on-danger: var(--danger-foreground);
+  --danger-soft-ink: var(--danger-soft-foreground);
+  --danger-soft-hover-fill: var(--danger-soft-hover);
+  --red-soft: var(--accent-soft);
+  --clay-ink: var(--accent-soft-foreground);
+  --ok-soft: var(--success-soft);
+  --ok-soft-ink: var(--success-soft-foreground);
+  --warn-soft: var(--warning-soft);
+  --warn-soft-ink: var(--warning-soft-foreground);
+  --badge-fill: color-mix(in oklab, var(--default) 50%, transparent);
+  --badge-ink: var(--default-foreground, var(--foreground));
+
+  --field-fill: var(--field-background, var(--default));
+  --field-fill-hover: var(--field-hover);
+  --field-fill-focus: var(--field-focus);
+  --field-edge: var(--field-border, transparent);
+  --field-edge-hover: var(--field-border-hover, var(--field-edge));
+  --field-edge-focus: var(--field-border-focus, var(--field-edge));
+  --field-lift: var(--field-shadow, 0 0 #0000);
+  --field-quiet: var(--fill);
+  --field-quiet-hover: var(--fill-hover);
+  --field-rule: color-mix(in oklab, var(--field-placeholder, var(--muted)) 15%, transparent);
+  --stepper-press: color-mix(in oklab, var(--field-foreground, var(--foreground)) 10%, transparent);
+  --stepper-ink: var(--field-foreground, var(--foreground));
+  --checkbox-fill: var(--field-fill);
+  --checkbox-edge: var(--field-edge);
+
+  --card-fill: var(--surface);
+  --card-shadow: var(--surface-shadow);
+  --card-text: var(--foreground);
+  --panel-bg: var(--overlay);
+  --panel-bg-thick: var(--overlay);
+  --panel-border: transparent;
+  --panel-lift: var(--overlay-shadow);
+  --scrim: var(--backdrop, rgba(0, 0, 0, 0.5));
+  --row-ink: var(--foreground);
+  /* The chosen row is not lit as a list opens under a pointer. */
+  --row-lit: transparent;
+  --close-fill: var(--default);
+  --close-fill-hover: var(--default-hover);
+  --close-ink-hover: var(--muted);
+
+  --joined-ink: var(--foreground);
+  --joined-rule: color-mix(in oklab, currentColor 15%, transparent);
+  --joined-rule-on: color-mix(in oklab, currentColor 15%, transparent);
+  --joined-rule-after: 1;
+  --joined-on: var(--accent-soft);
+  --joined-on-ink: var(--accent-soft-foreground);
+
+  --track-fill: var(--default);
+  --measure-ink: var(--foreground);
+  --skeleton-fill: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
+  --skeleton-light: var(--surface-tertiary);
+  --thumb-shadow: var(--field-shadow, 0 0 #0000);
+  --thumb-shadow-on: 0 0 5px rgba(0, 0, 0, 0.02), 0 2px 10px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.3);
+  --switch-off: var(--default);
+  --switch-off-hover: color-mix(in oklab, var(--default), transparent 20%);
+  --crumb-ink-hover: var(--muted);
+  --crumb-rule: currentColor;
+}
+[data-look='capsule'][data-mode='dark'],
+[data-look='capsule'] [data-mode='dark'] {
+  --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+  --danger-soft-foreground: color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%);
+  --warning-soft: color-mix(in oklab, var(--warning) 12%, transparent);
+  --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 30%);
+  --success-soft: color-mix(in oklab, var(--success) 12%, transparent);
+  --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 30%);
+}
+
+/* ─── What no value can say ───
+   A glyph put straight into a button takes the button's size, unless it was
+   given a class of its own. */
+[data-look='capsule'] :is([data-slot='button'], [data-slot='toggle-item']) > svg {
+  flex-shrink: 0;
+  width: var(--control-icon);
+  height: var(--control-icon);
+}
+/* These icons take their size and weight from two tokens of their own. */
+[data-look='capsule'] :is([data-slot='button'], [data-slot='toggle-item']) {
+  --ico-m: var(--control-icon);
+}
+[data-look='capsule'] [role='checkbox'] {
+  --ico-m: 0.75rem;
+  --ico-stroke: 3;
+}
+[data-look='capsule'] [role='option'] {
+  --ico-stroke: 2.5;
+}
+[data-look='capsule'] :is([data-slot='stepper'], button[role='combobox']) {
+  --ico-stroke: 2.25;
+}
+[data-look='capsule'] :is(button, select, [role='button'], [data-slot='button']):not(:disabled, [aria-disabled='true']) {
+  cursor: pointer;
+}
+[data-look='capsule'] :is(a, button, input, select, textarea, summary, [role], [tabindex]):focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: var(--focus-off);
+}
+/* A panel that takes the focus is a place, and not a control. */
+[data-look='capsule'] :is([role='dialog'], [role='alertdialog'], [role='listbox'], [role='menu'], [role='tooltip']):focus-visible {
+  outline: none;
+}

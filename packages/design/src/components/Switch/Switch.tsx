@@ -38,33 +38,34 @@ export interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root>
 }
 
 /**
- * Track, thumb and travel for each size, kept together because the third is the
- * first less the second. Pressed, the thumb grows by 4px and so travels 4px
- * less, or its far edge would leave the track.
+ * The three numbers a size is made of: the track's height and width and the
+ * thumb's width. The rest follows from them, see {@link THUMB}.
  */
-const SIZES: Record<SwitchSize, { track: string; thumb: string; icon: string; row: string }> = {
+const SIZES: Record<SwitchSize, { track: string; icon: string; row: string }> = {
   sm: {
-    track: 'h-5 w-9',
-    thumb:
-      'h-4 w-5 group-active:w-6 data-[state=checked]:translate-x-3 group-active:data-[state=checked]:translate-x-2 rtl:data-[state=checked]:-translate-x-3 rtl:group-active:data-[state=checked]:-translate-x-2',
+    track: '[--track-h:var(--switch-h-sm,1.25rem)] [--track-w:var(--switch-w-sm,2.25rem)] [--thumb-w:var(--switch-thumb-sm,1.25rem)] [--thumb-r:var(--switch-thumb-radius-sm)]',
     icon: 'size-2.5',
     row: '',
   },
   md: {
-    track: 'h-6 w-11',
-    thumb:
-      'h-5 w-6 group-active:w-7 data-[state=checked]:translate-x-4 group-active:data-[state=checked]:translate-x-3 rtl:data-[state=checked]:-translate-x-4 rtl:group-active:data-[state=checked]:-translate-x-3',
+    track: '[--track-h:var(--switch-h,1.5rem)] [--track-w:var(--switch-w,2.75rem)] [--thumb-w:var(--switch-thumb,1.5rem)] [--thumb-r:var(--switch-thumb-radius)]',
     icon: 'size-3',
-    row: 'py-0.5',
+    row: 'py-(--switch-row-py,0.125rem)',
   },
   lg: {
-    track: 'h-7 w-13',
-    thumb:
-      'h-6 w-7 group-active:w-8 data-[state=checked]:translate-x-5 group-active:data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-5 rtl:group-active:data-[state=checked]:-translate-x-4',
+    track: '[--track-h:var(--switch-h-lg,1.75rem)] [--track-w:var(--switch-w-lg,3.25rem)] [--thumb-w:var(--switch-thumb-lg,1.75rem)] [--thumb-r:var(--switch-thumb-radius-lg)]',
     icon: 'size-3.5',
-    row: 'py-1',
+    row: 'py-(--switch-row-py-lg,0.25rem)',
   },
 }
+
+/**
+ * Two pixels of track show round the thumb, so it travels the track's width less
+ * its own and four. Pressed, it grows by `--stretch` and travels that much less,
+ * or its far edge would leave the track.
+ */
+const THUMB =
+  '[--grown:0px] group-active:[--grown:var(--switch-stretch,0.25rem)] [--travel:calc(var(--track-w)-var(--thumb-w)-0.25rem-var(--grown))] h-[calc(var(--track-h)-0.25rem)] w-[calc(var(--thumb-w)+var(--grown))] data-[state=checked]:translate-x-(--travel) rtl:data-[state=checked]:-translate-x-(--travel)'
 
 /**
  * A setting that takes effect immediately.
@@ -114,7 +115,7 @@ export function Switch({
       }
       aria-describedby={joinIds(describedBy, hasWords && description != null && descriptionId)}
       className={cn(
-        'group inline-flex shrink-0 cursor-pointer items-center rounded-(--radius-pill) bg-(--control-edge) p-0.5 shadow-(--track-shade) transition-colors duration-(--duration-base) hover:bg-(--ink-3-aa) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'group inline-flex shrink-0 cursor-pointer items-center h-(--track-h) w-(--track-w) rounded-(--switch-radius,var(--radius-pill)) bg-(--switch-off,var(--control-edge)) p-0.5 shadow-(--track-shade) transition-colors duration-(--duration-base) hover:bg-(--switch-off-hover,var(--ink-3-aa)) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         look.track,
         !hasWords && className,
       )}
@@ -126,8 +127,8 @@ export function Switch({
           the track's own colour change keeps its shorter duration. */}
       <SwitchPrimitive.Thumb
         className={cn(
-          'grid translate-x-0 place-items-center rounded-(--radius-pill) bg-(--thumb) text-(--action) shadow-(--thumb-shadow) transition-[translate,width,scale,background-color] duration-(--duration-settle) ease-(--spring) motion-safe:group-active:scale-115 group-active:bg-(--thumb)/60 group-active:data-[state=checked]:bg-(--accent-foreground)/60 data-[state=checked]:bg-(--accent-foreground) data-[state=checked]:text-(--accent) motion-reduce:transition-none',
-          look.thumb,
+          'grid translate-x-0 place-items-center rounded-(--thumb-r,var(--radius-pill)) bg-(--thumb) text-(--action) shadow-(--thumb-shadow) data-[state=checked]:shadow-(--thumb-shadow-on,var(--thumb-shadow)) transition-[translate,width,scale,background-color] duration-(--duration-settle) ease-(--spring) motion-safe:group-active:scale-(--thumb-grab,1.15) group-active:bg-[color-mix(in_oklab,var(--thumb)_var(--thumb-held,60%),transparent)] group-active:data-[state=checked]:bg-[color-mix(in_oklab,var(--accent-foreground)_var(--thumb-held,60%),transparent)] data-[state=checked]:bg-(--accent-foreground) data-[state=checked]:text-(--accent) motion-reduce:transition-none',
+          THUMB,
         )}
       >
         {/* Both are rendered and the state picks one in CSS, so an uncontrolled

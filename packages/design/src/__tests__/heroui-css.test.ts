@@ -12,8 +12,9 @@ const css: string = composeHeroui({
   layers: ['tokens.css', 'semantic.css', 'themes.css'].map(style),
   keyframes: style('keyframes.css'),
   bridge: style('heroui.css'),
+  look: style('look-capsule.css'),
 })
-const layer = css.slice(css.indexOf('@layer folio'))
+const layer = css.slice(css.indexOf('@layer folio'), css.indexOf('[data-look='))
 
 describe('heroui.css', () => {
   it.each(HEROUI_OWNED as string[])('leaves %s to the app', (name) => {

@@ -23,7 +23,7 @@ describe('Button', () => {
   })
 
   it('gives each variant its own look', () => {
-    const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'danger-soft'] as const
+    const variants = ['primary', 'secondary', 'tertiary', 'outline', 'ghost', 'danger', 'danger-soft'] as const
     const looks = variants.map((variant) => {
       const { unmount } = render(<Button variant={variant}>Go</Button>)
       const { className } = screen.getByRole('button')
@@ -35,7 +35,7 @@ describe('Button', () => {
 
   it('draws the outline variant at the control edge, which holds 3:1', () => {
     render(<Button variant="outline">Go</Button>)
-    expect(screen.getByRole('button')).toHaveClass('border-(--control-edge)')
+    expect(screen.getByRole('button')).toHaveClass('border-(--outline-edge,var(--control-edge))')
   })
 
   describe('loading', () => {

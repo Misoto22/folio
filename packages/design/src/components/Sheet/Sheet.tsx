@@ -24,11 +24,11 @@ export type SheetSize = 'sm' | 'md' | 'lg' | 'full'
  */
 const SIDE: Record<SheetSide, string> = {
   start:
-    'inset-y-0 start-0 h-full border-e data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
-  end: 'inset-y-0 end-0 h-full border-s data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
-  top: 'inset-x-0 top-0 w-full border-b data-[state=closed]:-translate-y-full',
+    'inset-y-0 start-0 h-full border-e-(length:--panel-edge-w,1px) data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
+  end: 'inset-y-0 end-0 h-full border-s-(length:--panel-edge-w,1px) data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
+  top: 'inset-x-0 top-0 w-full border-b-(length:--panel-edge-w,1px) data-[state=closed]:-translate-y-full',
   bottom:
-    'inset-x-0 bottom-0 w-full border-t data-[state=closed]:translate-y-full',
+    'inset-x-0 bottom-0 w-full border-t-(length:--panel-edge-w,1px) data-[state=closed]:translate-y-full',
 }
 
 /**

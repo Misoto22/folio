@@ -39,10 +39,10 @@ describe('Switch', () => {
   it('has a track for every size', () => {
     const heights = (['sm', 'md', 'lg'] as const).map((size) => {
       const { container, unmount } = render(<Switch size={size} aria-label="Digest" />)
-      const height = /\bh-\d+\b/.exec(container.firstElementChild!.className)?.[0]
+      const height = /--track-h:var\(--[\w-]+,([\d.]+rem)\)/.exec(container.firstElementChild!.className)?.[1]
       unmount()
       return height
     })
-    expect(heights).toEqual(['h-5', 'h-6', 'h-7'])
+    expect(heights).toEqual(['1.25rem', '1.5rem', '1.75rem'])
   })
 })

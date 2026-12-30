@@ -50,7 +50,11 @@ export interface ProgressProps
   tone?: StatusTone
 }
 
-const SIZE = { sm: 'h-1', md: 'h-1.5', lg: 'h-2.5' } as const
+const SIZE = {
+  sm: 'h-1 rounded-(--track-radius-sm,var(--radius-pill))',
+  md: 'h-(--progress-h,0.375rem) rounded-(--track-radius,var(--radius-pill))',
+  lg: 'h-(--progress-h-lg,0.625rem) rounded-(--track-radius-lg,var(--radius-pill))',
+} as const
 
 /**
  * A bar that fills, or sweeps when the end is unknown.
@@ -82,9 +86,9 @@ export function Progress({
   const reading = formatValue ? formatValue(bounded, ceiling) : `${Math.round(percent)}%`
 
   return (
-    <div className={cn('flex w-full flex-col gap-2', className)}>
+    <div className={cn('flex w-full flex-col gap-(--measure-gap,0.5rem)', className)}>
       {showValue && (
-        <div className="flex items-baseline justify-between gap-4 mono-meta text-(--ink-3-aa)">
+        <div className="flex items-baseline justify-between gap-4 mono-meta text-(length:--measure-text,11px) leading-(--measure-lh,inherit) [font-weight:var(--measure-weight,inherit)] text-(--measure-ink,var(--ink-3-aa))">
           <span>{label}</span>
           {!indeterminate && <span className="shrink-0 tabular-nums">{reading}</span>}
         </div>
@@ -95,7 +99,7 @@ export function Progress({
         aria-label={label}
         getValueLabel={() => reading}
         className={cn(
-          'relative w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)',
+          'relative w-full overflow-hidden bg-(--track-fill,var(--control-fill-hover))',
           SIZE[size],
           MEASURE_TONE[tone],
         )}
@@ -117,7 +121,7 @@ export function Progress({
             // Still, it is a quarter of the track at the inline start — the
             // same answer Spinner gives, where a ring that has stopped turning
             // still reads as unfinished because it is not a whole circle.
-            className="absolute inset-y-0 start-0 w-1/4 rounded-(--radius-pill) bg-current rtl:-scale-x-100 motion-safe:animate-[folio-sweep_1.4s_var(--ease)_infinite]"
+            className="absolute inset-y-0 start-0 w-1/4 rounded-[inherit] bg-current rtl:-scale-x-100 motion-safe:animate-[folio-sweep_1.4s_var(--ease)_infinite]"
           />
         ) : (
           <ProgressPrimitive.Indicator
@@ -126,7 +130,7 @@ export function Progress({
             // in a right-to-left document, and an inline style cannot carry a
             // direction variant — so the bar grew from the wrong edge. Width
             // grows from the inline start on its own, in either direction.
-            className="h-full origin-left rounded-(--radius-pill) bg-current motion-safe:animate-[folio-fill-in_var(--duration-slow)_var(--ease)] rtl:origin-right transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)"
+            className="h-full origin-left rounded-[inherit] bg-current motion-safe:animate-[folio-fill-in_var(--fill-in,var(--duration-slow))_var(--ease)] rtl:origin-right transition-[width] duration-(--fill-move,var(--duration-slow)) ease-(--ease-out-expo)"
             style={{ width: `${percent}%` }}
           />
         )}

@@ -1,10 +1,12 @@
 import type { InputHTMLAttributes, Ref } from 'react'
 import { cn } from '../../lib/cn'
-import { CONTROL_BASE, CONTROL_BORDER, CONTROL_READONLY, isInvalid } from '../../lib/control'
+import { CONTROL_BASE, CONTROL_BORDER, CONTROL_QUIET, CONTROL_READONLY, isInvalid, type ControlVariant } from '../../lib/control'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Paints the resting border with `--danger` and reflects `aria-invalid`. */
   invalid?: boolean
+  /** `quiet` is a tint with no edge, for a field on a ground of its own. */
+  variant?: ControlVariant
   ref?: Ref<HTMLInputElement>
 }
 
@@ -23,7 +25,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
  * @example
  * <Field label="Email" htmlFor="email"><Input id="email" type="email" /></Field>
  */
-export function Input({ invalid, className, ref, 'aria-invalid': ariaInvalid, ...rest }: InputProps) {
+export function Input({ invalid, variant = 'default', className, ref, 'aria-invalid': ariaInvalid, ...rest }: InputProps) {
   const bad = isInvalid(invalid, ariaInvalid)
   return (
     <input
@@ -33,6 +35,7 @@ export function Input({ invalid, className, ref, 'aria-invalid': ariaInvalid, ..
         CONTROL_BASE,
         CONTROL_READONLY,
         bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
+        variant === 'quiet' && !bad && CONTROL_QUIET,
         className,
       )}
       {...rest}

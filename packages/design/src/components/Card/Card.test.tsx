@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { compile } from 'tailwindcss'
 import { Card, CardBody, CardFooter, CardLink, CardMedia, CardTitle } from './Card'
 
 /**
@@ -12,17 +13,17 @@ describe('Card', () => {
     // The box rounds at --radius-lg and did not clip, so a full-bleed image or
     // a filled first child overhung the radius at all four corners.
     const { container } = render(<Card>Recent deploys</Card>)
-    expect((container.firstElementChild as HTMLElement).className).toContain('overflow-hidden')
+    expect((container.firstElementChild as HTMLElement).className).toContain('[overflow:var(--card-overflow,hidden)]')
   })
 
-  it('lets a caller open the box back up', () => {
+  it('lets a caller open the box back up', async () => {
     // A card that deliberately overhangs — a marker pinned to its edge — is a
-    // real call site, and the class merge is what keeps it possible.
+    // real call site, and the order Tailwind writes the two in keeps it possible.
     const { container } = render(<Card className="overflow-visible">Recent deploys</Card>)
-    const box = (container.firstElementChild as HTMLElement).className
+    const css = (await compile('@tailwind utilities;')).build([...container.firstElementChild!.classList])
 
-    expect(box).toContain('overflow-visible')
-    expect(box).not.toContain('overflow-hidden')
+    expect(css.indexOf('overflow: var(--card-overflow')).toBeGreaterThan(-1)
+    expect(css.indexOf('overflow: visible')).toBeGreaterThan(css.indexOf('overflow: var(--card-overflow'))
   })
 })
 
@@ -52,7 +53,7 @@ describe('an interactive Card', () => {
   it('becomes the element it is given', () => {
     const { container } = render(<Card asChild><a href="/work">Work</a></Card>)
     expect(container.firstElementChild?.tagName).toBe('A')
-    expect(container.firstElementChild).toHaveClass('rounded-(--radius-lg)')
+    expect(container.firstElementChild).toHaveClass('rounded-(--card-radius,var(--radius-lg))')
   })
 })
 

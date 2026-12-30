@@ -109,9 +109,9 @@ export function Checkbox({
       aria-describedby={joinIds(describedBy, hasWords && description != null && descriptionId)}
       aria-invalid={bad || undefined}
       className={cn(
-        'inline-flex size-[18px] shrink-0 align-middle items-center justify-center rounded-(--radius-tick) border border-(--control-edge) bg-(--raised) text-(--accent-foreground) pressable [--press-scale:0.88] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'inline-flex size-(--checkbox-size,18px) shrink-0 align-middle items-center justify-center rounded-(--radius-tick) border-(length:--field-edge-w,1px) border-(--checkbox-edge,var(--control-edge)) bg-(--checkbox-fill,var(--raised)) text-(--accent-foreground) shadow-(--field-lift,0_0_#0000) pressable [--press-scale:var(--press-scale-tick,0.88)] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         bad &&
-          'border-(--danger) hover:border-(--danger) data-[state=checked]:border-(--danger) data-[state=indeterminate]:border-(--danger)',
+          'border-(--danger) not-focus-visible:outline-(length:--field-invalid-w,0px) not-focus-visible:outline-(--danger) hover:border-(--danger) data-[state=checked]:border-(--danger) data-[state=indeterminate]:border-(--danger)',
         !hasWords && className,
       )}
       {...props}

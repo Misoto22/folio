@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ComponentType, HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { DEV, warn } from '../../lib/warn'
 import { CollapsedCrumbs } from '../../lib/collapsed-crumbs'
@@ -8,6 +8,15 @@ export interface Crumb {
   label: ReactNode
   /** Omit on the last crumb — the page you are already on is not a link. */
   href?: string
+  /** Classes for this crumb's own item: `hidden sm:block` for one a phone can lose, `truncate` for a long last one. */
+  className?: string
+}
+
+/** What a `linkComponent` is handed: an anchor's essentials. */
+export interface CrumbLinkProps {
+  href: string
+  className?: string
+  children: ReactNode
 }
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
@@ -24,6 +33,8 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   maxItems?: number
   /** Names the button that opens the middle. It prints only an ellipsis. */
   expandLabel?: string
+  /** Draws the links: a router's own, so a crumb does not load the page again. */
+  linkComponent?: ComponentType<CrumbLinkProps>
 }
 
 /**
@@ -51,6 +62,7 @@ export function Breadcrumb({
   separator = '/',
   maxItems,
   expandLabel = 'Show the full path',
+  linkComponent: Link,
   className,
   ...rest
 }: BreadcrumbProps) {
@@ -65,19 +77,21 @@ export function Breadcrumb({
     </li>
   )
 
+  const LinkOrAnchor = Link ?? 'a'
+
   const crumb = (item: Crumb, index: number) => {
     const last = index === items.length - 1
     const collapsed = index > 0 && index <= heldBack
     return (
       <Fragment key={index}>
-        <li className="min-w-0" data-collapsed-crumb={collapsed ? '' : undefined}>
+        <li className={cn('min-w-0', item.className)} data-collapsed-crumb={collapsed ? '' : undefined}>
           {item.href && !last ? (
-            <a
+            <LinkOrAnchor
               href={item.href}
-              className="text-(--ink-3-aa) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-2)"
+              className="text-(--ink-3-aa) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--crumb-ink-hover,var(--ink)) hover:decoration-(--crumb-rule,var(--rule-2))"
             >
               {item.label}
-            </a>
+            </LinkOrAnchor>
           ) : (
             <span aria-current={last ? 'page' : undefined} className={last ? 'text-(--ink)' : undefined}>
               {item.label}
@@ -90,8 +104,8 @@ export function Breadcrumb({
   }
 
   return (
-    <nav aria-label={label} className={cn('font-(family-name:--label-font) text-[13px] text-(--ink-3-aa)', className)} {...rest}>
-      <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+    <nav aria-label={label} className={cn('font-(family-name:--label-font) text-(length:--crumb-text,13px) leading-(--crumb-lh,inherit) [font-weight:var(--crumb-weight,inherit)] text-(--ink-3-aa)', className)} {...rest}>
+      <ol className="m-0 flex list-none flex-wrap items-center gap-(--crumb-gap,0.5rem) p-0">
         {heldBack === 0 ? (
           items.map(crumb)
         ) : (

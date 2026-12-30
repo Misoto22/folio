@@ -175,3 +175,20 @@ describe('NumberField', () => {
     expect(screen.getByRole('button', { name: 'Increase' })).toBeDisabled()
   })
 })
+
+describe('NumberField with split steppers', () => {
+  it('reads minus, number, plus, and steps from both ends', async () => {
+    const user = userEvent.setup()
+    render(<NumberField aria-label="Years" defaultValue={2} min={0} max={3} steppers="split" />)
+    const [minus, plus] = screen.getAllByRole('button')
+    expect(minus).toHaveAccessibleName('Decrease')
+    expect(plus).toHaveAccessibleName('Increase')
+    expect(minus!.className).toContain('start-0')
+    expect(plus!.className).toContain('end-0')
+    await user.click(plus!)
+    expect(screen.getByRole('spinbutton')).toHaveValue(3)
+    expect(plus).toBeDisabled()
+    await user.click(minus!)
+    expect(screen.getByRole('spinbutton')).toHaveValue(2)
+  })
+})

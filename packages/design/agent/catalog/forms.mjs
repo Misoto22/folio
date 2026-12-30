@@ -968,6 +968,63 @@ export const FORMS = [
     related: ['checkbox', 'field'],
   },
   {
+    name: 'Autocomplete',
+    group: 'Forms',
+    summary: 'A field that finds its answer in a list as it is typed.',
+    when: 'A long list the reader already knows a word of: an occupation, an airport, a street. The field itself is the filter. Use Combobox for several values, or where the choice should look like a button until it is opened.',
+    anatomy: [
+      {
+        element: 'Field',
+        required: true,
+        description:
+          'An <input role="combobox"> with the look of Input. The focus never leaves it; the highlighted row is named by aria-activedescendant, so the text stays editable while the arrows move.',
+      },
+      {
+        element: 'Clear',
+        description: 'Drawn by clearable while there is text. An emptied field then means no choice.',
+      },
+      {
+        element: 'List',
+        description:
+          'A listbox as wide as the field, open from the focus or from the first key when openOnFocus is off. Neighbours with the same group share a heading.',
+      },
+      {
+        element: 'Row',
+        description:
+          'The label and its description, or whatever renderOption draws. A row drawn by hand is still announced by its label.',
+      },
+      {
+        element: 'Footer',
+        description: 'A line under the list that does not scroll with it: how many more there are, or where to look instead.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Expect the choice, not the text. Words that were typed and not chosen go back to the last choice when the field is left, so onValueChange only ever gives a value from options.',
+      },
+      {
+        kind: 'do',
+        text: 'Search a server from onInputValueChange, hand the matches over as options and set shouldFilter={false}. The chosen option may leave the list; its label stays in the field.',
+      },
+      {
+        kind: 'do',
+        text: 'Cap a long list and say so in footer: “340 more, keep typing”. Nothing here virtualises, so every option is a row in the page.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not take a new value through it. It has no way to answer with something that is not in the list; use an Input for free text.',
+      },
+    ],
+    keyboard: [
+      { keys: ['↓', '↑'], does: 'Opens the list, then moves the highlight and wraps at either end.' },
+      { keys: ['Enter'], does: 'Chooses the highlighted row. While the list is open it never submits the form.' },
+      { keys: ['Escape'], does: 'Closes the list and puts the last choice back in the field.' },
+      { keys: ['Tab'], does: 'Leaves the field, which puts the last choice back.' },
+    ],
+    related: ['combobox', 'select', 'search-field'],
+  },
+  {
     name: 'Combobox',
     group: 'Forms',
     summary: 'A select you can type into.',

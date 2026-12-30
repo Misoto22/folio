@@ -12,6 +12,7 @@ import {
   isInvalid,
   type ControlVariant,
 } from '../../lib/control'
+import { OPTION_ROW, OPTION_TICK } from '../../lib/option-row'
 import { warnBlankName } from '../../lib/warn'
 import type { ComboboxOption } from '../Combobox/Combobox'
 import { useFieldControl } from '../Field/field-control'
@@ -250,7 +251,7 @@ export function Autocomplete({
         data-highlighted={state.highlighted || undefined}
         onPointerMove={() => !option.disabled && !state.highlighted && setHighlighted(option.value)}
         onClick={() => !option.disabled && choose(option)}
-        className="flex min-h-(--control-h-md) cursor-pointer items-center gap-2 rounded-(--radius-row) px-2.5 py-1 text-sm text-(--ink-2) select-none data-[highlighted]:bg-(--control-fill) data-[highlighted]:text-(--ink) aria-disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity)"
+        className={cn(OPTION_ROW, '[--option-h:var(--row-h,var(--control-h-md))] data-[highlighted]:bg-(--control-fill) data-[highlighted]:text-(--ink) aria-disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity)')}
       >
         {renderOption ? (
           renderOption(option, state)
@@ -264,7 +265,7 @@ export function Autocomplete({
                 <span className="text-xs text-(--ink-3-aa)">{option.description}</span>
               </span>
             )}
-            {state.selected && <Check size={14} aria-hidden className="ms-auto shrink-0" />}
+            <span className={OPTION_TICK}>{state.selected && <Check aria-hidden />}</span>
           </>
         )}
       </div>
@@ -345,7 +346,7 @@ export function Autocomplete({
         aria-label={undefined}
         align="start"
         sideOffset={6}
-        className="flex w-(--radix-popover-trigger-width) flex-col overflow-hidden p-0"
+        className="flex w-(--radix-popover-trigger-width) flex-col overflow-hidden rounded-(--list-radius,var(--radius-lg)) p-0 [--pop-from:var(--list-from)]"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
         // The field is outside the panel and still part of it.

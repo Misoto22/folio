@@ -12,7 +12,7 @@ import {
   type Ref,
 } from 'react'
 import { cn } from '../../lib/cn'
-import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
+import { CONTROL_BASE, CONTROL_BORDER, CONTROL_QUIET, isInvalid, type ControlVariant } from '../../lib/control'
 import { clampToRange, parseNumber, snapToStep } from '../../lib/numeric'
 import { useFieldControl } from '../Field/field-control'
 
@@ -74,8 +74,14 @@ export interface NumberFieldProps
    * For a number that is CHOSEN and stays small: seats, guests, copies. One
    * press is one step, and holding repeats. They are also the way through for a
    * finger, which has no arrow keys and finds the grip hard to stop on a value.
+   *
+   * `split` puts the minus at the start and the plus at the end, with the number
+   * between them. It is the better one for a thumb, and for a short field that
+   * holds nothing but a count.
    */
-  steppers?: boolean
+  steppers?: boolean | 'split'
+  /** `quiet` is a tint with no edge, for a field on a ground of its own. */
+  variant?: ControlVariant
   /** Names the minus button. The field's own label is announced after it. */
   decrementLabel?: string
   /** Names the plus button. The field's own label is announced after it. */
@@ -124,6 +130,7 @@ export function NumberField({
   step = 1,
   unit,
   steppers = false,
+  variant = 'default',
   scrub = !steppers,
   decrementLabel = 'Decrease',
   incrementLabel = 'Increase',
@@ -141,6 +148,8 @@ export function NumberField({
 }: NumberFieldProps) {
   const bad = isInvalid(invalid, ariaInvalid)
   const unitId = useId()
+  const isSplit = steppers === 'split'
+  const isPaired = steppers === true
 
   const [uncontrolled, setUncontrolled] = useState<number>(
     defaultValue ?? (Number.isFinite(min) ? min : 0),
@@ -263,12 +272,16 @@ export function NumberField({
         className={cn(
           CONTROL_BASE,
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
-          'tabular-nums',
+          variant === 'quiet' && !bad && CONTROL_QUIET,
+          'min-h-(--number-h,var(--field-h,var(--control-h-md))) tabular-nums',
           // Full literal strings: Tailwind only emits what it can read here.
           scrub && 'ps-9',
+          isSplit && 'ps-[calc(--spacing(10)+var(--field-px))] pe-[calc(--spacing(10)+var(--field-px))]',
+          isSplit && scrub && 'ps-19',
+          isSplit && unit && 'pe-20',
           unit && !steppers && 'pe-12',
-          steppers && !unit && 'pe-[calc(var(--control-h-md)*2)]',
-          steppers && unit && 'pe-[calc(var(--control-h-md)*3)]',
+          isPaired && !unit && 'pe-[calc(var(--control-h-md)*2)]',
+          isPaired && unit && 'pe-[calc(var(--control-h-md)*3)]',
           // Three browsers, three spinners, none of them this system's.
           '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
         )}
@@ -286,7 +299,8 @@ export function NumberField({
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
           className={cn(
-            'absolute inset-y-0 start-0 z-1 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
+            'absolute inset-y-0 z-1 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
+            isSplit ? 'start-10' : 'start-0',
             disabled ? 'pointer-events-none' : 'cursor-ew-resize hover:text-(--ink)',
           )}
         >
@@ -298,15 +312,17 @@ export function NumberField({
           id={unitId}
           className={cn(
             'pointer-events-none absolute inset-y-0 z-1 flex items-center text-sm text-(--ink-3-aa)',
-            steppers ? 'end-[calc(var(--control-h-md)*2)] pe-2' : 'end-0 pe-3',
+            isPaired ? 'end-[calc(var(--control-h-md)*2)] pe-2' : isSplit ? 'end-10 pe-3' : 'end-0 pe-3',
           )}
         >
           {unit}
         </span>
       )}
       {steppers && (
-        <span className="absolute inset-y-0 end-0 flex items-center">
+        // No box of its own when split, so each button is placed by the field.
+        <span className={isSplit ? 'contents' : 'absolute inset-y-0 end-0 flex items-center'}>
           <Stepper
+            edge={isSplit ? 'start' : undefined}
             label={decrementLabel}
             disabled={disabled || rest.readOnly || current <= min}
             onStep={() => stepBy(-1)}
@@ -314,6 +330,7 @@ export function NumberField({
             <Minus size={16} aria-hidden />
           </Stepper>
           <Stepper
+            edge={isSplit ? 'end' : undefined}
             label={incrementLabel}
             disabled={disabled || rest.readOnly || current >= max}
             onStep={() => stepBy(1)}
@@ -333,11 +350,14 @@ export function NumberField({
  * the field do the same thing, and two more stops per number is a slow form.
  */
 function Stepper({
+  edge,
   label,
   disabled,
   onStep,
   children,
 }: {
+  /** Which end of the field it fills. Left out, it is one of a pair at the end. */
+  edge?: 'start' | 'end'
   label: string
   disabled?: boolean
   onStep: () => void
@@ -388,6 +408,7 @@ function Stepper({
   return (
     <button
       type="button"
+      data-slot="stepper"
       id={id}
       tabIndex={-1}
       disabled={disabled}
@@ -407,11 +428,22 @@ function Stepper({
       }}
       // A long press opens a menu on a phone, in the middle of the repeat.
       onContextMenu={(event) => event.preventDefault()}
-      className="group grid h-full w-(--control-h-md) touch-manipulation select-none place-items-center text-(--ink-2) disabled:pointer-events-none disabled:text-(--ink-3-aa) disabled:opacity-(--disabled-opacity)"
+      className={cn(
+        'group grid h-full touch-manipulation select-none place-items-center text-(--stepper-ink,var(--ink-2)) disabled:pointer-events-none disabled:text-(--ink-3-aa) disabled:opacity-(--disabled-opacity)',
+        edge === undefined && 'w-(--control-h-md)',
+        // The whole end of the field is the button, parted from the number by a hairline.
+        edge && 'absolute inset-y-0 z-1 w-10 border-(--field-rule,var(--field-edge)) transition-colors duration-(--duration-fast) hover:text-(--ink) active:bg-(--stepper-press,var(--control-fill))',
+        edge === 'start' && 'start-0 rounded-s-(--radius-input) border-e',
+        edge === 'end' && 'end-0 rounded-e-(--radius-input) border-s',
+      )}
     >
-      <span className="grid size-[calc(var(--control-h-sm)-0.25rem)] place-items-center rounded-(--radius-control) transition-colors duration-(--duration-fast) group-hover:bg-(--control-fill) group-active:bg-(--control-fill-hover)">
-        {children}
-      </span>
+      {edge ? (
+        children
+      ) : (
+        <span className="grid size-[calc(var(--control-h-sm)-0.25rem)] place-items-center rounded-(--radius-control) transition-colors duration-(--duration-fast) group-hover:bg-(--control-fill) group-active:bg-(--control-fill-hover)">
+          {children}
+        </span>
+      )}
     </button>
   )
 }

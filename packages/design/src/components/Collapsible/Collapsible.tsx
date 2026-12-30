@@ -30,7 +30,7 @@ export function CollapsibleContent({
     <CollapsiblePrimitive.Content
       data-folio-animated
       className={cn(
-        'overflow-hidden data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-slow)_var(--ease)]',
+        'overflow-hidden data-[state=closed]:animate-[folio-collapsible-up_var(--duration-collapse,var(--duration-base))_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-collapse,var(--duration-slow))_var(--ease)]',
         className,
       )}
       {...props}
@@ -80,7 +80,7 @@ export function CollapsibleSection({
       </CollapsiblePrimitive.Trigger>
       <CollapsiblePrimitive.Content
         data-folio-animated
-        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-slow)_var(--ease)]"
+        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-collapsible-up_var(--duration-collapse,var(--duration-base))_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-collapse,var(--duration-slow))_var(--ease)]"
       >
         <div className="pb-3">{children}</div>
       </CollapsiblePrimitive.Content>

@@ -77,7 +77,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         data-folio-animated
         className={cn(
-          'z-(--z-dropdown) w-72 rounded-(--radius-lg) border p-4',
+          'z-(--z-dropdown) w-72 rounded-(--popover-radius,var(--radius-lg)) border-(length:--panel-edge-w,1px) p-4 [--pop-from:var(--popover-from)]',
           // Capped by the room Radix measured, or a tall panel on a short
           // screen puts its last control where nothing can scroll to it. Not
           // with an arrow, which sits outside the box and would be clipped.

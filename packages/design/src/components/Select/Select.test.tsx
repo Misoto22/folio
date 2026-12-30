@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { Select, SelectItem } from './Select'
+import { Select, SelectItem, type SelectProps } from './Select'
 
 describe('Select', () => {
   it('announces the chosen value as well as the name', () => {
@@ -75,8 +75,43 @@ describe('Select', () => {
       </Select>,
     )
     const height = `var(--control-h-${size})`
-    expect(await screen.findByRole('listbox')).toHaveClass(`[--select-row:${height}]`)
-    expect(screen.getByRole('option')).toHaveClass('min-h-(--select-row)')
-    expect(document.querySelector('[role=combobox]')).toHaveClass(`min-h-(--control-h-${size})`)
+    expect(await screen.findByRole('listbox')).toHaveClass(`[--option-h:var(--row-h,${height})]`)
+    expect(screen.getByRole('option')).toHaveClass('min-h-(--option-h)')
+    expect(document.querySelector('[role=combobox]')).toHaveClass(
+      size === 'md' ? `min-h-(--field-h,${height})` : `min-h-(--control-h-${size})`,
+    )
+  })
+})
+
+describe('what a Select shows beside its options', () => {
+  const states = (props: Partial<SelectProps> = {}) =>
+    render(
+      <Select label="State" defaultValue="nsw" {...props}>
+        <SelectItem value="nsw" endContent="5 points">New South Wales</SelectItem>
+        <SelectItem value="vic">Victoria</SelectItem>
+      </Select>,
+    )
+
+  it('prints valueContent for the choice, and is announced with it', () => {
+    states({ valueContent: 'NSW' })
+    expect(screen.getByRole('combobox', { name: 'State NSW' })).toHaveTextContent('NSW')
+  })
+
+  it('keeps the placeholder while nothing is chosen', () => {
+    states({ valueContent: 'NSW', defaultValue: undefined, placeholder: 'Pick one' })
+    expect(screen.getByRole('combobox')).toHaveTextContent('Pick one')
+  })
+
+  it('puts endContent where the chevron stood', () => {
+    states({ endContent: 'From your dates' })
+    expect(screen.getByRole('combobox')).toHaveTextContent('From your dates')
+    expect(screen.getByRole('combobox').querySelector('svg')).toBeNull()
+  })
+
+  it('describes an option by its end text and keeps it out of the field', () => {
+    states({ defaultOpen: true })
+    const option = screen.getByRole('option', { name: 'New South Wales' })
+    expect(option).toHaveAccessibleDescription('5 points')
+    expect(document.querySelector('[id$="-value"]')).not.toHaveTextContent('5 points')
   })
 })

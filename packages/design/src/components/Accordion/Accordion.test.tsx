@@ -22,7 +22,7 @@ describe('Accordion', () => {
       </Accordion>,
     )
     expect(container.firstElementChild).toHaveClass('flex', 'gap-2')
-    expect(container.querySelector('h3')?.parentElement).toHaveClass('border', 'bg-(--card-fill,var(--raised))')
+    expect(container.querySelector('h3')?.parentElement).toHaveClass('border-(length:--card-edge-w,1px)', 'bg-(--card-fill,var(--raised))')
   })
 
   it('leaves a disabled row closed and out of reach', async () => {

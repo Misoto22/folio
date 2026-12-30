@@ -42,6 +42,7 @@ const SEAM: Record<ButtonVariant, Record<JoinedOrientation, string>> = {
   primary: { horizontal: 'gap-px', vertical: 'gap-px' },
   danger: { horizontal: 'gap-px', vertical: 'gap-px' },
   secondary: JOINED_DIVIDER,
+  tertiary: JOINED_DIVIDER,
   ghost: JOINED_DIVIDER,
   'danger-soft': JOINED_DIVIDER,
   outline: {

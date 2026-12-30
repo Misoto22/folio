@@ -10,6 +10,9 @@
  * So the names HeroUI owns are taken out, which makes this package's components
  * read the app's own; `src/styles/heroui.css` points what is left at them; and
  * every mode selector also answers to HeroUI's two.
+ *
+ * `src/styles/look-capsule.css` goes in last. It draws the components the way
+ * HeroUI draws its own, and answers only to `data-look="capsule"`.
  */
 
 /** Custom properties HeroUI's theme declares and this package reads or declares as well. */
@@ -63,12 +66,12 @@ const OWN_REDUCED = `@media (prefers-reduced-motion: reduce) {
 }
 `
 
-export function composeHeroui({ layers, keyframes, bridge }) {
+export function composeHeroui({ layers, keyframes, bridge, look }) {
   if (!REDUCED.test(keyframes)) throw new Error('keyframes.css has lost its reduced-motion rule')
   const motion = keyframes.replace(REDUCED, '').replace(COMMENT, '').replace(/\n\s*\n+/g, '\n').replace('@layer base', '@layer folio')
 
   const tokens = layers.map((css) => answerToHeroui(css.replace(COMMENT, '').replace(OWNED, ''))).join('\n')
   const [head, values] = bridge.split('/* @tokens */')
   if (values === undefined) throw new Error('heroui.css has lost its /* @tokens */ mark')
-  return `${head}@layer folio {\n${tokens.replace(/\n\s*\n+/g, '\n')}\n${answerToHeroui(values)}\n${OWN_REDUCED}}\n${motion}`
+  return `${head}@layer folio {\n${tokens.replace(/\n\s*\n+/g, '\n')}\n${answerToHeroui(values)}\n${answerToHeroui(look.replace(COMMENT, '').replace(/\n\s*\n+/g, '\n'))}\n${OWN_REDUCED}}\n${motion}`
 }

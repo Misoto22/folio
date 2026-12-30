@@ -51,7 +51,7 @@ export const SURFACE_FEATURE = 'bg-(--feature-surface) text-(--on-feature)'
  * A card at rest on the page: white, one ring of shade, a shadow you notice
  * only when it is gone. `data-depth` turns the pair into a plain outline.
  */
-export const SURFACE_CARD = 'border border-(--card-edge) bg-(--card-fill,var(--raised)) shadow-(--card-shadow)'
+export const SURFACE_CARD = 'border-(length:--card-edge-w,1px) border-(--card-edge) bg-(--card-fill,var(--raised)) shadow-(--card-shadow)'
 
 /** The same card when it can be pressed: it lifts to the pointer. */
 export const SURFACE_CARD_LIFT =

@@ -21,6 +21,14 @@ export type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> 
    * axis with them. For a rail beside a canvas, or labels too long for a row.
    */
   orientation?: 'horizontal' | 'vertical'
+  /**
+   * `track` is a strip with one pill that travels, for a single choice.
+   * `joined` is a row of buttons that share their sides. Several values are
+   * always joined, since nothing travels. A single choice may ask for it, where
+   * the strip stands on a ground of its own; one of its options then always
+   * stays chosen.
+   */
+  variant?: 'track' | 'joined'
   /** Fills the container and gives every segment an equal share. */
   fullWidth?: boolean
 }
@@ -28,6 +36,7 @@ export type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> 
 interface ToggleGroupContextValue {
   /** The chosen value of a single-value group, or null when it holds several. */
   value: string | null
+  isJoined: boolean
   isPillReady: boolean
   size: ToggleGroupSize
   isVertical: boolean
@@ -36,6 +45,7 @@ interface ToggleGroupContextValue {
 
 const ToggleGroupContext = createContext<ToggleGroupContextValue>({
   value: null,
+  isJoined: false,
   isPillReady: false,
   size: 'md',
   isVertical: false,
@@ -51,9 +61,9 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>({
  * offset is a function of the segment's own height, so it holds in compact too.
  */
 const TRACK_SIZE: Record<ToggleGroupSize, string> = {
-  sm: 'min-h-[calc(var(--control-h-sm)-0.5rem)] px-3 text-[13px] pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-3.25rem)/2)]',
-  md: 'min-h-[calc(var(--control-h-md)-0.5rem)] px-3.5 text-sm pointer-coarse:after:inset-y-[calc((var(--control-h-md)-3.25rem)/2)]',
-  lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-[15px] pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
+  sm: 'min-h-[calc(var(--control-h-sm)-0.5rem)] px-3 text-(length:--control-text-sm,13px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-3.25rem)/2)]',
+  md: 'min-h-[calc(var(--control-h-md)-0.5rem)] px-3.5 text-sm leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-md)-3.25rem)/2)]',
+  lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-(length:--control-text-lg,15px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
 }
 
 /**
@@ -73,9 +83,9 @@ const TRACK_ICON: Record<ToggleGroupSize, string> = {
 }
 
 const JOINED_SIZE: Record<ToggleGroupSize, string> = {
-  sm: 'min-h-(--control-h-sm) px-3 text-[13px] pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-2.75rem)/2)]',
-  md: 'min-h-(--control-h-md) px-4 text-sm',
-  lg: 'min-h-(--control-h-lg) px-5 text-[15px]',
+  sm: '[--control-icon:1rem] min-h-(--control-h-sm) px-3 text-(length:--control-text-sm,13px) leading-(--control-lh) pointer-coarse:after:inset-y-[calc((var(--control-h-sm)-2.75rem)/2)]',
+  md: 'min-h-(--control-h-md) px-4 text-sm leading-(--control-lh)',
+  lg: 'min-h-(--control-h-lg) px-(--joined-px-lg,1.25rem) text-(length:--control-text-lg,15px) leading-(--control-lh)',
 }
 
 const JOINED_ICON: Record<ToggleGroupSize, string> = {
@@ -118,6 +128,7 @@ export function ToggleGroup({
   className,
   children,
   size = 'md',
+  variant,
   orientation,
   fullWidth = false,
   'aria-required': ariaRequired,
@@ -131,6 +142,7 @@ export function ToggleGroup({
   // to know which item to measure — and an uncontrolled group never tells
   // anyone what it picked.
   const single = props.type === 'single'
+  const isJoined = !single || variant === 'joined'
   const [uncontrolled, setUncontrolled] = useState<string>(
     (single ? (props.defaultValue as string | undefined) : undefined) ?? '',
   )
@@ -157,7 +169,7 @@ export function ToggleGroup({
         // wraps, and the track grows round the second row. It used to stop at
         // the container's edge and leave the last option standing outside it.
         'relative inline-flex w-fit max-w-full',
-        single
+        !isJoined
           ? cn(
               'gap-1 bg-(--control-fill) p-1',
               // A tall box with a pill corner is a stadium that bites into its
@@ -173,18 +185,21 @@ export function ToggleGroup({
               // Between two pressed neighbours the rule inverts, or they merge
               // into one long segment. After a pressed one it goes: the change
               // of ground is already the division.
-              '*:not-first:data-[state=on]:before:bg-(--action-foreground) [&>[data-state=on]+[data-state=off]]:before:hidden',
+              '*:not-first:data-[state=on]:before:bg-(--joined-rule-on,var(--action-foreground)) [&>[data-state=on]+[data-state=off]]:before:opacity-(--joined-rule-after,0)',
             ),
         fullWidth && 'flex w-full',
         className,
       )}
       {...props}
+      // Pressing the chosen one again would leave a joined choice with no answer.
+      {...((single && isJoined ? { value: value ?? '' } : {}) as object)}
       onValueChange={(next: never) => {
+        if (single && isJoined && !next) return
         if (single) setUncontrolled((next as string) ?? '')
         ;(props.onValueChange as ((v: never) => void) | undefined)?.(next)
       }}
     >
-      {single && indicator.ready && (
+      {!isJoined && indicator.ready && (
         <span
           aria-hidden
           data-folio-animated
@@ -209,7 +224,7 @@ export function ToggleGroup({
 
   return (
     <ToggleGroupContext.Provider
-      value={{ value, isPillReady: indicator.ready, size, isVertical, isFullWidth: fullWidth }}
+      value={{ value, isJoined, isPillReady: indicator.ready, size, isVertical, isFullWidth: fullWidth }}
     >
       {root}
     </ToggleGroupContext.Provider>
@@ -237,6 +252,7 @@ export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.It
 export function ToggleGroupItem({ className, value, iconOnly = false, ...props }: ToggleGroupItemProps) {
   const group = useContext(ToggleGroupContext)
   const isSingle = group.value !== null
+  const isTrack = isSingle && !group.isJoined
   const active = isSingle && group.value === value
 
   if (DEV && iconOnly && !props['aria-label']?.trim() && props['aria-labelledby'] == null) {
@@ -251,19 +267,20 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
 
   return (
     <ToggleGroupPrimitive.Item
+      data-slot="toggle-item"
       value={value}
       data-indicator-active={active ? 'true' : undefined}
       className={cn(
-        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium leading-(--control-lh) transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0",
-        isSingle ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
-        iconOnly && (isSingle ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
+        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0 [:where(&>svg)]:mx-(--control-icon-mx,0px)",
+        isTrack ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
+        iconOnly && (isTrack ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
         // No `min-w-0`: a segment that cannot hold its word wraps to the next row
         // instead of printing the word over its neighbour.
         group.isFullWidth && !group.isVertical && 'flex-1',
         // A stack's targets are its rows. Reaching past one would take the
         // press meant for the next.
         group.isVertical && 'pointer-coarse:min-h-11 pointer-coarse:after:hidden',
-        isSingle
+        isTrack
           ? cn(
               'z-1',
               group.isVertical ? 'rounded-(--radius-mark)' : 'rounded-(--radius-segment)',
@@ -271,7 +288,7 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
                 ? cn('text-(--ink)', !group.isPillReady && 'bg-(--segment)')
                 : 'text-(--ink-2) hover:text-(--ink)',
             )
-          : 'rounded-(--radius-control) bg-(--control-fill) text-(--ink-2) hover:bg-(--control-fill-hover) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',
+          : 'rounded-(--radius-control) bg-(--control-fill) text-(--joined-ink,var(--ink-2)) hover:bg-(--control-fill-hover) hover:text-(--ink) data-[state=on]:bg-(--joined-on,var(--action)) data-[state=on]:text-(--joined-on-ink,var(--action-foreground))',
         className,
       )}
       {...props}

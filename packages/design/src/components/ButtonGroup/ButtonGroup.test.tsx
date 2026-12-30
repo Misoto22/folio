@@ -32,7 +32,7 @@ describe('ButtonGroup', () => {
         <Button variant="danger" size="lg">Two</Button>
       </ButtonGroup>,
     )
-    expect(button('One')).toHaveClass('border-(--control-edge)', 'min-h-(--control-h-sm)')
+    expect(button('One')).toHaveClass('border-(--outline-edge,var(--control-edge))', 'min-h-(--control-h-sm)')
     expect(button('Two')).toHaveClass('bg-(--danger-fill)', 'min-h-(--control-h-lg)')
   })
 

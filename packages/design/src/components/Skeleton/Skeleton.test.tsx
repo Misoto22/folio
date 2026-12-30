@@ -41,3 +41,10 @@ describe('Skeleton', () => {
     expect(only(container).className).toContain('h-3')
   })
 })
+
+it('sweeps a light only when asked, and only for a reader who wants motion', () => {
+  const { container, rerender } = render(<Skeleton />)
+  expect((container.firstElementChild as HTMLElement).className).not.toContain('folio-shimmer')
+  rerender(<Skeleton shimmer />)
+  expect((container.firstElementChild as HTMLElement).className).toContain('motion-safe:after:animate-[folio-shimmer')
+})

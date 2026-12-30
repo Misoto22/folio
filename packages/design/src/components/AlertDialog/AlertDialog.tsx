@@ -195,7 +195,7 @@ export function AlertDialogContent({
           else onEscapeKeyDown?.(event)
         }}
         className={cn(
-          'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] w-[min(92vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-slim',
+          'fixed left-1/2 top-(--modal-top,50%) z-(--z-modal) max-h-(--modal-max-h,85vh) w-[min(var(--modal-max-w,92vw),28rem)] -translate-x-1/2 translate-y-(--modal-shift,-50%) overflow-auto rounded-(--dialog-radius,var(--radius-lg)) border-(length:--panel-edge-w,1px) p-6 scroll-slim',
           SURFACE_PANEL_THICK,
           'data-[state=open]:animate-[folio-dialog-in_var(--duration-slow)_var(--ease-enter)] data-[state=closed]:animate-[folio-dialog-out_var(--duration-exit)_var(--ease-exit)_forwards]',
           container && 'absolute max-h-[calc(100%-2rem)] max-w-[calc(100%-2rem)]',

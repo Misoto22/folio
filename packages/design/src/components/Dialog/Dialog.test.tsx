@@ -170,6 +170,6 @@ describe('DialogContent size and close', () => {
         <DialogContent title="Table" closeLabel="关闭" />
       </Dialog>,
     )
-    expect(screen.getByRole('button', { name: '关闭' }).className).toContain('size-9 after:-inset-1')
+    expect(screen.getByRole('button', { name: '关闭' }).className).toContain('size-(--close-size,2.25rem) after:inset-[calc((var(--close-size,--spacing(9))---spacing(11))/2)]')
   })
 })
