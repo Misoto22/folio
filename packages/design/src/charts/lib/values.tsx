@@ -59,6 +59,23 @@ export interface ValuesProps {
  */
 export const Values: FC<ValuesProps> = () => null
 
+/** A value printed above a mark: eleven pixels of it, eight of air, and the ascender. */
+const VALUE_HEADROOM = 22
+
+/**
+ * The plot's margin, with room above it when a mark prints its values.
+ *
+ * The tallest mark ends on the plot's top edge, so without this the one number
+ * most worth reading is the one cut in half.
+ */
+export function marginForValues<TMargin extends { top: number }>(children: ReactNode, margin: TMargin) {
+  const isPrinted = Children.toArray(children).some(
+    (mark) =>
+      isValidElement<{ children?: ReactNode }>(mark) && findSlot(mark.props.children, Values) !== null,
+  )
+  return isPrinted ? { ...margin, top: Math.max(margin.top, VALUE_HEADROOM) } : margin
+}
+
 /** Whether the point at `index` is one of the labelled ones. */
 function shows(mode: ValueLabelMode, index: number, count: number, value: number, values: number[]): boolean {
   switch (mode) {

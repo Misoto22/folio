@@ -16,8 +16,8 @@ export function Example() {
       media={
         <figure className="m-0 w-full">
           <svg viewBox="0 0 960 540" role="img" aria-label="Illustration of a low shoreline at dusk">
-            <rect width="960" height="540" fill="var(--bg-2)" />
-            <path d="M0 350 L240 290 L480 340 L720 245 L960 310 V540 H0Z" fill="var(--rule)" />
+            <rect width="960" height="540" fill="var(--paper-2)" />
+            <path d="M0 350 L240 290 L480 340 L720 245 L960 310 V540 H0Z" fill="var(--rule-2)" />
           </svg>
         </figure>
       }

@@ -23,10 +23,11 @@ import { ChartBackground, type ChartBackgroundVariant } from '../lib/background'
 import { ChartTooltip } from '../lib/tooltip'
 import { SeriesGradient } from '../lib/paint'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick } from '../lib/format'
 import { cn } from '../../lib/cn'
 import type { ChartXAxisProps, ChartYAxisProps } from '../BarChart/BarChart'
+import { niceDomain } from '../Facet/panels'
 import type { ChartTooltipSlotProps } from '../AreaChart/AreaChart'
 
 /** The series a chart with only one of them falls back to. */
@@ -194,7 +195,8 @@ function valueDomain(boxes: ResolvedBox[]): [number, number] {
   const low = Math.min(...values)
   const high = Math.max(...values)
   const pad = (high - low || Math.abs(high) || 1) * DOMAIN_PADDING
-  return [low - pad, high + pad]
+  // Rounded outwards, or the axis counts up from 157.64.
+  return niceDomain([low - pad, high + pad], { includeZero: false })
 }
 
 interface BoxPlotContextValue {
@@ -695,10 +697,9 @@ function XAxis({
       type={type ?? (isHorizontal ? 'number' : 'category')}
       domain={domain ?? (isHorizontal ? valueSpan : undefined)}
       tickFormatter={tickFormatter ?? (isHorizontal ? formatValue : undefined)}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -730,9 +731,8 @@ function YAxis({
       domain={domain ?? (isHorizontal ? undefined : valueSpan)}
       tickFormatter={tickFormatter ?? (isHorizontal ? undefined : formatValue)}
       {...rest}
-    >
-      {axisLabel(label, 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label, { tickMargin, ...rest })}
+    />
   )
 }
 

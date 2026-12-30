@@ -230,7 +230,7 @@ export function ChartContainer({
           // a plot that shrinks as its brush grows.
           !footer && 'aspect-video max-h-[26rem] min-h-[13rem]',
           // Recharts' own defaults, re-pointed at the token layer.
-          "[&_.recharts-cartesian-axis-tick_text]:fill-(--chart-axis)",
+          "[&_.recharts-cartesian-axis-tick-value]:fill-(--chart-axis)",
           "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-(--chart-grid)",
           '[&_.recharts-curve.recharts-tooltip-cursor]:stroke-(--chart-cursor)',
           "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-(--chart-grid)",

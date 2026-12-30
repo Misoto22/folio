@@ -117,7 +117,7 @@ function Storefront() {
       </div>
 
       <div className="flex flex-col items-center gap-3 px-5 pb-7 pt-9 text-center">
-        <h3 className="m-0 max-w-[18ch] font-heading text-[length:max(var(--fs-display),var(--text-title))] leading-tight font-normal text-(--ink)">
+        <h3 className="m-0 max-w-[18ch] font-heading text-[length:var(--fs-heading)] leading-tight font-normal text-(--ink)">
           Little joys, everywhere you go
         </h3>
         <p className="m-0 max-w-(--measure-record) text-sm leading-relaxed text-(--ink-3-aa)">

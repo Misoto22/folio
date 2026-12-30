@@ -24,7 +24,7 @@ import { ChartBackground, type ChartBackgroundVariant } from '../lib/background'
 import { ChartTooltip } from '../lib/tooltip'
 import { BarHatchedFill, SeriesGradient } from '../lib/paint'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick } from '../lib/format'
 import { cn } from '../../lib/cn'
 import type { ChartXAxisProps, ChartYAxisProps } from '../BarChart/BarChart'
@@ -473,10 +473,9 @@ function XAxis({
       axisLine={axisLine}
       tickMargin={tickMargin}
       minTickGap={minTickGap}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -500,9 +499,8 @@ function YAxis({
       width={width}
       tickFormatter={tickFormatter ?? formatValue}
       {...rest}
-    >
-      {axisLabel(label, 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label, { tickMargin, ...rest })}
+    />
   )
 }
 

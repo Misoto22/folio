@@ -215,7 +215,8 @@ function TreemapTile({
         : `var(--series-${(index % 8) + 1})`
 
   // Only label a tile with room for one. A clipped word is worse than none.
-  const roomForLabel = showLabels && width > 56 && height > 26
+  // Eleven-pixel text runs to about 6.6 pixels a letter, inside 8 either side.
+  const roomForLabel = showLabels && width > Math.max(56, name.length * 6.6 + 16) && height > 26
 
   return (
     <g>

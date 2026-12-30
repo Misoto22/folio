@@ -19,7 +19,7 @@ import { RiHomeLine, RiSettings3Line, RiShapesLine } from '@remixicon/react'
 export function Example() {
   // Boxed so the shell's own full-height layout stays inside the frame.
   return (
-    <div className="h-96 w-full overflow-hidden rounded-(--radius) border border-(--rule) [&_[class*=min-h-svh]]:min-h-0">
+    <div className="h-96 w-full overflow-hidden rounded-(--radius-lg) border border-(--rule) contain-layout [clip-path:inset(0_round_var(--radius-lg))] [&_[class*=min-h-svh]]:h-full [&_[class*=min-h-svh]]:min-h-0">
       <AppShell
         // A page may have only one <main>, and this preview sits inside the
         // documentation site's own.

@@ -278,6 +278,11 @@
     radial-gradient(70% 90% at 50% 100%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 100%),
     radial-gradient(var(--rule) 1px, transparent 1px) center / 20px 20px;
 }
+/* A part made to fill a page brings the page's ground with it. On a card that is
+   a plate, so it takes a plate's corner. */
+[data-canvas='preview'] :is(.folio-site-navigation, .folio-site-footer, .folio-media-gallery-page, .folio-media-detail-page, section.bg-\(--paper\)) {
+  border-radius: var(--radius-lg);
+}
 /* The mark that travels down the contents rail. */
 .folio-toc-mark {
   position: absolute;

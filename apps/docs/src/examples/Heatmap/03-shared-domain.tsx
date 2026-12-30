@@ -47,7 +47,7 @@ export function Example() {
       <Heatmap
         title="Median queue wait — Sydney"
         showTitle
-        description="Darker is a longer wait"
+        description="A stronger blue is a longer wait"
         columns={SHIFTS}
         rows={DAYS}
         cells={sydney}

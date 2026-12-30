@@ -26,10 +26,10 @@ import { ChartContainer, type ChartConfig } from '../lib/chart'
 import { ChartFigure } from '../lib/figure'
 import { useChartSelection } from '../lib/selection'
 import { type ChartEmptyProps } from '../lib/empty'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick } from '../lib/format'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { Values, findSlot, resolveValues, type ValuesProps } from '../lib/values'
+import { Values, findSlot, marginForValues, resolveValues, type ValuesProps } from '../lib/values'
 import {
   ChartSonifyButton,
   Sonify,
@@ -342,7 +342,7 @@ export function LineChart<
           <RechartsLineChart
             id={chartId}
             accessibilityLayer
-            margin={CHART_MARGIN}
+            margin={marginForValues(children, CHART_MARGIN)}
             data={displayData}
             {...chartProps}
           >
@@ -613,10 +613,9 @@ function XAxis({
       axisLine={axisLine}
       tickMargin={tickMargin}
       minTickGap={minTickGap}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -642,9 +641,8 @@ function YAxis({
       width={width}
       tickFormatter={tickFormatter}
       {...rest}
-    >
-      {axisLabel(label, 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label, { tickMargin, ...rest })}
+    />
   )
 }
 

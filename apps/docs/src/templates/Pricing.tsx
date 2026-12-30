@@ -142,7 +142,7 @@ export function Pricing() {
     <div className="flex flex-col">
       <section className="flex flex-col items-center gap-5 px-6 py-14 text-center @3xl:px-10">
         <StatusPill>No card to start</StatusPill>
-        <h1 className="m-0 max-w-[22ch] font-heading text-[length:var(--fs-lead)] font-normal leading-[1.1] text-(--ink)">
+        <h1 className="m-0 max-w-[22ch] text-balance font-heading text-[length:var(--fs-lead)] font-normal leading-[1.1] text-(--ink)">
           Priced per workspace, so nobody has to argue about a seat
         </h1>
         <p className="m-0 max-w-(--w-reading) text-[15px] leading-relaxed text-(--ink-2)">
