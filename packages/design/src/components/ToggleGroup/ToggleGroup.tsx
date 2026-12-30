@@ -239,7 +239,7 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
       value={value}
       data-indicator-active={active ? 'true' : undefined}
       className={cn(
-        "relative inline-flex items-center justify-center gap-2 font-medium leading-(--control-lh) transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0",
+        "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium leading-(--control-lh) transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0",
         isSingle ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
         iconOnly && (isSingle ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
         group.isFullWidth && !group.isVertical && 'min-w-0 flex-1',

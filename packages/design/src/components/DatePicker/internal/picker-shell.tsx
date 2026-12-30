@@ -120,7 +120,7 @@ export function PickerShell({
       // shortcuts are stacked on top of the month — but never shorter than one
       // month, because a grid cut at its second week is worse than one that
       // reaches past its frame.
-      className="max-h-[max(var(--radix-popover-content-available-height),24rem)] w-auto overflow-x-hidden overflow-y-auto p-0"
+      className="max-h-[max(var(--radix-popover-content-available-height),24rem)] w-auto overflow-x-hidden overflow-y-auto scroll-slim p-0"
     >
       <div className="flex flex-col sm:flex-row">{children}</div>
     </PopoverContent>

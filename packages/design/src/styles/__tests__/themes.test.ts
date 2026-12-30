@@ -176,8 +176,12 @@ describe('themes.css', () => {
    */
   it('themes the radius through the factor alone', () => {
     const touched = [...declared(THEMES)].filter((name) => name.startsWith('radius'))
-    expect(touched).toEqual(['radius-factor', 'radius-lg-step', 'radius-control', 'radius-chip'])
+    expect(touched).toEqual(['radius-factor', 'radius-lg-step', 'radius-control', 'radius-input', 'radius-chip'])
     expect(THEMES).toMatch(/--radius-control:\s*var\(--radius-pill\);/)
+    // A field ends as the button beside it does, whichever way controls are cut.
+    const cut = (name: string) => new RegExp(`\\[data-controls='${name}'\\] \\{([^}]*)\\}`).exec(THEMES)![1]
+    expect(cut('fitted')).toMatch(/--radius-control: var\(--radius\);\s*--radius-input: var\(--radius\);/)
+    expect(cut('pill')).toMatch(/--radius-input: min\(var\(--radius-pill\), calc\(var\(--control-h-md\) \/ 2\)\);/)
     expect(THEMES).toMatch(/--radius-chip:\s*var\(--radius-pill\);/)
   })
 })

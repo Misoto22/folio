@@ -236,7 +236,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     accessibility: [['e7dbe796', '支持不确定态，这正是“全选”表头在只选了一部分时需要的——普通的未勾选状态在那里表达的是相反的意思。'], ['50e838b6', '名字只有那几个字。描述在状态之后播报，所以一列勾选框念出来，前面不会先垫一段小字。'], ['6a9e9d54', 'invalid，或者外面 Field 上的 error，都会设好 aria-invalid，并把边画成 --danger。只要配着一条消息，颜色就不会是唯一的信号。']],
     keyboard: [['15b678ff', '切换勾选状态。']],
     anatomy: [
-      { hash: '70c1d5d1', element: '方框', description: '一个 18px 的 <button role="checkbox">，圆角取 --radius-xs。勾选和不确定它都填 --accent，所以这块填充说的是「不是关」，而不是「开」。' },
+      { hash: '5959aed1', element: '方框', description: '一个 18px 的 <button role="checkbox">，圆角取 --radius-tick。勾选和不确定它都填 --accent，所以这块填充说的是「不是关」，而不是「开」。' },
       { hash: '66130937', element: '勾', description: '那个勾形字符，aria-hidden——Radix 负责显示这个指示符，状态由 role 承担。' },
       { hash: 'cd840ff7', element: '横杠', description: '顶替勾的那个减号，按方框实际所处的状态来挑——受控与否都一样，所以 defaultChecked="indeterminate" 画出来的是它承诺过的那根横杠，而不是一个勾。' },
       { hash: '2c4b0200', element: '标签', description: 'children，包在一个罩住整行的 <label> 里，所以这几个字也是点击目标的一部分。不给它，就只渲染方框，留给表格的一行或你自己的布局，那时命名就是调用处的事。' },

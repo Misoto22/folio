@@ -202,6 +202,8 @@ export function CodeBlock({
 
   return (
     <div
+      // An article frames a bare `<pre>`; this one already has a frame.
+      data-folio-code=""
       className={cn(
         // `min-w-0` is what lets the body below actually scroll: a grid or flex
         // item defaults to `min-width: auto`, so without it the block grows to
@@ -214,9 +216,15 @@ export function CodeBlock({
     >
       {title || languageLabel || copyable ? (
         <div className={cn('flex items-center gap-3', title || languageLabel ? 'border-b border-(--rule) py-1.5 ps-4 pe-1.5' : 'col-start-2 row-start-1 p-1.5')}>
-          {title ? <span className="mono-meta truncate text-(--ink-2)">{title}</span> : null}
-          {languageLabel ? (
-            <span className="mono-meta shrink-0 text-(--ink-3-aa)">{languageLabel}</span>
+          {title || languageLabel ? (
+            // The words take the row, rather than the button taking a margin:
+            // inside an `Article` the reading styles own every margin.
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              {title ? <span className="mono-meta truncate text-(--ink-2)">{title}</span> : null}
+              {languageLabel ? (
+                <span className="mono-meta shrink-0 text-(--ink-3-aa)">{languageLabel}</span>
+              ) : null}
+            </div>
           ) : null}
           {copyable ? (
             <Button
@@ -228,7 +236,7 @@ export function CodeBlock({
               // `sm` is 36px, under the 44px a finger needs. The bump is gated
               // on a coarse pointer so a mouse-driven page keeps the compact
               // strip (WCAG 2.5.5).
-              className="ms-auto shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+              className="shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               {copied ? (
                 <span data-folio-animated className="grid motion-safe:animate-[folio-swap-in_var(--duration-settle)_var(--spring)]">

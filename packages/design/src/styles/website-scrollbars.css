@@ -1,0 +1,24 @@
+/* The scrollbar `scroll-slim` draws, written out again: this sheet is read by
+   pages that compile no Tailwind, where the utility does not exist. */
+@supports not selector(::-webkit-scrollbar) {
+  :is(.folio-action-menu, .folio-content-table, pre.folio-code-panel-pre, .folio-conversation-dock__log, .folio-search-palette__detail, .folio-collection-facet__options, .folio-site-navigation-sheet) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+  }
+}
+:is(.folio-action-menu, .folio-content-table, pre.folio-code-panel-pre, .folio-conversation-dock__log, .folio-search-palette__detail, .folio-collection-facet__options, .folio-site-navigation-sheet)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+:is(.folio-action-menu, .folio-content-table, pre.folio-code-panel-pre, .folio-conversation-dock__log, .folio-search-palette__detail, .folio-collection-facet__options, .folio-site-navigation-sheet)::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px;
+}
+:is(.folio-action-menu, .folio-content-table, pre.folio-code-panel-pre, .folio-conversation-dock__log, .folio-search-palette__detail, .folio-collection-facet__options, .folio-site-navigation-sheet)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent padding-box;
+}
+:is(.folio-action-menu, .folio-content-table, pre.folio-code-panel-pre, .folio-conversation-dock__log, .folio-search-palette__detail, .folio-collection-facet__options, .folio-site-navigation-sheet):is(:hover, :focus-visible, :focus-within)::-webkit-scrollbar-thumb {
+  background-color: var(--rule-2);
+}

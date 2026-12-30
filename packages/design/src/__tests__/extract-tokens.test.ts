@@ -139,7 +139,7 @@ describe('the real stylesheet', () => {
     ['control-h-sm', '2rem'],
     ['control-h-md', '2.25rem'],
     ['control-h-lg', '2.5rem'],
-    ['field-px', '0.75rem'],
+    ['field-px', '0.875rem'],
     ['table-pad-y', '0.75rem'],
   ])('publishes --%s at its comfortable default', (name, value) => {
     expect(find(real.light, name)?.value).toBe(value)

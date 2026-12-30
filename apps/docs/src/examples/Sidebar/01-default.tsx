@@ -36,7 +36,7 @@ import { RiAddLine, RiBookOpenLine, RiBuilding2Line, RiDeleteBinLine, RiFileText
 export function Example() {
   return (
     <SidebarProvider breakpoint={null} collapsible="icon">
-      <div className="flex h-[38rem] w-full overflow-hidden rounded-(--radius-lg) border border-(--rule)">
+      <div className="flex h-[38rem] w-full max-sm:[--sidebar-w:11rem] overflow-hidden rounded-(--radius-lg) border border-(--rule)">
         <Sidebar label="Workspace">
           <SidebarHeader>
             <span className="grid size-6 shrink-0 place-items-center rounded-(--radius-sm) bg-(--ink) text-[11px] text-(--paper)">
@@ -96,7 +96,7 @@ export function Example() {
             </Button>
           </SidebarFooter>
         </Sidebar>
-        <div className="flex-1 p-6 text-sm text-(--ink-3-aa)">The page, beside the rail.</div>
+        <div className="min-w-0 flex-1 p-6 text-sm text-(--ink-3-aa)">The page, beside the rail.</div>
       </div>
     </SidebarProvider>
   )

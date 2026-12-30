@@ -258,7 +258,8 @@
   font-family: var(--mono);
   font-size: 0.85em;
 }
-[data-folio-article] pre {
+/* Not the one inside a `CodeBlock`, which brings its own frame. */
+[data-folio-article] pre:where(:not([data-folio-code] *)) {
   padding: 1rem 1.125rem;
   overflow-x: auto;
   background: var(--paper-2);
@@ -266,8 +267,6 @@
   border-radius: var(--radius-lg);
   font-size: 13px;
   line-height: 1.7;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 [data-folio-article] pre code {
   background: none;
@@ -304,8 +303,6 @@
 
 [data-folio-article] .folio-table-scroll {
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 [data-folio-article] table {
   border-collapse: collapse;
@@ -367,8 +364,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding-block: 0.35em;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 /* A block-level `math` is not affected by the container's `text-align`, so it
    is centred the way any block is: by its own margins. */
@@ -404,4 +399,29 @@
 [data-folio-article] .footnote-backref {
   /* The glyph is the affordance; a name is not. */
   font-size: 0.9em;
+}
+
+/* The scrollbar `scroll-slim` draws, written out again: this sheet is read by
+   pages that compile no Tailwind, where the utility does not exist. */
+@supports not selector(::-webkit-scrollbar) {
+  [data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+  }
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent padding-box;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math):is(:hover, :focus-visible, :focus-within)::-webkit-scrollbar-thumb {
+  background-color: var(--rule-2);
 }

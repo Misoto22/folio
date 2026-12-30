@@ -1,4 +1,4 @@
-.folio-action-menu { inline-size: 15rem; max-inline-size: calc(100vw - 1rem); max-block-size: min(32rem, var(--radix-dropdown-menu-content-available-height)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.folio-action-menu { inline-size: 15rem; max-inline-size: calc(100vw - 1rem); max-block-size: min(32rem, var(--radix-dropdown-menu-content-available-height)); overflow-y: auto; overscroll-behavior: contain; }
 .folio-action-menu-item { min-block-size: 44px; }
 .folio-scroll-control { transition: opacity var(--fast) var(--ease), translate var(--fast) var(--ease); }
 .folio-scroll-control-hidden { opacity: 0; translate: 0 4px; pointer-events: none; }

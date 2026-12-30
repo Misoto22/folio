@@ -8,11 +8,13 @@
  *
  * The padding comes from the density tokens, so a subtree marked
  * `data-density="compact"` tightens its fields along with its buttons.
- * Mobile text stays at 16px so iOS does not zoom the viewport on focus.
+ * Mobile text stays at 16px so iOS does not zoom the viewport on focus, on the
+ * same 20px line as the 14px text: the field is as tall as the button beside it
+ * at both sizes.
  *
  * The ground and the edge are the `--field-*` tokens, which the `data-depth`
- * axis owns: a soft theme fills the box and draws no line, a flat one draws the
- * line at 3:1. Never the page's own `--rule-2`, which a theme may dim to
+ * axis owns: a soft theme's box is the lightest thing on the page inside a fine
+ * line, a flat one draws the line at 3:1. Never the page's own `--rule-2`, which a theme may dim to
  * nothing.
  *
  * The border COLOUR is deliberately not in here. It is toggled per control so
@@ -20,7 +22,7 @@
  * on which utility Tailwind happened to emit last.
  */
 export const CONTROL_BASE =
-  'min-h-(--control-h-md) w-full rounded-(--radius) border bg-(--field-fill) px-(--field-px) py-(--field-py) text-base md:text-sm text-(--ink) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'min-h-(--control-h-md) w-full rounded-(--radius-input) border bg-(--field-fill) px-(--field-px) py-(--field-py) text-base/5 md:text-sm/5 text-(--ink) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * A value that can be read and copied but not changed.
@@ -67,7 +69,7 @@ export function isInvalid(invalid?: boolean, ariaInvalid?: boolean | 'true' | 'f
  * and a `<fieldset disabled>` dims it without telling the component.
  */
 export const CONTROL_GROUP =
-  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius) border bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
+  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius-input) border bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-base/5 md:text-sm/5 text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
 
 /** Resting vs invalid edge for `CONTROL_GROUP`. An invalid one stays `--danger` through hover and focus. */
 export const CONTROL_GROUP_BORDER = {

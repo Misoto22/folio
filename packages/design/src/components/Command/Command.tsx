@@ -296,22 +296,14 @@ export function CommandDialog({
         // Above centre, not at it. A palette is read as a layer over the page
         // rather than as a message about it, and centring it puts the list
         // under the reader's own hands on a laptop.
-        // `scrollbar-gutter: auto` undoes the `stable` that `Dialog`'s own
-        // `scroll-slim` sets. The dialog never scrolls — the list inside it
-        // does — but the reserved gutter was still there, so the list stopped
-        // thirteen pixels short of the panel and drew its own hairline inside
-        // an empty channel. Two bars, one of them permanently blank.
-        className={cn('top-(--space-palette-top) w-[min(94vw,44rem)] translate-y-0 overflow-hidden p-0 [scrollbar-gutter:auto]', className)}
+        className={cn('top-(--space-palette-top) w-[min(94vw,44rem)] translate-y-0 overflow-hidden p-0', className)}
       >
         {/* The modal has the whole screen, so its list may be taller than the
-            default an inline menu should keep.
-
-            `scroll-hairline` rather than `scroll-slim`: eleven pixels of grey
-            down the side of a palette is the widest thing in it. */}
+            default an inline menu should keep. */}
         <Command
           label={inputLabel ?? label}
           shouldFilter={shouldFilter}
-          className={cn(COMMAND_INSET, '[&_[cmdk-list]]:max-h-[26rem] [&_[cmdk-list]]:scroll-hairline')}
+          className={cn(COMMAND_INSET, '[&_[cmdk-list]]:max-h-[26rem]')}
         >
           {children}
         </Command>

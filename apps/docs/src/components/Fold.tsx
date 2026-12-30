@@ -38,7 +38,7 @@ export function Fold({
   const [open, setOpen] = useState(false)
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="flex flex-col gap-2">
-      <CollapsibleTrigger className="self-start mono-meta text-(--ink-3-aa) underline decoration-(--rule-2) underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--ink)">
+      <CollapsibleTrigger className="self-start whitespace-nowrap mono-meta text-(--ink-3-aa) underline decoration-(--rule-2) underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--ink)">
         {open ? less : more}
       </CollapsibleTrigger>
       <CollapsibleContent>

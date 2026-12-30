@@ -128,7 +128,7 @@ export function Textarea({
       style={{ ...height, ...style }}
       className={cn(
         showCount ? [CONTROL_INNER, 'pb-0'] : [CONTROL_BASE, CONTROL_READONLY],
-        'min-h-24 resize-y',
+        'min-h-24 resize-y text-base/6 md:text-sm/5 scroll-slim',
         autoGrow && 'field-sizing-content resize-none',
         !showCount && (bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting),
         !showCount && className,

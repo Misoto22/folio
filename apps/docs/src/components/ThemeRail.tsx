@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Separator, cn } from '@misoto22/folio'
-import { RiCheckLine, RiResetLeftLine } from '@remixicon/react'
+import { RiResetLeftLine } from '@remixicon/react'
 import { useMessages } from '@/i18n/useLocale'
 import {
   attribute,
@@ -37,72 +37,52 @@ function attributes(preset: ThemePreset) {
 }
 
 /**
- * A theme's preview: a miniature interface, drawn by the theme itself.
+ * One theme, as a small piece of itself.
  *
- * Not a colour chip, and not a picture. A chip shows a ground and an accent,
- * which are the two things a reader could have guessed from the name — it says
- * nothing about the corner, the rule weight, the face, or the row height, and
- * those are four of the six axes. A picture would show all of them and go stale
- * the first time a token moved, silently, in a file nobody would think to open.
- *
- * So it is real furniture at a small size: a title in whichever face the theme
- * carries headings in, a filled mark, two ruled rows, and a control. Every one
- * of those reads a token, so the preview cannot disagree with the theme it is
- * previewing. That is the same argument the themes page makes at full size,
- * made again in eighty pixels.
- *
- * The theme's NAME is set into it, large, in the face that theme carries
- * headings in — which is the one thing a specimen this size can say loudly. The
- * caption underneath was doing that job in the site's own face, so eight
- * previews of eight typographic decisions were all announced in the same
- * lettering, and the axis a reader notices first was the axis the list never
- * showed. It is the miniature's own heading. Laid across the furniture on a
- * wash, as it was, the name and the preview each made the other hard to read.
+ * Its own ground, its name in the face it sets headings in, and one card
+ * carrying one action. Between them they show the surface, the corner, the
+ * rule, the depth, the accent and the type, each drawn once, by the token it
+ * belongs to, so the preview cannot disagree with the theme. The earlier
+ * miniature drew a whole console here, and eight of those looked like the same
+ * console eight times.
  */
-function ThemeThumb({ preset, name }: { preset: ThemePreset; name: string }) {
+function ThemeCard({ preset, isActive, onPick }: { preset: ThemePreset; isActive: boolean; onPick: () => void }) {
+  const t = useMessages()
+  const axes = (['surface', 'radius', 'type'] as const).map(
+    (axis) => t.themes.values[preset.values[axis] ?? DEFAULTS[axis]],
+  )
   return (
-    <span
-      {...attributes(preset)}
-      data-accent={preset.values.accent}
-      aria-hidden
-      className="relative flex h-24 w-full flex-col gap-1.5 overflow-hidden border-b border-(--rule) bg-(--paper) p-2.5"
+    <button
+      type="button"
+      aria-current={isActive ? 'true' : undefined}
+      onClick={onPick}
+      className={cn(
+        'block w-full shrink-0 overflow-hidden rounded-(--radius) border text-start pressable',
+        isActive
+          ? 'border-(--accent) shadow-[0_0_0_1px_var(--accent)]'
+          : 'border-(--rule-2) hover:border-(--control-edge)',
+      )}
     >
-      {/* The same argument as the full-size specimen, at a quarter of the size:
-          one theme is about what is behind a floating panel, so the preview has
-          to float one. */}
-      <span className="absolute end-2 top-9 z-1 flex w-14 flex-col gap-0.5 rounded-(--radius) border border-(--panel-border) bg-(--panel-bg) p-1 panel-blur">
-        <span className="h-1 w-full rounded-(--radius-pill) bg-(--ink-3-aa) opacity-40" />
-        <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-25" />
-      </span>
-      <span className="flex items-center justify-between gap-2">
-        <span className="truncate font-heading text-body leading-none tracking-tight text-(--ink)">{name}</span>
-        {/* A status wash, not the accent. The accent is already on the button
-            below, and spending it twice in eighty pixels makes the preview look
-            like a theme about one colour — which is the reading this whole page
-            exists to correct. */}
-        <span className="rounded-(--radius-pill) bg-(--success-wash) px-1.5 py-0.5 text-thumb leading-none text-(--success)">
-          passing
+      <span
+        {...attributes(preset)}
+        data-accent={preset.values.accent}
+        className="flex items-center gap-3 bg-(--paper) p-3"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="truncate font-heading text-lg leading-snug text-(--ink)">
+            {t.themes.presets[preset.id]?.name ?? preset.name}
+          </span>
+          <span className="truncate font-sans text-caption text-(--ink-3-aa)">{axes.join(' · ')}</span>
+        </span>
+        <span
+          aria-hidden
+          className="flex h-14 w-20 shrink-0 flex-col justify-between rounded-(--radius) border border-(--card-edge) bg-(--raised) p-2 shadow-(--card-shadow)"
+        >
+          <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3)" />
+          <span className="h-5 w-full rounded-(--radius-control) bg-(--action)" />
         </span>
       </span>
-      <span className="flex flex-col gap-1 border-t border-(--rule) pt-1.5">
-        <span className="flex items-center gap-1.5">
-          <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-50" />
-          <span className="ms-auto h-1 w-4 rounded-(--radius-pill) bg-(--rule-2)" />
-        </span>
-        <span className="flex items-center gap-1.5 border-t border-(--rule) pt-1.5">
-          <span className="h-1 w-10 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-50" />
-          <span className="ms-auto h-1 w-3 rounded-(--radius-pill) bg-(--rule-2)" />
-        </span>
-      </span>
-      <span className="mt-auto flex items-center gap-1.5">
-        <span className="rounded-(--radius) bg-(--accent) px-2 py-1 text-thumb leading-none text-(--accent-foreground)">
-          Deploy
-        </span>
-        <span className="rounded-(--radius) border border-(--rule-2) px-2 py-1 text-thumb leading-none text-(--ink-2)">
-          History
-        </span>
-      </span>
-    </span>
+    </button>
   )
 }
 
@@ -116,7 +96,7 @@ function ThemeThumb({ preset, name }: { preset: ThemePreset; name: string }) {
  * standing in. So the rail carries the switch, and the page beside it carries
  * the argument for why the switch is possible.
  *
- * The current theme is a `RiCheckLine`, not a highlight. A preset applies to the
+ * The current theme is ringed in the site's accent. A preset applies to the
  * whole document, so "which one am I in" is a fact about the site rather than
  * about this list, and it has to survive the list being scrolled past.
  */
@@ -130,54 +110,26 @@ export function ThemeRail() {
     // is two landmarks a reader has to tell apart by nothing.
     <div className="flex h-full flex-col gap-4 pb-6">
       <div className="flex flex-col gap-2">
-        <p className="m-0 px-1 pb-1 font-mono text-caption tracking-[0.06em] text-(--ink-3-aa)">
+        <p className="m-0 px-1 pb-1 text-meta text-(--ink-3-aa)">
           {t.themes.title}
         </p>
-        {PRESETS.map((preset) => {
-          const active = matching?.id === preset.id
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              aria-current={active ? 'true' : undefined}
-              onClick={() => apply(preset)}
-              className={cn(
-                'flex flex-col overflow-hidden rounded-(--radius) border text-start transition-colors duration-(--duration-fast)',
-                active
-                  ? 'border-(--ink)'
-                  : 'border-(--rule) hover:border-(--rule-hard)',
-              )}
-            >
-              <ThemeThumb preset={preset} name={t.themes.presets[preset.id]?.name ?? preset.name} />
-              {/* The name is in the picture now, in the theme's own face. What
-                  is left down here is the row's accessible name and the three
-                  axes that place it — and those are the site's own type, so
-                  they stay comparable between rows while the names do not. */}
-              <span className="flex items-center gap-2 px-2.5 py-2">
-                <span className="sr-only">
-                  {t.themes.presets[preset.id]?.name ?? preset.name}
-                </span>
-                <span className="truncate mono-meta text-(--ink-3-aa)">
-                  {t.themes.values[preset.values.surface ?? DEFAULTS.surface]} ·{' '}
-                  {t.themes.values[preset.values.radius ?? DEFAULTS.radius]} ·{' '}
-                  {t.themes.values[preset.values.type ?? DEFAULTS.type]}
-                </span>
-                {active && (
-                  <RiCheckLine size={14} aria-hidden className="ms-auto shrink-0 text-(--ink)" />
-                )}
-              </span>
-            </button>
-          )
-        })}
+        {PRESETS.map((preset) => (
+          <ThemeCard
+            key={preset.id}
+            preset={preset}
+            isActive={matching?.id === preset.id}
+            onPick={() => apply(preset)}
+          />
+        ))}
       </div>
 
-      <div className="px-2">
+      <div>
         <Button
           size="sm"
           variant="ghost"
           className="w-full justify-start gap-2"
           onClick={() => apply(RESET_PRESET)}
-          disabled={matching?.id === 'reset'}
+          disabled={matching?.id === RESET_PRESET.id}
         >
           <RiResetLeftLine size={13} aria-hidden />
           {t.appearance.reset}
@@ -193,19 +145,19 @@ export function ThemeRail() {
           The heading is a <p> OUTSIDE the list. A `<dl>` may contain only
           dt/dd pairs and the divs that group them — a heading dropped in among
           them is a term with no definition, and axe says so. */}
-      <div className="flex flex-col gap-1.5 px-3">
-        <p className="m-0 pb-1 eyebrow text-(--ink-3-aa)">{t.themes.axesTitle}</p>
+      <div className="flex flex-col gap-1.5 px-1">
+        <p className="m-0 pb-1 text-meta text-(--ink-3-aa)">{t.themes.axesTitle}</p>
         <dl className="m-0 flex flex-col gap-1.5">
           {ORDER.map((axis) => (
             <div key={axis} className="flex items-baseline justify-between gap-3">
-              <dt className="mono-meta text-(--ink-3-aa)">{t.themes.axes[axis]}</dt>
+              <dt className="text-meta text-(--ink-3-aa)">{t.themes.axes[axis]}</dt>
               <dd className="m-0 text-meta text-(--ink-2)">
                 {t.themes.values[theme[axis]] ?? theme[axis]}
               </dd>
             </div>
           ))}
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="mono-meta text-(--ink-3-aa)">{t.appearance.accentTitle}</dt>
+            <dt className="text-meta text-(--ink-3-aa)">{t.appearance.accentTitle}</dt>
             <dd className="m-0 flex items-center gap-1.5 text-meta text-(--ink-2)">
               <span
                 aria-hidden
@@ -217,7 +169,7 @@ export function ThemeRail() {
         </dl>
       </div>
 
-      <p className="m-0 px-3 text-caption leading-relaxed text-(--ink-3-aa)">{t.themes.railNote}</p>
+      <p className="m-0 px-1 text-caption leading-relaxed text-(--ink-3-aa)">{t.themes.railNote}</p>
     </div>
   )
 }

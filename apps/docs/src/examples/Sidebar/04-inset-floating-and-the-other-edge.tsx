@@ -52,7 +52,7 @@ export function Example() {
             shortcut={null}
           >
             <div
-              className={`flex h-40 overflow-hidden rounded-(--radius-lg) border border-(--rule) ${
+              className={`flex h-40 max-sm:[--sidebar-w:9rem] overflow-hidden rounded-(--radius-lg) border border-(--rule) ${
                 variant === 'flush' ? 'bg-(--paper)' : 'bg-(--stone)'
               } ${side === 'end' ? 'flex-row-reverse' : ''}`}
             >

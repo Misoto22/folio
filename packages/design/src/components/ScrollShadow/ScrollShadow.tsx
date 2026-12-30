@@ -133,7 +133,7 @@ export function ScrollShadow({
           SIZE[size],
           FADE,
           AXIS[orientation],
-          hideScrollbar ? '[scrollbar-width:none]' : '[scrollbar-color:var(--control-edge)_transparent] [scrollbar-width:thin]',
+          hideScrollbar ? '[scrollbar-width:none]' : 'scroll-slim',
         )}
       >
         <div ref={contentRef} className={horizontal ? 'w-max min-w-full' : undefined}>

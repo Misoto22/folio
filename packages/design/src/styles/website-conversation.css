@@ -178,7 +178,7 @@
 .folio-conversation-dock[data-card='true'] .folio-conversation-dock__header { cursor: grab; }
 .folio-conversation-dock[data-moving] .folio-conversation-dock__header { cursor: grabbing; }
 .folio-conversation-dock[data-card='false'] .folio-conversation-dock__header { padding-inline-start: 1rem; }
-.folio-conversation-dock__log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.25rem 1.25rem; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
+.folio-conversation-dock__log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.25rem 1.25rem; }
 .folio-conversation-dock[data-card='false'] .folio-conversation-dock__log { padding-inline: 1rem; }
 .folio-conversation-dock__proposal { display: grid; grid-template-rows: 1fr; padding: .75rem 1.25rem 0; border-block-start: 1px solid var(--rule-2); }
 .folio-conversation-dock__proposal > * { min-block-size: 0; overflow: hidden; }

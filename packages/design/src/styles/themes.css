@@ -434,17 +434,19 @@
 
 /* ─── Controls ─────────────────────────────────────────────────────────────
    The shape of a pressable control, separate from the radius ladder so a
-   preset can draw its buttons as capsules while its fields, cards and code
+   preset can draw its buttons and fields as capsules while its cards and code
    keep their corners. `pill` still rides the ladder through `--radius-pill`,
    so a `sharp` radius theme squares a pill control too. Declared on the
    element that carries the attribute, like the ladder itself, so a subtree
    can opt in on its own. */
 [data-controls='fitted'] {
   --radius-control: var(--radius);
+  --radius-input: var(--radius);
   --radius-chip: var(--radius-sm);
 }
 [data-controls='pill'] {
   --radius-control: var(--radius-pill);
+  --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
   --radius-chip: var(--radius-pill);
 }
 

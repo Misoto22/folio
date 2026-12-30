@@ -245,7 +245,7 @@ export function ListBox(props: ListBoxProps) {
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex w-full flex-col gap-0.5 overflow-y-auto rounded-(--radius-lg) border bg-(--raised) shadow-(--card-shadow) p-1.5 scroll-slim [scrollbar-gutter:auto]',
+        'flex w-full flex-col gap-0.5 overflow-y-auto rounded-(--radius-lg) border bg-(--raised) shadow-(--card-shadow) p-1.5 scroll-slim',
         bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
         isDisabled && 'pointer-events-none opacity-(--disabled-opacity)',
         className,
@@ -361,7 +361,7 @@ export function ListBoxItem({
         {list?.isMultiple ? (
           <span
             className={cn(
-              'grid size-[18px] place-items-center rounded-(--radius-xs) border',
+              'grid size-[18px] place-items-center rounded-(--radius-tick) border',
               isSelected
                 ? 'border-(--accent) bg-(--accent) text-(--accent-foreground)'
                 : 'border-(--control-edge) bg-(--raised)',

@@ -113,7 +113,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
       className={cn('overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1">
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           <Toggle
             label={t.canvas.direction}
             options={[
@@ -135,11 +135,11 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           {/* The example's own knobs land here — see `ExampleControls`. Sized
               like the two toggles beside it rather than like the specimen
               below, because that is what it is: a control on the preview, not
-              part of the thing being previewed. `empty:hidden` so an example
-              with no controls does not leave a rule and a gap behind. */}
+              part of the thing being previewed. One line that slides, however
+              many options it holds: a capsule folded onto two is a blob. */}
           <div
             ref={setControls}
-            className="flex items-center gap-1 border-s border-(--rule) ps-1 empty:hidden [&_[role=radiogroup]]:p-0 [&_[role=toolbar]]:p-0 [&_[role=group]]:p-0 [&_button]:mono-meta [&_button]:min-h-[26px] [&_button]:px-2.5 [&_button]:py-1"
+            className="flex max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-(--radius-pill) [scrollbar-width:none] empty:hidden [&_[role=radiogroup]]:flex-nowrap [&_[role=radiogroup]]:p-0.5 [&_[role=toolbar]]:flex-nowrap [&_[role=toolbar]]:p-0.5 [&_[role=group]]:flex-nowrap [&_[role=group]]:p-0.5 [&_button]:mono-meta [&_button]:min-h-[26px] [&_button]:shrink-0 [&_button]:px-2.5 [&_button]:py-1"
           />
         </div>
         <div className="flex items-center gap-1">
@@ -201,7 +201,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
                 frame: the frame is the popovers' collision boundary, and with
                 it also their containing block floating-ui shifted open panels
                 hundreds of pixels out of the card. */}
-            <div className="flex w-full max-w-full justify-center contain-layout">
+            <div className="flex w-full max-w-full justify-center contain-layout [&>*]:min-w-0">
               <ExampleControlsSlot value={controls}>
                 <Example />
               </ExampleControlsSlot>

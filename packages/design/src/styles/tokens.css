@@ -94,8 +94,8 @@
   --raised: #ffffff;
   --segment: #ffffff;
   --control-edge: rgba(24, 24, 40, 0.5);
-  --control-fill: rgba(24, 24, 40, 0.055);
-  --control-fill-hover: rgba(24, 24, 40, 0.09);
+  --control-fill: rgba(24, 24, 40, 0.075);
+  --control-fill-hover: rgba(24, 24, 40, 0.115);
 
   /* Historic role names, kept so a consumer written against the previous
      palette keeps resolving. The role remains "the
@@ -220,8 +220,8 @@
   --raised: #18181b;
   --segment: #3c3c43;
   --control-edge: rgba(246, 246, 248, 0.42);
-  --control-fill: rgba(255, 255, 255, 0.075);
-  --control-fill-hover: rgba(255, 255, 255, 0.115);
+  --control-fill: rgba(255, 255, 255, 0.1);
+  --control-fill-hover: rgba(255, 255, 255, 0.15);
 
   --red: var(--clay);
   --red-ink: var(--clay-ink);
@@ -477,8 +477,10 @@
    `--control-sheen-quiet` on a quiet one, `--track-shade` in a groove. A card
    is never glass. It lies on the page, so there is nothing behind it to see.
 
-  A field is here too, because it is the same decision: a fill with no line
-   around it, or a line with no fill. */
+   A field is here too, because it is the same decision. You type into a field
+   and press a button, and the two must not be the same grey plate: the soft
+   theme's field is the lightest thing on the page inside a fine line, and its
+   quiet button is a tint with no line. */
 :root,
 [data-mode='light'],
 [data-depth='soft'] {
@@ -494,12 +496,12 @@
   --thumb-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 2px 6px rgba(24, 24, 40, 0.18), inset 0 1px 1px #ffffff, inset 0 -4px 6px -4px rgba(24, 24, 40, 0.18);
   --track-shade: inset 0 1px 3px rgba(24, 24, 40, 0.16);
   --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 12px 14px -10px rgba(255, 255, 255, 0.36), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(24, 24, 40, 0.16), 0 6px 14px -8px rgba(24, 24, 40, 0.4);
-  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(24, 24, 40, 0.03);
-  --field-fill: rgba(24, 24, 40, 0.055);
-  --field-fill-hover: rgba(24, 24, 40, 0.09);
+  --control-sheen-quiet: inset 0 -6px 10px -10px rgba(24, 24, 40, 0.22);
+  --field-fill: #ffffff;
+  --field-fill-hover: #ffffff;
   --field-fill-focus: #ffffff;
-  --field-edge: transparent;
-  --field-edge-hover: transparent;
+  --field-edge: rgba(24, 24, 40, 0.14);
+  --field-edge-hover: rgba(24, 24, 40, 0.28);
   --field-edge-focus: var(--clay);
 }
 [data-mode='dark'],
@@ -517,12 +519,12 @@
   --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -4px 6px -4px rgba(0, 0, 0, 0.3);
   --track-shade: inset 0 1px 3px rgba(0, 0, 0, 0.35);
   --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 12px 14px -10px rgba(255, 255, 255, 0.28), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.3), 0 6px 16px -8px #000;
-  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --field-fill: rgba(255, 255, 255, 0.075);
-  --field-fill-hover: rgba(255, 255, 255, 0.115);
+  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --field-fill: rgba(0, 0, 0, 0.28);
+  --field-fill-hover: rgba(0, 0, 0, 0.28);
   --field-fill-focus: #101013;
-  --field-edge: transparent;
-  --field-edge-hover: transparent;
+  --field-edge: rgba(255, 255, 255, 0.16);
+  --field-edge-hover: rgba(255, 255, 255, 0.3);
   --field-edge-focus: var(--clay);
 }
 
@@ -560,19 +562,24 @@
   --radius-gate: min(1, var(--radius-factor));
 
   /* At the default factor: 6 for a mark, 9 for a chip or a row, 12 for a
-     field, 24 for a card. The card step has its own base because a soft card
+     plate, 24 for a card. The card step has its own base because a soft card
      is rounder against its fields than a sharp one is; the `data-radius`
      themes set it back to 12. */
   --radius-xs: calc(4px * var(--radius-factor)); /* a mark inside a tight box */
+  --radius-tick: min(var(--radius-xs), 6px); /* a tick's 18px box, square enough never to read as a radio */
   --radius-sm: calc(6px * var(--radius-factor)); /* chips, keys, list rows */
-  --radius: calc(8px * var(--radius-factor)); /* inputs, code, small plates */
+  --radius: calc(8px * var(--radius-factor)); /* code, small plates */
   --radius-lg: calc(var(--radius-lg-step) * var(--radius-factor)); /* cards, dialogs, menu panels */
   --radius-pill: calc(999px * var(--radius-factor)); /* capsules and counters */
   /* The corner every pressable control shares: a button, an icon button, a
      launcher. A role rather than a step, so controls can be capsules while the
-     fields and plates beside them keep a corner. `data-controls="fitted"`
+     plates beside them keep a corner. `data-controls="fitted"`
      hands it back to `--radius`. */
   --radius-control: var(--radius-pill);
+  /* A field stands in a row with buttons, so it ends as they do: half its own
+     height, which is a capsule on one line and a plain corner on a field that
+     grows. Held to `--radius-pill` so a square theme squares it too. */
+  --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
   /* The same decision for the small labels that sit among controls — a badge,
      a tag. Moved with the controls, so capsule buttons do not stand beside
      square chips. */
@@ -638,7 +645,7 @@
   --control-gap: 0.375rem;
   /* Text inputs are measured separately: they are read as much as they are
      hit, so their padding tracks the type rather than the target. */
-  --field-px: 0.75rem;
+  --field-px: 0.875rem;
   --field-py: 0.375rem;
 
   /* A table's own row padding. Separate from the control scale because a table
@@ -853,7 +860,7 @@
   --control-py-md: 0.25rem;
   --control-py-lg: 0.375rem;
   --control-gap: 0.375rem;
-  --field-px: 0.625rem;
+  --field-px: 0.75rem;
   --field-py: 0.25rem;
   --table-pad-y: 0.5rem;
 }

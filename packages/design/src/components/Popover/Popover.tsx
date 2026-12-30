@@ -76,7 +76,7 @@ export function PopoverContent({
           // screen puts its last control where nothing can scroll to it. Not
           // with an arrow, which sits outside the box and would be clipped.
           !arrow &&
-            'max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain',
+            'max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain scroll-slim',
           SURFACE_PANEL,
           'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-pop-out_var(--duration-exit)_var(--ease-exit)_forwards] origin-(--radix-popper-transform-origin)',
           className,

@@ -115,10 +115,14 @@ export function Sidebar() {
   )
 }
 
-/** The rail's scroller. The rail itself does not scroll, so a dock can stand beside the list. */
+/**
+ * The rail's scroller. The rail itself does not scroll, so a dock can stand
+ * beside the list. The scrollbar's room is kept at all times and taken off the
+ * end padding, so the rows sit in the middle of the card with or without one.
+ */
 function Column({ children, ...props }: ComponentProps<'div'>) {
   return (
-    <div {...props} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 pt-4 pb-6 scroll-hairline">
+    <div {...props} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain ps-3 pe-1 pt-4 pb-6 scroll-slim [--scroll-inset:1rem] [scrollbar-gutter:stable]">
       {children}
     </div>
   )
@@ -206,7 +210,7 @@ function ComponentRail({ pathname }: { pathname: string }) {
       <div
         ref={list}
         onScroll={follow}
-        className="flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2.5 pt-3 pb-6 scroll-hairline"
+        className="flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain ps-2.5 pe-0.5 pt-3 pb-6 scroll-slim [--scroll-inset:1rem] [scrollbar-gutter:stable]"
       >
         {groups.map((group) => (
           <Section

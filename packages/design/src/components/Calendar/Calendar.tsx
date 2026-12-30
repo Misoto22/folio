@@ -281,7 +281,7 @@ function MonthYearPanel({
           data-picker-grid={4}
           // Six rows are taller than a five-week month under a finger, so the
           // years scroll there rather than climbing over the caption.
-          className="-m-1 grid min-h-0 grid-cols-4 gap-0.5 overflow-y-auto p-1"
+          className="-m-1 grid min-h-0 grid-cols-4 gap-0.5 overflow-y-auto scroll-slim p-1"
         >
           {years.map((candidate) => (
             <button

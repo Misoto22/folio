@@ -104,6 +104,7 @@ function Figure({
           <Button
             size="sm"
             variant="secondary"
+            className="shrink-0 whitespace-nowrap"
             startIcon={<RiRestartLine />}
             aria-label={`${replay}: ${title}`}
             onClick={() => setRun((count) => count + 1)}

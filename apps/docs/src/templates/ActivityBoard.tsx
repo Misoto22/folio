@@ -212,7 +212,7 @@ export function ActivityBoard() {
     // its columns on a phone is a page that scrolls sideways, and no amount of
     // it being the right layout on a laptop makes that acceptable.
     <div className="@container p-4">
-      <div className="@4xl:grid-rows-[auto_auto_minmax(0,1.15fr)_minmax(0,1fr)] grid gap-3 @4xl:min-h-[42rem] @4xl:grid-cols-12">
+      <div className="@4xl:grid-rows-[auto_auto_minmax(0,1.15fr)_minmax(0,1fr)] grid grid-cols-1 gap-3 @4xl:min-h-[42rem] @4xl:grid-cols-12">
         {/* The rule and the loading bar span the grid; the WORDS do not. Every
           tile under this row is a Card, so its title starts 13px in — a 1px
           border plus the header's own px-3 — and a masthead sitting flush
@@ -257,7 +257,7 @@ export function ActivityBoard() {
           />
         </header>
 
-        <div className="grid gap-3 @md:grid-cols-3 @4xl:col-span-8">
+        <div className="grid grid-cols-1 gap-3 @md:grid-cols-3 @4xl:col-span-8">
           {LANES.map((lane) => (
             <Card key={lane.name} className="px-4 py-3">
               <BigNumber

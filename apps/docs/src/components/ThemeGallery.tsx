@@ -82,14 +82,7 @@ export function ThemeGallery({ locale }: { locale: Locale }) {
         {/* The whole of what a theme IS, in one line a reader can take away.
             Astryx's page is right about this much: the deliverable is not the
             picture, it is the attributes that produce it. */}
-        {/* `tabIndex`, because it scrolls sideways. A region a pointer can
-            scroll and a keyboard cannot is `scrollable-region-focusable`, and
-            the content here is the one line on the page worth taking away. */}
-        <p
-          tabIndex={0}
-          aria-label={t.themes.attributesLabel}
-          className="m-0 overflow-x-auto rounded-(--radius) border border-(--rule) bg-(--stone) px-3 py-2 font-mono text-caption whitespace-nowrap text-(--ink-2) scroll-slim"
-        >
+        <p className="m-0 rounded-(--radius) bg-(--control-fill) px-4 py-3 font-mono text-caption leading-relaxed text-(--ink-2)">
           &lt;html {snippet} data-accent=&quot;{theme.accent}&quot;&gt;
         </p>
 

@@ -31,7 +31,7 @@ Henry chose A from a clickable prototype of the three.
 
 - Soft Light is the default. The White Reset stays as the `reset` theme.
 - Three shadows carry height: resting, raised by a hover, and floating.
-- A field is known by its fill, not by a 3:1 outline. Its label, its text and
+- A field is known by its white fill and a fine line, not by a 3:1 outline. Its label, its text and
   its focus ring meet contrast; the fill alone does not. The `reset` theme
   still draws the outline.
 - Status words use `--danger-ink`, separate from the fill, so a host with a
@@ -78,6 +78,21 @@ none. Glass now belongs to what floats or is operated, never to what is read:
 A Select is as wide as its longest option, its panel is exactly as wide as the
 field, and its rows are the field's height, at every size. Before, a 78px field
 opened an 86px panel with taller rows.
+
+## Controls in one row
+
+- A field is the lightest thing on the page, white inside a fine line, and in
+  the dark a well inside a light one. It was grey on grey beside a grey button.
+- A field ends as the button beside it does. `--radius-input` is half a
+  control's height, which is a capsule on one line and a plain corner on a field
+  that grows. `data-controls="fitted"` and a HeroUI app set it back to a corner.
+- Both are one height, on a phone too: the 16px text a phone needs sits on the
+  same 20px line. `e2e/rows.spec.ts` measures it on the pages that put fields
+  and buttons together, at two widths and in every theme.
+- A scroll box has a four-pixel thumb that shows under the pointer. A platform
+  scrollbar took eleven pixels off one side of every list and menu.
+- A tick keeps a corner of 6px at most (`--radius-tick`). At the roundest
+  setting its box had become a circle, which is a radio.
 
 ## The home page
 

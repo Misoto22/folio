@@ -56,10 +56,10 @@ export function Landing() {
           <a href="#pricing" className="text-sm text-(--ink-2) hover:text-(--ink)">
             Pricing
           </a>
-          <a href="#faq" className="text-sm text-(--ink-2) hover:text-(--ink)">
+          <a href="#faq" className="@max-md:hidden text-sm text-(--ink-2) hover:text-(--ink)">
             FAQ
           </a>
-          <Button size="sm">Start free</Button>
+          <Button size="sm" className="whitespace-nowrap">Start free</Button>
         </nav>
       </header>
 

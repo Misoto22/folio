@@ -104,7 +104,8 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
                   <code className="font-mono text-xs text-(--ink)">--{row.name}</code>
                 </TD>
                 <TD className="align-top">
-                  <code className="font-mono text-xs text-(--ink-2)">{row.value}</code>
+                  {/* A spring is forty numbers long; three lines of it say what it is. */}
+                  <code title={row.value} className="line-clamp-3 min-w-32 font-mono text-xs text-(--ink-2)">{row.value}</code>
                 </TD>
                 {dark && (
                   <TD className="align-top">
@@ -115,7 +116,7 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
                     )}
                   </TD>
                 )}
-                <TD className="max-w-(--measure-record) align-top text-meta leading-relaxed">
+                <TD className="min-w-56 max-w-(--measure-record) align-top text-meta leading-relaxed">
                   {row.comment ? <Note text={row.comment} more={t.table.more} less={t.table.less} /> : <span className="text-(--rule-2)">—</span>}
                 </TD>
               </TR>

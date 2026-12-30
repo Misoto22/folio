@@ -144,7 +144,7 @@ export function ModalBody({ children }: { children: ReactNode }) {
       data-slot="modal-body"
       data-overflows={overflows || undefined}
       tabIndex={overflows ? 0 : undefined}
-      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-transparent px-6 py-1 scroll-hairline data-[overflows]:border-(--rule) data-[overflows]:py-3 focus-visible:-outline-offset-2"
+      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-transparent px-6 py-1 scroll-slim data-[overflows]:border-(--rule) data-[overflows]:py-3 focus-visible:-outline-offset-2"
     >
       <div>{children}</div>
     </div>

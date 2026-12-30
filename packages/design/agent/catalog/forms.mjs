@@ -597,7 +597,7 @@ export const FORMS = [
         element: 'Box',
         required: true,
         description:
-          'An 18px <button role="checkbox"> on --radius-xs. It fills with --accent for BOTH checked and indeterminate, so the fill says “not off” rather than “on”.',
+          'An 18px <button role="checkbox"> on --radius-tick. It fills with --accent for BOTH checked and indeterminate, so the fill says “not off” rather than “on”.',
       },
       {
         element: 'Tick',

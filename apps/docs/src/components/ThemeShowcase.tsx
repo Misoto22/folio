@@ -94,7 +94,7 @@ function Storefront() {
     <section aria-label="Storefront" className="flex flex-col">
       <div className="flex items-center gap-3 border-b border-(--rule) px-5 py-3">
         <span className="font-heading text-body text-(--ink)">Studio</span>
-        <nav aria-label="Storefront sections" className="flex items-center gap-1 max-@lg:hidden">
+        <nav aria-label="Storefront sections" className="flex items-center gap-1 @max-lg:hidden">
           {['Shop', 'New In', 'Stories', 'Help'].map((label, index) => (
             <span
               key={label}
@@ -165,7 +165,7 @@ function Checkout() {
           Checkout
         </h3>
         <Field label="Email" required>
-          <Input type="email" defaultValue="you@studio.com" readOnly />
+          <Input type="email" defaultValue="you@studio.com" />
         </Field>
         <Field label="Shipping method" hint="Delivery time varies with location.">
           <RadioGroup defaultValue="standard" aria-label="Shipping method">
@@ -190,11 +190,11 @@ function Checkout() {
 
           <TabsContent value="card" className="flex flex-col gap-4">
             <Field label="Card number">
-              <Input defaultValue="4242 4242 4242 4242" readOnly />
+              <Input defaultValue="4242 4242 4242 4242" />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Expiry">
-                <Input defaultValue="04 / 28" readOnly />
+                <Input defaultValue="04 / 28" />
               </Field>
               <Field label="Country">
                 <Select label="Country" defaultValue="au">
@@ -218,7 +218,7 @@ function Checkout() {
 
           <TabsContent value="invoice">
             <Field label="Purchase order" hint="Net 30, on approved accounts.">
-              <Input defaultValue="PO-4417" readOnly />
+              <Input defaultValue="PO-4417" />
             </Field>
           </TabsContent>
         </Tabs>
@@ -243,7 +243,7 @@ function Inventory() {
         <Badge tone="outline">4</Badge>
         <div className="ms-auto flex items-center gap-2">
           <Input aria-label="Search inventory" placeholder="Search…" className="w-44" />
-          <Button size="sm" variant="secondary">
+          <Button variant="secondary">
             Add item
           </Button>
         </div>
@@ -304,7 +304,7 @@ function Numbers() {
         ]}
       />
 
-      <div className="grid gap-5 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 @3xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <AreaChart title="Revenue by channel" config={CHART} data={REVENUE} xDataKey="month">
           <AreaChart.Grid />
           <AreaChart.XAxis dataKey="month" />

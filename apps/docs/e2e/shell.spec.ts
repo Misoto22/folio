@@ -193,7 +193,7 @@ test.describe('theme', () => {
           // The mark, not the frame: the frame's corner belongs to the button
           // around the preview, which is the SITE's chrome and correctly moves
           // with it. What has to differ between previews is inside them.
-          const mark = el.querySelector('[class*="bg-(--accent)"]')!
+          const mark = el.querySelector('[class*="bg-(--action)"]')!
           const paint = getComputedStyle(mark)
           return `${paint.borderTopLeftRadius}|${getComputedStyle(el).backgroundColor}|${paint.backgroundColor}`
         }),

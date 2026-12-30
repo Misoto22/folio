@@ -148,9 +148,8 @@ export function SheetContent({
           SIDE[side],
           REACH[axis][size],
           // The content scrolls instead of the panel once something has to hold
-          // still beside it, and the panel stops reserving a gutter it no
-          // longer uses.
-          holdsStill && 'overflow-hidden [scrollbar-gutter:auto]',
+          // still beside it.
+          holdsStill && 'overflow-hidden',
           side === 'bottom' && 'pb-[max(1.5rem,env(safe-area-inset-bottom))]',
           // Docked to the container's edge, and capped by its box — the widths
           // above are read against the viewport and would overflow a frame.

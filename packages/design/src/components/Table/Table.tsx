@@ -137,9 +137,7 @@ export function Table({
       aria-label={caption}
       data-table-density={density}
       className={cn(
-        // Not `scroll-slim`, which reserves a gutter: the rules and the shaded
-        // rows would stop short of the edge for a bar that is seldom there.
-        'relative w-full overflow-x-auto [scrollbar-color:var(--rule-2)_transparent] [scrollbar-width:thin]',
+        'relative w-full overflow-x-auto scroll-slim',
         BORDERS[borders],
         hoverRows && '[&_tbody_tr:hover]:bg-(--control-fill)',
       )}

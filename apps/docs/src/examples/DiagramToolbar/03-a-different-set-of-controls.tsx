@@ -30,6 +30,7 @@ export function Example() {
           <Button
             key={chapter.id}
             size="sm"
+            className="whitespace-nowrap"
             variant={chapter.id === active ? 'secondary' : 'ghost'}
             aria-pressed={chapter.id === active}
             onClick={() => setActive(chapter.id)}

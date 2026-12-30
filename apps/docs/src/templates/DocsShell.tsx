@@ -312,7 +312,7 @@ export function DocsShell() {
           with nothing to tell them apart. */}
       <nav
         aria-label="Contents"
-        className="w-48 shrink-0 border-s border-(--rule) p-6 max-@5xl:hidden"
+        className="w-48 shrink-0 border-s border-(--rule) p-6 @max-5xl:hidden"
       >
         <div className="sticky top-6 flex flex-col">
           <p className="m-0 mb-3 eyebrow text-(--ink-3-aa)">Contents</p>

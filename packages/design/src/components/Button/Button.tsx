@@ -164,7 +164,7 @@ export type ButtonProps = ButtonAsLink | ButtonAsButton
 
 function Keycap({ glyph }: { glyph: string }) {
   return (
-    <span className="rounded-(--radius-sm) border border-current px-2 py-0.5 font-mono text-[11px] font-normal">
+    <span className="rounded-(--radius-sm) border border-current px-1.5 py-0.5 font-mono text-[11px] leading-none font-normal">
       {glyph}
     </span>
   )

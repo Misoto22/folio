@@ -459,6 +459,10 @@ export function Sidebar({
     useSidebarState()
   warnBlankName('Sidebar', 'label', label, 'the rail is announced as an unnamed navigation')
 
+  // The first paint comes from the server, which cannot know the width: `open`
+  // there is the column's answer. Until `mobile` is known the drawer is shut, or
+  // a phone loads with the index over the page and then watches it slide away.
+  const drawn = mobile && open
   const gone = !open && collapsible === 'offcanvas'
   const drawer = breakpoint === null ? null : DRAWER[breakpoint]
 
@@ -511,10 +515,10 @@ export function Sidebar({
             contained ? drawer.absolute : drawer.fixed,
             side === 'end' ? drawer.end : drawer.start,
             side === 'end'
-              ? open
+              ? drawn
                 ? drawer.openEnd
                 : drawer.shutEnd
-              : open
+              : drawn
                 ? drawer.openStart
                 : drawer.shutStart,
           ],

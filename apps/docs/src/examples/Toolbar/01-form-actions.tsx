@@ -9,7 +9,7 @@ import { Button, Text, Toolbar } from '@misoto22/folio'
  */
 export function Example() {
   return (
-    <div className="flex h-56 flex-col overflow-y-auto rounded-(--radius) border border-(--rule-2)">
+    <div className="flex h-56 flex-col overflow-y-auto scroll-slim bg-(--paper) rounded-(--radius) border border-(--rule-2)">
       <div className="flex flex-1 flex-col gap-4 p-4">
         <Text>Scroll this panel — the bar below stays where it is.</Text>
         <Text size="sm" tone="muted">

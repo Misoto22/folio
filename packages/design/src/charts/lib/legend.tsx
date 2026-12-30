@@ -78,7 +78,7 @@ export function ChartLegendContent({
   return (
     <ul
       className={cn(
-        'm-0 flex list-none items-center gap-4 p-0 select-none',
+        'm-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 select-none',
         ALIGN[align],
         verticalAlign === 'top' ? 'pb-4' : 'pt-4',
         className,
@@ -106,7 +106,7 @@ export function ChartLegendContent({
           )
 
           const shared = cn(
-            'flex items-center gap-1.5 text-(--ink-2) transition-opacity duration-(--duration-fast) [&>svg]:size-3 [&>svg]:text-(--ink-3-aa)',
+            'flex items-center gap-1.5 whitespace-nowrap text-(--ink-2) transition-opacity duration-(--duration-fast) [&>svg]:size-3 [&>svg]:text-(--ink-3-aa)',
             !isLit && 'opacity-30',
           )
 

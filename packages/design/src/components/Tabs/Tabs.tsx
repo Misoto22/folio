@@ -130,8 +130,7 @@ export function TabsList({ className, variant = 'line', ref: forwardedRef, onPoi
         // to scroll.
         'folio-tabs-list flex items-center overflow-x-auto overflow-y-hidden gap-1',
         variant === 'line' ? 'border-b border-(--rule-2) scroll-slim'
-          : // No scrollbar: `scroll-slim` reserves a stable gutter, which on a
-            // filled track is a strip of dead ground after the last tab.
+          : // No scrollbar: under a filled track there is no room for one.
             'w-fit max-w-full bg-(--control-fill) p-1 [scrollbar-width:none]',
         className,
       )}

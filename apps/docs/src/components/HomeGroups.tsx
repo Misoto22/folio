@@ -172,7 +172,7 @@ function Actions({ copy }: { copy: HomeGroupsCopy['actions'] }) {
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button size="lg" loading={state === 'busy'} startIcon={<RiSaveLine />} onClick={() => setState('busy')}>
+      <Button loading={state === 'busy'} startIcon={<RiSaveLine />} onClick={() => setState('busy')}>
         {{ idle: copy.save, busy: copy.saving, done: copy.saved }[state]}
       </Button>
       <ToggleButton pressed={isPinned} onPressedChange={setIsPinned}>
@@ -239,24 +239,24 @@ function Overlays({ copy }: { copy: HomeGroupsCopy['overlays'] }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Dialog>
-        <DialogTrigger asChild><Button size="lg">{copy.dialog}</Button></DialogTrigger>
+        <DialogTrigger asChild><Button>{copy.dialog}</Button></DialogTrigger>
         <DialogContent size="sm" title={copy.dialogTitle} description={copy.dialogNote} />
       </Dialog>
       <Sheet>
-        <SheetTrigger asChild><Button size="lg" variant="secondary">{copy.sheet}</Button></SheetTrigger>
+        <SheetTrigger asChild><Button variant="secondary">{copy.sheet}</Button></SheetTrigger>
         <SheetContent side="end" title={copy.sheet} description={copy.sheetNote}>
           <Switch defaultChecked>{copy.done}</Switch>
         </SheetContent>
       </Sheet>
       <Popover>
-        <PopoverTrigger asChild><Button size="lg" variant="secondary">{copy.popover}</Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="secondary">{copy.popover}</Button></PopoverTrigger>
         <PopoverContent label={copy.popover}>
           <p className="m-0 max-w-56 text-sm text-(--ink-2)">{copy.popoverNote}</p>
         </PopoverContent>
       </Popover>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="lg" variant="secondary" startIcon={<RiMoreLine />}>{copy.menu}</Button>
+          <Button variant="secondary" startIcon={<RiMoreLine />}>{copy.menu}</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem icon={RiPencilLine}>{copy.items[0]}</DropdownMenuItem>

@@ -19,7 +19,7 @@ import { SURFACE_PANEL } from './surface'
  * component too, where `stacking.test.ts` reads it.
  */
 export const MENU_PANEL = cn(
-  'min-w-44 overflow-x-hidden overflow-y-auto overscroll-contain rounded-(--radius-lg) border p-1.5',
+  'min-w-44 overflow-x-hidden overflow-y-auto overscroll-contain scroll-slim rounded-(--radius-lg) border p-1.5',
   SURFACE_PANEL,
   'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-pop-out_var(--duration-exit)_var(--ease-exit)_forwards] origin-(--radix-popper-transform-origin)',
 )

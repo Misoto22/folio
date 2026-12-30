@@ -109,7 +109,7 @@ export function Checkbox({
       aria-describedby={joinIds(describedBy, hasWords && description != null && descriptionId)}
       aria-invalid={bad || undefined}
       className={cn(
-        'inline-flex size-[18px] shrink-0 items-center justify-center rounded-(--radius-xs) border border-(--control-edge) bg-(--raised) text-(--accent-foreground) pressable [--press-scale:0.88] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'inline-flex size-[18px] shrink-0 align-middle items-center justify-center rounded-(--radius-tick) border border-(--control-edge) bg-(--raised) text-(--accent-foreground) pressable [--press-scale:0.88] hover:border-(--ink-3-aa) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) data-[state=indeterminate]:border-(--accent) data-[state=indeterminate]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         bad &&
           'border-(--danger) hover:border-(--danger) data-[state=checked]:border-(--danger) data-[state=indeterminate]:border-(--danger)',
         !hasWords && className,

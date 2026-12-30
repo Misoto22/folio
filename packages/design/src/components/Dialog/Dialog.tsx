@@ -136,7 +136,7 @@ export function DialogContent({
         className={cn(
           'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-slim',
           SIZE[size],
-          footer !== undefined && 'flex flex-col overflow-hidden [scrollbar-gutter:auto]',
+          footer !== undefined && 'flex flex-col overflow-hidden',
           SURFACE_PANEL_THICK,
           'data-[state=open]:animate-[folio-dialog-in_var(--duration-slow)_var(--ease-enter)] data-[state=closed]:animate-[folio-dialog-out_var(--duration-exit)_var(--ease-exit)_forwards]',
           // Against the container's box rather than the viewport's, and capped
