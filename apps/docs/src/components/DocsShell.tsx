@@ -198,7 +198,7 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
             <button
               type="button"
               onClick={() => document.dispatchEvent(new CustomEvent('folio:palette'))}
-              className="me-1 flex h-8 items-center gap-2 rounded-(--radius) border border-(--quiet-edge) bg-(--quiet-fill) ps-2.5 pe-1.5 text-meta text-(--ink-3-aa) pressable hover:bg-(--quiet-fill-hover) hover:text-(--ink) max-lg:size-8 max-lg:justify-center max-lg:border-transparent max-lg:bg-transparent max-lg:p-0 lg:w-56 pointer-coarse:max-lg:size-11"
+              className="me-1 flex h-8 items-center gap-2 rounded-(--radius) border border-(--quiet-edge) bg-(--quiet-fill) ps-2.5 pe-1.5 text-meta text-(--ink-3-aa) pressable hover:bg-(--quiet-fill-hover) hover:text-(--ink) max-lg:size-8 max-lg:justify-center max-lg:border-transparent max-lg:bg-transparent max-lg:p-0 lg:w-44 xl:w-56 pointer-coarse:max-lg:size-11"
             >
               <RiSearchLine size={16} aria-hidden className="shrink-0" />
               <span className="max-lg:sr-only lg:flex-1 lg:text-start">{t.search}</span>

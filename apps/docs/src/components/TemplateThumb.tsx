@@ -39,7 +39,9 @@ export function TemplateThumb({ templateId, className, isBare = false }: Templat
         <OverlayContainer container={band}>
           <div className={cn(
               '@container w-full overflow-hidden bg-(--paper) contain-layout',
-              !isBare && 'folio-inset [--inset:calc(--spacing(3))] border border-(--rule-2)',
+              // A bare one ends where its frame does. The rest of the screen was
+              // cut off and still there, under whatever stood below the frame.
+              isBare ? 'aspect-16/11' : 'folio-inset [--inset:calc(--spacing(3))] border border-(--rule-2)',
             )}
           >
             <div data-fluid-frame className="[--fluid:1cqi]">

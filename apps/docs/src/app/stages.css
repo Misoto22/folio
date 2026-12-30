@@ -560,7 +560,8 @@ p.folio-opening,
    Whole and solid: none is faded or cut, and none reaches the cards below. */
 .folio-wall {
   position: absolute;
-  inset-block: -1rem 2.5rem;
+  /* Clear of the filter strip under the title, and of its own drift. */
+  inset-block: -1rem 7rem;
   inset-inline-end: 0;
   z-index: -1;
   width: 46%;
@@ -575,7 +576,7 @@ p.folio-opening,
   inset-inline-end: calc((2 - var(--at)) * 21%);
   width: 58%;
   aspect-ratio: 16 / 11;
-  max-height: 86%;
+  max-height: 84%;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--paper);
@@ -596,9 +597,16 @@ p.folio-opening,
     translate: 0 0.75rem;
   }
 }
+/* The words stop where the first screen starts. */
+.folio-wall + * .folio-intro {
+  max-width: 52%;
+}
 @media (width < 80rem) {
   .folio-wall {
     display: none;
+  }
+  .folio-wall + * .folio-intro {
+    max-width: none;
   }
 }
 
