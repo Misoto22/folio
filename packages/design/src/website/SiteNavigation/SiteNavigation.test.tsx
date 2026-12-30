@@ -27,7 +27,7 @@ describe('SiteNavigation', () => {
     render(<NavigationSearchTrigger label="Search" onClick={open} />)
     expect(screen.getByText('⌘ K').tagName).toBe('KBD')
     await user.tab()
-    expect(screen.getByRole('button', { name: 'Search (⌘ K)' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Search ⌘ K' })).toHaveFocus()
     await user.keyboard('{Enter}')
     expect(open).toHaveBeenCalledOnce()
   })
