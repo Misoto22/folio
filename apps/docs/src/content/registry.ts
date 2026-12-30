@@ -116,7 +116,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   command: 'min-h-[24rem]',
   'context-menu': 'min-h-[20rem]',
   'color-picker': 'min-h-[32rem]',
-  'date-picker': 'min-h-[26rem]',
+  'date-picker': 'min-h-[29rem]',
   // 20rem, not 18: the overflow-button example opens a five-row panel from a
   // trigger part-way down the frame, and 18rem cleared it by a few pixels —
   // which a compact density or a font fallback would take back.
