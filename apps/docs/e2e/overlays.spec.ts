@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { settle } from './settle'
 
 /**
  * An open panel has to stay inside the card that shows it.
@@ -40,6 +41,11 @@ for (const slug of ANCHORED) {
       // right that a card hanging half off-screen opens its panel upwards —
       // the claim under test is about a card the reader is actually looking at.
       await frame.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      // And once it has finished arriving: it rises into place as it is scrolled to.
+      await expect
+        .poll(() => frame.evaluate((el) => el.closest<HTMLElement>('[data-reveal]')?.dataset.reveal))
+        .not.toBe('wait')
+      await settle(page)
       const triggers = frame.locator('[aria-haspopup], [aria-expanded]')
 
       for (let i = 0; i < Math.min(await triggers.count(), 2); i++) {

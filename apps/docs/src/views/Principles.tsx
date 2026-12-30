@@ -36,12 +36,6 @@ export function Principles({ locale }: { locale: Locale }) {
               data-sheen=""
               className={cn('flex min-w-0 flex-col overflow-hidden', SURFACE_CARD, 'rounded-(--radius-lg)')}
             >
-              {/* Shown first and argued second. Built only from the primitives
-                  the laws were written against: a rule illustrated with a
-                  component added later to satisfy it argues in a circle. */}
-              <div className="folio-stage flex flex-1 items-center justify-center border-b border-(--rule) px-5 py-8">
-                <LawDemo n={law.n} />
-              </div>
               <div className="flex flex-col gap-3 p-6">
                 <h2 className="m-0 flex items-baseline gap-3 font-heading text-[length:var(--fs-item)] font-semibold text-(--ink)">
                   <span className="mono-meta font-normal text-(--ink-3-aa)">{law.n}</span>
@@ -55,6 +49,13 @@ export function Principles({ locale }: { locale: Locale }) {
                   <br />
                   {translated?.rules_out ?? law.rules_out}
                 </p>
+              </div>
+              {/* Seen first and argued second, though it reads after its heading.
+                  Built only from the primitives
+                  the laws were written against: a rule illustrated with a
+                  component added later to satisfy it argues in a circle. */}
+              <div className="folio-stage order-first flex flex-1 items-center justify-center border-b border-(--rule) px-5 py-8">
+                <LawDemo n={law.n} />
               </div>
             </article>
           )

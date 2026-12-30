@@ -16,10 +16,10 @@ import type { Page } from '@playwright/test'
  *
  * Three ways this could hang, and none does. Animations that never end —
  * Spinner, the indeterminate Progress bar, the StatusDot halo, all declared
- * `infinite` — have a `finished` that never settles, so an infinite iteration
- * count is left out. So is one driven by scrolling, like the
- * masthead's edge: it ends at a place on the page rather than at a time. And an element with nothing running resolves an empty
- * `Promise.all` immediately, which is also the reduced-motion case: the media
+ * `infinite` — never leave `running`, so an infinite iteration count is left
+ * out. So is one driven by scrolling, like the
+ * masthead's edge: it ends at a place on the page rather than at a time. And an element with nothing running resolves
+ * immediately, which is also the reduced-motion case: the media
  * query at the foot of `keyframes.css` sets `animation: none` on
  * `[data-folio-animated]`, so there is no animation to find and no wait to serve.
  */
@@ -39,8 +39,12 @@ export async function settle(page: Page) {
       .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
       .filter((animation) => animation.timeline === document.timeline)
 
-    // A cancelled animation REJECTS `finished`. Torn down mid-flight is still
-    // "no longer painting a transient colour", which is the whole question here.
-    await Promise.all(running.map((animation) => animation.finished.catch(() => {})))
+    // Asked frame by frame rather than awaited through `finished`. That promise
+    // never settles for an animation inside skipped `content-visibility` content,
+    // such as a checkbox's tick far below the fold, though its `playState` does
+    // reach `finished`. A cancelled one reads `idle`, which is settled too.
+    while (running.some((animation) => animation.playState === 'running')) {
+      await new Promise(requestAnimationFrame)
+    }
   })
 }

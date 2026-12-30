@@ -75,6 +75,10 @@ for (const theme of THEMES) {
     for (const route of ROUTES) {
       test(`${route} has no axe violations`, async ({ page }) => {
         await setTheme(page, theme)
+        // Blocks below the fold wait at `opacity: 0` until they are scrolled to,
+        // and axe skips what it cannot see. Under reduced motion none of them
+        // wait, so the whole page is measured.
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.goto(route)
         await expect(page.locator('main')).toBeVisible()
         // The inline theme script runs before paint; assert it actually did,
