@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HEADING_ICON } from '@/content/icons'
 
 export interface TocItem {
@@ -103,8 +103,8 @@ function sameOutline(a: TocItem[], b: TocItem[]): boolean {
  * `--scroll-offset`, the same token every heading's `scroll-margin-top` uses,
  * so the rail and the heading it points at come to rest against the same line.
  *
- * The active entry is set in ink at medium weight, and there is no sliding bar
- * beside it — the mark was louder than the text it pointed at.
+ * The active entry is set in ink at medium weight, and one short mark on the
+ * rail's line travels to it, so a jump is seen going somewhere.
  */
 export function TocRail({
   scope = '#content',
@@ -117,6 +117,8 @@ export function TocRail({
   const [items, setItems] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [hasRead, setHasRead] = useState(false)
+  const list = useRef<HTMLUListElement>(null)
+  const [mark, setMark] = useState({ top: 0, height: 0 })
 
   useEffect(() => {
     const root = document.querySelector(scope)
@@ -206,6 +208,14 @@ export function TocRail({
     }
   }, [items])
 
+  // Measured after the section it belongs to has unfolded.
+  useLayoutEffect(() => {
+    const row = list.current?.querySelector<HTMLElement>('[aria-current]')
+    if (!row || !list.current) return
+    const [box, frame] = [row.getBoundingClientRect(), list.current.getBoundingClientRect()]
+    setMark({ top: box.top - frame.top, height: box.height })
+  }, [activeId, items])
+
   // The outline is only known once the page is in the DOM. Until then the empty
   // column holds its width, or the whole page slides sideways as the rail lands.
   if (items.length === 0) return hasRead ? null : <div className={className} />
@@ -229,7 +239,8 @@ export function TocRail({
       <div className="sticky top-(--scroll-offset) flex max-h-[calc(100svh-var(--scroll-offset)-2rem)] flex-col overflow-y-auto scroll-slim">
         <p className="m-0 mb-3 text-meta font-medium text-(--ink-3-aa)">{label}</p>
 
-        <ul className="m-0 flex list-none flex-col border-s border-(--rule) p-0">
+        <ul ref={list} className="relative m-0 flex list-none flex-col border-s border-(--rule) p-0">
+          <li aria-hidden role="presentation" className="folio-toc-mark" style={{ top: mark.top, height: mark.height }} />
           {groups.map((group) => {
             const open =
               !collapsible ||

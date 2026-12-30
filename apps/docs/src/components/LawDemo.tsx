@@ -5,9 +5,11 @@ import {
   CardBody,
   CardTitle,
   Checkbox,
+  SURFACE_CARD,
   Separator,
   StatusPill,
   Tag,
+  cn,
 } from '@misoto22/folio'
 import type { ReactNode } from 'react'
 
@@ -24,9 +26,9 @@ import type { ReactNode } from 'react'
  * itself, extracted from the hairlines the original set drew inline.
  */
 const DEMOS: Record<string, ReactNode> = {
-  // 01 — the ground is paper.
+  // 01 — the ground is pale and the cards are white.
   '01': (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap gap-3 rounded-(--radius) bg-(--paper) p-4">
       <Card className="w-40">
         <CardBody className="py-3">
           <CardTitle as="h3">On the page</CardTitle>
@@ -39,22 +41,21 @@ const DEMOS: Record<string, ReactNode> = {
       </Card>
     </div>
   ),
-  // 02 — a shadow is never blurred.
+  // 02 — a shadow is felt, not seen.
   '02': (
     <div className="flex flex-wrap gap-3">
-      <Card className="w-40">
-        <CardBody className="py-3">
-          <CardTitle as="h3">Hairline</CardTitle>
-        </CardBody>
-      </Card>
-      <Card variant="plate" className="w-40">
-        <CardBody className="py-3">
-          <CardTitle as="h3">Reversal</CardTitle>
-        </CardBody>
-      </Card>
+      {(['soft', 'flat'] as const).map((depth) => (
+        <div key={depth} data-depth={depth} className="rounded-(--radius) bg-(--paper) p-4">
+          <Card className="w-40">
+            <CardBody className="py-3">
+              <CardTitle as="h3">{depth === 'soft' ? 'Soft' : 'Flat'}</CardTitle>
+            </CardBody>
+          </Card>
+        </div>
+      ))}
     </div>
   ),
-  // 03 — the rule does the work colour would.
+  // 03 — space first, a line second.
   '03': (
     <div className="flex w-full max-w-sm flex-col gap-3">
       {(['hairline', 'edge'] as const).map((weight) => (
@@ -73,7 +74,7 @@ const DEMOS: Record<string, ReactNode> = {
       <p className="m-0 text-sm text-(--ink-3-aa)">The floor, and there is nothing under it.</p>
     </div>
   ),
-  // 05 — chroma is bound to state.
+  // 05 — every other colour is bound to state.
   '05': (
     <div className="flex flex-wrap items-center gap-2">
       <Badge tone="success">passed</Badge>
@@ -97,7 +98,7 @@ const DEMOS: Record<string, ReactNode> = {
       </p>
     </div>
   ),
-  // 07 — the accent is ink.
+  // 07 — one accent.
   '07': (
     <div className="flex flex-wrap items-center gap-3">
       <Button size="sm">The one thing to do</Button>
@@ -134,8 +135,6 @@ export function LawDemo({ n }: { n: string }) {
   const demo = DEMOS[n]
   if (!demo) return null
   return (
-    // On the page's own ground, not a tinted panel. A demonstration of "the
-    // same white on every surface" cannot sit on a second white.
-    <div className="rounded-(--radius) border border-(--rule) p-4">{demo}</div>
+    <div className={cn('rounded-(--radius-lg) p-5', SURFACE_CARD)}>{demo}</div>
   )
 }

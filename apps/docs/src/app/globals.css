@@ -48,7 +48,7 @@
   --breakpoint-2xl: 1536px;
 
   --font-sans: var(--sans);
-  --font-heading: var(--serif);
+  --font-heading: var(--sans);
   --font-serif: var(--serif);
   --font-mono: var(--mono);
 
@@ -76,6 +76,11 @@
      headline and leaves a reference page's title smaller than its lede. */
   --text-title: clamp(2rem, 1.4rem + 1.6vw, 2.5rem);
   --text-title--line-height: 1.15;
+}
+
+/* Room above and below the row of controls: 64px, over the package's snug bar. */
+:root {
+  --bar-h: 4.5rem;
 }
 
 @layer base {
@@ -122,7 +127,7 @@
    keyframe and curve so the site and the components move as one thing. A
    waiting block is shown in print, where nothing will ever scroll to it. */
 [data-page-enter] {
-  animation: folio-route-in var(--duration-slow) var(--ease);
+  animation: folio-route-in var(--duration-slow) var(--ease-enter);
 }
 @media screen {
   [data-reveal='wait'] {
@@ -130,8 +135,55 @@
   }
 }
 [data-reveal='in'] {
-  animation: folio-route-in var(--duration-slow) var(--ease) backwards;
-  animation-delay: calc(var(--stagger) * var(--reveal-step, 0));
+  animation: folio-docs-reveal calc(var(--duration-settle) * 1.4) var(--ease-enter) backwards;
+  animation-delay: calc(var(--stagger) * 2 * var(--reveal-step, 0));
+}
+/* Far enough to be seen arriving: eight pixels read as nothing at all. */
+@keyframes folio-docs-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.96);
+  }
+}
+/* A card's edge catches the pointer, as the glass on it would. */
+[data-sheen] {
+  position: relative;
+}
+[data-sheen]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: radial-gradient(14rem circle at var(--sheen-x, 50%) var(--sheen-y, 0%), var(--accent), transparent 100%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) ease-out;
+}
+@media (hover: hover) {
+  [data-sheen]:hover::before {
+    opacity: 0.55;
+  }
+}
+/* The masthead's panes land one after another, on the first load only. */
+@media (prefers-reduced-motion: no-preference) {
+  .folio-island {
+    animation: folio-docs-land var(--duration-settle) var(--spring) backwards;
+  }
+  .folio-island:nth-child(2) {
+    animation-delay: calc(var(--stagger) * 2);
+  }
+  .folio-island:nth-child(3) {
+    animation-delay: calc(var(--stagger) * 4);
+  }
+}
+@keyframes folio-docs-land {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.94);
+  }
 }
 
 /* ─── The motion page's runner ───
@@ -172,4 +224,478 @@
   font-family: var(--mono);
   font-size: var(--text-caption);
   line-height: 1.75;
+}
+
+/* ─── The masthead ───
+   Three panes of glass over the page rather than a bar across it. The ground
+   behind them fades out downwards, so a line of text is gone before it reaches
+   the gap between two panes. */
+.folio-masthead {
+  background: linear-gradient(to bottom, var(--paper) 45%, transparent);
+}
+.folio-island {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: --spacing(12);
+  border-radius: var(--radius-pill);
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: var(--panel-filter);
+  backdrop-filter: var(--panel-filter);
+  box-shadow: var(--panel-lift);
+  border: 1px solid var(--panel-border);
+}
+@media (pointer: coarse) {
+  .folio-island {
+    height: --spacing(13);
+  }
+}
+/* The glyph of a section leans towards the pointer, and settles when chosen. */
+.folio-tab-glyph {
+  transition: scale var(--duration-settle) var(--spring), rotate var(--duration-settle) var(--spring);
+}
+.group\/tab:hover .folio-tab-glyph {
+  scale: 1.14;
+  rotate: -6deg;
+}
+
+/* ─── The other pages' light ───
+   The same accent, thinned to a tint in two corners of the window. It is what
+   the masthead's glass and an open panel have to show through them. */
+.folio-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48rem 26rem at 88% -6rem, color-mix(in oklab, var(--accent) 22%, transparent), transparent 100%),
+    radial-gradient(40rem 30rem at 8% 0, color-mix(in oklab, var(--accent) 12%, transparent), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 8rem), transparent);
+}
+/* The ground an example stands on. */
+.folio-stage {
+  background:
+    radial-gradient(70% 90% at 50% 100%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 100%),
+    radial-gradient(var(--rule) 1px, transparent 1px) center / 20px 20px;
+}
+/* The mark that travels down the contents rail. */
+.folio-toc-mark {
+  position: absolute;
+  inset-inline-start: -1.5px;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: top var(--duration-settle) var(--spring), height var(--duration-settle) var(--spring);
+}
+/* A page's title, its line and its facts, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-enter] .folio-intro > * {
+    animation: folio-docs-arrive var(--duration-settle) var(--ease-enter) backwards;
+  }
+  [data-page-enter] .folio-intro > :nth-child(2) {
+    animation-delay: var(--stagger);
+  }
+  [data-page-enter] .folio-intro > :nth-child(n + 3) {
+    animation-delay: calc(var(--stagger) * 2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio-toc-mark {
+    transition: none;
+  }
+}
+/* The masthead's four sections share a phone's width with two other panes. */
+@media (width < 40rem) {
+  nav.folio-island {
+    padding-inline: calc(var(--spacing) * 0.5);
+  }
+  nav.folio-island a {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+}
+
+/* ─── The home page ───
+   The headline, its two actions and the eight tiles come in as one arrival,
+   each a step after the last, once per load. The bars grow to a new reading in
+   the same order they are read. */
+.folio-arrive {
+  animation: folio-docs-arrive var(--duration-settle) var(--spring) backwards;
+  animation-delay: calc(var(--stagger) * var(--step, 0));
+}
+@keyframes folio-docs-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.folio-bar {
+  transition:
+    height var(--duration-settle) var(--spring),
+    background-color var(--duration-fast) ease-out;
+  transition-delay: calc(var(--stagger) / 2 * var(--step, 0)), 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .folio-arrive {
+    animation: none;
+  }
+  .folio-bar {
+    transition: none;
+  }
+}
+.folio-display {
+  font-size: clamp(2.5rem, 1.2rem + 4.6vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.folio-headline-switch {
+  zoom: 1.4;
+}
+@media (width >= 640px) {
+  .folio-headline-switch {
+    zoom: 2;
+  }
+}
+@media (width >= 1280px) {
+  .folio-headline-switch {
+    zoom: 2.4;
+  }
+}
+
+/* ─── The home page's light ───
+   One dome of the accent behind the masthead, the headline and the top of the
+   board. Every step is the accent's own hue at a fixed lightness, so white
+   text holds AA on it whichever accent is picked; `home-light.test.ts`
+   measures that. A browser without relative colour gets the mixed fallback. */
+.folio-light,
+.folio-over-light,
+.folio-close {
+  --light-deep: color-mix(in oklab, var(--accent) 34%, #000);
+  --light-mid: color-mix(in oklab, var(--accent) 78%, #000);
+  --light-far: color-mix(in oklab, var(--accent) 45%, var(--paper));
+}
+@supports (color: oklch(from red l c h)) {
+  .folio-light,
+  .folio-over-light,
+  .folio-close {
+    --light-deep: oklch(from var(--accent) 0.27 calc(c * 0.6) h);
+    --light-mid: oklch(from var(--accent) 0.5 c h);
+    --light-far: oklch(from var(--accent) 0.74 calc(c * 0.7) h);
+  }
+}
+.folio-light {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: -1;
+  height: 86rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.folio-light-dome,
+.folio-light-drift {
+  height: min(62rem, 130svh);
+}
+.folio-light[data-lit='false'] :is(.folio-light-dome, .folio-light-drift) {
+  opacity: 0;
+}
+/* The render, lying under the light. The tops of its blocks are the page's own
+   colour, so the mask has only to lose the gaps between them. */
+:root {
+  --scene-w: clamp(68rem, 100vw + 4rem, 116rem);
+}
+.folio-scene {
+  --lean-x: 0;
+  --lean-y: 0;
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  width: var(--scene-w);
+  translate: calc(-50% + var(--lean-x) * -20px) calc(var(--lean-y) * -14px);
+  transition: translate var(--duration-settle) var(--ease-enter);
+  mix-blend-mode: multiply;
+  mask-image:
+    linear-gradient(to bottom, transparent 8%, #000 42%, #000 66%, transparent 98%),
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+.folio-scene-still {
+  position: relative;
+}
+.folio-scene-still picture > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.folio-scene-piece {
+  position: absolute;
+  max-width: none;
+  transition: translate var(--duration-settle) var(--ease-enter);
+}
+/* Nearer things travel further: the sheets float, the knob and the button sit
+   in their sockets. */
+.folio-scene-piece[data-piece='sheets'] {
+  translate: calc(var(--lean-x) * -26px) calc(var(--lean-y) * -18px);
+  animation: folio-float 7s ease-in-out infinite alternate;
+}
+.folio-scene-piece[data-piece='knob'] {
+  translate: calc(var(--lean-x) * 14px) calc(var(--lean-x) * -5px);
+  animation: folio-float 9s ease-in-out -3s infinite alternate;
+  --rise: 4px;
+}
+.folio-scene-piece[data-piece='button'] {
+  animation: folio-scene-press 6s ease-in-out 1.5s infinite;
+}
+@keyframes folio-float {
+  from {
+    transform: translateY(var(--rise, 9px));
+  }
+  to {
+    transform: translateY(calc(var(--rise, 9px) * -1)) rotate(0.8deg);
+  }
+}
+@keyframes folio-scene-press {
+  0%, 82%, 100% {
+    transform: none;
+  }
+  88%, 91% {
+    transform: translate(1px, 7px) scale(0.985);
+  }
+}
+@media (width < 48rem) {
+  .folio-scene {
+    width: 130vw;
+    top: 13rem;
+  }
+  .folio-scene-piece {
+    display: none;
+  }
+}
+/* On black the light stays with the headline and lets the blocks go dark. */
+[data-mode='dark'] .folio-scene {
+  mix-blend-mode: screen;
+}
+[data-mode='dark'] :is(.folio-light-dome, .folio-light-drift) {
+  height: 40rem;
+}
+/* The whole ground lags the page as it scrolls away. */
+@supports (animation-timeline: scroll()) {
+  .folio-scene-still {
+    animation: folio-scene-lag linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 60rem;
+  }
+}
+@keyframes folio-scene-lag {
+  to {
+    transform: translateY(7rem) scale(1.05);
+  }
+}
+.folio-hero {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--scene-w) * 0.49 - 20rem);
+}
+@media (width < 48rem) {
+  .folio-hero {
+    gap: 17rem;
+  }
+}
+.folio-light-dome {
+  position: absolute;
+  inset: 0 0 auto;
+  background: radial-gradient(
+    125% 100% at 50% 0%,
+    var(--light-deep) 0%,
+    var(--light-mid) 52%,
+    var(--light-far) 74%,
+    transparent 100%
+  );
+  transform-origin: 50% 0;
+  transition: transform var(--duration-settle) var(--ease), opacity var(--duration-settle) var(--ease);
+  animation: folio-light-rise calc(var(--duration-settle) * 2) var(--ease-enter);
+}
+.folio-light[data-lit='false'] .folio-light-dome {
+  transform: scaleY(0.4);
+}
+/* A second, softer patch crossing the first, slowly enough to be noticed only
+   on a second look. */
+.folio-light-drift {
+  position: absolute;
+  inset: 22% 18% 30%;
+  border-radius: 50%;
+  background: var(--light-far);
+  opacity: 0.22;
+  filter: blur(80px);
+  animation: folio-light-drift 18s ease-in-out infinite alternate;
+}
+@keyframes folio-light-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+@keyframes folio-light-drift {
+  from {
+    transform: translateX(-24%) scale(0.9);
+  }
+  to {
+    transform: translateX(24%) scale(1.1);
+  }
+}
+
+/* What stands on the light re-points the roles its parts already read, so a
+   button or a field there is the same component in the light's own colours. */
+.folio-over-light {
+  transition:
+    color var(--duration-base) ease-out,
+    background-color var(--duration-settle) var(--ease);
+}
+.folio-on-light {
+  --ink: var(--on-photo);
+  --ink-2: color-mix(in srgb, var(--on-photo) 90%, transparent);
+  --ink-3-aa: color-mix(in srgb, var(--on-photo) 82%, transparent);
+  --focus: var(--on-photo);
+  --control-fill: color-mix(in srgb, var(--on-photo) 14%, transparent);
+  --control-fill-hover: color-mix(in srgb, var(--on-photo) 22%, transparent);
+  --segment: color-mix(in srgb, var(--on-photo) 20%, transparent);
+  --thumb-shadow: none;
+  --rule: color-mix(in srgb, var(--on-photo) 18%, transparent);
+  --rule-2: color-mix(in srgb, var(--on-photo) 30%, transparent);
+  --raised: transparent;
+  --action: var(--on-photo);
+  --action-foreground: var(--light-deep);
+  --action-hover: color-mix(in srgb, var(--on-photo) 90%, var(--light-mid));
+  --action-press: color-mix(in srgb, var(--on-photo) 82%, var(--light-mid));
+  color: var(--ink);
+}
+/* On a phone the switch draws smaller than a thumb; the target does not. */
+.folio-headline-switch button {
+  position: relative;
+}
+.folio-headline-switch button::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--spacing) * -1.5) 0;
+}
+.folio-headline-switch [data-state='checked'] {
+  --accent: var(--on-photo);
+  --accent-foreground: var(--light-mid);
+}
+.folio-masthead.folio-masthead-clear {
+  background: transparent;
+}
+.folio-on-light .folio-island {
+  background: color-mix(in srgb, var(--on-photo) 12%, transparent);
+  border-color: color-mix(in srgb, var(--on-photo) 16%, transparent);
+  box-shadow: none;
+}
+
+/* ─── The home page's headings ───
+   One step past the reference pages' own, in the accent darkened towards the
+   ink: a landing page is skimmed by its headings alone. */
+.folio-loud {
+  font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: color-mix(in oklab, var(--accent) 55%, var(--ink));
+}
+
+/* Chinese breaks between any two characters, so a balanced heading splits a word
+   in half. It breaks at its punctuation instead. */
+.folio-loud:lang(zh),
+.folio-display:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ─── The motion tour ─── */
+.folio-hold {
+  transform-origin: 50% 0;
+  animation: folio-hold var(--hold) linear;
+}
+@keyframes folio-hold {
+  from {
+    transform: scaleY(0);
+  }
+}
+.folio-stage-in {
+  animation: folio-route-in var(--duration-settle) var(--ease-enter);
+}
+.folio-stage-zoom {
+  display: inline-flex;
+  zoom: 1.25;
+}
+@media (width >= 640px) {
+  .folio-stage-zoom {
+    zoom: 1.6;
+  }
+}
+/* The press the tour makes, in the same two durations a finger gets. */
+.folio-pressed > * {
+  animation: folio-press var(--duration-settle) var(--spring) both;
+  animation-delay: calc(var(--duration-settle) * 1.2);
+}
+@keyframes folio-press {
+  35% {
+    scale: var(--press-scale);
+  }
+}
+
+/* The page's last word, on the light again. */
+.folio-close {
+  background: radial-gradient(120% 150% at 50% 0%, var(--light-deep) 0%, var(--light-mid) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-scene,
+  .folio-scene-piece,
+  .folio-light-dome,
+  .folio-over-light {
+    transition: none;
+  }
+  .folio-light-dome,
+  .folio-light-drift,
+  .folio-scene-still,
+  .folio-scene-piece,
+  .folio-hold,
+  .folio-stage-in,
+  .folio-pressed > * {
+    animation: none;
+  }
+}
+
+/* ─── A theme landing ───
+   See `lib/mode.ts`: nothing on the page animates its own colours while the
+   tokens change, and the two pictures of the page cross instead. */
+[data-swapping],
+[data-swapping] *,
+[data-swapping] *::before,
+[data-swapping] *::after {
+  transition: none !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+}
+/* Opened from a control: the old page holds still under the new one. */
+[data-opening]::view-transition-old(root),
+[data-opening]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Sections out of sight are not styled or laid out until they come near, so a
+   theme change costs the screen rather than the page. Containment clips; the
+   margin keeps the cards' shadows. */
+.folio-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48rem;
+  overflow-clip-margin: 3rem;
 }

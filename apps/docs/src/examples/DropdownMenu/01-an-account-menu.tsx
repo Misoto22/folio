@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@misoto22/folio'
-import { RiDeleteBinLine, RiLogoutBoxRLine, RiSettings3Line } from '@remixicon/react'
+import { RiDeleteBinLine, RiLogoutBoxRLine, RiSettings3Line, RiUserLine } from '@remixicon/react'
 
 /**
  * A menu of ACTIONS, which is the only thing it is for: rows that navigate
@@ -25,7 +25,7 @@ export function Example() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="secondary">Account</Button>
+        <Button variant="secondary" startIcon={<RiUserLine />}>Account</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuLabel>Signed in</DropdownMenuLabel>

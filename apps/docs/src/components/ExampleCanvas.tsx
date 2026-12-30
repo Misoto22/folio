@@ -1,8 +1,8 @@
 'use client'
 
-import { Button, OverlayContainer, cn } from '@misoto22/folio'
+import { Button, OverlayContainer, SURFACE_CARD, cn, useSelectionIndicator } from '@misoto22/folio'
 import { RiCodeSSlashLine, RiEyeLine, RiPencilLine } from '@remixicon/react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { EXAMPLES } from '@/generated/example-registry'
 import { useMessages } from '@/i18n/useLocale'
 import { CodeBlock } from './CodeBlock'
@@ -15,6 +15,9 @@ import { ExampleControlsSlot } from './ExampleControls'
 const Playground = lazy(() =>
   import('./Playground').then((module) => ({ default: module.Playground })),
 )
+
+/** The panels a reader opened on purpose. */
+const OPENED_PANEL = '[role=dialog], [role=alertdialog], [role=menu], [role=listbox]'
 
 export interface ExampleCanvasProps {
   /**
@@ -60,6 +63,28 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
   const t = useMessages()
   const Example = EXAMPLES[exampleKey]
 
+  // An example's overlays open inside its frame, so one started from a card half
+  // below the fold opened below it: a dialog out of sight, a menu squeezed to
+  // the strip that showed. Bringing the frame in answers both, and the panel
+  // follows it. A tooltip is only a hover, and a hover does not move the page.
+  useEffect(() => {
+    if (!frame) return
+    const observer = new MutationObserver((records) => {
+      const isOpening = records.some((record) =>
+        [...record.addedNodes].some(
+          (node) =>
+            node instanceof Element &&
+            (node.matches(OPENED_PANEL) || node.querySelector(OPENED_PANEL)),
+        ),
+      )
+      if (!isOpening) return
+      const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      frame.scrollIntoView({ block: 'nearest', behavior: isStill ? 'auto' : 'smooth' })
+    })
+    observer.observe(frame, { childList: true })
+    return () => observer.disconnect()
+  }, [frame])
+
   if (!Example) {
     // Generated data and registry disagreeing is a build-time mistake, not a
     // runtime state; say so where it is visible rather than rendering a gap.
@@ -84,9 +109,10 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
       // contents rail lists the page's own outline interleaved with the
       // outlines of the things it is demonstrating.
       data-toc-skip=""
-      className="overflow-hidden rounded-(--radius-lg) border border-(--rule)"
+      data-reveal=""
+      className={cn('overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--rule) bg-(--paper-2) px-2 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1">
         <div className="flex items-center gap-1">
           <Toggle
             label={t.canvas.direction}
@@ -157,10 +183,10 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           // name one.
           data-canvas="preview"
           className={cn(
-            'relative flex justify-center px-5 py-10 sm:px-8',
+            'folio-stage relative flex justify-center px-5 py-12 sm:px-10',
             // Centred, unless the page asked for a tall frame: that room is for
             // a panel to open into, and it opens downwards.
-            previewHeight ? cn('items-start', previewHeight) : 'min-h-44 items-center',
+            previewHeight ? cn('items-start', previewHeight) : 'min-h-56 items-center',
           )}
         >
           {/* An overlay portalled to the body is positioned against the viewport,
@@ -234,23 +260,34 @@ function Toggle<T extends string>({
   value: T
   onChange: (next: T) => void
 }) {
+  const [strip, marker] = useSelectionIndicator<HTMLDivElement>(value)
   return (
     <div
+      ref={strip}
       role="radiogroup"
       aria-label={label}
-      className="inline-flex items-center rounded-(--radius-pill) bg-(--control-fill) p-0.5"
+      className="relative inline-flex items-center rounded-(--radius-pill) bg-(--control-fill) p-0.5"
     >
+      {marker.ready && (
+        <span
+          aria-hidden
+          className="absolute rounded-(--radius-pill) bg-(--segment) shadow-(--thumb-shadow) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none"
+          // Physical, to match the measured offset.
+            style={{ left: 0, top: 0, width: marker.width, height: marker.height, transform: `translate(${marker.offset}px, ${marker.top}px)` }}
+        />
+      )}
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={value === option.value}
+          data-indicator-active={value === option.value ? 'true' : undefined}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-(--radius-pill) px-2.5 py-1 mono-meta transition-colors duration-(--duration-fast)',
+            'relative rounded-(--radius-pill) px-2.5 py-1 mono-meta transition-colors duration-(--duration-fast)',
             value === option.value
-              ? 'bg-(--segment) text-(--ink) ring-1 ring-(--rule-2)'
+              ? cn('text-(--ink)', !marker.ready && 'bg-(--segment) shadow-(--thumb-shadow)')
               : 'text-(--ink-3-aa) hover:text-(--ink)',
           )}
         >

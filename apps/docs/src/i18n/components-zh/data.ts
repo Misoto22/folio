@@ -51,7 +51,7 @@ export const DATA_ZH: Record<string, ComponentCopyZh> = {
       { hash: 'ae1a4aeb', element: '选择单元格', description: 'TableSelect——独占一格的 Checkbox，加上 header 就放进表头。它不保存状态，给这一行加底色的是 TR 上的 selected。' },
       { hash: 'cf322c39', element: '加载与空的表体', description: 'TableLoading 和 TableEmpty，各是一个顶替 TBody 的 <tbody>。两种状态下表头都在，所以行到达时什么都不会移动。' },
       { hash: '133088a2', element: '表尾', description: 'TFoot——合计或总结，用线和上面的行隔开。' },
-      { hash: '012f7154', element: '单元格', description: 'TD——顶对齐、--ink-2，和表头共用 --table-pad-x，所以列能对齐；行高来自 --table-pad-y，density 会把它从 14px 减半到 8px。' },
+      { hash: 'e93e2b3c', element: '单元格', description: 'TD——顶对齐、--ink-2，和表头共用 --table-pad-x，所以列能对齐；行高来自 --table-pad-y，density 会把它从 12px 减半到 6px。' },
     ],
     practices: [
       ['f315a4cb', '用 stickyHeader 就要给 maxHeight。它落在包着表格的滚动 div 上，而那里是 className 够不到的；没有上限，滚动的就是页面，表头也跟着跑掉。一个定了高度的 flex 列也能做到。'],
@@ -181,7 +181,7 @@ export const DATA_ZH: Record<string, ComponentCopyZh> = {
       ['87f6f3b8', '在 asChild 下，整块板会变成调用处给的那个元素，所以那个链接或按钮就是整块板，而不是板里面的一个点击目标。'],
     ],
     anatomy: [
-      { hash: '963c9024', element: '板', description: '一个 <article>，圆角取 --radius，四周一条细线，内边距 12px；用了 asChild 就是传进来的那个元素。它没有标题也没有地标：一排四个是一排读数，不是四个区块。' },
+      { hash: 'cd179dbc', element: '板', description: '一个 <article>，用的是卡片自己的底、边和阴影；用了 asChild 就是传进来的那个元素。它没有标题也没有地标：一排四个是一排读数，不是四个区块。' },
       { hash: 'af396005', element: '标签', description: 'label，等宽小字，--ink-3-aa。没有任何东西在程序上把它和那个数字绑起来，所以文档顺序就是它们之间的全部关联。' },
       { hash: '271412d7', element: '状态点', description: '设了 tone 时，标签旁边的一个 StatusDot，不闪，且 aria-hidden。它按构造就是装饰，这也正是它想说的意思必须同时写进 detail 的原因。' },
       { hash: 'f2581267', element: '数字', description: 'value，等宽字体，字号 --fs-item，表格数字，原样打印——单位、货币和地区一概不猜。用表格数字，是因为一排四个既是横着读的，也是顺着这一列往下读的。' },

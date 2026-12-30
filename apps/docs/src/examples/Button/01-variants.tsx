@@ -1,4 +1,5 @@
 import { Button } from '@misoto22/folio'
+import { RiDeleteBinLine, RiEditLine, RiRocketLine } from '@remixicon/react'
 
 /**
  * The six variants, in the order they compete for attention. variant defaults
@@ -10,11 +11,11 @@ import { Button } from '@misoto22/folio'
 export function Example() {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button>Primary</Button>
-      <Button variant="secondary">Secondary</Button>
+      <Button startIcon={<RiRocketLine />}>Primary</Button>
+      <Button variant="secondary" startIcon={<RiEditLine />}>Secondary</Button>
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
-      <Button variant="danger">Delete</Button>
+      <Button variant="danger" startIcon={<RiDeleteBinLine />}>Delete</Button>
       <Button variant="danger-soft">Remove…</Button>
     </div>
   )

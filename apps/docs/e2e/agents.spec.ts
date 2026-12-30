@@ -32,10 +32,10 @@ test('llms.txt lists every component the site publishes', async ({ request }) =>
   expect(response.status()).toBe(200)
   const body = await response.text()
 
-  expect(body).toMatch(new RegExp(`^# ${BRAND_NAME.en}$`, 'm'))
+  expect(body).toMatch(new RegExp(`^# ${BRAND_NAME}$`, 'm'))
   // The laws, the theme axes and the install line: the three things an agent
   // has to know before it writes a single line against this package.
-  expect(body).toContain('The accent is ink')
+  expect(body).toContain('One accent, and it means')
   expect(body).toContain('data-surface')
   expect(body).toContain("npm install @misoto22/folio")
 

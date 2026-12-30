@@ -1,6 +1,6 @@
 'use client'
 
-import { Badge, Button } from '@misoto22/folio'
+import { Badge, Button, SURFACE_CARD, cn } from '@misoto22/folio'
 import { RiCheckLine, RiResetLeftLine } from '@remixicon/react'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
@@ -128,7 +128,7 @@ function PaletteRow({ locale }: { locale: Locale }) {
         <figure
           key={value}
           data-chart-palette={value}
-          className="m-0 flex flex-col gap-2 rounded-(--radius-lg) border border-(--rule-2) p-4"
+          className={cn('m-0 flex flex-col gap-2 rounded-(--radius-lg) p-5', SURFACE_CARD)}
         >
           <div className="flex items-end gap-1.5" aria-hidden>
             {SERIES.map((token, index) => (

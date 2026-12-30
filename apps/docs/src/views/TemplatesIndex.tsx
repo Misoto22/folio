@@ -73,7 +73,7 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
             // holds anchors of its own.
             <Card
               key={template.slug}
-              data-reveal=""
+              data-reveal="" data-sheen=""
               className="group relative flex h-full flex-col transition-colors duration-(--duration-fast) hover:border-(--ink)"
             >
               <div className="overflow-hidden border-b border-(--rule)">

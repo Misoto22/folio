@@ -14,9 +14,8 @@ const OPTIONS: { value: TableBorders; note: string }[] = [
  * eye is tracking. grid adds the vertical rules a dense numeric table needs;
  * bordered draws an edge around the whole thing, for a table loose on a page
  * rather than inside a card that already has one. There is no zebra striping at
- * any setting — in a monochrome system a striped row is a second surface
- * competing with the page ground. density compact halves the row padding from
- * 14px to 8px, which is what a table that is mostly numbers wants.
+ * any setting: a striped row is a second surface competing with the card it
+ * sits in. density compact halves the row padding from 12px to 6px, which is what a table that is mostly numbers wants.
  */
 export function Example() {
   return (

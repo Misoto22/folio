@@ -50,9 +50,10 @@ vi.mock('@/lib/docs', async () => {
   return { ...actual, componentExamples: () => [DESCRIBED, BARE] }
 })
 
-/** The heading and its sentence share a wrapper; this is that wrapper. */
-function caption(title: string): HTMLElement {
-  return screen.getByText(title).parentElement!
+/** The words that share a wrapper with a heading, the canvas between them left out. */
+function caption(title: string): string {
+  const parts = [...screen.getByText(title).parentElement!.children]
+  return parts.filter((part) => !part.matches('[data-example]')).map((part) => part.textContent).join('')
 }
 
 describe('an example description', () => {
@@ -67,7 +68,7 @@ describe('an example description', () => {
   })
 
   it('is not printed a second time inside the snippet', () => {
-    // The page shows the sentence above the canvas. A reader who opens the code
+    // The page shows the sentence under the canvas. A reader who opens the code
     // to copy it wants the JSX, not the paragraph they have just read.
     const leaked = Object.entries(examplesJson as unknown as Record<string, ExampleData[]>)
       .flatMap(([dir, list]) => list.map((example) => ({ dir, ...example })))
@@ -77,11 +78,11 @@ describe('an example description', () => {
     expect(leaked).toEqual([])
   })
 
-  it('renders under the example heading it belongs to', async () => {
+  it('renders under the example it belongs to', async () => {
     render(await ComponentPage({ locale: 'en', slug: 'button' }))
 
     expect(screen.getByText(DESCRIBED.description!)).toBeInTheDocument()
-    expect(caption('described').textContent).toBe(`described${DESCRIBED.description}`)
+    expect(caption('described')).toBe(`described${DESCRIBED.description}`)
   })
 
   it('leaves the heading alone where an example has none', async () => {
@@ -90,6 +91,6 @@ describe('an example description', () => {
     // The absence is the assertion: a heading with nothing under it is how this
     // section has always read, and most example files still read that way.
     expect(screen.getByText('bare')).toBeInTheDocument()
-    expect(caption('bare').textContent).toBe('bare')
+    expect(caption('bare')).toBe('bare')
   })
 })

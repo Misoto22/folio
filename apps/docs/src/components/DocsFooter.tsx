@@ -60,7 +60,7 @@ export function DocsFooter() {
               className="flex w-fit items-center gap-2.5 text-(--ink) transition-opacity duration-(--duration-fast) hover:opacity-70"
             >
               <BrandMark size={24} ground="var(--paper-2)" className="shrink-0" />
-              <span className="font-heading text-[length:var(--fs-item)] leading-tight">{BRAND_NAME[locale]}</span>
+              <span className="font-heading text-[length:var(--fs-item)] leading-tight">{BRAND_NAME}</span>
             </Link>
             <p className="max-w-[38ch] text-meta leading-relaxed text-(--ink-2)">{t.footer.blurb}</p>
             {/* The site is published twice — once for people, once for a reader

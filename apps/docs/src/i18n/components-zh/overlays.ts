@@ -236,7 +236,7 @@ export const OVERLAYS_ZH: Record<string, ComponentCopyZh> = {
       ['edc7bec9', '同一组的动作在数组里要挨着放：分组是靠遍历这份列表、并且只往最后一组里追加建起来的，所以同一个组名在别的行之后再次出现，会多出一个文字完全一样的第二个标题。'],
       ['5870b7b1', '它底下是一个 Popover，所以不是模态的：筛选框开着的时候后面的页面照样滚，而面板会跟着重新锚定。真要把页面按住不动，那是 CommandDialog。'],
       ['ad17c229', 'className 落在触发器上，不是面板上——面板只有在触发器更宽时才会超过 16rem，所以短触发器底下的长标签是折到第二行，而不是盒子长大把它装下。'],
-      ['5c0b3a4c', '触发器是 --control-h-sm——默认密度下 36px，data-density="compact" 下 30px——低于 44px 的指针目标（WCAG 2.5.5）；而且它不是系统那个 Button，所以 variant 和 size 都够不到它。'],
+      ['a0e58b11', '触发器是 --control-h-sm——默认密度下 32px，data-density="compact" 下 28px——低于 44px 的指针目标（WCAG 2.5.5）；而且它不是系统那个 Button，所以 variant 和 size 都够不到它。'],
     ],
   },
   command: {

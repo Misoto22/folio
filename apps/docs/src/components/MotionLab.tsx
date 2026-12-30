@@ -5,10 +5,19 @@ import { RiRestartLine } from '@remixicon/react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { useMessages } from '@/i18n/useLocale'
 
-const DURATIONS = ['--duration-fast', '--duration-base', '--duration-slow'] as const
+const DURATIONS = [
+  '--duration-press',
+  '--duration-exit',
+  '--duration-fast',
+  '--duration-base',
+  '--duration-slow',
+  '--duration-settle',
+] as const
+
+const CURVES = ['--spring', '--spring-lively', '--ease', '--ease-enter', '--ease-exit'] as const
 
 /** Slowed by the same factor on every track: at full speed a curve is too quick to compare. */
-const SLOWED = 'calc(var(--duration-slow) * 4)'
+const SLOWED = 'calc(var(--duration-settle) * 3)'
 
 const CASCADE = 6
 
@@ -43,7 +52,9 @@ export function MotionLab() {
       <Figure title={t.curve} note={t.curveNote} replay={t.replay}>
         {(run) => (
           <div className="flex flex-col gap-4">
-            <Track label="--ease" run={run} style={{ '--run': SLOWED }} />
+            {CURVES.map((token) => (
+              <Track key={token} label={token} run={run} style={{ '--run': SLOWED, '--run-ease': `var(${token})` }} />
+            ))}
             <Track label="linear" run={run} style={{ '--run': SLOWED, '--run-ease': 'linear' }} />
           </div>
         )}
@@ -55,7 +66,7 @@ export function MotionLab() {
             {Array.from({ length: CASCADE }, (_, index) => (
               <span
                 key={index}
-                className="h-14 rounded-(--radius) border border-(--rule-2) bg-(--paper-2) motion-safe:animate-[folio-route-in_var(--duration-slow)_var(--ease)_backwards]"
+                className="h-14 rounded-(--radius) bg-(--accent-muted) motion-safe:animate-[folio-route-in_var(--duration-slow)_var(--ease-enter)_backwards]"
                 style={{ animationDelay: `calc(var(--stagger) * ${index})` }}
               />
             ))}
@@ -119,11 +130,11 @@ function Track({
     <div className="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
       <code className="font-mono text-caption text-(--ink-2)">{label}</code>
       <span aria-hidden className="relative block h-5">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-(--rule-hard)" />
+        <span className="absolute inset-x-0 top-1/2 h-px bg-(--rule-2)" />
         <span
           key={run}
           data-folio-animated
-          className="folio-runner absolute top-0 rounded-(--radius-pill) bg-(--ink)"
+          className="folio-runner absolute top-0 rounded-(--radius-pill) bg-(--accent)"
           style={style as CSSProperties}
         />
       </span>

@@ -9,6 +9,7 @@ import {
   Field,
   Input,
 } from '@misoto22/folio'
+import { RiEditLine } from '@remixicon/react'
 
 /**
  * One field and the two ways out of it. The buttons go in footer, which puts
@@ -23,7 +24,7 @@ export function Example() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="secondary">Rename frame</Button>
+        <Button variant="secondary" startIcon={<RiEditLine />}>Rename frame</Button>
       </DialogTrigger>
       <DialogContent
         size="sm"

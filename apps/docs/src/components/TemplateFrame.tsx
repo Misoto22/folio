@@ -1,6 +1,6 @@
 'use client'
 
-import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
+import { ToggleGroup, ToggleGroupItem, SURFACE_CARD, cn } from '@misoto22/folio'
 import { RiComputerLine, RiSmartphoneLine, RiTabletLine } from '@remixicon/react'
 import { useState } from 'react'
 import { TEMPLATE_COMPONENTS } from '@/generated/template-registry'
@@ -49,7 +49,7 @@ export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
   return (
     // A whole page rendered inside a frame: its headings belong to the template
     // being shown, not to the documentation page showing it.
-    <div data-toc-skip="" className="overflow-hidden rounded-(--radius-frame) border border-(--rule)">
+    <div data-toc-skip="" className={cn('overflow-hidden rounded-(--radius-frame)', SURFACE_CARD)}>
       {/* The system's own segmented control rather than three ghost buttons.
           They collapse to icons on a phone, where "which one is on" was a
           change of ink colour between three near-identical glyphs; the strip

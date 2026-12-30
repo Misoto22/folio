@@ -172,11 +172,11 @@ export function indexText(): string {
   const link = (entry: ComponentEntry) =>
     `- [${entry.name}](${SITE}/components/${entry.slug}/llms.txt): ${entry.summary}`
   const out: string[] = [
-    `# ${BRAND_NAME.en}`,
+    `# ${BRAND_NAME}`,
     '',
-    '> A monochrome design system for software, writing and photography:',
-    '> portable CSS tokens and accessible React primitives. Paper ground,',
-    '> near-black mark, and status is the only chroma in the file.',
+    '> A design system for software, writing and photography: portable CSS',
+    '> tokens and accessible React primitives. A pale ground, white cards,',
+    '> and one accent a single token replaces.',
     '',
     `Install: \`npm install @misoto22/folio\`. Styles: \`import '@misoto22/folio/styles.css'\`.`,
     'Every component is a client-safe React 19 component; the token layer is',

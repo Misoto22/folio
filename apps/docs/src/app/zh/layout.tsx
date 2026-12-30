@@ -18,11 +18,11 @@ export const metadata: Metadata = {
   // the Chinese home page came out with the site name twice — which is why
   // that page sets an `absolute` title and never passes through a template.
   title: {
-    default: `${BRAND_NAME.zh} — ${getMessages('zh').tagline}`,
-    template: `%s · ${BRAND_NAME.zh}`,
+    default: `${BRAND_NAME} — ${getMessages('zh').tagline}`,
+    template: `%s · ${BRAND_NAME}`,
   },
   description:
-    '一套给软件、写作与摄影用的纯白单色设计系统：可移植的 token，以及 48 个无障碍的 React 组件。',
+    '一套给软件、写作与摄影用的设计系统，浅灰底、白色卡片、一个强调色：可移植的 token，以及无障碍的 React 组件。',
 }
 
 export default function ZhLayout({ children }: { children: ReactNode }) {

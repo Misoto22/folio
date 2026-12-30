@@ -1,5 +1,4 @@
 import { BY_SLUG, type ComponentGroup } from '@/content/registry'
-import { BRAND_NAME } from '@/lib/brand'
 import { fingerprint } from './api-hash'
 import type { Locale } from './locales'
 import { ACTIONS_ZH } from './components-zh/actions'
@@ -291,7 +290,7 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
         body: [
           '真正要选的其实是两套配方。`styles.css` 是整张编译好的样式表：Tailwind、原始 token、语义角色、主题轴、长文样式、动效关键帧，以及附在末尾的自带 @font-face 规则。一次 import，不用再做别的决定，Tailwind 也一并带过来。',
           '另一套配方是给已经自己编译 Tailwind、不想要第二份 utility 的应用的。它是四次 import——`tokens.css`、`semantic.css`、`keyframes.css`，以及放在 `@import \'tailwindcss\'` 之后的 `utilities.css`，因为它声明了组件按 class 名使用的那些 utility，只有你自己的 Tailwind 能编译它们——而在选它之前值得知道的，是这四张表没有带上什么。',
-          '`data-mode="dark"` 和 `data-density="compact"` 声明在 `tokens.css` 里，活得下来。另外五条轴——`data-surface`、`data-radius`、`data-rules`、`data-type`、`data-motion`——只声明在 `themes.css` 里，那是一个单独的导出，既不在 README 的配方里，也不在上面那段代码里。没有它就写 `data-radius="sharp"`，属性会落到元素上，然后什么都不改变。字体在 `fonts.css`，同样是单独的；长文正文样式在 `article.css`。要哪一张，就按名字自己加上。',
+          '`data-mode="dark"` 和 `data-density="compact"` 声明在 `tokens.css` 里，活得下来。其余的轴，从 `data-surface` 到 `data-motion`，只声明在 `themes.css` 里，那是一个单独的导出，既不在 README 的配方里，也不在上面那段代码里。没有它就写 `data-radius="sharp"`，属性会落到元素上，然后什么都不改变。字体在 `fonts.css`，同样是单独的；长文正文样式在 `article.css`。要哪一张，就按名字自己加上。',
         ],
         rows: {
           '@misoto22/folio': '组件、类型，以及 `cn`、`CONTROL_BASE`、`CONTROL_BORDER`、`isInvalid`、`BRAND`。',
@@ -304,7 +303,7 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
           '/semantic.css': '组件真正读的那些角色——`--background`、`--foreground-muted`、`--border-color`。',
           '/keyframes.css': '动画，以及把它们停下来的那一条减少动效规则。',
           '/utilities.css': '组件按 class 名使用的那些 utility——`panel-blur`、`eyebrow`、`mono-meta`，以及几个滚动相关的写法。从你的 Tailwind 入口里 import 它；`styles.css` 里已经包含了。',
-          '/themes.css': '剩下的五条主题轴。不在那套四层配方里；只要你设了其中任何一条，就得把它加上。',
+          '/themes.css': '其余的主题轴。不在那套四层配方里；只要你设了其中任何一条，就得把它加上。',
           '/fonts.css': '自带的 @font-face 规则。已经附在 `styles.css` 里面了。',
           '/article.css': '长文正文的排版样式，给 `Article` 组件用。',
           '/tokens.json + /tokens': '同一批 token，作为数据——JSON 给构建脚本，带类型的 `TOKENS` 记录和 `TokenName` 联合类型给 TypeScript。',
@@ -328,30 +327,31 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
   },
   colour: {
     title: '色彩',
-    summary: '一张白纸做底，一个近黑的记号，三种线的粗细，以及状态色。',
+    summary: '浅灰的底、白色卡片、近黑的文字、一个强调色，以及状态色。',
     intro: [
-      '这套系统是单色的。底是纸白，记号是近黑，文件里剩下的唯一彩色是状态——它绑定在状态上，永远不绑定品牌。过去由色相承担的事，现在由字重、线条和反色承担。',
-      '文字只有两级，再往下就没有了。下限是 --ink-3-aa，它在白底上以 6.7:1 通过 WCAG AA；比它高的每一级都更深。会落到这条线以下的浅色，不是这套系统可以做的选择。',
+      '一个页面大部分只用四种颜色：它所在的灰、卡片的白、近黑的文字，和一个强调色。强调色标出该按的那个和被选中的那个。绿、琥珀、红留给状态。',
+      '文字只有两级，再往下就没有了。下限是 --ink-3-aa，它在页面底色和卡片上都通过 WCAG AA；比它高的每一级都更深。会落到这条线以下的浅色，不是这套系统可以做的选择。',
+      '强调色是一个 token。data-accent 可以把它设成八种之一，改 --clay 就能换成你自己的。它的悬停、按下、淡底和焦点环都由它推出来。',
       '暗色模式是同一批名字的换值，不是第二套配色。这正是组件从不直接读原始 token 的原因：它读的是语义别名，模式属性一翻，别名自己就重新解析了。',
     ],
     categories: {
       colour: { title: '色彩 token' },
       data: {
         title: '数据',
-        note: '这是整套系统唯一一处必须回答一个单色方案宁愿不被问到的问题的地方：没有色相可以花，怎么把六条序列分开？答案是纹理——每张图都提供填充样式，而下面这条色阶是第二层编码，不是第一层。八级是交错排列的，所以相邻序列在明度上尽可能拉开（ΔE 21，下限是 15），而且每一级在自己的底色上都过 3:1。彩色色板能通过的六项检查里，有两项在这里是刻意不通过的，而且是明说而不是藏着：色度下限（这些都是灰）和明度带（--series-1 就是墨色本身）。真的需要色相的使用者，是去设 data-chart-palette="chroma"，而不是自己挑十六进制；如果图表要穿的是一个品牌而不是八个分类，那就是 data-chart-palette="accent"，它把同样这八个名字从 --clay 上派生出来。--chart-fill 和 --chart-texture 是全系统唯一一对在两种底色上取值不同的 token：墨色以 14% 压在纸白上是一条读得出的带，纸白以 14% 压在近黑上什么都不是。',
+        note: '一张图的序列比这套系统的颜色还多，怎么把六条分开？答案是纹理——每张图都提供填充样式，而下面这条色阶是第二层编码，不是第一层。八级是交错排列的，所以相邻序列在明度上尽可能拉开（ΔE 21，下限是 15），而且每一级在自己的底色上都过 3:1。彩色色板能通过的六项检查里，有两项在这里是刻意不通过的，而且是明说而不是藏着：色度下限（这些都是灰）和明度带（--series-1 就是墨色本身）。真的需要色相的使用者，是去设 data-chart-palette="chroma"，而不是自己挑十六进制；如果图表要穿的是一个品牌而不是八个分类，那就是 data-chart-palette="accent"，它把同样这八个名字从 --clay 上派生出来。--chart-fill 和 --chart-texture 是全系统唯一一对在两种底色上取值不同的 token：墨色以 14% 压在纸白上是一条读得出的带，纸白以 14% 压在近黑上什么都不是。',
       },
       depth: {
         title: '深度',
-        note: '其中四个刻意什么都不画：--shadow-sm、--shadow 和 --shadow-lg 解析为 none，--shadow-color 解析为 transparent。这套系统里的 box-shadow 永远不带模糊；--lift 是取代高度阶梯的那道硬墨偏移。',
+        note: '卡片、浮起面板和输入框的边与阴影。data-depth 会把整组一起换掉，见「高度」。',
       },
       focus: { title: '焦点' },
     },
   },
   typography: {
     title: '字体排印',
-    summary: '三种字体，一条标题阶梯，页面标题之上什么都没有。',
+    summary: '界面和标题用同一种字体，一条标题阶梯，页面标题之上什么都没有。',
     intro: [
-      'Hanken Grotesk 用于界面，Newsreader 用于标题与编辑性声音，IBM Plex Mono 用于标签与数据。每条字体栈都指名了 CJK 回退，所以中文页面用的是配好的字，而不是平台随手替换的那个。',
+      'Onest 用于界面和标题，IBM Plex Mono 用于代码。data-type 会换掉这一对：editorial 让标题回到 Newsreader，grotesk 全部用 Hanken Grotesk，bookish 让衬线一路用到正文。每条字体栈都指名了 CJK 回退，所以中文页面用的是配好的字，而不是平台随手替换的那个。',
       '标题是一条所有界面共用的阶梯，在手机与 1288px 页面之间流体变化。--fs-title 之上什么都没有：一个页面只有一样东西比它自己的记录更大。各级之间刻意靠得很近——这条阶梯分的是同类记录，不是标题和它自己的子标题，所以嵌套的两个标题必须跳一级。',
     ],
     categories: { type: { title: '排印 token' } },
@@ -370,7 +370,7 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
       radius: { title: '圆角' },
       density: {
         title: '密度',
-        note: '第二条主题轴，也是唯一的另一条。在任何容器上写 data-density="compact"，它下面所有控件一起收紧，不需要逐个告知。默认状态下一个中号控件是 44px，也就是 WCAG 2.5.5 要求的指针目标；紧凑模式降到 36px，仍然宽裕地通过 2.5.8，但不再满足 2.5.5。它是给鼠标驱动的密集桌面工具用的，是一笔真实的取舍而不是白拿。上面任何一个例子都可以切过去看。',
+        note: '在任何容器上写 data-density="compact"，它下面所有控件一起收紧，不需要逐个告知。默认状态下一个中号控件在鼠标下是 36px，在手指下是 44px，也就是 WCAG 2.5.5 要求的目标。紧凑模式把鼠标下的尺寸降到 32px，仍然宽裕地通过 2.5.8。它是给密集桌面工具用的。上面任何一个例子都可以切过去看。',
       },
       icon: { title: '图标' },
       layer: { title: '层叠顺序' },
@@ -380,34 +380,34 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
     title: '形状',
     summary: '一个数生出五级，以及让其中两级保持同心的那道算术。',
     intro: [
-      '五级，一个数带动全部。4px、6px、8px、12px 和 999px，每一个都写成 calc(N * var(--radius-factor)) 而不是字面量——主题只改这个系数，各级之间的比例就保持不变，不会像四个各自重新敲一遍的数字那样必然走形。data-radius="sharp" 把系数设为 0，整套系统方角化；data-radius="round" 设为 2，每一级翻倍。这两个取值都在 themes.css 里，那是一个单独的 CSS 入口。',
-      '每一级都说明了自己是给什么用的，而这些分配不可互换。--radius-xs，4px，是紧盒子里的一个记号。--radius-sm，6px，是标签、按键、列表行。--radius，8px，是控件那一级——按钮、输入框、选择器触发器和多行文本框画的是同一个角，而这份一致是最近才有的：按钮过去是胶囊形，它挨着一个 8px 的输入框，就是关于「控件是什么」的两种说法，也是这套系统里每个读者都注意到、却没有任何一个组件页解释得了的那一处不一致。--radius-lg，12px，是卡片、对话框、菜单面板。--radius-pill 是胶囊和计数——徽标、状态标、分段条、进度轨。',
+      '五级，一个数带动全部。6px、9px、12px、24px 和胶囊，每一个都写成一级乘以 --radius-factor 而不是字面量——主题只改这个系数，各级之间的比例就保持不变，不会像四个各自重新敲一遍的数字那样必然走形。data-radius="sharp" 把系数设为 0，整套系统方角化；data-radius="round" 设为 2，data-radius="soft" 设为 1，圆角更收。这两个取值都在 themes.css 里，那是一个单独的 CSS 入口。',
+      '每一级都说明了自己是给什么用的，而这些分配不可互换。--radius-xs，6px，是紧盒子里的一个记号。--radius-sm，9px，是按键、小方块、列表行。--radius，12px，是输入区：输入框、选择器触发器、多行文本框。按钮是胶囊形，因为用来按的和用来填的不该长得一样；data-controls="fitted" 会让它改用输入框的角。--radius-lg，24px，是卡片、对话框、菜单面板。--radius-pill 是胶囊和计数——徽标、状态标、分段条、进度轨。',
       '真正的圆不在这条阶梯上，也永远不会随主题变成方角。头像、状态点、加载圈和单选框都是 rounded-full，因为单选框是圆的，才不会被当成复选框——那是几何在承载含义，不是一种圆角处理。',
-      '嵌套法则。两条相隔 p 的圆角边，只有在内圆角等于外圆角减 p 时才是同心的。别的写法都会夹紧：缝隙在转角处变窄，那正是你先看见、过一会儿才叫得出名字的那种不对。两个方向都有名字，任何表面都不必去猜。--radius-row 是减——max(0px, calc(var(--radius-lg) - 0.375rem))，也就是 12px 减去面板给行留的 6px 内边距，得 6px。--radius-frame 是加——calc(var(--radius-lg) + 1rem * var(--radius-gate))，所以一个坐在 12px 面板外 16px 处的外框是 28px。',
+      '嵌套法则。两条相隔 p 的圆角边，只有在内圆角等于外圆角减 p 时才是同心的。别的写法都会夹紧：缝隙在转角处变窄，那正是你先看见、过一会儿才叫得出名字的那种不对。两个方向都有名字，任何表面都不必去猜。--radius-row 是减——max(0px, calc(var(--radius-lg) - 0.375rem))，也就是 24px 减去面板给行留的 6px 内边距，得 18px。--radius-frame 是加——calc(var(--radius-lg) + 1rem * var(--radius-gate))，所以一个坐在 24px 面板外 16px 处的外框是 40px。',
       '--radius-gate 是 min(1, var(--radius-factor))，它只守着加的那个方向。外框的留白是一个固定的像素数，所以一旦主题切到方角，没有闸门的 --radius-lg + 16px 会在一个完全方正的面板外面留下一圈圆角的外框；有闸门，外框跟着其余部分一起塌掉。减的方向不需要闸门，因为 max(0px, …) 已经给了它下限。在系数为 1 时把这道算术算一次，它在 0 和 2 上同样成立——一条这么粗暴的主题轴敢发出去，唯一的理由就是这个。',
     ],
     categories: {
       radius: {
         title: '圆角',
-        note: '构建时从包的 CSS 里读出来的。哪一级用在哪里，以上面的正文为准——xs 是紧盒子里的记号，sm 是标签或列表行，--radius 是控件，lg 是卡片或面板，pill 是胶囊或计数。',
+        note: '构建时从包的 CSS 里读出来的。哪一级用在哪里，以上面的正文为准——xs 是紧盒子里的记号，sm 是按键或列表行，--radius 是输入区，lg 是卡片或面板，pill 是按钮或计数。',
       },
     },
   },
   elevation: {
     title: '高度',
-    summary: '没有东西会浮起来。四个阴影 token 的存在，就是为了保证这一点。',
+    summary: '页面之上只有两种高度，一个属性就能把两者都拿掉。',
     intro: [
-      '这里没有高度阶梯，而那四个以阶梯命名的 token，存在就是为了把它中和掉。--shadow-sm、--shadow 和 --shadow-lg 全部解析为 none，--shadow-color 解析为 transparent。这不是一处等着被补上的疏漏：从一套带阴影的系统移植过来的组件保留着它的 shadow class，什么都画不出来，保持平的——声明它们的全部意义就在这里。第二条法则——box-shadow 永远不带模糊——是由取值执行的，不是由评审者执行的。',
-      '这套系统真正拥有的唯一一个深度线索是 --lift：3px 3px 0 0 var(--shadow-offset)，一道完全不带模糊的硬墨偏移，以及 2px 的 --lift-sm。--shadow-offset 指向 --clay，所以这道偏移是强调色而不是灰色，强调色一改它就跟着改。在伸手去用之前值得知道：包里没有任何组件用过这两个中的任何一个——整个库里一个 shadow-(--lift) 都没有。它是作为一种经过认可的写法发布给自己做反色版面的使用者的，不是库自己倚仗的东西。',
-      '库真正用来分隔的是三样东西，按这个顺序。发丝线：行与行之间是 --rule，盒子四周是 --rule-2。换底色：--paper、--paper-2、--stone，三级，没有第四级。以及反色，也就是 Card variant="plate" 伸手去拿的那一样——它用那唯一一块反色表面填充，并自带标题颜色，因为写死的墨色标题落在反色版面上只有 1.25:1，在唯一一个全部职责就是长得不一样的变体上反而看不见。一屏最多用一块 plate；两块就是一个没有底色可言的页面。',
-      '浮起来的东西和反色的东西，各自只组装一次，成为一种有名字的材质，所以一个表面是选出来的，而不是重新拼出来的。SURFACE_PANEL 是一切压在页面之上的东西——对话框、侧边面板、浮层、菜单、选择器、命令面板：--panel-bg、--panel-border、两级的 --panel-lift，以及只在玻璃主题下才有的背景模糊，除了面板别的东西都不许用它。SURFACE_PANEL_QUIET 是去掉了抬升的同一块面板，用于钉在画布之上而不是页面之上的工具栏一类——图表的工具栏、缩略图和检查器。SURFACE_FEATURE 是反色版面——Card variant="plate" 和提示框：--feature-surface 连同 --on-feature 一起，所以这块底色永远带着唯一能在它上面读的那个文字颜色出门。两者都作为 class 字符串导出，和字段的材质 CONTROL_BASE 放在一起，形状不在其中：同一块面板做菜单时是 12px 圆角，做侧边面板时没有圆角。组件手写任何一种底色，构建都会被测试拦下。',
-      '在这里，高度和层叠是两个问题，而且只有第二个是真的。七个层级——从 1 的 --z-rule 到 300 的 --z-toast——说明谁压在谁上面，它们没有一个暗示阴影，因为根本没有阴影可投。一个表面的层级由它必须越过什么决定：抽屉要盖过吸顶的页头，遮罩要把这两者一起盖住，模态要压在自己的遮罩上，锚定面板要盖过把它打开的那个模态——对话框里放一个选择器是最寻常不过的形状，而层级排在模态之下，面板就会被画到召唤它的那个对话框背后——而提示条要在一个正在提问的模态之上仍然看得见。这条阶梯本身列在「空间与形状」那一页，不在这里重复。',
+      '只有两种东西离开页面。卡片带一圈极淡的描边和一道短阴影，--card-edge 和 --card-shadow；要等它们不见了你才会注意到。浮起的面板带 --panel-edge 和 --panel-lift，阴影更长、分两层，因为它盖住了原来的东西。能按的卡片在指针下会换成 --card-shadow-hover，并抬起两个像素。',
+      '暗色下阴影几乎没有东西可以压暗，所以由描边来做这件事：边上一线光，而且面板比它下面的卡片亮一级。',
+      'data-depth="flat" 会把这些全部拿掉。同样的组件改画一圈普通的线，什么都不投。归白、大报和账册三个主题就是这样画的。--lift 是一道不带模糊的硬偏移，仍然发布着，留给想要印刷感的页面。',
+      '浮起来的东西和反色的东西，各自只组装一次，成为一种有名字的材质，所以一个表面是选出来的，而不是重新拼出来的。SURFACE_CARD 是静止的卡片，SURFACE_CARD_LIFT 是它回应指针的方式。SURFACE_PANEL 是一切压在页面之上的东西：对话框、侧边面板、浮层、菜单、选择器、命令面板。SURFACE_PANEL_QUIET 是去掉了抬升的同一块面板，用于钉在画布上的工具栏一类。SURFACE_FEATURE 是反色版面，自带唯一能在它上面读的文字颜色。五个都是 class 字符串，圆角留给调用处。组件手写面板或反色版面，构建都会被测试拦下。',
+      '在这里，高度和层叠是两个问题，而且只有第二个是真的。七个层级——从 1 的 --z-rule 到 300 的 --z-toast——说明谁压在谁上面，它们没有一个暗示阴影。一个表面的层级由它必须越过什么决定：抽屉要盖过吸顶的页头，遮罩要把这两者一起盖住，模态要压在自己的遮罩上，锚定面板要盖过把它打开的那个模态——对话框里放一个选择器是最寻常不过的形状，而层级排在模态之下，面板就会被画到召唤它的那个对话框背后——而提示条要在一个正在提问的模态之上仍然看得见。这条阶梯本身列在「空间与形状」那一页，不在这里重复。',
       '七个里有两个在语义层有面向组件的别名：--z-dropdown 和 --z-overlay。从组件里去拿这两个；只有当你要摆放的东西这套系统没有名字时，才去拿原始层级。',
     ],
     categories: {
       depth: {
         title: '深度',
-        note: '其中四个刻意什么都不画：--shadow-sm、--shadow 和 --shadow-lg 解析为 none，--shadow-color 解析为 transparent。--lift 和 --lift-sm 是取代那条阶梯的偏移——目前包里没有任何组件使用，它们是发布给使用者的，不是在这里被消费的。',
+        note: '卡片、面板和输入框三组，以及指向它们的 --shadow 名字，给从别处移植来的组件用。--lift 和 --lift-sm 目前包里没有任何组件使用。',
       },
     },
   },
@@ -431,10 +431,13 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
   },
   motion: {
     title: '动效',
-    summary: '一条曲线，三档时长，以及一条不可选的减少动效规则。',
+    summary: '手推动的用弹簧，系统推动的用曲线，以及一条不可选的减少动效规则。',
     intro: [
-      '整套系统一条缓动曲线。三档时长：--fast 用于状态翻转，--mid 用于面板，--slow 用于页面大小的东西。需要第四档的组件，通常是在做两件事。',
-      '包里每一个动画都挡在 motion-safe 后面，动效层还带一条减少动效规则，会停掉任何标了 data-folio-animated 的东西。要求少一点动效的读者拿到的是终态，而不是同一段动作的快进版。',
+      '先问是谁在推动它。滑块、分段、指针下的卡片、松开的按钮：是手推动的，所以走 --spring，用 --settle 停稳。菜单、对话框、页面：是系统带来的，所以用 --ease-enter 进来，用 --ease-exit 离开。',
+      '离开永远比到来快。面板打开用 --mid，关上用 --exit，因为那时读者已经在看别处了。',
+      '按下用 --press，90 毫秒，正好和点击同时到位，松开再由弹簧送回来。这就是 pressable 这个工具类，每个按钮、标签、日期和步进器都用它。颜色有自己的一档 --fast，从不等待位移。',
+      '面板从打开它的那个东西那里长出来。对话框没有可以长出来的地方，所以它轻轻升起一点。一个图标变成另一个时会经过一小段模糊，这样眼睛看到的是一个东西在变，而不是两个东西交叠。一起到场的部件，前后相差一个 --stagger。',
+      '包里每一个动画都挡在 motion-safe 后面，动效层还带一条减少动效规则，会停掉任何标了 data-folio-animated 的东西。要求少一点动效的读者拿到的是终态，而不是同一段动作的快进版。data-motion="still" 对一棵子树做同样的事，"snappy" 则把每一档都缩短。',
     ],
     categories: { motion: { title: '动效 token' } },
   },
@@ -545,29 +548,29 @@ export interface LawCopy {
 
 const LAWS_ZH: LawCopy[] = [
   {
-    title: '底是纸。',
-    body: '白色，不是米白，而且每一个表面都是同一个白。没有卡片色，没有抬升面板的色调，也没有那种悄悄变成第二种底色的“淡背景”。',
-    rules_out: '一张靠“比页面白一点点”来把自己和页面分开的卡片。',
+    title: '底是浅灰，卡片是白。',
+    body: '一个浅灰的页面，上面一种白色表面。卡片从哪里开始，由这两者之间的那一步说明，所以没有第三种色调可选，也没有“差不多是卡片”的面板。',
+    rules_out: '三种相差百分之二的灰，每个组件各挑一种。',
   },
   {
-    title: '阴影永远不带模糊。',
-    body: '这套系统没有光源，所以它没有高度阶梯。深度是一条细线、一次换底，或者一道没有模糊半径的硬墨偏移。',
-    rules_out: 'box-shadow: 0 2px 8px rgba(0,0,0,.08)——以及它所属的整条刻度。',
+    title: '阴影是感觉到的，不是看到的。',
+    body: '卡片带一圈极淡的描边和一道很短的阴影，浮起的面板带一道长一些的，别的东西都不投影。两者都是 token，所以一个主题可以一次把所有阴影拿掉。',
+    rules_out: '在组件里手写 box-shadow: 0 10px 40px rgba(0,0,0,.3)。',
   },
   {
-    title: '线承担了色彩本该承担的工作。',
-    body: '三种粗细，各自由它分隔的东西决定：细线分行，边线分块，实线压在报头下面。一个单色页面没有别的东西可以用来分隔。',
-    rules_out: '五种逐个手调、谁也分不出差别的灰。',
+    title: '先靠留白分开，再靠线。',
+    body: '卡片的各部分靠空间分开。线留给没有它就会混在一起的行，分三种粗细：细线分行，边线分块，实线压在报头下面。',
+    rules_out: '头部下面一条线、尾部上面再一条线，把一张卡片切成三个盒子。',
   },
   {
     title: '文字只有两级，再往下就没有了。',
-    body: '下限在白底上以 6.7:1 通过 AA。比它高的每一级都更深。第三种更浅的灰不是这里可以做的设计决定。',
+    body: '下限在页面底色和卡片上都通过 AA。比它高的每一级都更深。第三种更浅的灰不是这里可以做的设计决定。',
     rules_out: '白底上的 #999，用来做一半读者看不见的“次要文字”。',
   },
   {
-    title: '彩色绑定在状态上。',
+    title: '其余的颜色都绑定在状态上。',
     body: '绿、琥珀、红分别意味着成功、需要注意、失败。它们从不是装饰，而且含义永远被重复表达一次——用图标、用文字，或者两者都用。',
-    rules_out: '因为这一行需要一点颜色，所以放了个蓝色徽章。',
+    rules_out: '因为这一行需要一点颜色，所以放了个绿色徽章。',
   },
   {
     title: '一条阶梯，顶端属于页面自己。',
@@ -575,9 +578,9 @@ const LAWS_ZH: LawCopy[] = [
     rules_out: '某个页面的卡片标题，比另一个页面自己的 h1 还大。',
   },
   {
-    title: '主色就是墨色。',
-    body: '在单色系统里，唯一的编辑性指针收拢到记号本身。过去由色相承担的，改由字重、下划线、填充胶囊或反色承担。',
-    rules_out: '通过链接色或悬停态把品牌色重新引进来。',
+    title: '只有一个强调色，意思是“就是这个”。',
+    body: '强调色填在主按钮、被选中的那一项和打开的开关上。它是一个 token，所以换品牌色只改一行，每个组件都会跟着变。',
+    rules_out: '第二种品牌色，或者把强调色用在既不能按也不能选的东西上。',
   },
   {
     title: '暗色模式是换值，不是第二套配色。',
@@ -671,50 +674,78 @@ export function templateCopy(locale: Locale, slug: string) {
 /** The pages that are mostly prose. */
 export const PAGE_ZH = {
   home: {
-    eyebrow: BRAND_NAME.zh,
-    title: '归白',
-    summary:
-      '一套给软件、写作与摄影用的纯白单色设计系统。底是纸白，记号是近黑，文件里剩下的唯一彩色是状态——它绑定在状态上，永远不绑定品牌。',
+    title: '柔光',
+    headline: ['按下去', '就舒服的组件。'],
+    switchLabel: '这盏灯',
+    summary: '{count} 个 React 组件，共用一种形状、一套动效和一个强调色。',
     browse: '浏览组件',
-    readPrinciples: '阅读设计原则',
-    componentsCount: '{count} 个组件',
-    builtOn: '构建于',
-    figures: {
-      components: '组件',
-      tokens: 'Token',
-      tokensNote: '亮色与暗色',
-      radius: '圆角级数',
-      radiusNote: '一个系数带动全部',
-      shadow: '带模糊的阴影',
-      shadowNote: '深度是一条细线',
+    board: {
+      label: '正在工作的组件',
+      signIn: { title: '登录', note: '接着上次的地方继续。', github: '用 GitHub 继续', or: '或', email: '邮箱', remember: '保持登录', go: '继续' },
+      settings: { title: '偏好设置', digest: '每周摘要', digestNote: '每周一早上', autosave: '自动保存', autosaveNote: '边写边存草稿', quiet: '免打扰', quietNote: '晚 10 点到早 7 点' },
+      visits: { title: '访问量', note: '按一根柱子看读数。', range: '范围', week: '本周', year: '今年', unit: '次访问' },
+      code: { title: '输入验证码', note: '还差两位数字。', done: '四位都齐了。', verify: '验证', verified: '已验证' },
+      calendar: '选一天，切换月份',
+      budget: { title: '每月预算', note: '到这个数就提醒团队。', spent: '已经花掉', left: '本月还剩', day: '平均每天' },
+      team: { title: '团队', note: '四个人能看到这个项目。', role: '角色', roles: { owner: '所有者', editor: '编辑', viewer: '查看' } },
+      release: { title: '发布', note: '面向所有人。', ready: '就绪', running: '部署中', live: '已上线', start: '部署', again: '再部署一次', progress: '放量', reviewers: '审阅者' },
     },
-    installNote:
-      '六个运行时依赖——Radix 负责没人该重写的行为，cmdk 负责 combobox 模式，react-day-picker 负责日历，Lucide 负责图标，sonner 负责 toast，clsx 加 tailwind-merge 负责让类名冲突按调用方的意思解决。没有路由、没有状态库、没有 CSS-in-JS。',
-    stage: {
-      label: '试一试',
-      deploy: '发布',
-      idle: '就绪',
-      running: '部署中',
-      live: '已上线',
-      start: '部署',
-      again: '再部署一次',
-      team: '审阅者',
-      code: '确认验证码',
-      codeHint: '还差两位数字。',
-      codeDone: '四位都齐了。',
-      dial: '拧一下旋钮',
-      dialNote: '整个站点都会跟着变。',
-      alerts: '偏好设置',
-      digest: '每周摘要',
-      autosave: '自动保存草稿',
-      receipt: '给我发一份副本',
-      traffic: '放量比例',
+    motion: {
+      title: '四种动作，所有组件共用。',
+      note: '菜单和开关用的是同样的动作，所以摸起来像出自同一只手。',
+      play: '播放演示',
+      pause: '暂停演示',
+      moves: {
+        press: { name: '按下', note: '手指一落就往里收，松开立刻弹回来。' },
+        slide: { name: '滑动', note: '同一个滑块移到新的选项上，不会这边消失、那边冒出来。' },
+        open: { name: '展开', note: '面板从你点的地方长出来，关上比打开更快。' },
+        finish: { name: '完成', note: '勾自己画出来，进度条晚一拍跟上。' },
+      },
+      press: { idle: '部署', busy: '部署中', done: '已上线' },
+      slide: { label: '范围', options: ['日', '周', '月', '年'] },
+      open: [
+        { title: '从哪里发货？', body: '自己的仓库，下午两点前下单当天发出。' },
+        { title: '可以换尺码吗？', body: '三十天内可以免费换一次。' },
+        { title: '收到时坏了怎么办？', body: '拍张照片发来，当天下午就寄新的。' },
+      ],
+      finish: { label: '上线进度', tasks: ['写好说明', '打上版本号', '通知团队'] },
+    },
+    close: { title: '先从一个\u200b按钮\u200b开始。', note: '其余的，需要时再加。' },
+    dials: {
+      title: '两个旋钮，变成你的样子。',
+      note: '改的都是真的 token，所以整页都会跟着变，包括上面那一整块。',
+      accent: '强调色',
+      corners: '圆角',
+      more: '看全部主题',
+    },
+    featured: '直接在这里试。',
+    groups: {
+      actions: { save: '保存', saving: '保存中', saved: '已保存', pin: '置顶', star: '收藏', edit: '编辑', copy: '复制', remove: '删除', tools: '编辑工具' },
+      forms: { city: '城市', pick: '选一个城市', search: '搜索城市', cities: ['悉尼', '上海', '里斯本', '京都', '奥斯陆', '蒙特利尔'], guests: '人数', window: '要靠窗的座位' },
+      navigation: { trail: ['首页', '旅行', '京都'], label: '行程', tabs: [{ name: '住', body: '河边的木屋，住两晚。' }, { name: '吃', body: '早餐去市场，晚饭在巷子里。' }, { name: '走', body: '赶在人多之前上山，穿过鸟居。' }], pages: '行程分页' },
+      overlays: { dialog: '打开对话框', dialogTitle: '现在发出邀请？', dialogNote: '十二个人会收到邮件。', sheet: '侧边抽屉', sheetNote: '从边缘滑进来，离开时更快。', popover: '弹出卡片', popoverNote: '它从你按的那个按钮长出来。', menu: '更多', items: ['重命名', '复制一份', '删除'], done: '完成后发邮件告诉我' },
+      feedback: { title: '已发布', note: '现在所有人都能看到。', undo: '关闭', again: '再发布一次', storage: '存储空间' },
+      display: { team: '团队', tags: ['设计', '旅行', '美食'], remove: '移除', reset: '全部恢复', live: '已上线', draft: '草稿', search: '搜索' },
+      surfaces: { label: '阅读清单', items: [{ name: '谈光', note: '8 分钟' }, { name: '小工具', note: '12 分钟' }, { name: '安静的房间', note: '5 分钟' }, { name: '纸质地图', note: '9 分钟' }, { name: '绕远路', note: '15 分钟' }, { name: '玻璃', note: '7 分钟' }] },
+      data: { caption: '响应时间', service: '服务', time: '耗时', state: '状态', up: '正常', slow: '偏慢', names: ['搜索', '结账', '报表', '个人页'] },
+      charts: { title: '每月访客', months: ['1月', '2月', '3月', '4月', '5月', '6月'], web: '电脑', phone: '手机' },
+      diagrams: { title: '发布流程', subtitle: '测试通过就上线，部署失败就回滚。', lanes: ['持续集成', '恢复'], phases: ['验证', '上线'], nodes: ['检查', '测试', '部署', '回滚'], green: '通过', red: '检查失败' },
+      website: { play: '播放', pause: '暂停', tracks: [{ title: '晨光', artist: '田野合奏团', seconds: 180 }, { title: '退潮', artist: 'Ines Roy', seconds: 224 }, { title: '纸船', artist: 'Leo Park 三重奏', seconds: 197 }, { title: '末班电车', artist: '田野合奏团', seconds: 251 }] },
+    },
+    start: {
+      label: '你的项目用什么',
+      more: '看完整指南',
+      paths: {
+        usage: { label: 'React', note: '样式表引入一次，就可以用了。' },
+        tailwind: { label: 'Tailwind', note: '只拿 token 层，工具类用你自己的。' },
+        heroui: { label: 'HeroUI', note: '直接穿上你 app 自己的颜色和圆角。' },
+        agent: { label: 'AI 助手', note: '包会按版本自己讲清楚自己。' },
+      },
+      result: { label: '画出来的样子', email: '邮箱', keep: '保持登录', go: '继续' },
     },
     allComponents: '全部组件',
     allTemplates: '全部模板',
     templatesNote: '完整的屏幕，全部由包里的组件拼成，没有为它们单独写过样式。',
-    tailwindNote:
-      '把可移植的 token 层单独拿走，省掉第二份工具类。模式是 <html> 上的一个属性，所以它可以在首次绘制前写好，永远不会闪出错误的主题。',
   },
   principles: {
     title: '设计原则',

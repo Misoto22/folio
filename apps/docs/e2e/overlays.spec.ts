@@ -45,7 +45,11 @@ for (const slug of ANCHORED) {
       for (let i = 0; i < Math.min(await triggers.count(), 2); i++) {
         const trigger = triggers.nth(i)
         if (!(await trigger.isVisible())) continue
-        await trigger.click()
+        // At its arrow. A field that holds chips has their remove buttons
+        // along the middle, and those are not what opens the panel.
+        const size = await trigger.boundingBox()
+        if (!size) continue
+        await trigger.click({ position: { x: size.width - 10, y: size.height / 2 } })
 
         // Panels are portalled into the frame, so they are found through it.
         const panel = frame.locator('[data-radix-popper-content-wrapper]').first()

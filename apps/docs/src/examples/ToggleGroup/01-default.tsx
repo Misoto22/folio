@@ -1,6 +1,7 @@
 'use client'
 
 import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
+import { RiLayoutGridLine, RiListUnordered, RiMapPinLine } from '@remixicon/react'
 
 /**
  * The same strip in both of its modes. single has radio semantics and moves one
@@ -18,9 +19,9 @@ export function Example() {
       <div className="flex flex-col gap-2">
         <p className="m-0 eyebrow text-(--ink-3-aa)">single — one of these</p>
         <ToggleGroup type="single" defaultValue="grid" aria-label="Layout">
-          <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
-          <ToggleGroupItem value="list">List</ToggleGroupItem>
-          <ToggleGroupItem value="map">Map</ToggleGroupItem>
+          <ToggleGroupItem value="grid"><RiLayoutGridLine size={16} aria-hidden />Grid</ToggleGroupItem>
+          <ToggleGroupItem value="list"><RiListUnordered size={16} aria-hidden />List</ToggleGroupItem>
+          <ToggleGroupItem value="map"><RiMapPinLine size={16} aria-hidden />Map</ToggleGroupItem>
         </ToggleGroup>
       </div>
 

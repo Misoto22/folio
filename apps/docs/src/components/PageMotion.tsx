@@ -9,7 +9,7 @@ const LINE = '0px 0px -8% 0px'
 /**
  * The page arriving, and its blocks arriving as they are scrolled to.
  *
- * Two movements, both on the system's own keyframe:
+ * Two movements:
  *
  *   - Following a link replaces the page, so the new one comes in. The first
  *     load does not: it is already the page the reader asked for, painted from
@@ -59,6 +59,19 @@ export function PageMotion({ children }: { children: ReactNode }) {
       for (const node of waiting) if (node.dataset.reveal === 'wait') node.dataset.reveal = ''
     }
   }, [pathname])
+
+  // One listener for every card, however many a page has.
+  useEffect(() => {
+    const follow = (event: PointerEvent) => {
+      const card = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-sheen]') : null
+      if (!card) return
+      const box = card.getBoundingClientRect()
+      card.style.setProperty('--sheen-x', `${event.clientX - box.left}px`)
+      card.style.setProperty('--sheen-y', `${event.clientY - box.top}px`)
+    }
+    window.addEventListener('pointermove', follow, { passive: true })
+    return () => window.removeEventListener('pointermove', follow)
+  }, [])
 
   return (
     <div key={pathname} data-page-enter={trail.hasMoved || undefined}>

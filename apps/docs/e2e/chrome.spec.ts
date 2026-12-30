@@ -15,7 +15,7 @@ test('the brand is on screen in every state of the sidebar', async ({ page }) =>
   await page.goto('/components/button/')
   // Anchored, because a role name is matched as a substring and "Folio" is
   // inside "Portfolio". The rail's link also carries the tagline after it.
-  const brand = page.getByRole('link', { name: new RegExp(`^${BRAND_NAME.en}`) })
+  const brand = page.getByRole('link', { name: new RegExp(`^${BRAND_NAME}`) })
 
   // Docked: the rail's own head carries it.
   await expect(brand.first()).toBeVisible()
@@ -24,7 +24,7 @@ test('the brand is on screen in every state of the sidebar', async ({ page }) =>
   // Collapsed: the aside goes `lg:hidden`, and the wordmark used to go with it.
   await page.getByRole('button', { name: 'Collapse the sidebar' }).click()
   await expect(page.getByRole('button', { name: 'Show the sidebar' })).toBeVisible()
-  const inHeader = page.locator('header').getByRole('link', { name: BRAND_NAME.en, exact: true })
+  const inHeader = page.locator('header').getByRole('link', { name: BRAND_NAME, exact: true })
   await expect(inHeader).toBeVisible()
 
   // And it is a mark, not only type — an <svg> inside the link.
@@ -38,10 +38,19 @@ test('the current section is marked by more than a step of grey', async ({ page 
   })
 
   await expect(current).toHaveAttribute('aria-current', 'page')
-  // The underline sits on the masthead's own bottom rule. Colour alone was
-  // carrying this, and one step of grey is not a state anyone can see.
-  const width = await current.evaluate((el) => getComputedStyle(el).borderBottomWidth)
-  expect(parseFloat(width)).toBeGreaterThan(0)
+  // A raised capsule sits behind it. The label's colour alone was carrying
+  // this, and one step of grey is not a state anyone can see.
+  const isRaised = () =>
+    current.evaluate((link) => {
+      const nav = link.closest('nav')!
+      const label = link.getBoundingClientRect()
+      return [...nav.querySelectorAll('span[aria-hidden]')].some((mark) => {
+        const box = mark.getBoundingClientRect()
+        const isBehind = box.left <= label.left + 1 && box.right >= label.right - 1
+        return isBehind && getComputedStyle(mark).boxShadow !== 'none'
+      })
+    })
+  await expect.poll(isRaised).toBe(true)
 })
 
 /**

@@ -12,10 +12,10 @@ import dynamic from 'next/dynamic'
  */
 export const LazyComponentThumb = dynamic(
   () => import('./ComponentThumb').then((module) => module.ComponentThumb),
-  { ssr: false, loading: () => <div aria-hidden className="h-(--thumb-h,--spacing(48)) bg-(--paper-2)" /> },
+  { ssr: false, loading: () => <div aria-hidden className="h-(--thumb-h,--spacing(48))" /> },
 )
 
 export const LazyTemplateThumb = dynamic(
   () => import('./TemplateThumb').then((module) => module.TemplateThumb),
-  { ssr: false, loading: () => <div aria-hidden className="h-(--thumb-h,--spacing(72)) bg-(--paper-2)" /> },
+  { ssr: false, loading: () => <div aria-hidden className="h-(--thumb-h,--spacing(72))" /> },
 )

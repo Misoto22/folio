@@ -59,10 +59,10 @@ export const SURFACES_ZH: Record<string, ComponentCopyZh> = {
       ['d1530c99', '焦点环画在整个框外面，因为按下去命中的就是它。'],
     ],
     anatomy: [
-      { hash: '4938c654', element: '外框', description: '一个 <div>，--radius-lg 圆角，三种底之一：outline 是 --raised 底加一圈细线，也是默认值；plate 是唯一那种反色的特写表面；flat 完全没有边框，用于网格已经在单元之间画好线的卡片。asChild 可以把它变成别的元素，比如 <li> 或 <a>。它不带内边距，并且按自己的圆角裁切。' },
+      { hash: '44ce30a4', element: '外框', description: '一个 <div>，--radius-lg 圆角，三种底之一：outline 是白底加一圈很淡的细线和阴影，也是默认值；plate 是唯一那种反色的特写表面；flat 完全没有边框，用于网格已经在单元之间画好线的卡片。asChild 可以把它变成别的元素，比如 <li> 或 <a>。它不带内边距，并且按自己的圆角裁切。' },
       { hash: 'f8b9b091', element: '图片', description: 'CardMedia——和卡片等宽的图片，放在最前面，在头部之上。文件还没到时就按 ratio 占好位置，不另说时是 16 / 9，并裁切到填满。' },
       { hash: 'dc3905a1', element: '头部', description: 'CardHeader——两端对齐的一行，和正文之间靠留白而不是线来分开：标题贴行首，一个标记或一个动作贴行尾。' },
-      { hash: '48dbc3da', element: '标题', description: 'CardTitle，用编辑用的衬线体、--fs-item 字号。除非 as 另有说法，否则是 <h3>；它读的是 --card-title 而不是直接读 --ink，正是这一点让它在 plate 把这个变量改指到别处时仍然看得清。' },
+      { hash: 'aa7065f1', element: '标题', description: 'CardTitle，用标题字体、--fs-item 字号。除非 as 另有说法，否则是 <h3>；它读的是 --card-title 而不是直接读 --ink，正是这一点让它在 plate 把这个变量改指到别处时仍然看得清。' },
       { hash: 'c8c8e813', element: '描述', description: 'CardDescription——标题下面的一行，说这张卡片是什么。把两者放进同一个元素，因为头部会把子元素并排摆放。' },
       { hash: 'ec0ea939', element: '链接', description: 'CardLink——包住标题文字的 <a>，铺满整张 interactive 卡片。卡片里的其他控件会被抬到它上面。' },
       { hash: '469d37d8', element: '正文', description: 'CardBody——放内容的那口井，p-5、--ink-2、放松的行高。' },

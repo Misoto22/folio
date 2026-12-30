@@ -164,7 +164,7 @@ test.describe('theme', () => {
     await ready(page)
     await page.getByRole('button', { name: 'Theme', exact: true }).click()
     await page.getByRole('tab', { name: 'Customise' }).click()
-    await page.getByRole('button', { name: 'Forest', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Forest', exact: true }).click()
     await page.getByRole('radiogroup', { name: 'Surface' }).getByRole('radio', { name: 'Warm' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'forest')
 

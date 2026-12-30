@@ -3,7 +3,7 @@ import { componentCopy, componentName, groupName } from '@/i18n/content'
 import { exampleCopy, exampleTitle } from '@/i18n/examples'
 import { localePath, type Locale } from '@/i18n/locales'
 import { fill, getMessages } from '@/i18n/messages'
-import { Alert, Badge, Kbd, Separator, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
+import { Alert, Badge, Kbd, SURFACE_CARD, SURFACE_CARD_LIFT, Separator, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
 import { RiArrowLeftLine, RiArrowRightLine, RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
 import { IconTile } from '@/components/IconTile'
 import { GROUP_ICON, HEADING_ICON } from '@/content/icons'
@@ -94,36 +94,32 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
   const examplesBlock = (
     <>
       {examples.length > 0 && (
-        <section className="flex flex-col gap-6">
+        <section className="flex flex-col gap-9">
           <SectionHeading id="examples">{t.section.examples}</SectionHeading>
           {examples.map((example) => (
             <div key={example.id} className="flex flex-col gap-3">
-              {/* The kicker and its sentence are one unit and sit closer to
-                  each other than either does to the canvas — otherwise the
-                  description reads as a caption for the preview below it
-                  rather than as the answer to the heading above it. */}
-              <div className="flex flex-col gap-2">
-                {/* An <h3>, not a styled <p>. It was the one part of the page a
-                    reader three screens down could not navigate to, and half of
-                    what is worth reading on a component page is under it. */}
-                <h3
-                  id={`example-${example.id}`}
-                  className="m-0 scroll-mt-(--scroll-offset) text-body font-medium text-(--ink) first-letter:uppercase"
-                >
-                  {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
-                </h3>
-                {example.description && (
-                  <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-                    {exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)}
-                  </p>
-                )}
-              </div>
+              {/* An <h3>, not a styled <p>. It was the one part of the page a
+                  reader three screens down could not navigate to, and half of
+                  what is worth reading on a component page is under it. */}
+              <h3
+                id={`example-${example.id}`}
+                className="m-0 scroll-mt-(--scroll-offset) text-body font-medium text-(--ink) first-letter:uppercase"
+              >
+                {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
+              </h3>
               <ExampleCanvas
                 exampleKey={`${entry.dir}/${example.id}`}
                 html={example.html}
                 snippet={example.snippet}
                 previewHeight={entry.previewHeight}
               />
+              {/* Under the picture. Above it, every example opened with a
+                  paragraph about something the reader had not seen yet. */}
+              {example.description && (
+                <p className="m-0 max-w-(--w-reading) px-1 text-body text-(--ink-2)">
+                  {exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)}
+                </p>
+              )}
             </div>
           ))}
         </section>
@@ -204,7 +200,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                   <TD className="align-top">
                     {/* Numbered, so "the second part" is something a reader
                         can say, and point back to, in a review. */}
-                    <span className="me-2.5 inline-flex size-5.5 items-center justify-center rounded-(--radius-pill) bg-(--ink) align-middle text-micro font-medium text-(--paper) tabular-nums">
+                    <span className="me-2.5 inline-flex size-5.5 items-center justify-center rounded-(--radius-pill) bg-(--accent-muted) align-middle text-micro font-medium text-(--accent-on-muted)">
                       {index + 1}
                     </span>
                     <span className="text-sm text-(--ink)">{part.element}</span>
@@ -227,19 +223,19 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
       {practices.length > 0 && (
         <section className="flex flex-col gap-5">
           <SectionHeading id="best-practices">{t.section.practices}</SectionHeading>
-          {/* Two cards, and the half a reader is in is said by an icon, a word
-              AND the card's top edge in the state colour. A green tick beside a
+          {/* Two cards, and the half a reader is in is said by an icon and a word. A green tick beside a
               red cross is one distinction spent twice; either alone would leave
               the page unreadable to the eight percent of men who cannot tell
               them apart, which is why the word stays. */}
           <div className="grid gap-4 sm:grid-cols-2">
-            {PRACTICE_HALVES.map(({ kind, icon: Icon, tone, edge }) => {
+            {PRACTICE_HALVES.map(({ kind, icon: Icon, tone }) => {
               const half = practices.filter((practice) => practice.kind === kind)
               if (half.length === 0) return null
               return (
                 <div
                   key={kind}
-                  className={`flex flex-col gap-3 rounded-(--radius-lg) border border-(--rule-2) border-t-4 bg-(--paper-2) p-5 ${edge}`}
+                  data-reveal=""
+                  className={`flex flex-col gap-3 rounded-(--radius-lg) p-5 ${SURFACE_CARD}`}
                 >
                   <h3 className={`m-0 flex items-center gap-2 text-body font-medium ${tone}`}>
                     <Icon size={18} aria-hidden />
@@ -436,11 +432,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                   <a
                     key={fact.id}
                     href={`#${fact.id}`}
-                    className="inline-flex h-8 items-center gap-2 rounded-(--radius-pill) bg-(--paper-2) px-3 text-meta text-(--ink-2) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink)"
+                    className="inline-flex h-8 items-center gap-2 rounded-(--radius-pill) bg-(--control-fill) px-3 text-meta text-(--ink-2) no-underline pressable hover:bg-(--control-fill-hover) hover:text-(--ink)"
                   >
                     <Icon size={14} aria-hidden />
                     {fact.label}
-                    <span className="font-medium text-(--ink) tabular-nums">{fact.count}</span>
+                    <span className="font-medium text-(--ink)">{fact.count}</span>
                   </a>
                 )
               })}
@@ -482,11 +478,11 @@ function Pager({ locale, slug }: { locale: Locale; slug: string }) {
   const previous = ORDER[at - 1]
   const next = ORDER[at + 1]
   const box =
-    'group flex min-h-16 items-center gap-3 rounded-(--radius-lg) border border-(--rule-2) px-4 py-3 transition-colors duration-(--duration-fast) hover:border-(--ink)'
+    `group flex min-h-16 items-center gap-3 rounded-(--radius-lg) px-5 py-3 ${SURFACE_CARD} ${SURFACE_CARD_LIFT}`
   const glyph = 'shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-base) ease-(--ease-out-expo) rtl:-scale-x-100 motion-reduce:transition-none'
 
   return (
-    <nav aria-label={t.pager.label} className="grid gap-3 border-t border-(--rule) pt-8 sm:grid-cols-2">
+    <nav aria-label={t.pager.label} className="grid gap-3 pt-8 sm:grid-cols-2">
       {previous && (
         <Link rel="prev" href={localePath(locale, `/components/${previous.slug}/`)} className={box}>
           <RiArrowLeftLine size={18} aria-hidden className={`${glyph} group-hover:-translate-x-1 rtl:group-hover:translate-x-1`} />
@@ -511,8 +507,8 @@ function Pager({ locale, slug }: { locale: Locale; slug: string }) {
 
 /** The two halves of "best practices", and the second signal each one carries. */
 const PRACTICE_HALVES = [
-  { kind: 'do' as const, icon: RiCheckboxCircleLine, tone: 'text-(--ok)', edge: 'border-t-(--ok)' },
-  { kind: 'dont' as const, icon: RiCloseCircleLine, tone: 'text-(--danger)', edge: 'border-t-(--danger)' },
+  { kind: 'do' as const, icon: RiCheckboxCircleLine, tone: 'text-(--ok)' },
+  { kind: 'dont' as const, icon: RiCloseCircleLine, tone: 'text-(--danger)' },
 ]
 
 /**
@@ -584,7 +580,7 @@ function Glance({
       <GlanceCard key="props" icon={HEADING_ICON.props!} label={propsLabel} href="#props">
         <p className="m-0 flex flex-wrap gap-1.5">
           {props.slice(0, SHOWN).map((name) => (
-            <code key={name} className="rounded-(--radius-sm) bg-(--paper) px-1.5 py-0.5 font-mono text-caption text-(--ink)">
+            <code key={name} className="rounded-(--radius-sm) bg-(--control-fill) px-1.5 py-0.5 font-mono text-caption text-(--ink)">
               {name}
             </code>
           ))}
@@ -627,9 +623,9 @@ function GlanceCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-(--radius-lg) bg-(--paper-2) p-4">
+    <div data-reveal="" className={`flex min-w-0 flex-col gap-3 rounded-(--radius-lg) p-4 ${SURFACE_CARD}`}>
       <a href={href} className="flex items-center gap-2 text-meta font-medium text-(--ink) no-underline">
-        <IconTile icon={icon} size="sm" className="bg-(--paper)" />
+        <IconTile icon={icon} size="sm" />
         {label}
       </a>
       {children}

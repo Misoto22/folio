@@ -6,7 +6,7 @@ import { BRAND_NAME } from '@/lib/brand'
 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
-export const alt = `${BRAND_NAME.en} — ${getMessages('en').tagline}`
+export const alt = `${BRAND_NAME} — ${getMessages('en').tagline}`
 /** Drawn once at build time; `output: 'export'` has no runtime to draw it in. */
 export const dynamic = 'force-static'
 
@@ -47,10 +47,10 @@ export default async function OpengraphImage() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 600, color: BRAND.ink, letterSpacing: -2 }}>
-            {BRAND_NAME.en}
+            {BRAND_NAME}
           </div>
           <div style={{ fontSize: 34, color: BRAND.body, maxWidth: 900, lineHeight: 1.35 }}>
-            The White Reset — portable tokens and accessible React primitives.
+            Soft Light — portable tokens and accessible React primitives.
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 26, color: BRAND.muted }}>

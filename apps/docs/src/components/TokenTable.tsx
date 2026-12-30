@@ -68,6 +68,8 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
         )}
       </div>
 
+      <Swatches rows={rows} />
+
       <Table caption={`${title} tokens`}>
         <THead>
           <TR>
@@ -121,5 +123,27 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
         </TBody>
       </Table>
     </section>
+  )
+}
+
+/** Enough colours to be worth seeing side by side before reading them one by one. */
+const WORTH_A_WALL = 3
+
+/** The category's colours at a size a colour can be judged at. */
+function Swatches({ rows }: { rows: TokenRow[] }) {
+  const painted = rows.flatMap((row) => {
+    const swatch = swatchFor(row.value, row.category)
+    return swatch ? [{ name: row.name, swatch }] : []
+  })
+  if (painted.length < WORTH_A_WALL) return null
+  return (
+    <ul aria-hidden className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3 p-0">
+      {painted.map(({ name, swatch }) => (
+        <li key={name} data-reveal="" className="flex min-w-0 flex-col gap-2">
+          <span className="block h-20 rounded-(--radius) shadow-(--card-shadow)" style={{ background: swatch }} />
+          <code className="truncate font-mono text-caption text-(--ink-2)">{name}</code>
+        </li>
+      ))}
+    </ul>
   )
 }

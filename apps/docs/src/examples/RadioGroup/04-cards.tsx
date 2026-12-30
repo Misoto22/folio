@@ -1,4 +1,5 @@
 import { RadioGroup, RadioGroupItem } from '@misoto22/folio'
+import { RiFlashlightLine, RiStore2Line, RiTruckLine } from '@remixicon/react'
 
 /**
  * A choice that is compared rather than scanned. Horizontal cards share the
@@ -16,13 +17,22 @@ export function Example() {
       className="w-full"
     >
       <RadioGroupItem value="standard" description="Four to six days. Free.">
-        Standard
+        <span className="flex items-center gap-2">
+          <RiTruckLine size={18} aria-hidden className="text-(--ink-3-aa)" />
+          Standard
+        </span>
       </RadioGroupItem>
       <RadioGroupItem value="express" description="Next working day. $12.">
-        Express
+        <span className="flex items-center gap-2">
+          <RiFlashlightLine size={18} aria-hidden className="text-(--ink-3-aa)" />
+          Express
+        </span>
       </RadioGroupItem>
       <RadioGroupItem value="pickup" description="Closed for stocktake." disabled>
-        Collect
+        <span className="flex items-center gap-2">
+          <RiStore2Line size={18} aria-hidden className="text-(--ink-3-aa)" />
+          Collect
+        </span>
       </RadioGroupItem>
     </RadioGroup>
   )

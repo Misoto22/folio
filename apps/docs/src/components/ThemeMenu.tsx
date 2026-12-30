@@ -65,7 +65,7 @@ export function ThemeMenu() {
             variant="ghost"
             className="gap-1.5"
             onClick={() => apply(RESET_PRESET)}
-            disabled={matching?.id === 'reset'}
+            disabled={matching?.id === RESET_PRESET.id}
           >
             <RiResetLeftLine size={13} aria-hidden />
             {t.appearance.reset}

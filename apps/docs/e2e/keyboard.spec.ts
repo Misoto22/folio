@@ -79,6 +79,7 @@ test('the skip link is the first thing a keyboard reaches', async ({ page }) => 
 
 test('the theme toggle is reachable and flips the document', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
   const toggle = page.getByRole('button', { name: /Switch to the (light|dark) theme/ })
   const before = await page.locator('html').getAttribute('data-mode')
   await toggle.click()
@@ -109,7 +110,8 @@ test('the row for the current page is marked inside its group', async ({ page })
 })
 
 test('the sidebar can be put away, and stays away', async ({ page }) => {
-  await page.goto('/')
+  // Not the home page, which has no sidebar to put away.
+  await page.goto('/foundations/getting-started/')
   await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
 
   const nav = page.getByRole('navigation', { name: 'Documentation' })

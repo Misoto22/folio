@@ -4,14 +4,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img alt="Folio — the White Reset" src="assets/hero-light.png" width="820">
+  <img alt="Folio — Soft Light" src="assets/hero-light.png" width="820">
 </picture>
 
 <br />
 
-**The White Reset**
+**Soft Light**
 
-Monochrome design system — CSS tokens and accessible React primitives
+A design system in one soft light: CSS tokens and accessible React components
 
 <br />
 
@@ -134,11 +134,30 @@ Take the portable layers instead and skip a second copy of the utilities:
 
 </details>
 
+<details>
+<summary><b>An app that already runs on HeroUI</b></summary>
+
+One line, before everything else in the app's stylesheet:
+
+```css
+@import '@misoto22/folio/heroui.css';
+@import 'tailwindcss';
+/* …your HeroUI imports and tokens, unchanged */
+```
+
+The components take the app's accent, ground, text, fields' corner and dark mode
+(`.dark` or `data-theme`), and nothing of the app's own changes. Leave
+`styles.css` and `tokens.css` out: both systems declare `--background`,
+`--accent` and fourteen more, and would recolour each other. Cards read
+`--radius-lg`, so set that in your theme if you want them rounder.
+
+</details>
+
 > [!NOTE]
 > The mode is an attribute rather than a class so an inline script can write it
-> before the first paint and never flash the wrong theme. Density is the only
-> other axis: 44px targets by default (what WCAG 2.5.5 asks for), 36px compact
-> (which clears 2.5.8 but not 2.5.5, so it is for a dense desktop tool).
+> before the first paint and never flash the wrong theme. Controls are 36px
+> tall under a mouse and 44px on a touch screen, the size WCAG 2.5.5 asks for;
+> `data-density="compact"` takes the mouse size to 32px for a dense desktop tool.
 
 ---
 

@@ -5,6 +5,7 @@ import { getMessages } from '@/i18n/messages'
 import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { CommandBlock } from '@/components/CommandBlock'
+import { FoundationFigure } from '@/components/FoundationFigure'
 import { IconSpecimen } from '@/components/IconSpecimen'
 import { MotionLab } from '@/components/MotionLab'
 import { PageIntro, SectionHeading } from '@/components/PageIntro'
@@ -26,6 +27,10 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
     // the page. ComponentPage carries the whole of it.
     <div className="mx-auto flex w-full max-w-4xl gap-10 xl:max-w-[70rem]">
       <div className="flex min-w-0 flex-1 flex-col gap-12">
+        <FoundationFigure
+          slug={slug}
+          className="folio-stage h-52 rounded-(--radius-lg) bg-(--raised) shadow-(--card-shadow) [&>*]:scale-[1.7]"
+        />
         <PageIntro
           eyebrow={getMessages(locale).nav.foundations}
           title={zh.title ?? page.title}
@@ -156,7 +161,7 @@ function RelatedPages({ locale, slugs }: { locale: Locale; slugs: string[] }) {
 /** The heading ladder, set at the sizes it actually resolves to. */
 function TypeSpecimen() {
   const STEPS = [
-    { token: '--fs-title', label: 'Page title', sample: 'The White Reset' },
+    { token: '--fs-title', label: 'Page title', sample: 'Soft Light' },
     { token: '--fs-lead', label: 'Band heading', sample: 'A row of counted facts' },
     { token: '--fs-heading', label: 'Record title', sample: 'Depth is a hairline' },
     { token: '--fs-sub', label: 'Card sub-head', sample: 'Bound to state, never to brand' },

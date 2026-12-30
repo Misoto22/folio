@@ -1,7 +1,8 @@
 'use client'
 
-import { Badge, Button, Checkbox, Input, ListBoxItem, Select, SelectItem, Switch, TBody, TD, TH, THead, TR, Table, cn } from '@misoto22/folio'
+import { Badge, Button, Checkbox, Input, ListBoxItem, SURFACE_CARD, Select, SelectItem, Switch, TBody, TD, TH, THead, TR, Table, cn } from '@misoto22/folio'
 import { RiAddLine, RiArrowUpLine, RiCheckLine, RiFileCopyLine, RiResetLeftLine, RiSubtractLine } from '@remixicon/react'
+import { IconSwap } from './IconSwap'
 import { Component, createElement, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { COMPONENTS } from '@/generated/component-registry'
 import type { Locale } from '@/i18n/locales'
@@ -274,16 +275,14 @@ export function PropsPlayground({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="overflow-hidden rounded-(--radius-lg) border border-(--rule)">
+      <div className={cn('overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--rule) bg-(--paper-2) px-2 py-1.5">
           <span className="ps-2 mono-meta text-(--ink-3-aa)">{t.playground.title}</span>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={copy} className="gap-2">
-              {copied ? (
-                <RiCheckLine size={14} aria-hidden />
-              ) : (
-                <RiFileCopyLine size={14} aria-hidden />
-              )}
+              <IconSwap name={copied ? 'done' : 'copy'}>
+                {copied ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}
+              </IconSwap>
               {copied ? t.playground.copied : t.playground.copy}
             </Button>
             <Button size="sm" variant="ghost" onClick={reset} className="gap-2">

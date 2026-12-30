@@ -59,7 +59,7 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
   /**
    * Shrink the content until its WIDTH fits, and no further.
    *
-   * Fitting both axes sounds right and is not: an example is 440 wide and
+   * Fitting both axes sounds right and is not: an example is 360 wide and
    * anything from 60 to 2,000 tall, so the height decided the scale and an
    * architecture figure came out as a postage stamp. What is too tall is
    * cropped from the bottom, because a picture of a tall thing is its top.
@@ -119,7 +119,7 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
           fault rather than as "there is more of this on the page". */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-1 hidden h-10 bg-linear-to-b from-transparent to-(--paper-2) group-data-[cropped=true]/band:block"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-1 hidden h-10 bg-linear-to-b from-transparent to-(--raised) group-data-[cropped=true]/band:block"
       />
       {isNear && band && (
         <div

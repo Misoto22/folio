@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { STORAGE_KEYS } from '../src/lib/storage-keys'
 import { ROUTES } from './routes'
+import { settle } from './settle'
 
 /**
  * The site at phone width.
@@ -57,7 +58,7 @@ test('every control in the top bar can be hit with a thumb', async ({ page }) =>
   // `size="sm"` is 36px, which the Button docs are explicit about being under
   // the pointer-target floor. The bar overrides it on a coarse pointer.
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll('header a, header button')]
+    [...document.querySelectorAll('.folio-masthead a, .folio-masthead button')]
       // Zero-sized means `hidden` at this width, not an unhittable control.
       .filter((element) => {
         const box = element.getBoundingClientRect()
@@ -66,6 +67,12 @@ test('every control in the top bar can be hit with a thumb', async ({ page }) =>
       .map((element) => element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '?'),
   )
   expect(small).toEqual([])
+})
+
+test('a default button grows to a thumb', async ({ page }) => {
+  await page.goto('/components/button/')
+  const button = page.locator('[data-canvas]').first().getByRole('button', { name: 'Primary' })
+  expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 })
 
 test('the copy control is reachable without a hover', async ({ page }) => {
@@ -199,6 +206,7 @@ for (const theme of ['light', 'dark'] as const) {
       )
       await page.goto(route)
       await expect(page.locator('html')).toHaveAttribute('data-mode', theme)
+      await settle(page)
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])

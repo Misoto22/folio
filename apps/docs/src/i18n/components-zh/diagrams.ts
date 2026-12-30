@@ -34,7 +34,7 @@ export const DIAGRAMS_ZH: Record<string, ComponentCopyZh> = {
       ['f8e4b26b', '传了 onSelectNode，那份列表就变成真按钮——这是键盘唯一能选中节点的路径：图里的板块按设计就是纯装饰的。'],
     ],
     anatomy: [
-      { hash: '7417cfe2', element: '图外框', description: '五张图共用的那个框——衬线标题、可横滚的纸面、role="img" 的 svg。地图交给它的是那份关系列表：每一条连接都发布成「CloudFront → API：HTTPS」，而这正是这一类图存在的意义所在的那句话。' },
+      { hash: '7373312d', element: '图外框', description: '五张图共用的那个框——标题、可横滚的纸面、role="img" 的 svg。地图交给它的是那份关系列表：每一条连接都发布成「CloudFront → API：HTTPS」，而这正是这一类图存在的意义所在的那句话。' },
       { hash: 'b6ac7f2f', element: '网格', description: 'row 和 col 索引进去的东西：184 × 72 的单元格，横竖间距分别是 64 和 76 个单位，可以按图用 spec.layout 覆盖——其中 cellW 既是步距，也是按这个步距画出来的那些板块的宽度。row 和 col 都不声明的组件会流进下一个空位，到 layout.cols 处折行；pos 则把整个网格一起顶掉，改为把方框放在一个绝对坐标上。' },
       { hash: '50f85020', element: '组件板块', description: '一个组件一个方框：首行是符号和眉标，名字用可读的字号，下面是等宽的副标签。有 tag 时眉标印组件自己的 tag，没有就印种类词；方框会长过声明的高度，而不是从自己的底边线里印出去。' },
       { hash: '8d563629', element: '边界框', description: '一圈带标签的线，围住 wraps 点名的那些方框的并集，再按 pad 外扩——默认 28 个单位。region 是实线，security-group 是虚线，所以「东西跑在哪」和「谁够得着它」在读到任何一个标签之前，就已经是两种不同的线了。' },

@@ -11,17 +11,18 @@ import {
   CommandList,
   CommandSeparator,
 } from '@misoto22/folio'
-import { RiBox3Line, RiCircleLine, RiColorFilterLine, RiContrastLine, RiDragMove2Line, RiHistoryLine, RiHome5Line, RiLayoutGridLine, RiLayoutLine, RiPaletteLine, RiRulerLine, RiScales3Line, RiText } from '@remixicon/react'
+import { RiCircleFill, RiContrastLine } from '@remixicon/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { ACCENTS, SWATCH, useAccent } from './AccentProvider'
 import { FOUNDATIONS } from '@/content/foundations'
-import { COMPONENTS } from '@/content/registry'
+import { FOUNDATION_ICON, GROUP_ICON, PAGE_ICON, SECTION_ICON } from '@/content/icons'
+import { COMPONENTS, type ComponentGroup } from '@/content/registry'
 import { SEARCH_TERMS } from '@/content/haystack'
 import { componentName, foundationCopy, groupName } from '@/i18n/content'
 import { localePath } from '@/i18n/locales'
 import { useLocale, useMessages } from '@/i18n/useLocale'
-import { STORAGE_KEYS } from '@/lib/storage-keys'
+import { toggleMode } from '@/lib/mode'
 
 /**
  * ⌘K, on every page.
@@ -38,14 +39,6 @@ import { STORAGE_KEYS } from '@/lib/storage-keys'
  * text cannot be scanned — the eye sorts by shape before it reads, and the
  * first version gave it nothing to sort.
  */
-
-/** One icon per foundation page, keyed by slug. */
-const FOUNDATION_ICON: Record<string, typeof RiPaletteLine> = {
-  colour: RiPaletteLine,
-  typography: RiText,
-  space: RiRulerLine,
-  motion: RiDragMove2Line,
-}
 
 /**
  * The website compositions under a heading of their own, and every other
@@ -106,31 +99,31 @@ export function CommandPalette() {
         <CommandEmpty>{t.palette.empty}</CommandEmpty>
 
         <CommandGroup heading={t.palette.goTo}>
-          <CommandItem value="overview" icon={<RiHome5Line aria-hidden />} onSelect={() => go('/')}>
+          <CommandItem value="overview" icon={<PAGE_ICON.overview aria-hidden />} onSelect={() => go('/')}>
             {t.nav.overview}
           </CommandItem>
-          <CommandItem value="principles" icon={<RiScales3Line aria-hidden />} onSelect={() => go('/principles/')}>
+          <CommandItem value="principles" icon={<PAGE_ICON.principles aria-hidden />} onSelect={() => go('/principles/')}>
             {t.nav.principles}
           </CommandItem>
           <CommandItem
             value="components index"
-            icon={<RiLayoutGridLine aria-hidden />}
+            icon={<SECTION_ICON.components aria-hidden />}
             meta={String(COMPONENTS.length)}
             onSelect={() => go('/components/')}
           >
             {t.nav.allComponents}
           </CommandItem>
-          <CommandItem value="templates" icon={<RiLayoutLine aria-hidden />} onSelect={() => go('/templates/')}>
+          <CommandItem value="templates" icon={<SECTION_ICON.templates aria-hidden />} onSelect={() => go('/templates/')}>
             {t.nav.templates}
           </CommandItem>
-          <CommandItem value="themes" icon={<RiColorFilterLine aria-hidden />} onSelect={() => go('/themes/')}>
+          <CommandItem value="themes" icon={<SECTION_ICON.themes aria-hidden />} onSelect={() => go('/themes/')}>
             {t.themes.title}
           </CommandItem>
-          <CommandItem value="changelog" icon={<RiHistoryLine aria-hidden />} onSelect={() => go('/changelog/')}>
+          <CommandItem value="changelog" icon={<PAGE_ICON.changelog aria-hidden />} onSelect={() => go('/changelog/')}>
             {t.nav.changelog}
           </CommandItem>
           {FOUNDATIONS.map((page) => {
-            const Icon = FOUNDATION_ICON[page.slug] ?? RiBox3Line
+            const Icon = FOUNDATION_ICON[page.slug]!
             return (
               <CommandItem
                 key={page.slug}
@@ -163,13 +156,7 @@ export function CommandPalette() {
             value="toggle theme light dark"
             icon={<RiContrastLine aria-hidden />}
             onSelect={() => {
-              const next = document.documentElement.dataset.mode === 'dark' ? 'light' : 'dark'
-              document.documentElement.dataset.mode = next
-              try {
-                localStorage.setItem(STORAGE_KEYS.mode, next)
-              } catch {
-                // A private window still toggles; it just does not remember.
-              }
+              toggleMode()
               setOpen(false)
             }}
           >
@@ -180,14 +167,13 @@ export function CommandPalette() {
               key={option.id}
               value={`accent ${option.name}`}
               icon={
-                <RiCircleLine
+                <RiCircleFill
                   // The swatch IS the answer to "what does this one look like",
                   // which a row of six names cannot give. `data-accent` on the
                   // glyph itself is what makes each one paint its OWN accent:
                   // `--accent` holds only the chosen one, and the package
                   // re-derives the chain on any element that names an accent.
                   data-accent={option.id}
-                  className="fill-current"
                   style={{ color: SWATCH }}
                   aria-hidden
                 />
@@ -226,7 +212,7 @@ export function CommandPalette() {
                 // Chinese pages — the whole point of naming it in both.
                 componentName(locale, entry.slug, entry.name),
               ]}
-              icon={<RiBox3Line aria-hidden />}
+              icon={<GroupGlyph group={entry.group} />}
               // The group again on the row, because a filtered list has no
               // headings to read it from.
               meta={groupName(locale, entry.group)}
@@ -249,7 +235,7 @@ export function CommandPalette() {
                 groupName(locale, entry.group),
                 componentName(locale, entry.slug, entry.name),
               ]}
-              icon={<RiLayoutGridLine aria-hidden />}
+              icon={<GroupGlyph group={entry.group} />}
               meta={groupName(locale, entry.group)}
               onSelect={() => go(`/components/${entry.slug}/`)}
             >
@@ -267,6 +253,12 @@ export function CommandPalette() {
       </CommandFooter>
     </CommandDialog>
   )
+}
+
+/** A row's own group, by the glyph the rail and the index draw for it. */
+function GroupGlyph({ group }: { group: ComponentGroup }) {
+  const Icon = GROUP_ICON[group]
+  return <Icon aria-hidden />
 }
 
 export const COMPONENT_COUNT = COMPONENTS.length

@@ -2,11 +2,9 @@
 
 import { Button } from '@misoto22/folio'
 import { RiMoonLine, RiSunLine } from '@remixicon/react'
-import { useEffect, useState } from 'react'
 import { useMessages } from '@/i18n/useLocale'
-import { STORAGE_KEYS } from '@/lib/storage-keys'
-
-type Mode = 'light' | 'dark'
+import { IconSwap } from './IconSwap'
+import { toggleMode, useMode } from '@/lib/mode'
 
 /**
  * Flips `data-mode` on `<html>` and remembers the choice.
@@ -17,40 +15,21 @@ type Mode = 'light' | 'dark'
  * button reserves its space and fills in the icon after mount.
  */
 export function ThemeToggle() {
-  const [mode, setMode] = useState<Mode | null>(null)
+  const mode = useMode()
   const t = useMessages()
-
-  useEffect(() => {
-    const current = document.documentElement.dataset.mode
-    setMode(current === 'dark' ? 'dark' : 'light')
-  }, [])
-
-  const toggle = () => {
-    const next: Mode = mode === 'dark' ? 'light' : 'dark'
-    document.documentElement.dataset.mode = next
-    try {
-      localStorage.setItem(STORAGE_KEYS.mode, next)
-    } catch {
-      // A private window with storage blocked still gets the toggle; it just
-      // does not remember. Swallowing here is the whole handling.
-    }
-    setMode(next)
-  }
 
   return (
     <Button
       iconOnly
       size="sm"
       variant="ghost"
-      onClick={toggle}
+      onClick={(event) => toggleMode(event.currentTarget)}
       aria-label={mode === 'dark' ? t.appearance.toLight : t.appearance.toDark}
     >
       {mode === null ? (
         <span className="size-4" aria-hidden />
-      ) : mode === 'dark' ? (
-        <RiSunLine size={16} aria-hidden />
       ) : (
-        <RiMoonLine size={16} aria-hidden />
+        <IconSwap name={mode}>{mode === 'dark' ? <RiSunLine size={16} /> : <RiMoonLine size={16} />}</IconSwap>
       )}
     </Button>
   )

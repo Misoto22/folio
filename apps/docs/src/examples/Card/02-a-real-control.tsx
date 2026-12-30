@@ -1,4 +1,5 @@
 import { Badge, Button, Card, CardBody, CardFooter, CardHeader, CardLink, CardTitle, Text } from '@misoto22/folio'
+import { RiRefreshLine } from '@remixicon/react'
 
 /**
  * A whole card that acts as one target, without an onClick on the box. A Card
@@ -22,7 +23,7 @@ export function Example() {
         <Text size="sm">Deployed from main four minutes ago, in 2m 14s.</Text>
       </CardBody>
       <CardFooter layout="row">
-        <Button size="sm" variant="secondary">Redeploy</Button>
+        <Button size="sm" variant="secondary" startIcon={<RiRefreshLine />}>Redeploy</Button>
       </CardFooter>
     </Card>
   )

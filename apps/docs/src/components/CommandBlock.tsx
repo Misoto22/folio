@@ -1,8 +1,9 @@
 'use client'
 
-import { Button, cn } from '@misoto22/folio'
+import { Button, SURFACE_CARD, cn } from '@misoto22/folio'
 import { RiCheckLine, RiFileCopyLine } from '@remixicon/react'
 import { useEffect, useState } from 'react'
+import { IconSwap } from './IconSwap'
 
 export interface CommandBlockProps {
   /** The command, exactly as it should be pasted. Comments and all. */
@@ -51,7 +52,8 @@ export function CommandBlock({ source, label, className }: CommandBlockProps) {
         // `min-w-0` is what lets the scroller inside actually scroll: a flex or
         // grid item defaults to `min-width: auto` and would otherwise grow to
         // the width of its longest unbroken line.
-        'flex min-w-0 flex-col overflow-hidden rounded-(--radius-lg) border border-(--rule) bg-(--paper-2)',
+        'flex min-w-0 flex-col overflow-hidden rounded-(--radius-lg)',
+        SURFACE_CARD,
         className,
       )}
     >
@@ -65,11 +67,9 @@ export function CommandBlock({ source, label, className }: CommandBlockProps) {
           aria-label={copied ? 'Copied' : 'Copy the command'}
           className="shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
         >
-          {copied ? (
-            <RiCheckLine size={14} aria-hidden />
-          ) : (
-            <RiFileCopyLine size={14} aria-hidden />
-          )}
+          <IconSwap name={copied ? 'done' : 'copy'}>
+            {copied ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}
+          </IconSwap>
         </Button>
       </div>
       {/* Focusable, because a block that scrolls sideways and contains nothing

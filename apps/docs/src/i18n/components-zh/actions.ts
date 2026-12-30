@@ -26,7 +26,7 @@ import type { ComponentCopyZh } from '../content'
 export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
   button: {
     name: '按钮',
-    summary: ['5a6fcbe6', '系统的动作，和它旁边那个输入框用同一个圆角。'],
+    summary: ['a7dfe983', '系统的动作：一枚胶囊，六种样式，三个尺寸。'],
     when: ['54912a55', '任何“会做点什么”的东西。如果它是跳转、而且长得像文字，那它是链接，不是幽灵按钮。'],
     accessibility: [
       ['6ed18202', '默认渲染原生 <button>，所以 Enter 和 Space 都能触发。'],
@@ -36,7 +36,7 @@ export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
     ],
     keyboard: [['28e064e4', '激活按钮。'], ['c60cfe0e', '激活按钮。原生 <button> 两个键都认；套了样式的 <div> 一个都不认。']],
     anatomy: [
-      { hash: 'bd418b9f', element: '控件盒子', description: '那个 <button>；给了 href 就是 <a>；用了 asChild 就是塞进来的那个元素。variant、size，以及和旁边输入框同一个 --radius 圆角，都长在它身上。' },
+      { hash: 'c51dfadc', element: '控件盒子', description: '那个 <button>；给了 href 就是 <a>；用了 asChild 就是塞进来的那个元素。variant、size 和 --radius-control 圆角都长在它身上，除非 data-controls 另有说法，否则就是一枚胶囊。' },
       { hash: '3ef57167', element: '标签', description: 'children，也是文字按钮的无障碍名称。loading 期间它留在原地，所以宽度不会在指针底下变。' },
       { hash: '4a57fe59', element: '图标', description: 'startIcon 和 endIcon，分列标签两边，尺寸和对辅助技术的隐藏都替你做好了。iconOnly 按钮上，图形就是 children：盒子变成正方形，读屏软件那边不剩任何文字形状的东西。' },
       { hash: 'bc721730', element: '快捷键帽', description: 'keycap，跟在标签后面——一个带边框的小号等宽字符。它是真的文字，不是对辅助技术隐藏的装饰。' },
@@ -48,7 +48,7 @@ export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
       ['52dbbe53', '用 loading，不要自己去换标签：它一步就把标签留住、设上 aria-busy 并禁用控件，盒子不会在刚点下去的指针底下塌掉。图标用 startIcon 传进来，宽度就一点都不会动。'],
       ['e511138b', '会跳转就用 href，跳转由路由器接管就用 asChild——onClick 里调 router.push 的 <button> 没法在新标签页打开，读屏播报出来也是一个哪儿都不去的按钮。'],
       ['223571f9', 'asChild 只把样式交给子元素，别的什么都不给：图标插槽、keycap 和 loading 根本到不了那里，所以这样写出来的加载态既没有转圈，也拦不住点击。'],
-      ['9a8554b7', '不要把 sm 按钮一个紧贴一个地叠起来。sm 画出来是 36px，在触屏上靠向盒子外溢出 4px 来凑够 44，所以两行之间不留空，就会共用那一条，按下去归后面那个。'],
+      ['ee87c72b', '不要把 sm 按钮一个紧贴一个地叠起来。sm 画出来是 32px，两行之间不留空就很容易按错。'],
       ['11e5abbe', 'danger 是一种状态，不是强调；通向它的入口用 danger-soft。把它花在只是「重要」的动作上，等真有破坏性操作时，就没有任何东西还读得出破坏性了。'],
       ['63a78c56', '键帽没有对辅助技术隐藏，所以那个字符会并进无障碍名称——控件被念成「Save S」；而给一个根本没有绑定的快捷键做键帽，是在播报一个页面从不兑现的承诺。'],
     ],
@@ -123,7 +123,7 @@ export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
     anatomy: [
       { hash: '9cbde446', element: '控件盒子', description: '一个真正的 <button type="button">，44px 见方、胶囊圆角，以 --z-drawer 的层级 position: fixed 在底部某个角。这里没有 asChild 也没有 href：它变不成链接。' },
       { hash: '73936513', element: '图标', description: 'children，也是盒子里唯一的东西。不渲染任何文字形状的内容，所以控件就是那个正方形的宽度，不会再宽。' },
-      { hash: '9d93b705', element: '底色', description: '90% 的 --raised 铺在一层背景模糊上，外面一圈 --control-edge 边框。White Reset 没有阴影梯度，所以把它从页面上托起来的是这层模糊和这圈边，不是阴影。' },
+      { hash: '535ad48d', element: '底色', description: '90% 的 --raised 铺在一层背景模糊上，外面一圈 --control-edge 边框。把它从页面上托起来的，是这层模糊、这圈边和面板自己的阴影。' },
       { hash: '81e3b0f9', element: '名称', description: 'label，作为 aria-label 设上去。它从不渲染，所以读屏用户拿到的是名字，看得见的读者只拿到那个图形。' },
     ],
     practices: [

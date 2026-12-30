@@ -1,6 +1,7 @@
 'use client'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@misoto22/folio'
+import { RiCodeLine, RiEyeLine, RiListSettingsLine } from '@remixicon/react'
 
 /**
  * One strip, three panels, paired by string equality — a typo in a value is not
@@ -16,9 +17,9 @@ export function Example() {
   return (
     <Tabs defaultValue="preview" className="w-full">
       <TabsList>
-        <TabsTrigger value="preview">Preview</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
-        <TabsTrigger value="props">Props</TabsTrigger>
+        <TabsTrigger value="preview"><RiEyeLine size={16} aria-hidden />Preview</TabsTrigger>
+        <TabsTrigger value="code"><RiCodeLine size={16} aria-hidden />Code</TabsTrigger>
+        <TabsTrigger value="props"><RiListSettingsLine size={16} aria-hidden />Props</TabsTrigger>
       </TabsList>
       <TabsContent value="preview" className="text-sm text-(--ink-2)">The rendered component.</TabsContent>
       <TabsContent value="code" className="text-sm text-(--ink-2)">The source that produced it.</TabsContent>

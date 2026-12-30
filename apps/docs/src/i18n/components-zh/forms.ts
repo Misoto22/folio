@@ -90,7 +90,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     ],
     practices: [
       ['2013a6da', '前缀里放读者本来会自己打、还容易打错的东西：协议、货币、国家区号。然后在 hint 里说清楚剩下该打什么。'],
-      ['718b6acd', '操作用 size="sm" 的 Button。这个尺寸放进 44px 高的字段里，四周还留有空隙。'],
+      ['5fc2782d', '操作用 size="sm" 的 Button。这个尺寸放进字段里，四周都还留有空隙。'],
       ['0e40446f', '不要指望提交的值里带着前缀。表单收到的是「example」，不是「https://example」，所以要在读取这个值的地方把它们拼起来。'],
       ['981edc22', '不要在插槽里再放一个字段。两个值就是两个 Field：这里的标签只命名一个输入框，另一个就没有名字了。'],
     ],
@@ -338,7 +338,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     keyboard: [['f6dd52f7', '切换开关，改动立即生效。']],
     anatomy: [
       { hash: '6d80a56e', element: '轨道', description: '一个胶囊圆角的 <button role="switch">，按尺寸分别是 36×20、44×24 或 52×28，关时填 --control-edge，开时填 --accent。是填充而不是描边，所以在一张白底页面上，它照样读得出是个控件。' },
-      { hash: '4a948638', element: '滑块', description: '一枚宽大于高的胶囊，底色是 --raised，而不是一块投影上的白饼——这套系统没有阴影。按住时它拉长 4px，落位时再收回来；motion-reduce 下这一整段动作都不做。' },
+      { hash: '7d27b04c', element: '滑块', description: '一枚宽大于高的白色胶囊，带着所有会动的部件都有的那道短阴影。按住时它拉长 4px，落位时再收回来；motion-reduce 下这一整段动作都不做。' },
       { hash: '25c2d83e', element: '图标', description: 'onIcon 和 offIcon，画在滑块上。只是装饰，带 aria-hidden：它们把状态给眼睛再说一遍，状态并不靠它们来传达。' },
       { hash: '72568483', element: '标签', description: 'children，包在一个罩住整行的 <label> 里，description 排在第二行。没有 children 就只渲染轨道；它的根节点是一个 <button>，<label for> 绑得住它，所以 Field 的标签真的能点进来。' },
     ],
@@ -348,7 +348,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
       ['7c09b09d', '哪怕写入并不即时，眼睛看到的这一拨也要是即时的——一个乐观更新的滑块配一条安静的撤销，胜过在一个全部主张就是「它已经生效了」的控件上转圈。'],
       ['d5ed432b', '开关只有两个状态，没有第三个。「继承工作区设置」当不了开关，因为它唯一画得出来的样子就是未勾选，而那播报出来是「关」——那种东西是 RadioGroup 或 Select。'],
       ['eee3c961', '这里没有 readOnly：disabled 是唯一的锁，而它会把控件挪出 Tab 顺序，所以一路 Tab 过表单的键盘用户，会从这个设置旁边路过，始终没听到它的值。'],
-      ['412c08bf', '不要从调用处加 transition-all。它会把 transition-[transform,width] 整个换掉，于是轨道的颜色被套上滑块那条更长的时长，一次拨动就变成了一次淡入淡出。'],
+      ['361b1dfd', '不要从调用处加 transition-all。它会把 transition-[translate,width] 整个换掉，于是轨道的颜色被套上滑块那条更长的时长，一次拨动就变成了一次淡入淡出。'],
     ],
   },
   combobox: {
@@ -414,7 +414,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
       ['e11863a7', '每一段都是一个数值框，名字由 Intl.DisplayNames 用读者的语言给出，外面是一个由标签命名的组。'],
       ['7fc56623', '超出范围的日期会在每一段上标出 aria-invalid，并按打进去的样子报告。挪进范围，等于存下没有人填过的一天。'],
       ['7b9c72ed', '月份经过二月时，31 号会保留着，直到离开字段才落到当月最后一天。'],
-      ['0f2127f1', '各段高 32px，放在一个 44px 的盒子里，手指下是 40px，而整个盒子都接受按压。'],
+      ['c5cfc0d5', '整个盒子都接受按压，手指下是 44px 高。'],
     ],
     keyboard: [['86a37ba3', '填进这一段；再也放不下时，跳到下一段。'], ['d1279214', '一步一步调这一段。空的段从今天开始。'], ['31f7d534', '按一周、两个月或五年调。'], ['1e45639b', '在各段之间移动。'], ['c5338de7', '跳到第一个或最后一个日子、月份。'], ['9ac77d51', '清空这一段；已经是空的，就退回上一段。']],
     anatomy: [
@@ -484,12 +484,12 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
   slider: {
     name: '滑块',
     summary: ['d4b63fec', '在一段范围里选一个值。'],
-    accessibility: [['8ca6680b', 'label 必填。一个只报“42”的滑块，给读屏用户留下一个数字和不知道它在量什么。'], ['669eb7ee', '20px 的滑块外面有一个看不见的 44px 命中区。'], ['f03b4bca', 'format 会作为 aria-valuetext 播报，所以一个显示着「$1,200」的滑块，念出来就是这个，而不是 1200。'], ['b1fe5107', '方向键走一步，Page 键走一大步，Home 和 End 到两端。']],
+    accessibility: [['8ca6680b', 'label 必填。一个只报“42”的滑块，给读屏用户留下一个数字和不知道它在量什么。'], ['c94d44c8', '滑块外面有一个看不见的 44px 命中区。'], ['f03b4bca', 'format 会作为 aria-valuetext 播报，所以一个显示着「$1,200」的滑块，念出来就是这个，而不是 1200。'], ['b1fe5107', '方向键走一步，Page 键走一大步，Home 和 End 到两端。']],
     keyboard: [['8cacfc3a', '移动一个步长。'], ['df3c8d54', '移动一个更大的步长。'], ['aede5397', '跳到最小值或最大值。']],
     anatomy: [
       { hash: '66439e29', element: '轨道', description: '一条 6px 高的 --control-fill-hover 横条，静止时和指针经过时一样高。' },
       { hash: '7ba43f9b', element: '已选区间', description: '从最小值到滑块的那段 --accent 填充；范围滑块则是两个滑块之间的那一段。' },
-      { hash: '570b0520', element: '滑块', description: 'value 数组里每有一项就有一个——所以滑块的个数来自值，不来自某个属性；而一个既没给 value 也没给 defaultValue 的滑块，会退回原语自己的默认：一个停在最小值上的滑块。每一个都是 20px 的圆，外面有一圈由 before 伪元素撑出来的、看不见的 44px 命中区。' },
+      { hash: 'c58360e2', element: '滑块', description: 'value 数组里每有一项就有一个——所以滑块的个数来自值，不来自某个属性；而一个既没给 value 也没给 defaultValue 的滑块，会退回原语自己的默认：一个停在最小值上的滑块。每一个都是 28×20 的胶囊，外面有一圈由 before 伪元素撑出来的、看不见的 44px 命中区。' },
       { hash: '3f087474', element: '刻度', description: 'marks：轨道上每个值处一个点，给了 label 的下面还有标签。它们落在滑块会停的位置上，靠近两端时，那并不正好是那个百分比。按下标签，滑块就移到那里。' },
       { hash: 'e7a16354', element: '数值行', description: '只有设了 showValue 才有：轨道上方一行等宽字，名字靠行首、格式化后的值靠行尾，各自用一个连接号连起来，顺序和滑块本身的顺序一致——所以一个两端的范围读出来是「Minimum – Maximum」压在「10 – 90」上面。' },
       { hash: '38d83d7d', element: '可编辑读数', description: 'editable 会把那些数字变成这个：每个滑块一个框，静止时显示 format 的输出，拿到焦点时显示光秃秃的数字，所以读者看到的仍然是「$1,200」，而打字的人从不会被要求把货币符号也敲一遍。每个框都和它驱动的那个滑块分开命名——两个控件都播报成「Quality」，等于同一个控件被念了两遍。' },

@@ -1,0 +1,116 @@
+# Folio's default look is Soft Light, with one set of motion rules
+
+Date: 2026-12-30
+
+## Problem
+
+Henry called the overall UI ugly and asked for directions drawn from HeroUI and
+other well-designed sites. After choosing one he said its details were still
+poor, that the animation did not work, that the pages could use more icons, and
+that the package should work directly in his AGENTIC101 app.
+
+Three faults were measurable:
+
+- The White Reset separated everything with the same thin line, so a field, a
+  card and a menu all had the same weight.
+- Movement had three durations and one curve, used for everything from a press
+  to a sheet. Panels closed as slowly as they opened.
+- The switch never slid. Tailwind 4 writes `translate-x-*` to the `translate`
+  property, and the component transitioned `transform`.
+
+## Options
+
+1. **A, Soft Light**: a pale grey ground, white rounded surfaces, soft shadows,
+   one accent an app can replace.
+2. **B, Night**: dark first, with glowing edges.
+3. **C, Poster**: large type and flat blocks of colour.
+
+Henry chose A from a clickable prototype of the three.
+
+## Decision
+
+- Soft Light is the default. The White Reset stays as the `reset` theme.
+- Three shadows carry height: resting, raised by a hover, and floating.
+- A field is known by its fill, not by a 3:1 outline. Its label, its text and
+  its focus ring meet contrast; the fill alone does not. The `reset` theme
+  still draws the outline.
+- Status words use `--danger-ink`, separate from the fill, so a host with a
+  light red still gets readable text.
+- Icons lead navigation, section headings and examples, in one colour. The
+  multicolour icon tiles from an earlier round were turned down.
+
+## Motion
+
+| Moment | Token | Value |
+| --- | --- | --- |
+| Press | `--press` | 90ms, scale .97 |
+| Colour, hover | `--fast` | 150ms |
+| Leave | `--exit` | 140ms, accelerating |
+| Arrive | `--mid` | 260ms, decelerating |
+| Travel (sheet) | `--slow` | 420ms |
+| Slide and settle | `--settle` | 500ms, spring |
+
+HeroUI's published styles were the yardstick: menus enter in 150ms and leave in
+100ms, dialogs enter in 250ms, buttons take 250ms to press. Folio presses faster
+and releases slower, because the press answers a finger and the release does not.
+Reduced motion removes the movement and keeps the state change.
+
+A test reads every component for a hand-written transition that leaves out the
+property the element moves by.
+
+## Glass
+
+Henry then pointed out that the 3D picture had glass in it and the interface had
+none. Glass now belongs to what floats or is operated, never to what is read:
+
+- Menus, popovers, dialogs, sheets and the masthead let 10 to 20% of the page
+  through a blur, with a lit top edge. Buttons, switches and slider thumbs carry
+  the same highlight. Cards, tables and body text stay solid.
+- It is a handful of depth tokens (`--panel-bg`, `--panel-filter`,
+  `--panel-lift`, `--control-sheen`), so an app gets it by upgrading and a flat
+  theme turns it off in one place.
+- `prefers-reduced-transparency`, and a browser without `backdrop-filter`, get
+  solid panels. A test measures text contrast on the glass over the lightest and
+  darkest page behind it.
+
+## A menu matches its field
+
+A Select is as wide as its longest option, its panel is exactly as wide as the
+field, and its rows are the field's height, at every size. Before, a 78px field
+opened an 86px panel with taller rows.
+
+## The home page
+
+`lite.ego.app` was Henry's reference. Practices came from it, and none of its
+assets, copy or colours: one large light behind the first screen, a masthead that
+sits on that light, and grids that share their lines. The light is the accent,
+and the switch in the headline turns it off.
+
+The 3D picture is the ground of the first screen rather than a card on it: it is
+blended into the light, masked into the page, and its loose pieces follow the
+pointer and the scroll. The lists of component names below it are gone; eleven
+groups of working components replace them, and each links to its section.
+
+## Layout
+
+- The masthead is three separate panes: brand, sections, tools.
+- The component sidebar has a dock of group icons beside the list, which stays
+  open and follows the page.
+- A component page shows the working component before it describes it.
+
+Every function of the earlier layout stays.
+
+## Switching light and dark
+
+The switch was slow because hundreds of elements each ran their own colour
+transition. Those transitions are off for the one frame in which the mode
+changes, and the browser crosses between two pictures of the page. With the CPU slowed four times, the longest frame went from 534 to
+about 150ms on the home page and from 1018 to about 175ms on the component index.
+
+## Inside a HeroUI app
+
+Both systems declare `--background`, `--accent` and fourteen more names, so
+loading `tokens.css` there would recolour the app. `heroui.css` is built from the
+same sources, leaves those names to the app, and sits in a cascade layer the
+app's own rules win over. Checked on a local copy of AGENTIC101: three of its
+pages, in light and dark, kept every computed style.

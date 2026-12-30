@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger, Button } from '@misoto22/folio'
+import { RiDeleteBinLine } from '@remixicon/react'
 
 /**
  * A question that names the thing, a sentence that says what is lost, and two
@@ -14,7 +15,7 @@ export function Example() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="danger-soft">Delete frame</Button>
+        <Button variant="danger-soft" startIcon={<RiDeleteBinLine />}>Delete frame</Button>
       </AlertDialogTrigger>
       <AlertDialogContent
         title="Delete kyoto-february?"

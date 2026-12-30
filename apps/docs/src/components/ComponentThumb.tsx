@@ -12,7 +12,7 @@ import { ScaledPreview } from './ScaledPreview'
  * is asked — with the real component from the real example, because a
  * screenshot goes stale silently and does not follow the reader's theme.
  *
- * Every example is laid out at the same 440px and shrunk from there. Handed the
+ * Every example is laid out at the same 360px and shrunk from there. Handed the
  * CARD's width instead, a component reflows into it, and what the card showed
  * was the component having a bad time.
  */
@@ -22,9 +22,9 @@ export function ComponentThumb({ exampleKey, className }: { exampleKey: string; 
 
   return (
     <ScaledPreview
-      width={440}
+      width={360}
       inset={16}
-      className={cn('h-(--thumb-h,--spacing(48)) bg-(--paper-2) data-[cropped=true]:pt-6', className)}
+      className={cn('h-(--thumb-h,--spacing(48)) data-[cropped=true]:pt-6', className)}
     >
       {(band) => (
         <OverlayContainer container={band}>

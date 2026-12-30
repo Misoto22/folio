@@ -27,7 +27,7 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
   tabs: {
     name: '标签页',
     summary: ['c683fcb4', '一条，若干面板。'],
-    accessibility: [['11958b70', '这条会横向滚动而不是折行：折到第二行会把下面每个标签都推走，读者刚要点的那个就没了。'], ['9f34b352', 'line 变体高 44px，标签页也是指针目标。segmented 的标签是 36px，所以别拿它做手机上的主导航。']],
+    accessibility: [['11958b70', '这条会横向滚动而不是折行：折到第二行会把下面每个标签都推走，读者刚要点的那个就没了。'], ['057f1362', '两种变体在触屏上都是 44px 高，因为标签页和别的一样，也是指针目标。']],
     keyboard: [['85418575', '进入和离开标签条——整条只占一个 Tab 停靠点。'], ['f48b5eb9', '在标签之间移动，面板跟着换。'], ['4a4c06ac', '跳到第一个或最后一个标签。']],
     anatomy: [
       { hash: '9fc40436', element: '根节点', description: 'Tabs——Radix 的根节点，原样再导出。它什么都不画，却拥有一切：value 或 defaultValue，以及 activationMode。value 和 defaultValue 都不给，就没有任何标签被选中，也没有任何面板被挂载。' },
@@ -123,7 +123,7 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
       ['94ad8c94', 'siblings 要往上调，别往下调——总页数不到 2 × siblings + 5 时每一页反正都会印出来，所以这个属性在短列表上什么都不做，在长列表上又是你手里唯一的那根杆。'],
       ['11142790', '别的东西必须和分页器口径一致时，把 paginationRange import 过来：它是导出的、纯的——服务端渲染的那句摘要和这个组件最后描述的是同一个窗口而不是两个，靠的就是它。'],
       ['bef533b1', '让外面那一行能塌下去：页数不超过一页时这个组件返回 null，所以一个按固定高度搭的页脚，会在列表变短的那天露出一条空带。'],
-      ['fc94171e', '别把它放进紧凑区域还当它是触摸目标。sm 在触摸屏上会长到 --control-h-md，宽松密度下是 44px，而在 data-density="compact" 下只有 36px，达不到 WCAG 2.5.5 的要求。'],
+      ['65c7a066', '别把它放进紧凑区域还当它是触摸目标。sm 在触摸屏上会长到 --control-h-md，而紧凑区域会把它周围的一切都画得比拇指想要的更挤。'],
       ['ddd7e205', '别指望 pageLabel 会改变印出来的东西。它只为读屏软件命名这个控件，别的什么都不做；按钮显示的仍然是交给它的那个西文数字——所以数字写法不同的语言，还得在调用处自己把它们格式化一遍。'],
     ],
   },
@@ -176,7 +176,7 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
       ['71407895', 'asChild 模式下要把图标放进子元素里面——icon 属性在那里是被无声丢掉的，整条侧边栏渲染成一列看起来没有标记的行，就是这么来的。'],
       ['96629e5d', 'active 要从路由当前的路径推出来，而不是从最后一次点击：写出 aria-current="page" 的正是它——所以一条只记着自己被点了哪儿的侧边栏，告诉读者的是他按过的那一行，而不是他正在的那一页。'],
       ['6bb70911', '别为了标出这一页属于哪个分区，就把父级那一行也设成 active：active 的含义就是 aria-current="page"，出现两个，就是告诉读者他同时在两个地方。'],
-      ['1b91898d', '别再把这一行压得更紧：它是 --control-h-sm，默认密度下 36px、data-density="compact" 下 30px，再往下加一个 py 类，留下的就是一列要拇指瞄准才点得中的目标。'],
+      ['e23a0804', '别再把这一行压得更紧：它是 --control-h-sm，默认密度下 32px、data-density="compact" 下 28px，再往下加一个 py 类，留下的就是一列要拇指瞄准才点得中的目标。'],
     ],
   },
   collapsible: {

@@ -12,9 +12,9 @@ export const dynamic = 'force-static'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: BRAND_NAME.en,
-    short_name: BRAND_NAME.en,
-    description: 'The White Reset — portable tokens and accessible React primitives.',
+    name: BRAND_NAME,
+    short_name: BRAND_NAME,
+    description: 'Soft Light — portable tokens and accessible React primitives.',
     start_url: '/',
     display: 'minimal-ui',
     background_color: BRAND.paper,

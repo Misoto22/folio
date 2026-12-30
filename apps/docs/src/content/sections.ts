@@ -21,7 +21,7 @@ export type SectionId = (typeof SECTIONS)[number]
 
 /** Where the tab lands, and which paths belong to it. */
 export const SECTION_ROOT: Record<SectionId, string> = {
-  docs: '/',
+  docs: '/foundations/getting-started/',
   components: '/components/',
   templates: '/templates/',
   themes: '/themes/',
@@ -43,16 +43,13 @@ export function sectionFor(pathname: string): SectionId {
 }
 
 /**
- * Every section keeps its rail.
+ * Whether a path is the landing page, in either language.
  *
- * Themes briefly had none, on the grounds that a column indexing one page is
- * furniture — which is true of a NAV and false of what that page needs. The
- * thing a reader wants there is the switch, applied to the site they are
- * standing in, so the rail carries a picker instead of a list of links.
+ * It belongs to the docs section, whose links its drawer shows on a phone, but
+ * it is nobody's current tab and has no rail beside it on a desktop: the page
+ * runs the full width, and the way in is the masthead. `trailingSlash` is on
+ * for the export and off in a test, so both forms count.
  */
-export const HAS_SIDEBAR: Record<SectionId, boolean> = {
-  docs: true,
-  components: true,
-  templates: true,
-  themes: true,
+export function isHomePath(pathname: string): boolean {
+  return stripLocale(pathname).replace(/\/$/, '') === ''
 }

@@ -59,7 +59,7 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
             clearLabel={t.gallery.clear}
             className="w-full sm:max-w-sm"
           />
-          <p aria-live="polite" className="m-0 text-meta text-(--ink-3-aa) tabular-nums">
+          <p aria-live="polite" className="m-0 text-meta text-(--ink-3-aa)">
             {fill(t.gallery.shown, { count })}
           </p>
         </div>
@@ -70,11 +70,11 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
             <a
               key={section.group}
               href={`#${section.group.toLowerCase()}`}
-              className="inline-flex min-h-9 items-center gap-2 rounded-(--radius-pill) border border-(--rule-2) py-1 ps-1.5 pe-3 text-meta text-(--ink) no-underline transition-colors duration-(--duration-fast) hover:border-(--ink) hover:bg-(--paper-2) pointer-coarse:min-h-11"
+              className="inline-flex min-h-9 items-center gap-2 rounded-(--radius-pill) bg-(--control-fill) py-1 px-3 text-meta font-medium text-(--ink) no-underline pressable hover:bg-(--control-fill-hover) pointer-coarse:min-h-11"
             >
-              <IconTile icon={GROUP_ICON[section.group]} size="sm" className="rounded-(--radius-pill)" />
+              <GroupGlyph group={section.group} />
               {section.label}
-              <span className="text-(--ink-3-aa) tabular-nums">{section.entries.length}</span>
+              <span className="text-(--ink-3-aa)">{section.entries.length}</span>
             </a>
           ))}
         </nav>
@@ -92,12 +92,11 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
       )}
 
       {shown.map((section) => (
-        <section key={section.group} className="flex flex-col gap-5">
+        <section key={section.group} className="folio-lazy flex flex-col gap-5">
           <div className="flex items-center gap-3">
             <IconTile icon={GROUP_ICON[section.group]} />
             <SectionHeading id={section.group.toLowerCase()}>{section.label}</SectionHeading>
-            <Badge tone="outline">{section.entries.length}</Badge>
-            <span aria-hidden className="h-px flex-1 bg-(--rule-2)" />
+            <Badge>{section.entries.length}</Badge>
           </div>
           {/* Two to a row on a phone, picture and name only. One full card per
               row made the catalogue fifty-seven screens long there. */}
@@ -112,6 +111,11 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
   )
 }
 
+function GroupGlyph({ group }: { group: ComponentGroup }) {
+  const Icon = GROUP_ICON[group]
+  return <Icon size={15} aria-hidden className="text-(--ink-3-aa)" />
+}
+
 /**
  * One component: drawn, named, and one click target.
  *
@@ -122,14 +126,15 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
 export function ComponentCard({ entry }: { entry: GalleryEntry }) {
   return (
     <Card
-      data-reveal=""
-      className="group relative flex h-full flex-col transition-colors duration-(--duration-fast) hover:border-(--ink)"
+      data-reveal="" data-sheen=""
+      interactive
+      className="group relative flex h-full flex-col"
     >
       {entry.exampleKey && (
         // The picture leans in a hair while the card is pointed at. The band
         // clips, so nothing around it moves.
-        <div className="overflow-hidden border-b border-(--rule) max-sm:[--thumb-h:--spacing(32)]">
-          <div className="transition-transform duration-(--duration-slow) ease-(--ease-out-expo) group-hover:scale-[1.03] motion-reduce:transform-none">
+        <div className="overflow-hidden max-sm:[--thumb-h:--spacing(32)]">
+          <div className="transition-transform duration-(--duration-settle) ease-(--spring) group-hover:scale-[1.03] motion-reduce:transform-none">
             <LazyComponentThumb exampleKey={entry.exampleKey} />
           </div>
         </div>
