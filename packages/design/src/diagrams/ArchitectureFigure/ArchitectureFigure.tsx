@@ -2,6 +2,7 @@
 
 import { useId, useMemo } from 'react'
 import { liveEdges, useSpecIdentity, warnCollision } from '../lib/dev'
+import { cellWidth, columnStarts, crossings, MAX_CELL } from '../lib/columns'
 import { DiagramFrame, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { kindLegend, resolveLegend } from '../lib/legend'
@@ -20,7 +21,11 @@ const KINDS: NodeKind[] = [
 ]
 
 /** What a cell is, when the specification does not say. */
-const GRID = { origin: [40, 48] as [number, number], cols: 4, cellW: 184, cellH: 72, gapX: 64, gapY: 76 }
+const GRID = { origin: [40, 48] as [number, number], cols: 4, cellH: 72, gapX: 56, gapY: 76 }
+
+/** How far a boundary stands off what it wraps, and the room its name takes above. */
+const BAND_PAD = 28
+const BAND_NAME = 20
 
 export interface ArchitectureFigureProps extends FigureChrome {
   spec: ArchitectureSpec
@@ -141,9 +146,34 @@ function buildModel(
   activeIds: string[] | undefined,
   onSelectNode: ((id: string) => void) | undefined,
 ): FigureModel {
-  const layout = { ...GRID, ...spec.layout }
+  const layout = { ...GRID, cellW: cellWidth(spec.components), ...spec.layout }
   const [originX, originY] = layout.origin
   const nextCell = flow(spec.components, Math.max(1, Math.round(layout.cols)))
+
+  // Every cell is settled before any position is, because how far apart two
+  // columns stand depends on what runs between them.
+  const cellOf = new Map<string, { row: number; col: number }>()
+  for (const component of spec.components) {
+    const [row, col] = nextCell(component)
+    if (!component.pos) cellOf.set(component.id, { row, col })
+  }
+  const starts = columnStarts(
+    Math.max(1, ...[...cellOf.values()].map((cell) => cell.col + 1)),
+    {
+      origin: originX,
+      width: layout.cellW,
+      gap: layout.gapX,
+      // A frame that ends in a gap stands its padding into it from one side.
+      extra: (column) =>
+        (spec.boundaries ?? []).reduce((room, boundary) => {
+          const cols = boundary.wraps.flatMap((id) => cellOf.get(id)?.col ?? [])
+          if (cols.length === 0) return room
+          const isEdge = Math.min(...cols) === column + 1 || Math.max(...cols) === column
+          return isEdge ? Math.max(room, boundary.pad ?? BAND_PAD) : room
+        }, 0),
+    },
+    crossings(spec.connections ?? [], cellOf),
+  )
 
   const boxes = new Map<string, Box>()
   const cells = new Map<string, string[]>()
@@ -152,7 +182,13 @@ function buildModel(
     // `layout.cellW` sets the PITCH and the plate's own width. Reading the
     // module default here instead spaced the plates further apart at the width
     // they already had, which is a grid with gaps rather than wider boxes.
-    const labelWidth = component.size?.[0] ?? component.width ?? layout.cellW
+    // A component placed by hand keeps the full width whatever its words need:
+    // the author measured the lines round it, and a narrower plate moves away
+    // from them.
+    const labelWidth =
+      component.size?.[0] ??
+      component.width ??
+      (component.pos ? (spec.layout?.cellW ?? MAX_CELL) : layout.cellW)
     const lines = wrapText(component.label, TYPE.label, plateRoom(labelWidth, Boolean(component.type)), 2)
     const height = plateHeight(
       lines.length,
@@ -160,8 +196,8 @@ function buildModel(
       component.size?.[1] ?? component.height ?? 0,
     )
 
-    const [row, col] = nextCell(component)
-    const x = component.pos ? component.pos[0] : originX + col * (layout.cellW + layout.gapX)
+    const { row, col } = cellOf.get(component.id) ?? { row: 0, col: 0 }
+    const x = component.pos ? component.pos[0] : (starts[col] ?? originX)
     const y = component.pos ? component.pos[1] : originY + row * (layout.cellH + layout.gapY)
 
     const box: Box = { x, y, w: labelWidth, h: height }
@@ -181,7 +217,7 @@ function buildModel(
     const inside = boundary.wraps.filter((id) => boxes.has(id))
     const wrapped = inside.map((id) => boxes.get(id)).filter((box): box is Box => Boolean(box))
     const extent = union(wrapped)
-    return { boundary, inside, box: extent ? inflate(extent, boundary.pad ?? 28) : null }
+    return { boundary, inside, box: extent ? inflate(extent, boundary.pad ?? BAND_PAD) : null }
   })
 
   // A waypoint is only meaningful when both ends were placed absolutely — see
@@ -194,9 +230,23 @@ function buildModel(
   const wires = wiresFor(connections, boxes, (connection) => ({
     keepWaypoints: absolute.has(connection.from) && absolute.has(connection.to),
   }))
-  const { paths, labels } = renderWires(wires, uid)
+  const frames = boundaries.map((entry) => entry.box).filter((box): box is Box => Boolean(box))
+  const { paths, labels, reach } = renderWires(wires, uid, {
+    plates: [...boxes.values()],
+    rules: frames.map((box) => [
+      [box.x, box.y],
+      [box.x + box.w, box.y],
+      [box.x + box.w, box.y + box.h],
+      [box.x, box.y + box.h],
+      [box.x, box.y],
+    ]),
+  })
 
-  const drawn = [...boxes.values(), ...boundaries.map((entry) => entry.box).filter((box): box is Box => Boolean(box))]
+  const drawn = [
+    ...boxes.values(),
+    ...frames.map((box) => ({ ...box, y: box.y - BAND_NAME, h: box.h + BAND_NAME })),
+    ...(reach ? [reach] : []),
+  ]
   const extent = inflate(union(drawn) ?? { x: 0, y: 0, w: 400, h: 200 }, 22)
 
   const active = activeIds && activeIds.length > 0 ? new Set(activeIds) : null

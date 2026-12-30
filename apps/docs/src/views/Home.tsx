@@ -249,7 +249,7 @@ export function Home({ locale }: { locale: Locale }) {
       <section
         aria-labelledby="start"
         data-reveal=""
-        className="folio-close folio-on-light flex flex-col items-center gap-5 rounded-(--radius-frame) px-6 py-16 text-center sm:py-24"
+        className="folio-close folio-on-light flex flex-col items-center gap-5 rounded-(--radius-panel) px-6 py-16 text-center sm:py-24"
       >
         <h2 id="start" className="folio-display m-0 max-w-3xl scroll-mt-(--scroll-offset) font-heading font-semibold text-balance">
           {copy.close.title}

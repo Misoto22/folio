@@ -44,6 +44,9 @@ const CORNER = 8
  */
 const STRAIGHT_SNAP = CORNER * 2
 
+/** The same, where the end that moves has its face to itself and nothing to keep clear of. */
+const MEET_SNAP = CORNER * 4
+
 export interface RouteRequest {
   from: Box
   to: Box
@@ -112,6 +115,20 @@ export function resolveSides(
 /** The point on a face where a line attaches, given its share of that face. */
 function port(box: Box, side: Side, offset = 0.5): [number, number] {
   const t = Math.min(0.88, Math.max(0.12, offset))
+  if (box.shape === 'diamond') {
+    const slope = Math.abs(2 * t - 1) / 2
+    switch (side) {
+      case 'left':
+        return [box.x + box.w * slope, box.y + box.h * t]
+      case 'right':
+        return [box.x + box.w * (1 - slope), box.y + box.h * t]
+      case 'top':
+        return [box.x + box.w * t, box.y + box.h * slope]
+      case 'bottom':
+      default:
+        return [box.x + box.w * t, box.y + box.h * (1 - slope)]
+    }
+  }
   switch (side) {
     case 'left':
       return [box.x, box.y + box.h * t]
@@ -221,6 +238,7 @@ function straighten(
   fromSide: Side,
   toSide: Side,
   to: Box,
+  snap = STRAIGHT_SNAP,
 ): [number, number] {
   const fromH = isHorizontal(fromSide)
   if (fromH !== isHorizontal(toSide)) return end
@@ -229,15 +247,16 @@ function straighten(
   const opposed = fromH
     ? (fromSide === 'right') !== (toSide === 'right')
     : (fromSide === 'bottom') !== (toSide === 'bottom')
-  if (!opposed) return end
+  // A diamond's point is the only part of it a straight line can arrive at.
+  if (!opposed || to.shape === 'diamond') return end
 
   if (fromH) {
-    if (Math.abs(start[1] - end[1]) > STRAIGHT_SNAP) return end
+    if (Math.abs(start[1] - end[1]) > snap) return end
     if (start[1] < to.y + to.h * 0.12 || start[1] > to.y + to.h * 0.88) return end
     return [end[0], start[1]]
   }
 
-  if (Math.abs(start[0] - end[0]) > STRAIGHT_SNAP) return end
+  if (Math.abs(start[0] - end[0]) > snap) return end
   if (start[0] < to.x + to.w * 0.12 || start[0] > to.x + to.w * 0.88) return end
   return [start[0], end[1]]
 }
@@ -345,13 +364,16 @@ export function routeEdge(request: RouteRequest): RoutedEdge {
   const fromSide = request.fromSide ?? autoFrom
   const toSide = request.toSide ?? autoTo
 
-  const start = port(from, fromSide, request.fromOffset)
+  const rawStart = port(from, fromSide, request.fromOffset)
   const rawEnd = port(to, toSide, request.toOffset)
-  // Not when either end was spread. Spreading exists to keep two arrowheads off
-  // one coordinate, and a snap is exactly the move that would put them back —
-  // so a face with company keeps its arithmetic.
-  const spread = request.fromOffset !== undefined || request.toOffset !== undefined
-  const end = spread ? rawEnd : straighten(start, rawEnd, fromSide, toSide, to)
+  // Spreading exists to keep two arrowheads off one coordinate, and a snap is
+  // exactly the move that would put them back — so an end that was spread stays
+  // where it is, and the end with its face to itself moves to meet it.
+  const isFromSpread = request.fromOffset !== undefined
+  const isToSpread = request.toOffset !== undefined
+  const start =
+    isToSpread && !isFromSpread ? straighten(rawEnd, rawStart, toSide, fromSide, from, MEET_SNAP) : rawStart
+  const end = isToSpread ? rawEnd : straighten(start, rawEnd, fromSide, toSide, to, isFromSpread ? MEET_SNAP : STRAIGHT_SNAP)
 
   let points: [number, number][]
 
@@ -406,6 +428,10 @@ export interface PortUse {
   face: string
   /** This endpoint, as `edgeIndex:from` or `edgeIndex:to`. */
   ref: string
+  /** Where the line's other end lies along this face, so that no two cross. */
+  toward?: number
+  /** A line that keeps the middle whatever else lands here: a figure's spine. */
+  isCentred?: boolean
 }
 
 /**
@@ -422,18 +448,23 @@ export interface PortUse {
  * and one empty one visibly skewed every arrow that touched the empty side.
  */
 export function spreadPorts(uses: PortUse[]): Map<string, number> {
-  const byFace = new Map<string, string[]>()
+  const byFace = new Map<string, PortUse[]>()
   for (const use of uses) {
     const list = byFace.get(use.face)
-    if (list) list.push(use.ref)
-    else byFace.set(use.face, [use.ref])
+    if (list) list.push(use)
+    else byFace.set(use.face, [use])
   }
 
   const offsets = new Map<string, number>()
   for (const list of byFace.values()) {
     if (list.length < 2) continue
-    list.forEach((ref, position) => {
-      offsets.set(ref, (position + 1) / (list.length + 1))
+    const ordered = [...list].sort((a, b) => (a.toward ?? 0) - (b.toward ?? 0))
+    const middle = ordered.findIndex((use) => use.isCentred)
+    ordered.forEach((use, position) => {
+      if (use.isCentred) return
+      if (middle === -1) offsets.set(use.ref, (position + 1) / (ordered.length + 1))
+      else if (position < middle) offsets.set(use.ref, (position + 1) / (middle + 1) / 2)
+      else offsets.set(use.ref, 0.5 + (position - middle) / (ordered.length - middle) / 2)
     })
   }
   return offsets

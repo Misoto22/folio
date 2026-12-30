@@ -69,7 +69,7 @@ export interface FigureBand {
 }
 
 /** The smallest a figure is drawn, as a share of its own size: 14px words at 10.5. */
-const MIN_SCALE = 0.75
+const MIN_SCALE = 0.72
 /** And the largest: past it a small figure shouts. */
 const MAX_SCALE = 1.2
 

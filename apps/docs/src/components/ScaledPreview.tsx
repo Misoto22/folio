@@ -78,6 +78,8 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
     if (natural.width === 0) return
     const scale = Math.min(1, room / natural.width)
     node.style.zoom = String(scale)
+    // For a corner inside to be drawn at the size it is seen at.
+    node.style.setProperty('--zoom', String(scale))
     band.dataset.cropped = natural.height * scale > band.clientHeight - 24 ? 'true' : 'false'
   }, [band, inset])
 

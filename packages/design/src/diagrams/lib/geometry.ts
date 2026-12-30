@@ -16,6 +16,8 @@ export interface Box {
   y: number
   w: number
   h: number
+  /** A diamond's faces slope, so a line meets them on the slope. */
+  shape?: 'diamond'
 }
 
 export const centerOf = (box: Box): [number, number] => [box.x + box.w / 2, box.y + box.h / 2]

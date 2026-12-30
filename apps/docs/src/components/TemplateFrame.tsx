@@ -76,7 +76,7 @@ export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
         </ToggleGroup>
       </div>
 
-      <div className="px-2 pb-2 sm:px-4 sm:pb-4">
+      <div className="px-2 pb-2 [--inset:--spacing(2)] sm:px-3 sm:pb-3 sm:[--inset:--spacing(3)]">
         <div
           // A named region, so the preview is one thing a reader can skip past
           // rather than an unannounced pile of controls in the middle of a
@@ -87,7 +87,7 @@ export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
           // frame rather than to the window and the masthead above it. Being a
           // query container does not do that: `container-type` applies size and
           // style containment, not layout.
-          className="@container mx-auto overflow-hidden contain-layout rounded-(--radius-lg) bg-(--paper) transition-[max-width] duration-(--duration-slow) ease-(--ease-out-expo)"
+          className="@container mx-auto overflow-hidden contain-layout folio-inset bg-(--paper) transition-[max-width] duration-(--duration-slow) ease-(--ease-out-expo)"
           style={{ maxWidth: WIDTHS[size].width || undefined }}
         >
           {/* Inside the container, not on it: a container query unit resolves

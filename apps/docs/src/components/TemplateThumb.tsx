@@ -7,6 +7,9 @@ import { ScaledPreview } from './ScaledPreview'
 /** A laptop's content width: every template shows its desktop layout at it. */
 const SCREEN = 1200
 
+/** The band between a card's edge and the screen in it. `--inset` below says the same. */
+const INSET = 12
+
 /**
  * A template, running, at the size of a card.
  *
@@ -17,15 +20,26 @@ const SCREEN = 1200
  * `TemplateFrame` does, so the thumbnail is the desktop layout shrunk rather
  * than the phone layout enlarged.
  */
-export function TemplateThumb({ templateId, className }: { templateId: string; className?: string }) {
+export interface TemplateThumbProps {
+  templateId: string
+  className?: string
+  /** The screen alone, edge to edge, for a frame that is its own. */
+  isBare?: boolean
+}
+
+export function TemplateThumb({ templateId, className, isBare = false }: TemplateThumbProps) {
   const Template = TEMPLATE_COMPONENTS[templateId]
   if (!Template) return null
 
   return (
-    <ScaledPreview width={SCREEN} inset={20} className={cn('h-(--thumb-h,--spacing(72)) bg-(--paper-2) pt-5', className)}>
+    <ScaledPreview width={SCREEN} inset={isBare ? 0 : INSET} className={cn('h-(--thumb-h,--spacing(72)) content-start', !isBare && 'bg-(--paper-2) pt-3', className)}>
       {(band) => (
         <OverlayContainer container={band}>
-          <div className="@container w-full overflow-hidden rounded-t-(--radius-frame) border border-(--rule-2) bg-(--paper) contain-layout">
+          <div className={cn(
+              '@container w-full overflow-hidden bg-(--paper) contain-layout',
+              !isBare && 'folio-inset [--inset:calc(--spacing(3))] border border-(--rule-2)',
+            )}
+          >
             <div data-fluid-frame className="[--fluid:1cqi]">
               <Template />
             </div>

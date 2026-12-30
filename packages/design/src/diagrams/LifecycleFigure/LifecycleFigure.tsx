@@ -21,7 +21,13 @@ const KINDS: LifecycleStateKind[] = [
   'external',
 ]
 
-const GRID = { originX: 132, originY: 56, colW: 158, gapX: 62, laneGap: 52, stateH: 68 }
+const GRID = { originX: 132, originY: 56, colW: 148, gapX: 64, laneGap: 74, stateH: 68 }
+
+/** Above a lane: its name, and the rule under it. */
+const LANE_NAME = 20
+
+/** How much more a gap between lanes opens for each row a line prints under its wording. */
+const NOTE_ROOM = 22
 
 /**
  * How far a secondary lane's columns are shifted along the main rail.
@@ -38,6 +44,19 @@ const SECONDARY_LANE_OFFSET = 2
 /** How much horizontal room a state's own shape leaves for its name. */
 function textRoom(width: number, kind: LifecycleStateKind): number {
   return kind === 'decision' ? width * 0.56 : width - PLATE.padX * 2
+}
+
+/**
+ * Where a state's step number sits. The corner, where the shape has one: a
+ * pill's is cut away, so its number goes inside the round end, and a diamond's
+ * is empty, so its number stands against the slope.
+ */
+function stepSpot(box: Box, kind: LifecycleStateKind): { x: number; y: number; textAnchor?: 'end' } {
+  if (kind === 'start') return { x: round(box.x + 16), y: round(box.y + box.h / 2 + 3.5) }
+  if (kind === 'decision') {
+    return { x: round(box.x + box.w * 0.27), y: round(box.y + box.h * 0.2), textAnchor: 'end' }
+  }
+  return { x: round(box.x + 10), y: round(box.y + 15) }
 }
 
 export interface LifecycleFigureProps extends FigureChrome {
@@ -119,6 +138,9 @@ function buildModel(
     return { index: 0, known: false }
   }
 
+  const laneGap =
+    GRID.laneGap + ((spec.transitions ?? []).some((transition) => transition.note) ? NOTE_ROOM : 0)
+
   const boxes = new Map<string, Box>()
   const placed = spec.states.map((state) => {
     // A diamond is only half as wide as its box where the label crosses it, so
@@ -137,10 +159,11 @@ function buildModel(
     // that typechecks and draws something else, with nothing in the type to say
     // which of the two it will be. A nudge that puts two plates on top of each
     // other is visible; a nudge silently dropped is not.
-    const x = GRID.originX + col * (GRID.colW + GRID.gapX)
-    const y = GRID.originY + lane * (GRID.stateH + GRID.laneGap) + (state.yOffset ?? 0)
+    // Centred on its column, so a line straight down from it stays straight.
+    const x = GRID.originX + col * (GRID.colW + GRID.gapX) + (GRID.colW - w) / 2
+    const y = GRID.originY + lane * (GRID.stateH + laneGap) + (state.yOffset ?? 0)
 
-    const box: Box = { x, y, w, h }
+    const box: Box = { x, y, w, h, ...(state.type === 'decision' && { shape: 'diamond' as const }) }
     boxes.set(state.id, box)
     return { state, box, lane, known }
   })
@@ -161,12 +184,20 @@ function buildModel(
 
   const transitions = liveEdges('LifecycleFigure', spec.transitions, (id) => boxes.has(id))
   const wires = [
-    ...wiresFor(implied, boxes, () => ({ weight: 2.1 })),
-    ...wiresFor(transitions, boxes),
+    ...wiresFor(implied, boxes, () => ({ weight: 2.1, isCentred: true })),
+    // A diamond's point does not move, so a line dropping straight from one
+    // keeps the middle of the state under it and the others make room.
+    ...wiresFor(transitions, boxes, (edge) => {
+      const [from, to] = [boxes.get(edge.from)!, boxes.get(edge.to)!]
+      const isUnderneath = Math.abs(from.x + from.w / 2 - to.x - to.w / 2) < 1
+      return { isCentred: isUnderneath && (from.shape === 'diamond' || to.shape === 'diamond') }
+    }),
   ]
-  const { paths, labels } = renderWires(wires, uid)
+  const { paths, labels, reach } = renderWires(wires, uid, { plates: [...boxes.values()] })
 
-  const extent = inflate(union([...boxes.values()]) ?? { x: 0, y: 0, w: 500, h: 240 }, 34)
+  const drawn = union(reach ? [...boxes.values(), reach] : [...boxes.values()])
+  const padded = inflate(drawn ?? { x: 0, y: 0, w: 500, h: 240 }, 34)
+  const extent = { ...padded, y: padded.y - LANE_NAME, h: padded.h + LANE_NAME }
   const active = activeIds && activeIds.length > 0 ? new Set(activeIds) : null
 
   // A lane's rule spans what it actually holds. Drawing it across the figure's
@@ -235,8 +266,7 @@ function buildModel(
               )}
               {state.step && (
                 <text
-                  x={round(box.x + 10)}
-                  y={round(box.y + 15)}
+                  {...stepSpot(box, state.type)}
                   className={
                     reversed
                       ? 'fill-(--diagram-plate-ink) font-sans [font-size:10.5px]'

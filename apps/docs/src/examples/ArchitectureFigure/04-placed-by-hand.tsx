@@ -15,15 +15,15 @@ export function Example() {
       spec={{
         meta: { title: 'Orders, with the retry drawn under the row', subtitle: 'Every box placed by hand, so the loop can be too.' },
         components: [
-          { id: 'api', type: 'backend', label: 'Checkout API', sublabel: 'Fastify', pos: [40, 40] },
-          { id: 'queue', type: 'messagebus', label: 'SQS orders', sublabel: 'standard queue', pos: [300, 40] },
-          { id: 'worker', type: 'backend', label: 'Fulfilment worker', sublabel: 'ECS service', pos: [560, 40] },
-          { id: 'dlq', type: 'messagebus', label: 'orders-dlq', sublabel: 'paged on depth > 0', pos: [820, 40] },
+          { id: 'api', type: 'backend', label: 'Checkout API', sublabel: 'Fastify', pos: [40, 40], width: 160 },
+          { id: 'queue', type: 'messagebus', label: 'SQS orders', sublabel: 'standard queue', pos: [264, 40], width: 160 },
+          { id: 'worker', type: 'backend', label: 'Fulfilment worker', sublabel: 'ECS service', pos: [488, 40], width: 160 },
+          { id: 'dlq', type: 'messagebus', label: 'orders-dlq', sublabel: 'paged on depth > 0', pos: [768, 40], width: 160 },
         ],
         connections: [
           { id: 'a', from: 'api', to: 'queue', label: 'publish' },
           { id: 'b', from: 'queue', to: 'worker', label: 'consume', variant: 'emphasis' },
-          { id: 'c', from: 'worker', to: 'dlq', label: 'after 5 attempts', variant: 'dashed' },
+          { id: 'c', from: 'worker', to: 'dlq', label: 'after 5 tries', variant: 'dashed' },
           {
             id: 'retry',
             from: 'worker',
@@ -33,8 +33,8 @@ export function Example() {
             fromSide: 'bottom',
             toSide: 'bottom',
             via: [
-              [652, 180],
-              [392, 180],
+              [568, 180],
+              [344, 180],
             ],
           },
         ],

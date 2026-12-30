@@ -6,7 +6,8 @@ import { liveEdges, useSpecIdentity, warnUnknownLane } from '../lib/dev'
 import { DiagramFrame, type FigureBand, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, textWidth, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { resolveLegend, variantLegend } from '../lib/legend'
-import { BandFrame, edgeRoom, FIGURE_CAPTION, NodePlate, plateHeight, plateRoom, plateWidth } from '../lib/marks'
+import { BandFrame, FIGURE_CAPTION, NodePlate, plateHeight, plateRoom, plateWidth } from '../lib/marks'
+import { edgeRoom } from '../lib/labels'
 import { renderWires, wiresFor, type Wire } from '../lib/wires'
 import type { StepStatus, Variant, WorkflowEdge, WorkflowEdgeRole, WorkflowGroup, WorkflowSpec } from '../spec'
 
@@ -235,7 +236,7 @@ function buildModel(
       ahead: isRun && (to === 'waiting' || from === 'waiting' || from === 'running'),
     }
   })
-  const { paths, labels } = renderWires(wires, uid)
+  const { paths, labels, reach } = renderWires(wires, uid, { plates: [...boxes.values()] })
 
   // Outside its steps by a margin of its own, so the frame and a plate never share an edge.
   const groupBox = (group: WorkflowGroup, index: number) =>
@@ -261,7 +262,7 @@ function buildModel(
   const hasPhases = (spec.phases ?? []).length > 0
   const headerY = GRID.originY - 30
 
-  const drawn = union([...boxes.values(), ...lanes.map((entry) => entry.box)]) ?? { x: 0, y: 0, w: 600, h: 300 }
+  const drawn = union([...boxes.values(), ...lanes.map((entry) => entry.box), ...(reach ? [reach] : [])]) ?? { x: 0, y: 0, w: 600, h: 300 }
   // What is printed above the first row: a phase's name, or a frame's.
   const hasGroupOnTop = (spec.groups ?? []).some((group) => laneIndex.get(group.lane) === 0)
   const top = Math.min(drawn.y, hasPhases ? headerY - 14 : drawn.y, hasGroupOnTop ? laneY(0) - 26 : drawn.y)

@@ -23,6 +23,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import type { LifecycleStateKind, NodeKind, StepStatus, Variant } from '../spec'
 import { round, TYPE, textWidth, wrapText, type Box } from './geometry'
+import { layoutLabel } from './labels'
 
 /** The name of a lane, a stage, a phase or a frame: a caption, in words. */
 export const FIGURE_CAPTION = 'fill-(--diagram-ink-2) font-sans [font-size:12.5px] [font-weight:550]' as const
@@ -578,12 +579,6 @@ export interface EdgeLabelProps {
   note?: string
 }
 
-/** How much line has to stay visible either side of its wording to read as a line. */
-export const EDGE_LEAD = 18
-
-/** The room a line needs to carry this wording inside itself. */
-export const edgeRoom = (text: string): number => textWidth(text, TYPE.edge) + 10 + EDGE_LEAD * 2
-
 /**
  * A relationship's wording, on a mask that punches the line out from under it.
  *
@@ -599,21 +594,20 @@ export const edgeRoom = (text: string): number => textWidth(text, TYPE.edge) + 1
 export function EdgeLabel({ x, y, axis, text, room = 0, chip, note }: EdgeLabelProps) {
   const width = textWidth(text, TYPE.edge) + 10
   const noteWidth = note ? textWidth(note, TYPE.chip) + 10 : 0
-  const isAbove = axis === 'x' && room < edgeRoom(text)
-  const cy = y - (isAbove ? 12 : 0)
+  const { textY, noteY, chipY } = layoutLabel({ x, y, axis, length: room }, { text, chip, note })
 
   return (
     <g aria-hidden="true">
       <rect
         x={round(x - width / 2)}
-        y={round(cy - 8)}
+        y={round(textY - 8)}
         width={round(width)}
         height={16}
         className="fill-(--diagram-surface)"
       />
       <text
         x={round(x)}
-        y={round(cy + 4.2)}
+        y={round(textY + 4.2)}
         textAnchor="middle"
         className="fill-(--diagram-ink-2) font-sans [font-size:12px]"
       >
@@ -623,14 +617,14 @@ export function EdgeLabel({ x, y, axis, text, room = 0, chip, note }: EdgeLabelP
         <>
           <rect
             x={round(x - noteWidth / 2)}
-            y={round(cy + 8)}
+            y={round(noteY - 7)}
             width={round(noteWidth)}
             height={14}
             className="fill-(--diagram-surface)"
           />
           <text
             x={round(x)}
-            y={round(cy + 18.5)}
+            y={round(noteY + 3.5)}
             textAnchor="middle"
             className="fill-(--diagram-ink-3) font-sans [font-size:10.5px]"
           >
@@ -638,7 +632,7 @@ export function EdgeLabel({ x, y, axis, text, room = 0, chip, note }: EdgeLabelP
           </text>
         </>
       )}
-      {chip && <Chip x={x} y={cy + (note ? 36 : 21)} text={chip} align="middle" />}
+      {chip && <Chip x={x} y={chipY} text={chip} align="middle" />}
     </g>
   )
 }

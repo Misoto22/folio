@@ -83,6 +83,25 @@
   --text-title--line-height: 1.15;
 }
 
+/* ─── Corners ───
+   Three sizes of thing, three corners: a control or a row takes the ladder's
+   own steps, a card takes `--radius-lg`, and a sheet as tall as the window
+   takes `--radius-panel`. The panel stops growing at 24px, because past that a
+   sheet's corner eats the words standing in it.
+
+   What lies inside a panel, `--inset` from its edge, takes `.folio-inset`: the
+   panel's corner less that gap, so the band between the two is as thick at the
+   corner as along the side. `corners.spec.ts` measures both on every page, in
+   every radius theme. Declared on `[data-radius]` too, for the reason the
+   ladder is. */
+:root,
+[data-radius] {
+  --radius-panel: min(calc(var(--radius-lg) + 0.5rem * var(--radius-gate)), 1.5rem);
+}
+.folio-inset {
+  border-radius: max(0px, calc((var(--radius-panel) - var(--inset)) / var(--zoom, 1)));
+}
+
 /* ─── The frame ───
    Three edges the whole site hangs from: where the brand and the rail start,
    where the sections and the content start, and where the tools and the content
@@ -390,6 +409,17 @@
   transition: translate var(--duration-settle) var(--ease-enter);
   animation: folio-ground-in calc(var(--duration-settle) * 1.6) var(--ease-enter);
 }
+/* The side the words start on stays plain, so none of them crosses an object. */
+.folio-ground::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--light-deep), color-mix(in oklab, var(--light-deep) 70%, transparent) 34%, transparent 68%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 78%);
+}
+[dir='rtl'] .folio-ground::after {
+  scale: -1 1;
+}
 @keyframes folio-ground-in {
   from {
     opacity: 0;
@@ -425,11 +455,15 @@
   .folio-rail {
     top: calc(var(--bar-h) + 0.5rem);
     height: calc(100svh - var(--bar-h) - 1.25rem);
-    border-radius: var(--radius-frame);
-    background: var(--panel-bg-thick);
+    border-radius: var(--radius-panel);
+    background: linear-gradient(var(--rail-tint), var(--rail-tint)), var(--panel-bg);
     -webkit-backdrop-filter: var(--panel-filter);
     backdrop-filter: var(--panel-filter);
     box-shadow: var(--panel-lift);
+    /* Tinted, as glass over that light would be. White alone goes grey on it. */
+    --rail-tint: color-mix(in oklab, var(--light-far) 15%, transparent);
+    /* The light comes through this sheet, so its quietest words step up one. */
+    --ink-3-aa: var(--ink-2);
   }
 }
 
@@ -482,7 +516,7 @@
   min-height: 25rem;
   padding: 2rem 2.5rem 9rem;
   overflow: hidden;
-  border-radius: var(--radius-frame);
+  border-radius: var(--radius-panel);
   background: linear-gradient(105deg, var(--light-deep), var(--light-mid) 55%, var(--light-far));
 }
 .folio-chapter-scene {
@@ -551,7 +585,7 @@
 .folio-specimen {
   height: 30rem;
   overflow: hidden;
-  border-radius: var(--radius-frame);
+  border-radius: var(--radius-panel);
 }
 @media (width < 48rem) {
   .folio-specimen {
@@ -674,6 +708,7 @@
 .folio-light,
 .folio-ground,
 .folio-over-light,
+.folio-rail,
 .folio-stage-glass,
 .folio-tile-picture,
 [data-canvas='preview'],
@@ -687,6 +722,7 @@
   .folio-light,
   .folio-ground,
   .folio-over-light,
+  .folio-rail,
   .folio-stage-glass,
   .folio-tile-picture,
   [data-canvas='preview'],

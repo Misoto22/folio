@@ -1,28 +1,22 @@
+import type { CSSProperties } from 'react'
 import { TEMPLATES } from '@/content/templates'
 import { LazyTemplateThumb } from './LazyThumbs'
 
-/** Three columns of two: enough to run off every edge, few enough to run live. */
-const COLUMNS = [0, 2, 4] as const
+/** Three, so each is still a screen a reader can make out. */
+const SCREENS = [2, 1, 0] as const
 
 /**
- * The templates standing behind their own page's title, tilted away and
- * drifting past each other. They are the screens themselves, so the wall wears
- * whichever theme is on.
+ * Three of the templates standing beside their own page's title. They are the
+ * screens themselves, so they wear whichever theme is on.
  */
 export function TemplateWall() {
   return (
     <div aria-hidden className="folio-wall">
-      <div className="folio-wall-tilt">
-        {COLUMNS.map((start, index) => (
-          <div key={start} className="folio-wall-column" data-back={index % 2 || undefined}>
-            {TEMPLATES.slice(start, start + 2).map((template) => (
-              <div key={template.id} className="folio-wall-screen">
-                <LazyTemplateThumb templateId={template.id} className="bg-transparent" />
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      {SCREENS.map((pick, at) => (
+        <div key={pick} className="folio-wall-screen" style={{ '--at': at } as CSSProperties}>
+          <LazyTemplateThumb templateId={TEMPLATES[pick]!.id} isBare />
+        </div>
+      ))}
     </div>
   )
 }

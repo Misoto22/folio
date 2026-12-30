@@ -23,8 +23,8 @@ export function ChoosingStage({ copy }: { copy: StageCopy['choosing'] }) {
           </button>
         ))}
       </div>
-      <div className="p-3 sm:p-4">
-        <div className="h-full min-h-88 overflow-hidden rounded-(--radius-lg)">
+      <div className="p-3 [--inset:--spacing(3)]">
+        <div className="folio-inset h-full min-h-88 overflow-hidden">
           <LazySpecimen key={slug} slug={slug} className="h-full" />
         </div>
       </div>

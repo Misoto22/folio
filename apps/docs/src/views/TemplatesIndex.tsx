@@ -43,29 +43,33 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full">
-      <TemplateWall />
-      <div className="folio-over-light folio-on-light relative flex flex-col pb-10">
-        <PageIntro
-          title={copy?.title ?? t.nav.templates}
-          summary={
-            copy?.summary ??
-            'Whole screens, put together from the package and nothing else. Open one, change its width, take its source.'
-          }
-        />
-        <ToggleGroup
-          type="single"
-          value={category}
-          onValueChange={(next) => setCategory(next || ALL)}
-          aria-label={t.nav.sections}
-          className="folio-strip max-w-full flex-wrap self-start"
-        >
-          <ToggleGroupItem value={ALL}>{t.nav.allTemplates}</ToggleGroupItem>
-          {groups.map((name) => (
-            <ToggleGroupItem key={name} value={name}>
-              {t.templateGroups[name]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+      {/* The wall is beside the light's own words, not among them: its screens
+          are pages with ink of their own. */}
+      <div className="relative isolate">
+        <TemplateWall />
+        <div className="folio-over-light folio-on-light flex flex-col pb-10">
+          <PageIntro
+            title={copy?.title ?? t.nav.templates}
+            summary={
+              copy?.summary ??
+              'Whole screens, put together from the package and nothing else. Open one, change its width, take its source.'
+            }
+          />
+          <ToggleGroup
+            type="single"
+            value={category}
+            onValueChange={(next) => setCategory(next || ALL)}
+            aria-label={t.nav.sections}
+            className="folio-strip max-w-full flex-wrap self-start"
+          >
+            <ToggleGroupItem value={ALL}>{t.nav.allTemplates}</ToggleGroupItem>
+            {groups.map((name) => (
+              <ToggleGroupItem key={name} value={name}>
+                {t.templateGroups[name]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
       </div>
 
       <div className="folio-screens">
