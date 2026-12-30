@@ -9,7 +9,7 @@ import { useSelectionIndicator } from '../../lib/useSelectionIndicator'
 export type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root>
 
 /** Lets an item know whether the group tracks one value or several. */
-const SingleValueContext = createContext<string | null>(null)
+const SingleValueContext = createContext<{ value: string; isPillReady: boolean } | null>(null)
 
 /**
  * A segmented control: several options, one strip.
@@ -73,7 +73,7 @@ export function ToggleGroup({
         // children to the track by default, and `inline-flex` does not opt out
         // of that. Without it the strip grew to whatever the widest sibling was
         // — a label above it — and left dead space after the last segment.
-        'relative inline-flex w-fit items-center gap-1 rounded-(--radius-pill) border border-(--rule-2) p-1',
+        'relative inline-flex w-fit items-center gap-1 rounded-(--radius-pill) bg-(--control-fill) p-1',
         className,
       )}
       {...props}
@@ -100,8 +100,8 @@ export function ToggleGroup({
     </ToggleGroupPrimitive.Root>
   )
 
-  return single ? (
-    <SingleValueContext.Provider value={value}>{root}</SingleValueContext.Provider>
+  return value !== null ? (
+    <SingleValueContext.Provider value={{ value, isPillReady: indicator.ready }}>{root}</SingleValueContext.Provider>
   ) : (
     root
   )
@@ -112,26 +112,28 @@ export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupPrimitive.It
 /**
  * One segment.
  *
- * In a single-value group the item draws no background of its own — the
- * travelling pill behind it does — so it only changes ink. In a multiple-value
- * group it fills, because there is nothing travelling.
+ * In a single-value group the travelling pill draws the background and the item
+ * only changes ink. Until the pill has been measured — in server-rendered HTML,
+ * before hydration — the chosen item fills itself, or its light label would sit
+ * on the pale strip and vanish. In a multiple-value group every pressed item
+ * fills, because there is nothing travelling.
  */
 export function ToggleGroupItem({ className, value, ...props }: ToggleGroupItemProps) {
-  const selected = useContext(SingleValueContext)
-  const isSingle = selected !== null
-  const active = isSingle && selected === value
+  const single = useContext(SingleValueContext)
+  const isSingle = single !== null
+  const active = isSingle && single.value === value
 
   return (
     <ToggleGroupPrimitive.Item
       value={value}
       data-indicator-active={active ? 'true' : undefined}
       className={cn(
-        'relative z-1 inline-flex min-h-(--control-h-sm) items-center justify-center gap-2 rounded-(--radius-pill) px-3.5 text-sm transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+        'relative z-1 inline-flex min-h-(--control-h-sm) items-center justify-center gap-2 rounded-(--radius-pill) px-3.5 text-sm font-medium transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
         isSingle
           ? active
-            ? 'text-(--action-foreground)'
-            : 'text-(--ink-3-aa) hover:text-(--ink)'
-          : 'text-(--ink-3-aa) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',
+            ? cn('text-(--action-foreground)', !single.isPillReady && 'bg-(--action)')
+            : 'text-(--ink-2) hover:text-(--ink)'
+          : 'text-(--ink-2) hover:text-(--ink) data-[state=on]:bg-(--action) data-[state=on]:text-(--action-foreground)',
         className,
       )}
       {...props}

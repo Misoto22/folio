@@ -68,7 +68,7 @@ export function Avatar({ src, alt, fallback, size = 'md', className, ...rest }: 
         // Nothing to announce: the root carries the identity whether or not the
         // photograph ever arrives. Initials read aloud are noise.
         aria-hidden="true"
-        className="grid size-full place-items-center font-mono uppercase tracking-wider text-(--ink-3-aa)"
+        className="grid size-full place-items-center font-(family-name:--label-font) font-medium uppercase tracking-[calc(0.05em*var(--label-tracking-scale))] text-(--ink-2)"
       >
         {fallback}
       </AvatarPrimitive.Fallback>

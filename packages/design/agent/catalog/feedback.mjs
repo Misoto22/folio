@@ -150,7 +150,7 @@ export const FEEDBACK = [
         element: 'Track',
         required: true,
         description:
-          'The Radix root: 4px of --stone at the pill radius, carrying role="progressbar" and aria-label from label. It is full width by default, so it takes the measure of whatever column it is dropped into.',
+          'The Radix root: 6px of --control-fill-hover at the pill radius, carrying role="progressbar" and aria-label from label. It is full width by default, so it takes the measure of whatever column it is dropped into.',
       },
       {
         element: 'Fill',
@@ -196,7 +196,7 @@ export const FEEDBACK = [
       },
       {
         kind: 'dont',
-        text: 'className styles the column, not the track, so a height utility passed that way stretches the wrapper and leaves the 4px bar exactly where it was.',
+        text: 'className styles the column, not the track, so a height utility passed that way stretches the wrapper and leaves the 6px bar exactly where it was.',
       },
     ],
     accessibility: [

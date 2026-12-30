@@ -49,6 +49,18 @@ describe('DatePicker', () => {
   })
 })
 
+describe('invalid dates', () => {
+  it.each([
+    ['DatePicker', DatePicker],
+    ['DateRangePicker', DateRangePicker],
+  ])('%s shows the error on its own edge, as every other field does', (_, Picker) => {
+    const { rerender } = render(<Picker label="Due" />)
+    expect(screen.getByRole('button', { name: /Due/ })).not.toHaveClass('border-(--danger)')
+    rerender(<Picker label="Due" aria-invalid />)
+    expect(screen.getByRole('button', { name: /Due/ })).toHaveClass('border-(--danger)')
+  })
+})
+
 describe('DateRangePicker', () => {
   it('announces the printed range as well as the name', () => {
     render(

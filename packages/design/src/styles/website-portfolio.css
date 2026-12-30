@@ -4,7 +4,7 @@
   .folio-question-card-heading h2 { font-family:var(--sans); font-size:1rem; font-weight:500; line-height:1.5; letter-spacing:normal; }
   .folio-question-card-heading em { font-style:normal; }
   .folio-question-card > p { font-family:var(--sans); font-size:.8125rem; line-height:1.8; color:var(--ink-3-aa); }
-  .folio-question-card form { position:relative; background:var(--paper); border:1px solid var(--rule-2); border-radius:var(--radius-md); padding:.375rem; }
+  .folio-question-card form { position:relative; background:var(--paper); border:1px solid var(--control-edge); border-radius:var(--radius-md); padding:.375rem; }
   .folio-question-card form:focus-within { border-color:var(--ink-3-aa); }
   .folio-question-card form label { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden; }
   .folio-question-card form input { border:0; box-shadow:none; background:transparent; font-size:.8125rem; padding-inline:.5rem; }

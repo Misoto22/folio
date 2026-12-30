@@ -27,12 +27,12 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
   tabs: {
     name: '标签页',
     summary: ['c683fcb4', '一条，若干面板。'],
-    accessibility: [['11958b70', '这条会横向滚动而不是折行：折到第二行会把下面每个标签都推走，读者刚要点的那个就没了。'], ['5e58396c', '高 44px，标签页也是指针目标。']],
+    accessibility: [['11958b70', '这条会横向滚动而不是折行：折到第二行会把下面每个标签都推走，读者刚要点的那个就没了。'], ['9f34b352', 'line 变体高 44px，标签页也是指针目标。segmented 的标签是 36px，所以别拿它做手机上的主导航。']],
     keyboard: [['85418575', '进入和离开标签条——整条只占一个 Tab 停靠点。'], ['f48b5eb9', '在标签之间移动，面板跟着换。'], ['4a4c06ac', '跳到第一个或最后一个标签。']],
     anatomy: [
       { hash: '9fc40436', element: '根节点', description: 'Tabs——Radix 的根节点，原样再导出。它什么都不画，却拥有一切：value 或 defaultValue，以及 activationMode。value 和 defaultValue 都不给，就没有任何标签被选中，也没有任何面板被挂载。' },
-      { hash: 'b9a5c02b', element: '标签条', description: 'TabsList——那一行 role="tablist"，坐在一条发丝线上，用 scroll-slim 在自己这条轴上滚动。你不给，它就没有无障碍名称。' },
-      { hash: '8f00e5d6', element: '标签', description: 'TabsTrigger，md 控件高度，标签文字只占一行。每个标签都带着那道 2px 的选中记号，在它成为选中项之前是透明的；这道记号用 -mb-px 拉到标签条自己的边框上，所以两者共用一条线，而不是叠成一道 3px 的边。' },
+      { hash: '31380639', element: '标签条', description: 'TabsList——那一行 role="tablist"，坐在一条发丝线上，在自己这条轴上滚动；variant="segmented" 把这条线换成一条带填充的轨道。你不给，它就没有无障碍名称。' },
+      { hash: 'de3be55e', element: '标签', description: 'TabsTrigger，md 控件高度，标签文字只占一行。每个标签都带着那道 2px 的选中记号，在它成为选中项之前是透明的；这道记号用 -mb-px 拉到标签条自己的边框上，所以两者共用一条线，而不是叠成一道 3px 的边。segmented 下，记号是文字背后一块抬起的底板，标签高 --control-h-sm。' },
       { hash: '812964a6', element: '面板', description: 'TabsContent，靠 value 相等和它的标签配对。只有在它是选中项时才挂载，并且标了 data-folio-animated，所以对要求少一点动效的读者，它的入场是被直接去掉的。' },
     ],
     practices: [
@@ -72,7 +72,7 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
     summary: ['16514719', '你在哪，画成一条路径。'],
     accessibility: [['d33b60b4', '最后一节是带 aria-current="page" 的文字，永远不是指向自己的链接。'], ['b53ee770', '分隔符是 aria-hidden 的，所以这条路径不会被念成“首页 斜杠 作品 斜杠”。'], ['6593cf07', '中间某一节没有 href 时，它既不带 aria-current，也没有自己的颜色——所以这处遗漏是在开发环境里被报出来，而不是当作一节冒充当前页的路径发出去。']],
     anatomy: [
-      { hash: '13d7d7aa', element: '路径', description: '一个由 label 命名的 <nav>，默认名是「Breadcrumb」。不管页面想不想再多一个地标，它就是一个地标；排版是 --ink-3-aa 上的 mono-meta。' },
+      { hash: '6db06729', element: '路径', description: '一个由 label 命名的 <nav>，默认名是「Breadcrumb」。不管页面想不想再多一个地标，它就是一个地标；排版是 13px 的标签字体，--ink-3-aa。' },
       { hash: 'a7f07d7a', element: '列表', description: '一个 <ol>——这个顺序是层级，不是读者的浏览历史。它是折行而不是截断，所以一条很深的路径是占到第二行，而不是丢掉一级。' },
       { hash: '4e2aeb5a', element: '路径链接', description: '给每一个有 href、又不是最后一节的项渲染的 <a>。label 是 ReactNode，所以你往里放什么，什么就成了这个链接无障碍名称的一部分。' },
       { hash: 'e579d964', element: '当前节', description: '永远是最后一项：满色 --ink 的纯文字，带 aria-current="page"，无论有没有给它 href。' },
@@ -93,7 +93,7 @@ export const NAVIGATION_ZH: Record<string, ComponentCopyZh> = {
     keyboard: [['f90df508', '能走到每一个控件，包括当前页。'], ['a04b2b0a', '跳到那一页。']],
     anatomy: [
       { hash: '068cd40e', element: '导航区', description: '一个由 label 命名的 <nav>，默认叫「Pagination」。这里没有别的东西是地标，所以读者能直接跳到分页器、而不是滚过去，靠的就是它。' },
-      { hash: 'e8639f62', element: '步进按钮', description: '上一页和下一页，--control-h-sm 高的胶囊圆角，名字由 previousLabel 和 nextLabel 给——在调用处另有说法之前，是「Previous page」和「Next page」。各自到了区间的尽头就被 disabled，这会把它移出 Tab 顺序，而不是留下一个按了什么都不做的控件。' },
+      { hash: 'b64c6f50', element: '步进按钮', description: '上一页和下一页，--control-h-sm 高、用控件圆角，名字由 previousLabel 和 nextLabel 给——在调用处另有说法之前，是「Previous page」和「Next page」。各自到了区间的尽头就被 disabled，这会把它移出 Tab 顺序，而不是留下一个按了什么都不做的控件。' },
       { hash: '8b9b37d1', element: '页码列表', description: '一个装着数字的 <ol>，每个数字是一个由 pageLabel 命名的 <button>——默认是「Page N」——你所在的那一个带着 aria-current。' },
       { hash: '16d71d4c', element: '滑动胶囊', description: '一块 aria-hidden 的填充，尺寸是从选中那个按钮量出来的，靠 transform 移动，而不是两块底色交叉淡入淡出。第一次测量落定之前它不存在，而在 prefers-reduced-motion 下它保持不动。' },
       { hash: '738f70a5', element: '省略号', description: '序列跳过不止一页的地方，放一个 aria-hidden 的 <li>。只跳过一页时改成把那一页印出来——「1 … 3」比「1 2 3」还长，说的却更少。' },

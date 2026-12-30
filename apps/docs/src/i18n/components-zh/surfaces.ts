@@ -55,11 +55,11 @@ export const SURFACES_ZH: Record<string, ComponentCopyZh> = {
     summary: ['4fd4338c', '一块有边界的表面，下面没有阴影。'],
     when: ['3de1b9e7', '需要读作“浮起来”的卡片是 plate，它靠反色分离，而不是靠模糊。'],
     anatomy: [
-      { hash: '52a2f097', element: '盒子', description: '一个 <div>，--radius-lg 的圆角，三种底选一种：outline 是页面底色上的一条细线，也是默认；plate 是唯一那块反色的特写面；flat 完全没有边框，给那种网格本身已经在单元格之间画好线的卡片。它不带任何内边距，并且会按自己的圆角裁剪。' },
-      { hash: 'c89fde82', element: '头部', description: 'CardHeader——细线之上的一行两端对齐，px-5 py-4：标题贴行首，一个标记或一个动作贴行尾。' },
+      { hash: '908df323', element: '盒子', description: '一个 <div>，--radius-lg 的圆角，三种底选一种：outline 是 --raised 底色外的一条细线，也是默认；plate 是唯一那块反色的特写面；flat 完全没有边框，给那种网格本身已经在单元格之间画好线的卡片。它不带任何内边距，并且会按自己的圆角裁剪。' },
+      { hash: 'dc3905a1', element: '头部', description: 'CardHeader——两端对齐的一行，和正文之间靠留白而不是线来分开：标题贴行首，一个标记或一个动作贴行尾。' },
       { hash: '48dbc3da', element: '标题', description: 'CardTitle，用编辑用的衬线体、--fs-item 字号。除非 as 另有说法，否则是 <h3>；它读的是 --card-title 而不是直接读 --ink，正是这一点让它在 plate 把这个变量改指到别处时仍然看得清。' },
       { hash: '469d37d8', element: '正文', description: 'CardBody——放内容的那口井，p-5、--ink-2、放松的行高。' },
-      { hash: '54999fda', element: '页脚', description: 'CardFooter——细线之下安静的一条，等宽的元信息、--ink-3-aa，放元数据或者一个次要动作。' },
+      { hash: 'd0f7e553', element: '页脚', description: 'CardFooter——安静的最后一行，等宽的元信息、--ink-3-aa，放元数据或者一个次要动作。' },
     ],
     practices: [
       ['0d1445ce', 'CardTitle 上要传 as：h3 只有在一个自带 h2 的 section 里才对，别处几乎都不对，否则十二张卡片的网格就是十二个 h3，上面没有任何标题可以归属。'],

@@ -481,7 +481,7 @@ export const FORMS = [
       {
         element: 'Circle',
         required: true,
-        description: 'The 18px control itself, its border turning --accent when chosen.',
+        description: 'The 18px control itself, drawn at --control-edge and filling with --accent when chosen.',
       },
       {
         element: 'Dot',
@@ -534,13 +534,13 @@ export const FORMS = [
         element: 'Track',
         required: true,
         description:
-          'A 36×20 <button role="switch"> on a pill radius, filled --stone when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
+          'A 44×24 <button role="switch"> on a pill radius, filled --control-edge when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
       },
       {
         element: 'Thumb',
         required: true,
         description:
-          'A 14px paper circle with a hairline, not a white disc on a shadow — this system has no shadows. It stretches to 20px while pressed and rounds out as it lands; motion-reduce drops that entirely.',
+          'A 24×20 capsule on --raised, not a white disc on a shadow — this system has no shadows. It stretches to 28px while pressed and settles as it lands; motion-reduce drops that entirely.',
       },
       {
         element: 'Label',
@@ -812,7 +812,7 @@ export const FORMS = [
       {
         element: 'Track',
         required: true,
-        description: 'A 1px rule in --stone that thickens to 1.5 when the pointer is anywhere over the control, not only over the thumb.',
+        description: 'A 6px bar in --control-fill-hover, the same height at rest and under the pointer.',
       },
       {
         element: 'Range',
@@ -821,7 +821,7 @@ export const FORMS = [
       {
         element: 'Thumb',
         description:
-          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a 16px circle with an invisible 44px hit area from a before pseudo-element.',
+          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a 20px circle with an invisible 44px hit area from a before pseudo-element.',
       },
       {
         element: 'Value readout',
@@ -845,7 +845,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Turn on editable when the exact number matters. A slider on its own cannot be typed into, and someone who needs 37 rather than roughly 40 is dragging a 16px thumb across a hundred steps to get it — the box in the readout is the way out, and it replaces the second Input this used to ask for.',
+        text: 'Turn on editable when the exact number matters. A slider on its own cannot be typed into, and someone who needs 37 rather than roughly 40 is dragging a 20px thumb across a hundred steps to get it — the box in the readout is the way out, and it replaces the second Input this used to ask for.',
       },
       {
         kind: 'dont',
@@ -870,7 +870,7 @@ export const FORMS = [
     ],
     accessibility: [
       'label is required. A thumb that announces "42" and nothing else leaves a screen reader user with a number and no idea what it measures.',
-      'A 44px hit area sits invisibly around the 16px thumb.',
+      'A 44px hit area sits invisibly around the 20px thumb.',
       'format is announced as aria-valuetext, so a thumb showing “$1,200” says that rather than 1200.',
       'Arrows step, Page keys jump, Home and End reach the ends.',
     ],
@@ -891,7 +891,7 @@ export const FORMS = [
         element: 'Strip',
         required: true,
         description:
-          'The bordered pill holding the segments, w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
+          'The filled pill holding the segments, w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
       },
       {
         element: 'Travelling pill',

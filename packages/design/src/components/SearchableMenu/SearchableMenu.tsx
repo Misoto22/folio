@@ -143,7 +143,7 @@ export function SearchableMenu({
       <PopoverTrigger
         aria-label={label}
         className={cn(
-          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-pill) border border-(--rule-2) px-4 text-sm text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--ink)',
+          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-control) bg-(--control-fill) px-4 text-sm font-medium text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--control-fill-hover)',
           className,
         )}
       >

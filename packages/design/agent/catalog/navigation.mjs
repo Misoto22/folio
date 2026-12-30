@@ -27,13 +27,13 @@ export const NAVIGATION = [
         element: 'Tab strip',
         required: true,
         description:
-          'TabsList — the role="tablist" row, sitting on one hairline rule and scrolling on its own axis with scroll-slim. It has no accessible name unless you give it one.',
+          'TabsList — the role="tablist" row, sitting on one hairline rule and scrolling on its own axis; variant="segmented" swaps the rule for a filled track. It has no accessible name unless you give it one.',
       },
       {
         element: 'Tab',
         required: true,
         description:
-          'TabsTrigger, at the md control height with its label on one line. Every tab carries the 2px active marker, transparent until it is the selected one; the marker is pulled onto the strip’s own border with -mb-px so the two share a line rather than stacking into a 3px edge.',
+          'TabsTrigger, at the md control height with its label on one line. Every tab carries the 2px active marker, transparent until it is the selected one; the marker is pulled onto the strip’s own border with -mb-px so the two share a line rather than stacking into a 3px edge. Segmented, the marker is a raised plate behind the label and the tab is --control-h-sm tall.',
       },
       {
         element: 'Panel',
@@ -73,7 +73,7 @@ export const NAVIGATION = [
     ],
     accessibility: [
       'The strip scrolls rather than wrapping: a wrapped second row moves every tab below it and the reader loses the one they were about to click.',
-      '44px tall, because a tab is a pointer target like any other.',
+      '44px tall in the line variant, because a tab is a pointer target like any other. Segmented tabs are 36px, so keep them out of a phone’s main navigation.',
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the strip, and out of it — the whole strip is one stop.' },
@@ -163,7 +163,7 @@ export const NAVIGATION = [
         element: 'Trail',
         required: true,
         description:
-          'A <nav> named by label, which defaults to “Breadcrumb”. It is a landmark whether or not the page wanted another one, set in mono-meta at --ink-3-aa.',
+          'A <nav> named by label, which defaults to “Breadcrumb”. It is a landmark whether or not the page wanted another one, set in the label voice at 13px and --ink-3-aa.',
       },
       {
         element: 'List',
@@ -232,7 +232,7 @@ export const NAVIGATION = [
         element: 'Step buttons',
         required: true,
         description:
-          'Previous and Next, pill-cornered at --control-h-sm, named by previousLabel and nextLabel — “Previous page” and “Next page” until a call site says otherwise. Each is disabled at its end of the range, which takes it out of the tab order rather than leaving a control that does nothing.',
+          'Previous and Next, on the control corner at --control-h-sm, named by previousLabel and nextLabel — “Previous page” and “Next page” until a call site says otherwise. Each is disabled at its end of the range, which takes it out of the tab order rather than leaving a control that does nothing.',
       },
       {
         element: 'Page list',

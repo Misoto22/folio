@@ -186,7 +186,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     anatomy: [
       { hash: '3e4ca016', element: '组', description: '一个把选项竖着排开的 <div role="radiogroup">。正因为它是 div，上面那个标签才是靠被指向来命名这一组的——用的是 aria-labelledby，不是 htmlFor——也正因为如此，那几个字点不进去。' },
       { hash: 'f0297ff4', element: '选项行', description: 'RadioGroupItem 把控件和文字一起裹进去的那个 <label>。它就是点击目标——光一个 18px 的圆低于所有指针目标准则——也是这个选项无障碍名称的唯一来源。' },
-      { hash: '0056b5fc', element: '圆圈', description: '18px 的控件本身，被选中时它的边框变成 --accent。' },
+      { hash: 'a8c8f207', element: '圆圈', description: '18px 的控件本身，未选时用 --control-edge 描边，被选中时整个填成 --accent。' },
       { hash: '6269499a', element: '圆点', description: '圆圈里那块 10px 的 --accent 填充，只出现在被选中的那一项上。' },
     ],
     practices: [
@@ -204,8 +204,8 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     when: ['cbc933a2', '放在带保存按钮的表单里，开关就是在骗人——那种情况用 Checkbox。'],
     keyboard: [['f6dd52f7', '切换开关，改动立即生效。']],
     anatomy: [
-      { hash: '7103f14e', element: '轨道', description: '一个 36×20、胶囊圆角的 <button role="switch">，关时填 --stone，开时填 --accent。是填充而不是描边，所以在一张白底页面上，它照样读得出是个控件。' },
-      { hash: '22321ab7', element: '滑块', description: '一个 14px 的 --paper 圆片，带一条细线，而不是一块投影上的白饼——这套系统没有阴影。按住时它拉长到 20px，落位时再圆回来；motion-reduce 下这一整段动作都不做。' },
+      { hash: 'e8b7c4f5', element: '轨道', description: '一个 44×24、胶囊圆角的 <button role="switch">，关时填 --control-edge，开时填 --accent。是填充而不是描边，所以在一张白底页面上，它照样读得出是个控件。' },
+      { hash: 'bf78f9f1', element: '滑块', description: '一枚 24×20 的胶囊，底色是 --raised，而不是一块投影上的白饼——这套系统没有阴影。按住时它拉长到 28px，落位时再收回来；motion-reduce 下这一整段动作都不做。' },
       { hash: 'df83783e', element: '标签', description: '这里同样不渲染。不过 Radix 的根节点确实就是一个 <button>，而 <label for> 是绑得住它的——所以和 Select 或 RadioGroup 不一样，Switch 上方那个 Field 标签，真的能点进来。' },
     ],
     practices: [
@@ -288,19 +288,19 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
   slider: {
     name: '滑块',
     summary: ['d4b63fec', '在一段范围里选一个值。'],
-    accessibility: [['8ca6680b', 'label 必填。一个只报“42”的滑块，给读屏用户留下一个数字和不知道它在量什么。'], ['7d31ee0d', '16px 的滑块外面有一个看不见的 44px 命中区。'], ['f03b4bca', 'format 会作为 aria-valuetext 播报，所以一个显示着「$1,200」的滑块，念出来就是这个，而不是 1200。'], ['b1fe5107', '方向键走一步，Page 键走一大步，Home 和 End 到两端。']],
+    accessibility: [['8ca6680b', 'label 必填。一个只报“42”的滑块，给读屏用户留下一个数字和不知道它在量什么。'], ['669eb7ee', '20px 的滑块外面有一个看不见的 44px 命中区。'], ['f03b4bca', 'format 会作为 aria-valuetext 播报，所以一个显示着「$1,200」的滑块，念出来就是这个，而不是 1200。'], ['b1fe5107', '方向键走一步，Page 键走一大步，Home 和 End 到两端。']],
     keyboard: [['8cacfc3a', '移动一个步长。'], ['df3c8d54', '移动一个更大的步长。'], ['aede5397', '跳到最小值或最大值。']],
     anatomy: [
-      { hash: '0ccabf34', element: '轨道', description: '一条 --stone 的 1px 细线；只要指针落在这个控件上的任何位置——不必落在滑块上——它就加粗到 1.5。' },
+      { hash: '66439e29', element: '轨道', description: '一条 6px 高的 --control-fill-hover 横条，静止时和指针经过时一样高。' },
       { hash: '7ba43f9b', element: '已选区间', description: '从最小值到滑块的那段 --accent 填充；范围滑块则是两个滑块之间的那一段。' },
-      { hash: 'e6170fd3', element: '滑块', description: 'value 数组里每有一项就有一个——所以滑块的个数来自值，不来自某个属性；而一个既没给 value 也没给 defaultValue 的滑块，会退回原语自己的默认：一个停在最小值上的滑块。每一个都是 16px 的圆，外面有一圈由 before 伪元素撑出来的、看不见的 44px 命中区。' },
+      { hash: '570b0520', element: '滑块', description: 'value 数组里每有一项就有一个——所以滑块的个数来自值，不来自某个属性；而一个既没给 value 也没给 defaultValue 的滑块，会退回原语自己的默认：一个停在最小值上的滑块。每一个都是 20px 的圆，外面有一圈由 before 伪元素撑出来的、看不见的 44px 命中区。' },
       { hash: 'e7a16354', element: '数值行', description: '只有设了 showValue 才有：轨道上方一行等宽字，名字靠行首、格式化后的值靠行尾，各自用一个连接号连起来，顺序和滑块本身的顺序一致——所以一个两端的范围读出来是「Minimum – Maximum」压在「10 – 90」上面。' },
       { hash: '38d83d7d', element: '可编辑读数', description: 'editable 会把那些数字变成这个：每个滑块一个框，静止时显示 format 的输出，拿到焦点时显示光秃秃的数字，所以读者看到的仍然是「$1,200」，而打字的人从不会被要求把货币符号也敲一遍。每个框都和它驱动的那个滑块分开命名——两个控件都播报成「Quality」，等于同一个控件被念了两遍。' },
     ],
     practices: [
       ['d48e9305', '只要它不止一端，就要传 defaultValue 或 value。滑块的个数来自那个数组，所以一个放任默认的价格筛选，是一个停在最小值上的单滑块。'],
       ['8b3905f7', '双滑块的范围要传两个名字的数组：第一个之后的每一个滑块都退回 names[0]，否则价格筛选的两端都把自己播报成「最小值」。'],
-      ['a46cef2e', '确切的数字要紧时，把 editable 打开。滑块自己没法打字，而一个要的是 37、不是「大概 40」的人，只能拖着 16px 的滑块在一百个步长里挪过去——读数里那个框就是出路，它顶替了这里过去要求的第二个 Input。'],
+      ['a720ae55', '确切的数字要紧时，把 editable 打开。滑块自己没法打字，而一个要的是 37、不是「大概 40」的人，只能拖着 20px 的滑块在一百个步长里挪过去——读数里那个框就是出路，它顶替了这里过去要求的第二个 Input。'],
       ['5e5c6139', 'format 会成为每个滑块的 aria-valuetext，而它是顶替那个数字，不是给它加装饰——所以一个把数字狠狠取整、或者把单位丢掉的格式化函数，就是读屏用户拿到的全部，值本身他拿不到。'],
       ['4391971e', 'editable 打进去的数字，除了受 min 和 max 约束，也受相邻那个滑块约束，而且只能这样：往一个上端停在 70 的区间的下端里打 90，否则两个滑块就交叉过去了。所以一个数字可以被接受、然后落在别处，而那个框显示的是它落在了哪儿。'],
       ['fd9f7b13', '不要靠禁用一个滑块来让它只读：整个控件会变淡、不再接收指针，Radix 还会把滑块从 Tab 顺序里丢出去，于是那个值变成了够不着，而不是不可编辑。'],
@@ -315,7 +315,7 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
     accessibility: [['e5762a6a', 'type="single" 有 radio 语义，type="multiple" 是彼此独立的开关。选错会告诉读屏用户：选中一个就会取消另一个。']],
     keyboard: [['dc3642b3', '进入这一条——整组一个停靠点。'], ['e343acb9', '在各段之间移动。'], ['a0aa416d', '切换当前聚焦的那一段。']],
     anatomy: [
-      { hash: 'c2531aef', element: '条', description: '装着各段的那个带边框的胶囊，除了 inline-flex 还带 w-fit——没有它，flex 或 grid 的父容器会把这一条拉伸到最宽的兄弟元素那么宽，最后一段之后留下一块死区。' },
+      { hash: 'd824fe1e', element: '条', description: '装着各段的那个带填充的胶囊，除了 inline-flex 还带 w-fit——没有它，flex 或 grid 的父容器会把这一条拉伸到最宽的兄弟元素那么宽，最后一段之后留下一块死区。' },
       { hash: '51905fd6', element: '滑动色块', description: '选中项背后那块 --accent，只在单值的组里有，而且要等它量到一个被选中的段之后才有。它是移动，不是交叉淡入淡出，所以眼睛跟的始终是同一个东西。' },
       { hash: '8a523396', element: '分段', description: '一个 --control-h-sm 高的按钮。在单值的组里，它只改字色，填充交给背后那块色块；在多值的组里，它自己填充，因为没有任何东西在滑。' },
       { hash: '4ef43d1a', element: '分段内容', description: 'children，排成一行 gap-2。这里没有 Button 那样的 iconOnly 通道，所以一个只有图标、没有文字的段，就是一个没有名字的段。' },

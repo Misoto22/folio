@@ -19,6 +19,14 @@
 .folio-tabs-list [role=tab]:focus { outline: none; }
 .folio-tabs-list [role=tab]:focus-visible { outline: none; background-color: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule-2); border-radius: 4px; }
 .folio-tabs-list[data-orientation=horizontal][data-measured] [role=tab][data-state=active] { border-bottom-color: transparent; }
+/* The segmented strip: the same measured marker, drawn as a raised plate behind
+   the label instead of a rule under it. The track's corner is the control's
+   plus its own 4px of air, so the two stay concentric on every radius. */
+.folio-tabs-list[data-variant=segmented] { border-radius: calc(var(--radius-control) + 0.25rem * var(--radius-gate)); }
+.folio-tabs-list[data-variant=segmented] [role=tab] { min-height: var(--control-h-sm); margin-bottom: 0; border-bottom-width: 0; border-radius: var(--radius-control); }
+.folio-tabs-list[data-variant=segmented] [role=tab][data-state=active] { color: var(--ink); }
+.folio-tabs-list[data-variant=segmented]:not([data-measured]) [role=tab][data-state=active] { background-color: var(--segment); }
+.folio-tabs-list[data-variant=segmented][data-orientation=horizontal][data-measured]::before { top: var(--tab-y); height: var(--tab-height); border-radius: var(--radius-control); background: var(--segment); box-shadow: 0 0 0 1px var(--rule-2); }
 .folio-tabs-list[data-dragging]::before { transition-duration: 0ms; }
 .folio-tabs-panel[data-state=active] { animation: folio-tab-in var(--duration-base) var(--ease-out-expo); }
 .folio-tabs-panel[hidden] { display: none; }

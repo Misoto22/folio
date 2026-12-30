@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { Pagination, paginationRange } from './Pagination'
 
 describe('paginationRange', () => {
@@ -92,5 +93,13 @@ describe('Pagination in a language other than English', () => {
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
+  })
+})
+
+describe('Pagination before hydration', () => {
+  it('fills the current page itself, because no pill has been measured', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<Pagination page={2} pageCount={5} onPageChange={() => {}} />)
+    expect(host.querySelector('[aria-current="page"]')).toHaveClass('bg-(--action)')
   })
 })

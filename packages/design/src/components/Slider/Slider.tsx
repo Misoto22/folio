@@ -27,7 +27,7 @@ export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root>
    * `showValue`.
    *
    * A slider is a control for a NEIGHBOURHOOD; someone who needs 1,150 rather
-   * than roughly 1,200 is dragging a 16px thumb across a hundred steps to get
+   * than roughly 1,200 is dragging a 20px thumb across a hundred steps to get
    * it. This is the way out, in the place the value already is, rather than a
    * second field beside the track that has to be kept in step by hand.
    *
@@ -222,7 +222,7 @@ export function Slider({
                           event.currentTarget.blur()
                         }
                       }}
-                      className="w-20 rounded-(--radius-sm) border border-(--rule-2) bg-(--paper) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--rule-hard) focus:border-(--ink) aria-invalid:border-(--danger)"
+                      className="w-20 rounded-(--radius-sm) border border-(--control-edge) bg-(--raised) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--rule-hard) focus:border-(--ink) aria-invalid:border-(--danger)"
                     />
                   </Fragment>
                 )
@@ -251,7 +251,7 @@ export function Slider({
         onValueChange={handleChange}
         {...props}
       >
-        <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-(--radius-pill) bg-(--stone) transition-[height] duration-(--duration-fast) group-hover:h-1.5">
+        <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)">
           <SliderPrimitive.Range className="absolute h-full bg-(--accent)" />
         </SliderPrimitive.Track>
         {current.map((value, index) => (
@@ -267,12 +267,12 @@ export function Slider({
             // Only when a format was given: setting it otherwise would replace
             // the platform's own reading of the value with the same digits.
             aria-valuetext={format ? format(value) : undefined}
-            // The visible thumb is 16px; the `before` pseudo-element widens the
+            // The visible thumb is 20px; the `before` pseudo-element widens the
             // hit area to 44px without changing what is drawn.
             // `transition-transform` and not `all`: the thumb's own position is
             // set by Radix as a `left` percentage, and transitioning that would
             // make it lag the pointer. Only the grow-on-grab is animated.
-            className="relative block size-4 rounded-(--radius-pill) border border-(--accent) bg-(--paper) transition-[transform,background-color] duration-(--duration-fast) ease-(--ease-out-expo) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:scale-110 hover:bg-(--stone) active:scale-125 data-[state=active]:scale-125 motion-reduce:transition-none"
+            className="relative block size-5 rounded-(--radius-pill) border-2 border-(--accent) bg-(--raised) transition-[transform,background-color] duration-(--duration-fast) ease-(--ease-out-expo) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:scale-110 hover:bg-(--stone) active:scale-125 data-[state=active]:scale-125 motion-reduce:transition-none"
           />
         ))}
       </SliderPrimitive.Root>

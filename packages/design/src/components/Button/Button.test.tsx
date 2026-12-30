@@ -21,6 +21,22 @@ describe('Button', () => {
     expect(screen.getByText('S')).toBeInTheDocument()
   })
 
+  it('gives each variant its own look', () => {
+    const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'danger-soft'] as const
+    const looks = variants.map((variant) => {
+      const { unmount } = render(<Button variant={variant}>Go</Button>)
+      const { className } = screen.getByRole('button')
+      unmount()
+      return className
+    })
+    expect(new Set(looks).size).toBe(variants.length)
+  })
+
+  it('draws the outline variant at the control edge, which holds 3:1', () => {
+    render(<Button variant="outline">Go</Button>)
+    expect(screen.getByRole('button')).toHaveClass('border-(--control-edge)')
+  })
+
   describe('loading', () => {
     it('disables the button and marks it busy', () => {
       render(<Button loading>Saving…</Button>)

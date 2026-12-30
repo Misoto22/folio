@@ -85,6 +85,30 @@
      head, a quotation bar). */
   --rule-divider: var(--rule-hard);
 
+  /* ─── Controls ───────────────────────────────────────────────────────────
+     What a control is drawn with, kept apart from the rules above on purpose.
+
+     A rule is decoration: it separates two things that are both legible
+     without it, so a theme may take it down to nothing. A control's edge is
+     information — it is the only thing that says "an empty checkbox is here" —
+     and while the two shared `--rule-2`, quiet rules erased every unchecked
+     box, radio and field on the page (1.17:1 on linen). WCAG 1.4.11 asks 3:1
+     of an edge like that. `control-contrast.test.ts` holds it, on every
+     surface and both grounds, and the rules axis cannot reach it.
+
+     `--raised` is the ground a thing you can act on or pick up sits on: a
+     field, a card, a menu, a thumb. On the White Reset it is the page itself;
+     on every tinted surface it is one step nearer the light.
+
+     `--control-fill` is translucent ink rather than a step of the surface
+     ladder, so a filled control keeps its weight on paper, inside a card and
+     over an alert's wash alike. */
+  --raised: #ffffff;
+  --segment: #ffffff;
+  --control-edge: rgba(16, 16, 16, 0.5);
+  --control-fill: rgba(16, 16, 16, 0.07);
+  --control-fill-hover: rgba(16, 16, 16, 0.12);
+
   /* Historic role names, kept so a consumer written against the previous
      palette keeps resolving. Their hue is now ink; the role remains "the
      single editorial pointer". */
@@ -201,6 +225,15 @@
      without touching the hard edges controls draw (a slider track, a table
      head, a quotation bar). */
   --rule-divider: var(--rule-hard);
+
+  /* A thumb on a filled track is lighter than the track on both grounds, so
+     `--segment` cannot simply be `--raised` here: that is darker than the
+     fill it would sit on. */
+  --raised: #161616;
+  --segment: rgba(244, 244, 242, 0.2);
+  --control-edge: rgba(244, 244, 242, 0.42);
+  --control-fill: rgba(244, 244, 242, 0.12);
+  --control-fill-hover: rgba(244, 244, 242, 0.18);
 
   --red: var(--clay);
   --red-ink: var(--clay);
@@ -461,6 +494,10 @@
      without re-shaping the inputs and plates that also sit on `--radius`. The
      `data-controls` axis in themes.css is the only thing that moves it. */
   --radius-control: var(--radius);
+  /* The same decision for the small labels that sit among controls — a badge,
+     a tag. Moved with the controls, so capsule buttons do not stand beside
+     square chips. */
+  --radius-chip: var(--radius-sm);
 
   /* The nesting law, applied to the two insets this system actually uses. */
   --radius-row: max(0px, calc(var(--radius-lg) - 0.375rem)); /* a row in a 6px-padded panel */
@@ -494,9 +531,9 @@
   --control-h-sm: 2.25rem; /* 36px */
   --control-h-md: 2.75rem; /* 44px — WCAG 2.5.5 */
   --control-h-lg: 3rem; /* 48px */
-  --control-px-sm: 1rem;
-  --control-px-md: 1.5rem;
-  --control-px-lg: 1.75rem;
+  --control-px-sm: 0.875rem;
+  --control-px-md: 1.25rem;
+  --control-px-lg: 1.5rem;
   /* The vertical padding is part of the axis too, and has to be: a control
      whose padding alone exceeds the compact height never shrinks, because
      `min-height` is a floor and not a ceiling. */
@@ -598,7 +635,7 @@
      A card is deliberately NOT on this list. It sits on the page ground, so
      there is nothing behind it to see through, and a card that blurs its own
      background is drawing an effect rather than an object. */
-  --panel-bg: var(--paper);
+  --panel-bg: var(--raised);
   --panel-border: var(--rule-2);
   --panel-filter: none;
 

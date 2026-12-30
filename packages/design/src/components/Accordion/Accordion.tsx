@@ -42,7 +42,7 @@ export function AccordionItem({ title, children, className, ...rest }: Accordion
       {...rest}
     >
       <AccordionPrimitive.Header className="m-0">
-        <AccordionPrimitive.Trigger className="group flex w-full items-center justify-between gap-4 py-4 text-start font-sans text-sm text-(--ink) transition-colors duration-(--duration-fast) hover:text-(--ink-2)">
+        <AccordionPrimitive.Trigger className="group flex w-full items-center justify-between gap-4 py-4 text-start font-sans text-sm font-medium text-(--ink) transition-colors duration-(--duration-fast) hover:text-(--ink-2)">
           {title}
           <Plus
             size={16}

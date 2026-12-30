@@ -8,11 +8,11 @@ import { cn } from '../../lib/cn'
  * never has to reach for one of these.
  */
 const CLASS = {
-  card: 'flex flex-col gap-1 rounded-(--radius) border border-(--rule) p-3',
+  card: 'flex flex-col gap-1 rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) p-4',
   /* The link affordance, and only under `asChild`: a plate that lifts under the
      pointer when nothing happens on a click is a plate that has promised
      something. */
-  link: 'no-underline transition-colors duration-(--duration-fast) hover:border-(--rule-2) hover:bg-(--stone)',
+  link: 'no-underline transition-colors duration-(--duration-fast) hover:border-(--control-edge)',
   head: 'flex items-start justify-between gap-2',
   label: 'eyebrow text-(--ink-3-aa)',
   /* Mono and tabular: the figures line up between tiles and stay comparable

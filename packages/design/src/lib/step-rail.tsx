@@ -71,7 +71,7 @@ export function StepRailItem({
           'relative z-1 grid size-(--step-size) shrink-0 place-items-center rounded-full border text-[12px] tabular-nums',
           filled
             ? 'border-(--accent) bg-(--accent) text-(--accent-foreground)'
-            : 'border-(--rule-2) bg-(--paper) text-(--ink-3-aa)',
+            : 'border-(--control-edge) bg-(--raised) text-(--ink-2)',
           markerClassName,
         )}
       >

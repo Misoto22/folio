@@ -15,7 +15,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const TONE: Record<BadgeTone, string> = {
-  neutral: 'bg-(--stone) text-(--ink-2) border-transparent',
+  neutral: 'bg-(--control-fill) text-(--ink-2) border-transparent',
   success: 'bg-(--ok-soft) text-(--ok) border-transparent',
   warning: 'bg-(--warn-soft) text-(--warn) border-transparent',
   danger: 'bg-(--danger-soft) text-(--danger) border-transparent',
@@ -39,7 +39,7 @@ export function Badge({ children, tone = 'neutral', className, ...rest }: BadgeP
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-(--radius-sm) border px-2.5 py-1 font-(family-name:--label-font) text-xs tracking-[calc(0.025em*var(--label-tracking-scale))]',
+        'inline-flex items-center gap-1.5 rounded-(--radius-chip) border px-2.5 py-1 font-(family-name:--label-font) text-xs font-medium tracking-[calc(0.025em*var(--label-tracking-scale))]',
         TONE[tone],
         className,
       )}

@@ -72,7 +72,7 @@ export function Progress({
         value={indeterminate ? null : bounded}
         max={max}
         aria-label={label}
-        className="relative h-1 w-full overflow-hidden rounded-(--radius-pill) bg-(--stone)"
+        className="relative h-1.5 w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)"
         {...rest}
       >
         {indeterminate ? (

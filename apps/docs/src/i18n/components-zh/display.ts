@@ -30,14 +30,14 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
     when: ['88b8e6ea', '关于某一条记录的一个事实。如果它说的是“这东西是关于什么的”，那是 Tag。'],
     accessibility: [['46723b60', '不可交互。带 onClick 的 badge 是键盘够不到的控件。'], ['f32dfd1f', '状态色都由文字和图标重复表达，所以在单色打印和色盲下含义不丢。']],
     anatomy: [
-      { hash: '4407119f', element: '标记盒', description: '那个 <span>：inline-flex，--radius-sm 圆角，12px 等宽字并放宽字距。等宽这张脸就是全部信号——它告诉读者这是元数据，而不是它所在那句话里的一个词。' },
-      { hash: 'db6b2dd2', element: '底色', description: 'tone 的填充——neutral 是 --stone，三种状态色分别是 --ok、--warn、--danger 的浅色调，outline 则什么都不填。' },
+      { hash: 'ce817b50', element: '标记盒', description: '那个 <span>：inline-flex，--radius-chip 圆角，12px 的标签字体。这个字体就是全部信号——默认是等宽，安静的主题下是无衬线——它告诉读者这是元数据，而不是它所在那句话里的一个词。' },
+      { hash: '5e310c66', element: '底色', description: 'tone 的填充——neutral 是 --control-fill，三种状态色分别是 --ok、--warn、--danger 的浅色调，outline 则什么都不填。' },
       { hash: 'a1c7c421', element: '边框', description: '始终画出来，除 outline 外一律透明，所以这个盒子无论哪种 tone 都占着那一像素，运行时换 tone 也不会挪动它旁边的任何东西。' },
       { hash: 'fc063185', element: '内容', description: 'children，彼此之间 6px 间距——所以摆在文字旁边的 StatusDot 或 Kbd，用不着包一层就有了自己的间距。' },
     ],
     practices: [
       ['33201483', '除非这个 badge 说的是一种状态，否则 tone 就留在 neutral：三种状态色是这套系统唯一花掉的彩度，而一个只因为页面想要红色就变红的 badge，正是这套色阶存在要防的那件事。'],
-      ['b1b8f4cd', 'badge 本来就落在 --stone 上时，改用 outline——其余每种 tone 都自己填底，而 stone 上的 neutral badge 是一块完全看不见边界的标记。'],
+      ['e61faebb', 'badge 本来就落在 --stone 上时，改用 outline——其余每种 tone 都自己填底，而 stone 上的 neutral badge 是一层安静的填充叠在另一层上。'],
       ['24d9af74', '只放一个计数、一个词，或者一个短状态。它是按一行排的 12px 等宽字，所以塞进去的一个短语，就是用元数据的字脸排出来的散文，还会在一个从没为第二行留过位置的盒子里折行。'],
       ['f06a1589', '一排 badge 是用错组件画出来的 Tag 列表：Badge 没有 active 状态，所以它变成的那条筛选栏，没法显示哪一个筛选面是开着的。'],
       ['dee13f27', 'neutral 的 Badge 和未选中的 Tag 是同一个圆角、同一份内边距、同一种 12px 等宽字，中间只差一级墨色——所以把状态和主题混在一排，读出来就是一长串分不出彼此的标记。'],
@@ -54,7 +54,7 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
       ['438a9a8d', '传了 onRemove 就必须传 removeLabel，它是这个按钮全部的可访问名称——那个 X 本身是 aria-hidden 的。'],
     ],
     anatomy: [
-      { hash: '01d5e5cb', element: '标记盒', description: '那个 <span>：和 Badge 同一个 --radius-sm 圆角、同一份 10px × 4px 内边距、同一种 12px 等宽字，但它自己没有边框。' },
+      { hash: 'e6b03790', element: '标记盒', description: '那个 <span>：和 Badge 同一个 --radius-chip 圆角、同一份 10px × 4px 内边距、同一种 12px 标签字体，但它自己没有边框。' },
       { hash: '2d3d7aa8', element: '底色', description: '静止时是 --stone，active 之后是 --accent，按 --duration-fast 交叉淡入。accent 是这套系统唯一指向“某个选择”的记号，所以选中就画在它身上。' },
       { hash: '88020003', element: '标签文字', description: 'children，用 --ink-3-aa——那是 AA 的下限，不是某种浅灰——active 之后换成 --accent-foreground。' },
       { hash: '7774189b', element: '移除按钮', description: '只在传了 onRemove 时出现：标签后面一个真正的 <button type="button">，里面是 12px 的 X，名字由 removeLabel 给。画出来的盒子只有 16px，低于 WCAG 2.5.8 的 24px 下限，所以一个内缩的伪元素把命中区域撑到 24——画面不变，标记之间也不会被撑开。' },
@@ -75,14 +75,14 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
     summary: ['01de8d56', '键盘上的一个键，就按键来排版。'],
     accessibility: [['ae93215b', '渲染 <kbd>，它带有语义，而加了样式的 <span> 没有。']],
     anatomy: [
-      { hash: '726a34d2', element: '键帽', description: '那个 <kbd>：--radius-sm 圆角上一条 --rule-2 细线，min-w-[1.6em] 让单个字符成为一个键帽而不是一根细条，0.8em 的字号让整个键帽跟着周围的文案一起缩放。' },
+      { hash: 'cffcb348', element: '键帽', description: '那个 <kbd>：--radius-sm 圆角、--control-fill 填充的键帽，外面一条 --rule-2 细线，min-w-[1.6em] 让单个字符成为一个键帽而不是一根细条，0.8em 的字号让整个键帽跟着周围的文案一起缩放。' },
       { hash: '480360ce', element: '键面字符', description: 'children，原样打印。一个元素一个键——两个键之间那个空格是标记里真实存在的空格，不是组件画出来的分隔符。' },
     ],
     practices: [
       ['9a556db2', '一个键写一个 Kbd。把整组和弦塞进一个盒子——⌘K——得到的是一个装着两个字形的键帽，而那个让单字符成为方块的 min-w-[1.6em]，只会被撑开去装下两个。'],
       ['15d5adb3', '让它从周围取尺寸：它是按 em 排的，所以同一个快捷键印在标题里和印在正文里都对。把它钉死成 px，正是同一个快捷键在同一页上长出三种大小的原因。'],
       ['4e262b5d', '只有字形的键要给 aria-label——⌘、⌥ 和 ⇧ 要么被念成它们的 Unicode 名称，要么干脆被跳过，所以纯用符号写出来的 Mac 快捷键，是一条没有声音的指令。'],
-      ['7145272f', 'outline 的 Badge 和 Kbd 在屏幕上几乎一模一样，所以在这两者之间做选择完全是在选含义：<kbd> 说的是读者要按下它，而一个长得像键的 badge，招来的是一次没有任何东西回应的按压。'],
+      ['da724c70', 'neutral 的 Badge 和 Kbd 在屏幕上很接近，所以在这两者之间做选择完全是在选含义：<kbd> 说的是读者要按下它，而一个长得像键的 badge，招来的是一次没有任何东西回应的按压。'],
       ['f6476358', '这里没有任何东西会绑定任何东西。这个元素就是排版，所以为一个没有任何处理器在听的快捷键印出来的键，是在为一个页面并不具备的功能写文档。'],
     ],
   },
@@ -97,7 +97,7 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
     anatomy: [
       { hash: '753756d5', element: '圆', description: 'Radix 的根节点：--stone 之上一条 --rule 细线，overflow 隐藏，尺寸是三个固定方块之一——28px、36px 或 48px。它带着 role="img"，并把 alt 当作自己的名字，因为它是这里唯一一个始终会渲染的元素。' },
       { hash: 'b11372e5', element: '图片', description: '只在给了 src 时才渲染，object-cover，所以一张竖幅照片是被裁进这个圆，而不是被拉变形。它自己的 alt 是故意留空的——为这个人命名的是外面那个圆，在这里再来一个名字，就是同一个人被念了两遍。' },
-      { hash: '54ca5550', element: '缩写', description: 'Radix 的兜底：等宽、大写、--ink-3-aa，并且 aria-hidden。图片加载期间和加载失败之后由 Radix 显示它，所以它不会像手写的 onError 替换那样每次渲染都闪一下。' },
+      { hash: '3fab8e91', element: '缩写', description: 'Radix 的兜底：中等字重的标签字体、大写、--ink-2，并且 aria-hidden。图片加载期间和加载失败之后由 Radix 显示它，所以它不会像手写的 onError 替换那样每次渲染都闪一下。' },
     ],
     practices: [
       ['714c27dd', 'alt 是写给这个人的，不是写给这一行的：无论照片会不会到，那个圆都带着它，所以一份照片可有可无的列表，播报的是每一个人，而不是每隔一个人。'],
@@ -159,9 +159,9 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
       ['7eb5ff90', '不是 live region。读者还停在页面上时翻掉的状态是悄无声息的，除非调用处自己在外面套一个 role="status"。'],
     ],
     anatomy: [
-      { hash: '82705a09', element: '胶囊', description: '那个描边的 <span>：--radius-pill、一条 --rule-2 细线、--paper 底色，以及一份刻意不对称的内边距——点之前 10px，标签之后 12px——好让这一对在视觉上居中，而不是在算术上居中。' },
+      { hash: 'e2228a4d', element: '胶囊', description: '那个描边的 <span>：--radius-pill、一条 --rule-2 细线、--raised 底色，以及一份刻意不对称的内边距——点之前 10px，标签之后 12px——好让这一对在视觉上居中，而不是在算术上居中。' },
       { hash: 'e6b3c145', element: '点', description: '一个被交了 tone 和 pulse 的 StatusDot。它是 aria-hidden 的，所以 tone 并不是从这里抵达一个看不见颜色的读者。' },
-      { hash: '6ef93b91', element: '标签文字', description: 'children，用眉标那套写法——11px 大写等宽字，字距从 0.2em 收回到 0.12em，因为一个胶囊比一条章节眉标要短。' },
+      { hash: '0a39e302', element: '标签文字', description: 'children，用眉标那套写法——11px 的标签字体，是否大写、是否加字距都跟着当前 voice 走，而字距会收回一些，因为一个胶囊比一条章节眉标要短。' },
       { hash: '2eed02e0', element: '严重度', description: 'warning 和 danger 两档下一个视觉上隐藏的“Warning”或“Error”，好让这两档能通过颜色之外的东西抵达读者——而不是靠一个被隐藏的点上的颜色。success 和 neutral 什么都不加：它们是“没有警报”，而这本来就是读者默认的前提。' },
     ],
     practices: [
@@ -177,15 +177,15 @@ export const DISPLAY_ZH: Record<string, ComponentCopyZh> = {
     summary: ['5ff1cb60', '标记“这条链接会离开本页”的记号。'],
     accessibility: [['68ba86e7', 'aria-hidden，所以它不会在句子中间被念成“东北方向箭头”。'], ['bc7a13f2', '以 em 为单位，跟随它旁边的字号，而不是跟它抢。']],
     anatomy: [
-      { hash: 'df3ecdda', element: '记号盒', description: '一个 aria-hidden 的 inline-block <span>，带着 0.22em 的前导间距、0.28em 的基线抬升和 --ink-3-aa。inline-block 在这里两次承重：它拦住带下划线的父元素把那条线画穿字形，同时它也是对齐所依据的那个盒子。' },
-      { hash: '96b6ec6c', element: '字形', description: '↗ 本身，0.68em，所以它跟着旁边的字走，而不是跟它抢。以 EXTERNAL_LINK_ARROW 导出，好让不是 React 的界面用上同一个字符。' },
+      { hash: 'be2b26cf', element: '记号盒', description: '一个 aria-hidden 的 inline-block <span>，带着 0.22em 的前导间距、0.18em 的基线抬升和 --ink-3-aa。inline-block 在这里两次承重：它拦住带下划线的父元素把那条线画穿字形，同时它也是对齐所依据的那个盒子。' },
+      { hash: 'd1dadd60', element: '字形', description: '↗ 本身，0.8em，所以它跟着旁边的字走，而不是跟它抢。以 EXTERNAL_LINK_ARROW 导出，好让不是 React 的界面用上同一个字符。' },
     ],
     practices: [
       ['182155d2', '把它放进 <a> 里面，作为最后一个子节点。放在外面，它就是一个指着某条链接的箭头，而指针差 0.22em 点不到那条链接。'],
       ['1346f093', '界面不是 React 时用 EXTERNAL_LINK_ARROW——一条 Markdown 管线、一张 OG 图、一封邮件——好让这个记号始终是同一个字符，而不是整个站点上三个几乎一样的箭头。'],
       ['8f2e5d51', '落在反白底板上时，用 className 传一个颜色进去：它用的是 --ink-3-aa，那是对着纸色的 AA 下限，压在墨色上几乎看不见。'],
       ['a60a7279', '这个箭头不是那句提示。它是 aria-hidden 的，target="_blank" 也不会被播报，所以一条会开新标签页的链接，得在自己的可访问名称里把这件事说出来——否则这个字形就是所有人拿到的唯一警告，而且前提是看得见。'],
-      ['405b94c8', '别把它钉死成 px。是 0.68em 让同一个组件在正文里和在标题里都对；固定成 11px，它在其中一处是对的，在另一处只是一个小点。'],
+      ['6b43b9f6', '别把它钉死成 px。是 0.8em 让同一个组件在正文里和在标题里都对；固定成 11px，它在其中一处是对的，在另一处只是一个小点。'],
       ['31ffde41', '别把它挂在索引的每一行上。它标的是“目的地变了”，所以一份每条链接都离开本站的列表，什么都没标出来，还为此每行付掉 0.22em。'],
     ],
   },

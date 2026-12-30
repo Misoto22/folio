@@ -78,7 +78,7 @@ export const FEEDBACK_ZH: Record<string, ComponentCopyZh> = {
       ['330fe784', '宽度是由 value 和 max 算出来的，正是 Radix 播报成 aria-valuenow 和 aria-valuemax 的那一对，所以画出来的和说出来的不可能对不上。'],
     ],
     anatomy: [
-      { hash: '69d8398f', element: '轨道', description: 'Radix 的根节点：4px 高的 --stone、胶囊圆角，带着 role="progressbar" 和由 label 而来的 aria-label。它默认占满宽度，所以扔进哪一栏就取哪一栏的宽度。' },
+      { hash: 'ef0e2be0', element: '轨道', description: 'Radix 的根节点：6px 高的 --control-fill-hover、胶囊圆角，带着 role="progressbar" 和由 label 而来的 aria-label。它默认占满宽度，所以扔进哪一栏就取哪一栏的宽度。' },
       { hash: '5cf33c99', element: '填充', description: '指示条，颜色是 --accent，用 width 而不是 translate 定尺寸，所以在从右到左的文档里它同样是从行首长出来的。只有 value 是数字时才存在。' },
       { hash: '760fcf22', element: '扫动条', description: 'value 为 null 时顶替填充的东西：一根四分之一宽的 --accent 条，只靠 transform 在轨道上走，在 rtl 下会镜像，所以它永远不会被读成进度在倒退。在 prefers-reduced-motion 下，它停在画出来的那个位置，而不是把整条轨道填满。' },
       { hash: 'b4d49433', element: '数值行', description: '轨道上方的一行：左边是 label，右边是等宽数字的百分比。只有设了 showValue 且 value 是数字时才渲染——这也是 label 唯一有机会被看见的地方。' },
@@ -90,7 +90,7 @@ export const FEEDBACK_ZH: Record<string, ComponentCopyZh> = {
       ['238a16d2', 'max 要设成真实的总数，不要自己先换算成百分比。宽度和 aria-valuemax 取自同一个数字，所以画出来的和播报出来的不会各走各的——但超过上限的值照样会被夹住，一个估少了的总数，会让这条进度在剩下的整段操作里停在满格，而不是承认估错了。'],
       ['9d16d911', '不要传一个不是正数的 max。Radix 会拒收它，打印自己的警告，回退到 100，宽度也跟着一起回退——于是 value={40} 画出来、也播报出来的，是一个没有人选定的上限的百分之四十。'],
       ['d8e05d35', '不要把停住的扫动条读成一个位置。在 prefers-reduced-motion 下，它停在轨道的四分之一处，而那正是一条停在 25% 的确定进度条的样子——把两者分开的只有播报，这也正是不传 value 之所以要紧的原因。'],
-      ['f571600f', 'className 作用在竖列上，不是轨道上，所以这样传进来的高度工具类只是把外层容器撑高，那条 4px 的进度条还在原地一动不动。'],
+      ['9f9b2fc5', 'className 作用在竖列上，不是轨道上，所以这样传进来的高度工具类只是把外层容器撑高，那条 6px 的进度条还在原地一动不动。'],
     ],
   },
   alert: {

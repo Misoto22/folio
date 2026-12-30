@@ -58,7 +58,7 @@ export function Alert({
       role={tone === 'danger' ? 'alert' : 'status'}
       aria-live={live}
       className={cn(
-        'flex gap-3 rounded-(--radius) border p-4 text-sm text-(--ink-2)',
+        'flex gap-3 rounded-(--radius-lg) border p-4 text-sm text-(--ink-2)',
         surface,
         className,
       )}

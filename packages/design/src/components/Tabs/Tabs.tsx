@@ -14,12 +14,25 @@ export function Tabs({ value, defaultValue, onValueChange, swipe = true, orienta
   return <MotionContext.Provider value={{ value: current, change, swipe: swipe && orientation === 'horizontal', automatic: activationMode === 'automatic' }}><TabsPrimitive.Root {...rest} activationMode={activationMode} orientation={orientation} value={current} onValueChange={change} className={cn('folio-tabs', className)} /></MotionContext.Provider>
 }
 
+export interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List> {
+  /**
+   * `line` underlines the active tab on a full-width rule. `segmented` sits the
+   * tabs in a filled track and raises the active one; use it for two to five
+   * short labels. Horizontal strips only.
+   */
+  variant?: 'line' | 'segmented'
+}
+
 /**
  * The tab strip.
  *
  * Scrolls horizontally rather than wrapping. A wrapped second row of tabs moves
  * every tab below it when the strip grows, and the reader loses the one they
  * were about to click.
+ *
+ * Two looks for two jobs. `line` heads a page or a section and runs its full
+ * width; `segmented` is a compact switch inside a card or a toolbar, where a
+ * full-width rule would cut the surface in half.
  *
  * @example
  * <Tabs defaultValue="preview">
@@ -30,7 +43,7 @@ export function Tabs({ value, defaultValue, onValueChange, swipe = true, orienta
  *   <TabsContent value="preview">…</TabsContent>
  * </Tabs>
  */
-export function TabsList({ className, ref: forwardedRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClickCapture, ...rest }: ComponentProps<typeof TabsPrimitive.List>) {
+export function TabsList({ className, variant = 'line', ref: forwardedRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, onClickCapture, ...rest }: TabsListProps) {
   const motion = useContext(MotionContext)
   const list = useRef<HTMLDivElement>(null)
   const gesture = useRef<{ x: number; y: number; id: number; dragged: boolean } | null>(null)
@@ -67,6 +80,7 @@ export function TabsList({ className, ref: forwardedRef, onPointerDown, onPointe
     <TabsPrimitive.List
       ref={element => { list.current = element; if (typeof forwardedRef === 'function') forwardedRef(element); else if (forwardedRef) forwardedRef.current = element }}
       data-swipe={motion?.swipe || undefined}
+      data-variant={variant}
       onPointerDown={event => {
         onPointerDown?.(event)
         if (event.defaultPrevented || !motion?.swipe || event.button !== 0 || !event.isPrimary) return
@@ -114,7 +128,11 @@ export function TabsList({ className, ref: forwardedRef, onPointerDown, onPointe
         // content exactly one pixel taller than the box, which is enough for a
         // vertical scrollbar to appear beside a row of tabs that has nothing
         // to scroll.
-        'folio-tabs-list flex items-center overflow-x-auto overflow-y-hidden gap-1 border-b border-(--rule-2) scroll-slim',
+        'folio-tabs-list flex items-center overflow-x-auto overflow-y-hidden gap-1',
+        variant === 'line' ? 'border-b border-(--rule-2) scroll-slim'
+          : // No scrollbar: `scroll-slim` reserves a stable gutter, which on a
+            // filled track is a strip of dead ground after the last tab.
+            'w-fit max-w-full bg-(--control-fill) p-1 [scrollbar-width:none]',
         className,
       )}
       {...rest}
@@ -137,7 +155,7 @@ export function TabsTrigger({ className, onMouseDown, onClick, ...rest }: Compon
       onMouseDown={event => { onMouseDown?.(event); if (motion?.swipe && !event.defaultPrevented && event.button === 0) event.preventDefault() }}
       onClick={event => { onClick?.(event); if (motion?.swipe && !event.defaultPrevented) { const alreadyFocused = document.activeElement === event.currentTarget; event.currentTarget.focus(); if (!motion.automatic || alreadyFocused) motion.change(rest.value) } }}
       className={cn(
-        '-mb-px min-h-(--control-h-md) shrink-0 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 text-sm text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) data-[state=active]:border-(--accent) data-[state=active]:text-(--accent-on-muted)',
+        '-mb-px min-h-(--control-h-md) shrink-0 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) data-[state=active]:border-(--accent) data-[state=active]:text-(--accent-on-muted)',
         className,
       )}
       {...rest}

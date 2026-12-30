@@ -93,12 +93,12 @@ export const SURFACES = [
         element: 'Box',
         required: true,
         description:
-          'A <div> with the --radius-lg corner and one of three grounds: outline, a hairline on the page ground and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. It brings no padding, and it clips to its own corner.',
+          'A <div> with the --radius-lg corner and one of three grounds: outline, a hairline round the --raised ground and the default; plate, the one reversed feature surface; flat, no border at all, for a card whose grid already draws the rules between cells. It brings no padding, and it clips to its own corner.',
       },
       {
         element: 'Header',
         description:
-          'CardHeader — a space-between row above a hairline, px-5 py-4: title against the start edge, one marker or action against the end.',
+          'CardHeader — a space-between row, separated from the body by space rather than a rule: title against the start edge, one marker or action against the end.',
       },
       {
         element: 'Title',
@@ -112,7 +112,7 @@ export const SURFACES = [
       {
         element: 'Footer',
         description:
-          'CardFooter — a quiet strip under a hairline, mono-meta at --ink-3-aa, for metadata or a secondary action.',
+          'CardFooter — a quiet last line, mono-meta at --ink-3-aa, for metadata or a secondary action.',
       },
     ],
     practices: [

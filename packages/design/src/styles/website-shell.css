@@ -8,7 +8,7 @@
   .folio-site-navigation { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky); background: var(--paper); color: var(--ink); border-block-end: 1px solid var(--rule); transition: background-color var(--duration-fast), color var(--duration-fast); }
   .folio-site-navigation[data-overlay] { background: transparent; color: var(--on-dark); border-color: transparent; }
   .folio-site-navigation { inset-inline-end:auto; inline-size:100%; }
-  .folio-navigation-search { inline-size: clamp(10rem, 16vw, 14rem); justify-content: flex-start; gap: .65rem; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink-2); padding-inline: .875rem; }
+  .folio-navigation-search { inline-size: clamp(10rem, 16vw, 14rem); justify-content: flex-start; gap: .65rem; border: 1px solid var(--control-edge); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink-2); padding-inline: .875rem; }
   .folio-navigation-search-label { font-size: .8rem; }
   .folio-navigation-search { block-size:44px; padding-block:0; flex-shrink:0; }
   .folio-navigation-search kbd { margin-inline-start: auto; font-family: var(--sans); font-size: .7rem; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); padding: .15rem .4rem; background: var(--paper); color: var(--ink-3-aa); }

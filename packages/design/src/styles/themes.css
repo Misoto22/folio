@@ -249,6 +249,7 @@
   --paper: #12110f;
   --paper-2: #1a1814;
   --stone: #221f1a;
+  --raised: #1a1814;
   /* #f4f4f2 at L 0.967, hue 84.6°, C 0.0143 — warm's own hue at the chroma its
      light `--rule` carries. */
   --rule: rgba(248, 243, 233, 0.14);
@@ -267,6 +268,7 @@
   --paper: #0c0e11;
   --paper-2: #14171b;
   --stone: #1c2026;
+  --raised: #14171b;
   /* The same construction on cool's hue, 258.4°, at C 0.0091. */
   --rule: rgba(240, 244, 250, 0.14);
   --rule-2: rgba(240, 244, 250, 0.26);
@@ -292,6 +294,10 @@
   --ink-2: #4d4b44;
   --ink-3: rgba(38, 37, 30, 0.55);
   --ink-3-aa: #5f5d55;
+  /* A lighter ink needs more of itself to hold an edge at 3:1. */
+  --control-edge: rgba(38, 37, 30, 0.56);
+  --control-fill: rgba(38, 37, 30, 0.08);
+  --control-fill-hover: rgba(38, 37, 30, 0.13);
 }
 [data-mode='dark'][data-surface='linen'],
 [data-mode='dark'] [data-surface='linen'] {
@@ -304,6 +310,10 @@
   --ink-2: #bdbbb3;
   --ink-3: rgba(236, 235, 230, 0.55);
   --ink-3-aa: #a3a199;
+  --raised: #1c1b17;
+  --control-edge: rgba(236, 235, 230, 0.42);
+  --control-fill: rgba(236, 235, 230, 0.12);
+  --control-fill-hover: rgba(236, 235, 230, 0.18);
 }
 
 /* Glass, and the one place this system allows a blur.
@@ -341,6 +351,7 @@
   --paper: #0e1013;
   --paper-2: #16191e;
   --stone: #1d2127;
+  --raised: #16191e;
   --rule: rgba(244, 244, 242, 0.12);
   --rule-2: rgba(244, 244, 242, 0.22);
 
@@ -375,6 +386,7 @@
    can opt in on its own. */
 [data-controls='pill'] {
   --radius-control: var(--radius-pill);
+  --radius-chip: var(--radius-pill);
 }
 
 /* ─── Rules ────────────────────────────────────────────────────────────────
@@ -393,8 +405,11 @@
 }
 
 [data-rules='quiet'] {
-  --rule: #f4f2ee;
-  --rule-2: #e8e5df;
+  /* Ink at an alpha, not a fixed hex. The two hexes here were chosen on white
+     paper and are LIGHTER than linen, warm and cool themselves, so on any
+     tinted surface quiet rules were not quiet, they were absent. */
+  --rule: rgba(38, 37, 30, 0.08);
+  --rule-2: rgba(38, 37, 30, 0.14);
   /* Quiet leans on space and the surface steps, so the heavy ink divider
      between sections goes entirely rather than dimming to a hairline. */
   --rule-divider: transparent;

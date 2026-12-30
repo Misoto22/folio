@@ -20,7 +20,7 @@ import type { CSSProperties } from 'react'
  * signature.
  */
 const TOKEN_STYLE = {
-  '--normal-bg': 'var(--paper)',
+  '--normal-bg': 'var(--raised)',
   '--normal-text': 'var(--ink)',
   '--normal-border': 'var(--rule-2)',
   '--border-radius': 'var(--radius)',
@@ -38,10 +38,10 @@ const TOKEN_STYLE = {
  * sonner's.
  */
 const RICH_STYLE = {
-  '--success-bg': 'var(--paper)',
+  '--success-bg': 'var(--raised)',
   '--success-text': 'var(--ok)',
   '--success-border': 'var(--rule-2)',
-  '--error-bg': 'var(--paper)',
+  '--error-bg': 'var(--raised)',
   '--error-text': 'var(--danger)',
   '--error-border': 'var(--rule-2)',
 } as CSSProperties

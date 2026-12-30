@@ -6,6 +6,7 @@ import { dateMatchModifiers, type DateRange } from 'react-day-picker'
 import { cn } from '../../lib/cn'
 import { Calendar } from '../Calendar/Calendar'
 import { useFieldControl } from '../Field/field-control'
+import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover'
 
 export type { DateRange }
@@ -131,8 +132,10 @@ function PresetRail<T>({
   )
 }
 
-const TRIGGER =
-  'flex w-full items-center justify-between gap-2 rounded-(--radius) border border-(--rule-2) bg-(--paper) px-(--field-px) py-(--field-py) text-start text-sm transition-colors duration-(--duration-fast) hover:border-(--rule-hard) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+const TRIGGER = cn(
+  CONTROL_BASE,
+  'flex items-center justify-between gap-2 text-start',
+)
 
 /**
  * The visitor's own locale, not a fixed `dd/mm/yyyy`.
@@ -244,7 +247,7 @@ export function DatePicker({
         aria-describedby={describedBy}
         aria-invalid={ariaInvalid || undefined}
         disabled={disabled}
-        className={cn(TRIGGER, current ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
+        className={cn(TRIGGER, CONTROL_BORDER[isInvalid(undefined, ariaInvalid) ? 'invalid' : 'resting'], current ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
       >
         {field?.labelId == null && (
           <span id={nameId} className="sr-only">
@@ -401,7 +404,7 @@ export function DateRangePicker({
         aria-describedby={describedBy}
         aria-invalid={ariaInvalid || undefined}
         disabled={disabled}
-        className={cn(TRIGGER, current?.from ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
+        className={cn(TRIGGER, CONTROL_BORDER[isInvalid(undefined, ariaInvalid) ? 'invalid' : 'resting'], current?.from ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
       >
         {field?.labelId == null && (
           <span id={nameId} className="sr-only">

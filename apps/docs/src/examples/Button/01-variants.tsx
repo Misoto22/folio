@@ -1,18 +1,21 @@
 import { Button } from '@misoto22/folio'
 
 /**
- * The four variants, in the order they compete for attention. variant defaults
- * to primary, so keep one to a view and give every other control secondary or
- * ghost; danger is a state rather than emphasis, and spending it on the merely
- * important leaves nothing that reads as destructive when something is.
+ * The six variants, in the order they compete for attention. variant defaults
+ * to primary, so keep one to a view and give its partner secondary; outline
+ * holds the same rank where the ground is already filled. danger-soft opens a
+ * destructive path and danger confirms it, so a row of settings does not shout
+ * about the one button nobody has pressed yet.
  */
 export function Example() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button>Primary</Button>
       <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="danger">Delete</Button>
+      <Button variant="danger-soft">Remove…</Button>
     </div>
   )
 }

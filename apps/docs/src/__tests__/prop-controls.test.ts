@@ -167,7 +167,7 @@ describe('the real extracted props', () => {
 
     expect(controls.get('variant')).toEqual({
       kind: 'enum',
-      options: ['primary', 'secondary', 'ghost', 'danger'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'danger', 'danger-soft'],
       fallback: 'primary',
     })
     expect(controls.get('size')).toEqual({

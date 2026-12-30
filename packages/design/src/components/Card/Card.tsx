@@ -4,7 +4,7 @@ import { SURFACE_FEATURE } from '../../lib/surface'
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * `outline` is a hairline box on the page ground — the default, and correct
+   * `outline` is a hairline box on the raised ground — the default, and correct
    * for a card sitting among other cards. `plate` fills with the one reversed
    * surface and is for a card that IS the point of its band; use at most one
    * per screen. `flat` drops the border entirely, for a card whose grid already
@@ -14,7 +14,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANT = {
-  outline: 'border border-(--rule) bg-(--paper)',
+  outline: 'border border-(--rule-2) bg-(--raised)',
   plate:
     `border border-(--feature-surface) ${SURFACE_FEATURE} [--card-title:var(--on-feature)]`,
   flat: 'border border-transparent bg-transparent',
@@ -26,6 +26,10 @@ const VARIANT = {
  * No shadow, by law: depth in this system is a hairline and a change of ground,
  * never a blur. A card that needs to read as raised is a `plate`, which
  * separates by reversal instead.
+ *
+ * The parts are separated by space, not by rules. A line under the header and
+ * another over the footer cut a small card into three boxes of equal weight;
+ * a card whose content genuinely needs a divider draws one inside it.
  *
  * It clips to its own corner. A card that rounds and does not clip lays a
  * full-bleed image's square corners over its round ones at all four corners,
@@ -56,7 +60,7 @@ export function CardHeader({ className, children, ...rest }: HTMLAttributes<HTML
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-b border-(--rule) px-5 py-4',
+        'flex items-center justify-between gap-4 px-5 pt-5',
         className,
       )}
       {...rest}
@@ -99,7 +103,7 @@ export function CardTitle({
 /** The content well. */
 export function CardBody({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('p-5 text-sm leading-relaxed text-(--ink-2)', className)} {...rest}>
+    <div className={cn('p-5 not-first:pt-3 text-sm leading-relaxed text-(--ink-2)', className)} {...rest}>
       {children}
     </div>
   )
@@ -109,7 +113,7 @@ export function CardBody({ className, children, ...rest }: HTMLAttributes<HTMLDi
 export function CardFooter({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('border-t border-(--rule) px-5 py-4 mono-meta text-(--ink-3-aa)', className)}
+      className={cn('px-5 pb-5 mono-meta text-(--ink-3-aa)', className)}
       {...rest}
     >
       {children}

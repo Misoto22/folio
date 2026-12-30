@@ -78,7 +78,7 @@ export function paginationRange(page: number, pageCount: number, siblings = 1): 
 }
 
 const STEP =
-  'inline-flex size-(--control-h-sm) items-center justify-center rounded-(--radius-pill) border transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'inline-flex size-(--control-h-sm) items-center justify-center rounded-(--radius-control) border transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * Numbered pagination.
@@ -130,7 +130,7 @@ export function Pagination({
         aria-label={previousLabel}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={cn(STEP, 'border-(--rule-2) text-(--ink-2) hover:border-(--ink) hover:text-(--ink)')}
+        className={cn(STEP, 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)')}
       >
         <ChevronLeft size={16} aria-hidden />
       </button>
@@ -140,7 +140,7 @@ export function Pagination({
           <span
             aria-hidden
             data-folio-animated
-            className="absolute rounded-(--radius-pill) bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none"
+            className="absolute rounded-(--radius-control) bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none"
             style={{
               transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
               width: indicator.width,
@@ -165,10 +165,12 @@ export function Pagination({
                 onClick={() => onPageChange(entry)}
                 className={cn(
                   STEP,
-                  'mono-meta tabular-nums',
+                  'font-(family-name:--label-font) text-[13px] font-medium tabular-nums',
                   entry === page
-                    ? 'border-transparent text-(--action-foreground)'
-                    : 'border-transparent text-(--ink-2) hover:border-(--rule-2) hover:text-(--ink)',
+                    ? // Fills itself until the pill is measured, so the current
+                      // page is legible in server-rendered HTML too.
+                      cn('border-transparent text-(--action-foreground)', !indicator.ready && 'bg-(--action)')
+                    : 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)',
                 )}
               >
                 {entry}
@@ -183,7 +185,7 @@ export function Pagination({
         aria-label={nextLabel}
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
-        className={cn(STEP, 'border-(--rule-2) text-(--ink-2) hover:border-(--ink) hover:text-(--ink)')}
+        className={cn(STEP, 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)')}
       >
         <ChevronRight size={16} aria-hidden />
       </button>

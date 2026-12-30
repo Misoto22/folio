@@ -46,7 +46,7 @@ export function Breadcrumb({
   if (DEV) warnUnlinked(items)
 
   return (
-    <nav aria-label={label} className={cn('mono-meta text-(--ink-3-aa)', className)} {...rest}>
+    <nav aria-label={label} className={cn('font-(family-name:--label-font) text-[13px] text-(--ink-3-aa)', className)} {...rest}>
       <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
         {items.map((item, index) => {
           const last = index === items.length - 1
@@ -67,7 +67,7 @@ export function Breadcrumb({
                 )}
               </li>
               {!last && (
-                <li aria-hidden="true" className="select-none text-(--rule-2)">
+                <li aria-hidden="true" className="select-none text-(--ink-3)">
                   {separator}
                 </li>
               )}

@@ -42,7 +42,7 @@ const ROWS =
 const SOFT_HEAD = '[&_thead]:border-(--rule-2)'
 const COLUMNS =
   '[&_th]:border-e [&_td]:border-e [&_th]:border-(--rule) [&_td]:border-(--rule) [&_th:last-child]:border-e-0 [&_td:last-child]:border-e-0'
-const BOXED = 'rounded-(--radius) border border-(--rule-2) [--table-pad-x:0.75rem]'
+const BOXED = 'rounded-(--radius-lg) border border-(--rule-2) bg-(--raised) [--table-ground:var(--raised)] [--table-pad-x:0.75rem] [&_caption:not(.sr-only)]:px-3 [&_caption:not(.sr-only)]:pt-3'
 
 const BORDERS: Record<TableBorders, string> = {
   rows: ROWS,
@@ -125,7 +125,7 @@ export function Table({
         className={cn(
           'w-full border-collapse text-start text-sm',
           stickyHeader &&
-            '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-(--z-rule) [&_thead]:bg-(--paper)',
+            '[&_thead]:sticky [&_thead]:top-0 [&_thead]:z-(--z-rule) [&_thead]:bg-[var(--table-ground,var(--paper))]',
           className,
         )}
         {...rest}

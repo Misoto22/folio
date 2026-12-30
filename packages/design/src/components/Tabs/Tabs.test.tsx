@@ -56,6 +56,26 @@ describe('Tabs motion interactions', () => {
     await user.keyboard('{Enter}')
     expect(screen.getByRole('tabpanel')).toHaveTextContent('First panel')
   })
+  it('marks the strip with its variant and keeps selection working in both', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<Example />)
+    expect(screen.getByRole('tablist')).toHaveAttribute('data-variant', 'line')
+    unmount()
+    render(
+      <Tabs defaultValue="one">
+        <TabsList variant="segmented" aria-label="Period">
+          <TabsTrigger value="one">One</TabsTrigger>
+          <TabsTrigger value="two">Two</TabsTrigger>
+        </TabsList>
+        <TabsContent value="one">First panel</TabsContent>
+        <TabsContent value="two">Second panel</TabsContent>
+      </Tabs>,
+    )
+    expect(screen.getByRole('tablist')).toHaveAttribute('data-variant', 'segmented')
+    await user.click(screen.getByRole('tab', { name: 'One' }))
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Second panel')
+  })
   it('allows consumers to disable swiping', () => {
     render(<Example swipe={false} />)
     swipe(screen.getByText('First panel'))

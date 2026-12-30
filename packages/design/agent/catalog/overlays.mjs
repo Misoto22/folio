@@ -465,7 +465,7 @@ export const OVERLAYS = [
         element: 'Trigger',
         required: true,
         description:
-          'A pill button built here rather than a Button: --control-h-sm tall, hairline bordered, with a chevron. Its accessible name is label, not the children you passed as its text.',
+          'A filled button built here rather than a Button: --control-h-sm tall, on the control corner, with a chevron. Its accessible name is label, not the children you passed as its text.',
       },
       {
         element: 'Panel',

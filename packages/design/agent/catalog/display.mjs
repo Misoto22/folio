@@ -22,13 +22,13 @@ export const DISPLAY = [
         element: 'Chip',
         required: true,
         description:
-          'The <span>: inline-flex on the --radius-sm corner, mono at 12px with wide tracking. The mono face is the whole signal — it is what tells a reader this is metadata rather than a word of the sentence it sits in.',
+          'The <span>: inline-flex on the --radius-chip corner, in the label voice at 12px. The voice is the whole signal — mono by default, the sans under a quiet theme — and it is what tells a reader this is metadata rather than a word of the sentence it sits in.',
       },
       {
         element: 'Ground',
         required: true,
         description:
-          'The tone’s fill — --stone for neutral, the soft tint of --ok, --warn or --danger for the three status tones, and nothing at all for outline.',
+          'The tone’s fill — --control-fill for neutral, the soft tint of --ok, --warn or --danger for the three status tones, and nothing at all for outline.',
       },
       {
         element: 'Border',
@@ -50,7 +50,7 @@ export const DISPLAY = [
       },
       {
         kind: 'do',
-        text: 'Reach for outline when the badge sits on --stone already — every other tone fills its own ground, and a neutral badge on stone is a chip with no visible edge at all.',
+        text: 'Reach for outline when the badge sits on --stone already — every other tone fills its own ground, and a neutral badge on stone is one quiet fill on another.',
       },
       {
         kind: 'do',
@@ -85,7 +85,7 @@ export const DISPLAY = [
         element: 'Chip',
         required: true,
         description:
-          'The <span>: the same --radius-sm corner, the same 10px by 4px padding and the same 12px mono as a Badge, with no border of its own.',
+          'The <span>: the same --radius-chip corner, the same 10px by 4px padding and the same 12px label voice as a Badge, with no border of its own.',
       },
       {
         element: 'Ground',
@@ -156,7 +156,7 @@ export const DISPLAY = [
         element: 'Key',
         required: true,
         description:
-          'The <kbd>: a --rule-2 hairline on the --radius-sm corner, min-w-[1.6em] so a single character is a cap rather than a sliver, and 0.8em type so the whole cap scales with the copy around it.',
+          'The <kbd>: a --rule-2 hairline round a --control-fill cap on the --radius-sm corner, min-w-[1.6em] so a single character is a cap rather than a sliver, and 0.8em type so the whole cap scales with the copy around it.',
       },
       {
         element: 'Legend',
@@ -180,7 +180,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'An outline Badge and a Kbd are near enough identical on screen, so the choice between them is entirely about meaning: <kbd> says the reader presses this, and a badge shaped like a key invites a press nothing answers.',
+        text: 'A neutral Badge and a Kbd are close enough on screen that the choice between them is about meaning: <kbd> says the reader presses this, and a badge shaped like a key invites a press nothing answers.',
       },
       {
         kind: 'dont',
@@ -211,7 +211,7 @@ export const DISPLAY = [
       {
         element: 'Initials',
         description:
-          'The Radix fallback: mono, uppercase, --ink-3-aa, and aria-hidden. Radix shows it while the image is loading and once it has failed, which is why it does not flash on every render the way a hand-rolled onError swap does.',
+          'The Radix fallback: the label face at medium weight, uppercase, --ink-2, and aria-hidden. Radix shows it while the image is loading and once it has failed, which is why it does not flash on every render the way a hand-rolled onError swap does.',
       },
     ],
     practices: [
@@ -374,7 +374,7 @@ export const DISPLAY = [
         element: 'Pill',
         required: true,
         description:
-          'The outlined <span>: --radius-pill, a --rule-2 hairline, --paper ground, and deliberately uneven padding — 10px before the dot, 12px after the label — so the pair sits optically centred rather than mathematically.',
+          'The outlined <span>: --radius-pill, a --rule-2 hairline, --raised ground, and deliberately uneven padding — 10px before the dot, 12px after the label — so the pair sits optically centred rather than mathematically.',
       },
       {
         element: 'Dot',
@@ -386,7 +386,7 @@ export const DISPLAY = [
         element: 'Label',
         required: true,
         description:
-          'children in the eyebrow idiom — 11px uppercase mono, tracking pulled back from 0.2em to 0.12em because a pill is a shorter run than a section kicker.',
+          'children in the eyebrow idiom — 11px in the label voice, uppercase and tracked where the voice is, with that tracking pulled back because a pill is a shorter run than a section kicker.',
       },
       {
         element: 'Severity',
@@ -432,13 +432,13 @@ export const DISPLAY = [
         element: 'Marker box',
         required: true,
         description:
-          'An aria-hidden inline-block <span> carrying the 0.22em of lead-in, the 0.28em baseline lift and --ink-3-aa. inline-block is load-bearing twice over: it stops an underlined parent drawing its rule through the glyph, and it is what the alignment is measured against.',
+          'An aria-hidden inline-block <span> carrying the 0.22em of lead-in, the 0.18em baseline lift and --ink-3-aa. inline-block is load-bearing twice over: it stops an underlined parent drawing its rule through the glyph, and it is what the alignment is measured against.',
       },
       {
         element: 'Glyph',
         required: true,
         description:
-          'The ↗ itself at 0.68em, so it tracks the type beside it instead of competing with it. Exported as EXTERNAL_LINK_ARROW, so a surface that is not React uses the same character.',
+          'The ↗ itself at 0.8em, so it tracks the type beside it instead of competing with it. Exported as EXTERNAL_LINK_ARROW, so a surface that is not React uses the same character.',
       },
     ],
     practices: [
@@ -460,7 +460,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'Do not pin it to a px size. 0.68em is what makes one component right in body copy and in a heading; fixed at 11px it is correct in one of them and a speck in the other.',
+        text: 'Do not pin it to a px size. 0.8em is what makes one component right in body copy and in a heading; fixed at 11px it is correct in one of them and a speck in the other.',
       },
       {
         kind: 'dont',

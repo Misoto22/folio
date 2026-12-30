@@ -92,15 +92,19 @@ export function RadioGroupItem({ children, className, id, onFocus, ...props }: R
   }
 
   return (
-    <label className={cn('flex cursor-pointer items-center gap-2.5 text-sm text-(--ink-2)', className)}>
-      <RadioGroupPrimitive.Item
-        id={id}
-        onFocus={selectOnArrowFocus}
-        className="grid size-[18px] shrink-0 place-items-center rounded-full border border-(--rule-2) bg-(--paper) transition-colors duration-(--duration-fast) data-[state=checked]:border-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none"
-        {...props}
-      >
-        <RadioGroupPrimitive.Indicator className="size-2.5 rounded-full bg-(--accent)" />
-      </RadioGroupPrimitive.Item>
+    <label className={cn('flex cursor-pointer items-center gap-2.5 text-sm text-(--ink)', className)}>
+      {/* One line tall, so a caller aligning to the first line of a two-line
+          option gets the circle on that line rather than above it. */}
+      <span className="flex h-lh shrink-0 items-center">
+        <RadioGroupPrimitive.Item
+          id={id}
+          onFocus={selectOnArrowFocus}
+          className="grid size-[18px] shrink-0 place-items-center rounded-full border border-(--control-edge) bg-(--raised) transition-colors duration-(--duration-fast) hover:border-(--ink) data-[state=checked]:border-(--accent) data-[state=checked]:bg-(--accent) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none"
+          {...props}
+        >
+          <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-(--accent-foreground)" />
+        </RadioGroupPrimitive.Item>
+      </span>
       {children}
     </label>
   )

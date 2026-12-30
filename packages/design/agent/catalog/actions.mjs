@@ -72,7 +72,7 @@ export const ACTIONS = [
       },
       {
         kind: 'dont',
-        text: 'danger is a state, not emphasis. Spent on the merely important action, nothing is left that reads as destructive when one actually is.',
+        text: 'danger is a state, not emphasis, and danger-soft is the way into it. Spent on the merely important action, nothing is left that reads as destructive when one actually is.',
       },
       {
         kind: 'dont',

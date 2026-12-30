@@ -4,7 +4,13 @@ import { cn } from '../../lib/cn'
 import { DEV, warn } from '../../lib/warn'
 import { Spinner } from '../Spinner/Spinner'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'danger'
+  | 'danger-soft'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 /**
@@ -24,23 +30,32 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
  * It does not move on hover. An earlier base lifted a pixel and asked for a
  * shadow the White Reset does not have — `--shadow` resolves to `none`, so that
  * hover state was invisible on every button in the system while still costing a
- * transition. Opacity carries the filled hover; the border carries the outlined
- * one.
+ * transition. Opacity carries the filled hover; the fill or the border carries
+ * the others.
  *
  * The transition names its properties rather than using `all`, so a layout
  * change (a width that grows when the label becomes "Saving…") is instant
  * instead of sliding.
  */
 const BASE =
-  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans transition-[opacity,color,border-color,background-color,scale] duration-(--duration-fast) ease-(--ease-out-expo) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none'
+  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium transition-[opacity,color,border-color,background-color,scale] duration-(--duration-fast) ease-(--ease-out-expo) active:not-aria-[haspopup]:scale-[0.98] motion-reduce:active:scale-100 disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none'
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-(--action) text-(--action-foreground) border border-(--action) hover:opacity-85',
-  secondary: 'border border-(--rule-2) text-(--ink) bg-transparent hover:border-(--ink)',
-  ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--stone)',
+  /* A fill, not an outline. An outlined button beside an outlined field is two
+     boxes of the same weight, and over an alert's wash its hairline vanished
+     and left a floating word. Translucent, so it holds on any ground. */
+  secondary:
+    'border border-transparent text-(--ink) bg-(--control-fill) hover:bg-(--control-fill-hover)',
+  outline:
+    'border border-(--control-edge) text-(--ink) bg-transparent hover:border-(--ink) hover:bg-(--control-fill)',
+  ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--control-fill)',
   /* The one place chroma is allowed on a control, and only because the action
      is destructive — that is a state, not a brand colour. */
   danger: 'bg-(--danger) text-(--paper) border border-(--danger) hover:opacity-85',
+  /* The way IN to a destructive action, where the solid one would outshout the
+     screen it sits on. */
+  'danger-soft': 'bg-(--danger-soft) text-(--danger) border border-transparent hover:border-(--danger)',
 }
 
 /**
@@ -79,8 +94,11 @@ interface CommonProps {
   children?: ReactNode
   /**
    * Which action this is. `primary` is the one thing the screen wants you to
-   * do, so there is at most one per view; `danger` is reserved for destructive
-   * actions and is the only place chroma is allowed on a control.
+   * do, so there is at most one per view. `secondary` is a quiet fill and the
+   * usual partner to it; `outline` is the same rank on a ground that is already
+   * filled, or over an image; `ghost` has no box until it is pointed at.
+   * `danger` confirms a destructive action and `danger-soft` leads to one —
+   * the only two places chroma is allowed on a control.
    */
   variant?: ButtonVariant
   /** 36 / 44 / 48px tall. `md` meets the pointer-target floor on its own. */

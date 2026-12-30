@@ -3,7 +3,7 @@
 import { Check, ChevronsUpDown, X } from '../../icons'
 import { useId, useState } from 'react'
 import { cn } from '../../lib/cn'
-import { CONTROL_BORDER, isInvalid } from '../../lib/control'
+import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
 import { useFieldControl } from '../Field/field-control'
 import { warnBlankName } from '../../lib/warn'
 import {
@@ -182,7 +182,8 @@ export function Combobox(props: ComboboxProps) {
         aria-invalid={bad || undefined}
         disabled={disabled}
         className={cn(
-          'group flex w-full items-center justify-between gap-2 rounded-(--radius) border bg-(--paper) px-(--field-px) py-(--field-py) text-start text-sm transition-colors duration-(--duration-fast) hover:border-(--rule-hard) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none',
+          CONTROL_BASE,
+          'group flex items-center justify-between gap-2 text-start',
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
           chosen.length > 0 ? 'text-(--ink)' : 'text-(--ink-3-aa)',
           className,
@@ -257,7 +258,7 @@ export function Combobox(props: ComboboxProps) {
                       className={cn(
                         'grid size-4 shrink-0 place-items-center transition-opacity duration-(--duration-fast)',
                         multiple &&
-                          'rounded-(--radius-sm) border border-(--rule-2) text-(--accent-foreground) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)',
+                          'rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)',
                       )}
                       data-on={selected}
                     >

@@ -170,7 +170,7 @@ export const OVERLAYS_ZH: Record<string, ComponentCopyZh> = {
     ],
     keyboard: [['4e1fc0f6', '打开菜单。'], ['0f32dfd7', '移动高亮，焦点始终留在筛选框里。'], ['d3a821ed', '执行高亮那一项动作。'], ['d3d8f53f', '什么都不执行，直接关闭。']],
     anatomy: [
-      { hash: '72a9e314', element: '触发器', description: '这里自己搭的一个胶囊按钮，不是 Button：--control-h-sm 高，一条发丝线边框，带一个尖角。它的无障碍名称是 label，不是你当作它的文字传进去的 children。' },
+      { hash: '5273c708', element: '触发器', description: '这里自己搭的一个带填充的按钮，不是 Button：--control-h-sm 高，用控件圆角，带一个尖角。它的无障碍名称是 label，不是你当作它的文字传进去的 children。' },
       { hash: '765c0a9c', element: '面板', description: '一个去掉了内边距、宽度写死 16rem 的 Popover，所以筛选框和列表在里面是齐边铺满的。它不是模态的——这是 Popover，不是 Dialog。' },
       { hash: '8db8c6f0', element: '筛选框', description: 'Command 的输入框。打开时焦点落在这里，而且一直留在这里；高亮是通过 aria-activedescendant 在它下面移动的。' },
       { hash: 'f47b5aca', element: '行', description: '每个 MenuAction 一行，形态是 listbox 里的 option。shortcut 在行尾印成一个 Kbd，destructive 把它画成 --danger，而选中一行是先关掉菜单，再执行 onSelect。' },
