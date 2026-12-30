@@ -38,4 +38,17 @@ describe('Select', () => {
     expect(value).not.toBeNull()
     expect(value).toHaveTextContent('Australia, New Zealand')
   })
+
+  it('describes an option in the panel and keeps the description off the trigger', async () => {
+    render(
+      <Select label="Role" defaultOpen defaultValue="viewer">
+        <SelectItem value="viewer" description="Reads everything, changes nothing.">
+          Viewer
+        </SelectItem>
+      </Select>,
+    )
+    const option = await screen.findByRole('option', { name: 'Viewer' })
+    expect(option).toHaveAccessibleDescription('Reads everything, changes nothing.')
+    expect(document.querySelector('[role=combobox]')).toHaveTextContent(/^RoleViewer$/)
+  })
 })

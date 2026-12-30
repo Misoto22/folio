@@ -120,7 +120,7 @@ export function Select({
         aria-invalid={bad || undefined}
         className={cn(
           CONTROL_BASE,
-          'group flex cursor-pointer items-center justify-between gap-2 text-start data-[placeholder]:text-(--ink-3-aa)',
+          'group flex cursor-pointer items-center justify-between gap-2 text-start data-[state=open]:border-(--ink) data-[placeholder]:text-(--ink-3-aa)',
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
           className,
         )}
@@ -172,14 +172,25 @@ export function Select({
   )
 }
 
-export type SelectItemProps = ComponentProps<typeof SelectPrimitive.Item>
+export interface SelectItemProps extends ComponentProps<typeof SelectPrimitive.Item> {
+  /**
+   * A second line under the option, for what decides the choice: a price, a
+   * limit, what a role may do.
+   *
+   * It stays in the panel. The trigger shows the option's own words, and so
+   * does typeahead, which is why this is a prop and not more children.
+   */
+  description?: ReactNode
+}
 
 /** One option. The tick marks the chosen one; the fill marks the highlighted one. */
-export function SelectItem({ className, children, ...props }: SelectItemProps) {
+export function SelectItem({ className, children, description, ...props }: SelectItemProps) {
+  const descriptionId = useId()
   return (
     <SelectPrimitive.Item
+      aria-describedby={description != null ? descriptionId : undefined}
       className={cn(
-        'flex cursor-pointer select-none items-center gap-2.5 rounded-(--radius-row) px-2.5 py-2 text-sm text-(--ink-2) outline-none transition-colors duration-(--duration-fast) data-[highlighted]:bg-(--stone) data-[highlighted]:text-(--ink) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity)',
+        'flex pointer-coarse:min-h-(--control-h-md) cursor-pointer select-none items-center gap-2.5 rounded-(--radius-row) px-2.5 py-2 text-sm text-(--ink-2) outline-none transition-colors duration-(--duration-fast) data-[highlighted]:bg-(--stone) data-[highlighted]:text-(--ink) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity)',
         className,
       )}
       {...props}
@@ -191,7 +202,16 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
           <Check size={14} aria-hidden />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {description == null ? (
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      ) : (
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+          <span id={descriptionId} className="text-xs text-(--ink-3-aa)">
+            {description}
+          </span>
+        </span>
+      )}
     </SelectPrimitive.Item>
   )
 }

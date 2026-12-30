@@ -53,6 +53,8 @@ import {
   Heading,
   FloatingIconButton,
   Input,
+  InputGroup,
+  InputOTP,
   Kbd,
   LinkArrow,
   Markdown,
@@ -70,6 +72,7 @@ import {
   NativeSelect,
   ScrollArea,
   SearchableMenu,
+  SearchField,
   Select,
   SelectItem,
   Separator,
@@ -292,6 +295,24 @@ export const SURFACE: SurfaceEntry[] = [
     <FloatingIconButton position="end" label="Back to top"><span aria-hidden>↑</span></FloatingIconButton>
   ) },
   { dir: 'Input', render: () => <Field label="Search"><Input type="search" /></Field> },
+  { dir: 'InputGroup', render: () => (
+    <Field label="Website" hint="Where the certificate is issued.">
+      <InputGroup
+        prefix="https://"
+        suffix=".com"
+        defaultValue="example"
+        action={<Button size="sm" variant="ghost">Copy</Button>}
+      />
+    </Field>
+  ) },
+  { dir: 'SearchField', render: () => (
+    <Field label="Search projects"><SearchField defaultValue="folio" /></Field>
+  ) },
+  { dir: 'InputOTP', render: () => (
+    <Field label="Verification code" hint="Sent to your phone.">
+      <InputOTP groupSize={3} defaultValue="123" />
+    </Field>
+  ) },
   { dir: 'NumberField', render: () => (
     <Field label="Line height" hint="Between 1 and 3.">
       <NumberField defaultValue={1.5} min={1} max={3} step={0.1} />

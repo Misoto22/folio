@@ -42,7 +42,12 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
   description?: ReactNode
   /** Helper copy shown below the control when there is no `error`. */
   hint?: ReactNode
-  /** Validation message; takes precedence over `hint` when present. */
+  /**
+   * Validation message; takes precedence over `hint` when present.
+   *
+   * `false` and an empty string mean there is none, so `touched && message` can
+   * be passed as it stands.
+   */
   error?: ReactNode
   required?: boolean
   /** Where the control sits relative to its label. See {@link FieldLayout}. */
@@ -56,6 +61,17 @@ type WirableControl = ReactElement<{
   'aria-required'?: boolean
   'aria-invalid'?: boolean | 'true' | 'false'
 }>
+
+/**
+ * Whether a slot has anything to print.
+ *
+ * `error={touched && 'Required'}` is how most call sites write a message, and
+ * it hands over `false` until there is one. Compared with null alone, that
+ * marked an untouched field invalid and announced an empty message.
+ */
+function isShown(slot: ReactNode): boolean {
+  return slot != null && typeof slot !== 'boolean' && slot !== ''
+}
 
 /**
  * A labelled form row: label, control, and the one message below it.
@@ -135,10 +151,11 @@ export function Field({
 }: FieldProps) {
   const generatedId = useId()
   const controlId = htmlFor ?? generatedId
-  const message = error ?? hint
-  const messageId = message != null ? `${controlId}-${error != null ? 'error' : 'hint'}` : undefined
-  const descriptionId = description != null ? `${controlId}-description` : undefined
-  const labelId = label != null ? `${controlId}-label` : undefined
+  const wrong = isShown(error)
+  const message = wrong ? error : hint
+  const messageId = isShown(message) ? `${controlId}-${wrong ? 'error' : 'hint'}` : undefined
+  const descriptionId = isShown(description) ? `${controlId}-description` : undefined
+  const labelId = isShown(label) ? `${controlId}-label` : undefined
 
   let control = children
   if (isValidElement(children)) {
@@ -150,7 +167,7 @@ export function Field({
         undefined,
       'aria-required': required || child.props['aria-required'] || undefined,
       'aria-invalid':
-        error != null ? (child.props['aria-invalid'] ?? true) : child.props['aria-invalid'],
+        wrong ? (child.props['aria-invalid'] ?? true) : child.props['aria-invalid'],
     })
   } else if (DEV) {
     warn({
@@ -190,9 +207,9 @@ export function Field({
   // everything else the field decided is already on the cloned child.
   const wired = <FieldControlProvider value={{ labelId }}>{control}</FieldControlProvider>
 
-  const heading = (label != null || description != null) && (
+  const heading = (labelId || descriptionId) && (
     <div className="flex flex-col gap-1">
-      {label != null && (
+      {labelId && (
         <Label id={labelId} htmlFor={controlId} className="text-sm text-(--ink)">
           {label}
           {required && (
@@ -203,7 +220,7 @@ export function Field({
           )}
         </Label>
       )}
-      {description != null && (
+      {descriptionId && (
         <p id={descriptionId} className="m-0 text-xs text-(--ink-3-aa)">
           {description}
         </p>
@@ -211,10 +228,10 @@ export function Field({
     </div>
   )
 
-  const note = message != null && (
+  const note = messageId && (
     <p
       id={messageId}
-      className={cn('m-0 text-xs', error != null ? 'text-(--danger)' : 'text-(--ink-3-aa)')}
+      className={cn('m-0 text-xs', wrong ? 'text-(--danger)' : 'text-(--ink-3-aa)')}
     >
       {message}
     </p>

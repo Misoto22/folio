@@ -63,7 +63,7 @@ export interface PropsPlaygroundProps {
  * `complementary` landmarks that nesting makes. Every AppShell example on the
  * site already passes both. The panel was the one call site that did not.
  *
- * The six `aria-label`s below document no props at all — `Checkbox` is
+ * The `aria-label`s below document no props at all — `Checkbox` is
  * `ComponentProps<typeof CheckboxPrimitive.Root>` and nothing more — so there
  * is no row to seed and no control to offer. Their accessible name comes from
  * the call site, and here the panel IS the call site: a preview of a naked,
@@ -103,6 +103,9 @@ const PINNED: Record<string, Record<string, unknown>> = {
   RecoveryState: { code: '404', heading: 'Page unavailable', message: 'Choose another destination.', level: 2 },
   Checkbox: { 'aria-label': 'Checkbox' },
   Input: { 'aria-label': 'Input' },
+  InputGroup: { 'aria-label': 'InputGroup' },
+  InputOTP: { 'aria-label': 'InputOTP' },
+  SearchField: { 'aria-label': 'SearchField' },
   NativeSelect: { 'aria-label': 'NativeSelect' },
   NumberField: { 'aria-label': 'NumberField' },
   Slider: { label: 'Slider' },

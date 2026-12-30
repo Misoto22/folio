@@ -1,9 +1,9 @@
 'use client'
 
 import { Check, ChevronsUpDown, X } from '../../icons'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
-import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
+import { CONTROL_GROUP, CONTROL_GROUP_BORDER, CONTROL_INNER, isInvalid } from '../../lib/control'
 import { useFieldControl } from '../Field/field-control'
 import { warnBlankName } from '../../lib/warn'
 import {
@@ -14,13 +14,19 @@ import {
   CommandItem,
   CommandList,
 } from '../Command/Command'
-import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../Popover/Popover'
+import { Spinner } from '../Spinner/Spinner'
+import { Tag } from '../Tag/Tag'
 
 export interface ComboboxOption {
   value: string
   label: string
   /** Extra text matched by the filter but not shown as the label. */
   keywords?: string[]
+  /** A second line in the panel, for telling two similar options apart. The trigger never prints it. */
+  description?: string
+  /** Optional group heading. Neighbouring options with the same value are shown together. */
+  group?: string
   disabled?: boolean
 }
 
@@ -40,7 +46,37 @@ interface CommonProps {
   searchPlaceholder?: string
   /** Shown when the filter matches nothing. Say what WOULD match. */
   emptyMessage?: string
+  /**
+   * Offers a button that empties the choice. On for `multiple` unless switched
+   * off; for one value, turn it on where "none" is a real answer.
+   */
+  clearable?: boolean
+  /**
+   * Says that options are on their way. The panel says so in words, and keeps
+   * showing the options it already has.
+   */
+  loading?: boolean
+  /** What it says while `loading`. */
+  loadingMessage?: string
+  /**
+   * Fires with the text in the filter as it changes, and with an empty string
+   * when a reopened panel starts over. This is where a server search begins.
+   */
+  onSearchChange?: (search: string) => void
+  /**
+   * Pass `false` when `options` are already the matches, from a server or an
+   * index of your own. They would otherwise be filtered a second time.
+   */
+  shouldFilter?: boolean
+  /**
+   * Submits the choice with an enclosing form, one entry for each value.
+   * Nothing chosen sends nothing, as with an unchecked box.
+   */
+  name?: string
   disabled?: boolean
+  /** Names the clear button. Defaults to "Clear" and the `label`. */
+  clearLabel?: string
+  /** Classes for the box that draws the edge, so a width set here is the width of the field. */
   className?: string
   /** The TRIGGER's id — the element a label points at. A `Field` sets it. */
   id?: string
@@ -57,6 +93,9 @@ interface SingleProps extends CommonProps {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  display?: never
+  summaryLabel?: never
+  removeLabel?: never
 }
 
 interface MultipleProps extends CommonProps {
@@ -69,6 +108,16 @@ interface MultipleProps extends CommonProps {
   value?: string[]
   defaultValue?: string[]
   onValueChange?: (value: string[]) => void
+  /**
+   * `summary` keeps the field one line tall and starts counting past two.
+   * `chips` prints every choice with a button that removes it, and grows to fit
+   * — for a few choices that have to be checked at a glance.
+   */
+  display?: 'summary' | 'chips'
+  /** Words the count when the summary stops naming things. */
+  summaryLabel?: (count: number) => string
+  /** Names a chip's remove button, from the option it removes. */
+  removeLabel?: (label: string) => string
 }
 
 export type ComboboxProps = SingleProps | MultipleProps
@@ -91,10 +140,17 @@ const SUMMARISE_AFTER = 2
  *
  * Controlled or uncontrolled, like every other form control here.
  *
+ * Options can come from a server: hand over the matches as `options`, set
+ * `shouldFilter={false}`, search from `onSearchChange` and say so with
+ * `loading`. A choice stays named on the trigger after the list has moved on to
+ * other matches.
+ *
  * @example
  * <Combobox label="Framework" options={FRAMEWORKS} placeholder="Pick one" />
  * @example
  * <Combobox multiple label="Tags" options={TAGS} />
+ * @example
+ * <Combobox multiple display="chips" name="tags" label="Tags" options={TAGS} />
  */
 export function Combobox(props: ComboboxProps) {
   const {
@@ -103,7 +159,13 @@ export function Combobox(props: ComboboxProps) {
     placeholder = 'Select…',
     searchPlaceholder = 'Search…',
     emptyMessage = 'Nothing matches.',
+    loading = false,
+    loadingMessage = 'Loading…',
+    onSearchChange,
+    shouldFilter,
+    name,
     disabled = false,
+    clearLabel = `Clear ${props.label}`,
     className,
     id,
     'aria-describedby': describedBy,
@@ -111,6 +173,9 @@ export function Combobox(props: ComboboxProps) {
     'aria-required': ariaRequired,
   } = props
   const multiple = props.multiple === true
+  const clearable = props.clearable ?? multiple
+  const summaryLabel = props.summaryLabel ?? ((count: number) => `${count} selected`)
+  const removeLabel = props.removeLabel ?? ((name: string) => `Remove ${name}`)
   warnBlankName('Combobox', 'label', label, 'the trigger is announced with no name')
 
   const field = useFieldControl()
@@ -120,7 +185,13 @@ export function Combobox(props: ComboboxProps) {
   const nameId = field?.labelId ?? `${triggerId}-name`
   const bad = isInvalid(undefined, ariaInvalid)
 
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  // Chosen options as they were last seen. A server search replaces `options` on
+  // every keystroke, and a choice is not undone by typing something else.
+  const [remembered, setRemembered] = useState<ComboboxOption[]>([])
+  const [highlighted, setHighlighted] = useState('')
   const [uncontrolled, setUncontrolled] = useState<string[]>(() => {
     if (props.multiple === true) return props.defaultValue ?? []
     return props.defaultValue ? [props.defaultValue] : []
@@ -142,7 +213,36 @@ export function Combobox(props: ComboboxProps) {
     else props.onValueChange?.(next[0] ?? '')
   }
 
+  const chosen = [
+    ...options.filter((option) => current.includes(option.value)),
+    ...remembered.filter(
+      (past) =>
+        current.includes(past.value) && !options.some((option) => option.value === past.value),
+    ),
+  ]
+
+  const searchFor = (next: string) => {
+    // Before the search goes out, while the list still holds their labels.
+    setRemembered(chosen)
+    setSearch(next)
+    onSearchChange?.(next)
+  }
+
+  const changeOpen = (next: boolean) => {
+    setOpen(next)
+    // On the way in rather than out, so the list does not refill while it fades.
+    if (next && search !== '') searchFor('')
+  }
+
+  /** The button that was pressed is about to disappear, and focus with it. */
+  const remove = (next: string[]) => {
+    commit(next)
+    triggerRef.current?.focus()
+  }
+
   const choose = (option: string) => {
+    const picked = options.find((one) => one.value === option)
+    if (picked) setRemembered((past) => [...past.filter((one) => one.value !== option), picked])
     if (multiple) {
       // Toggling, and the panel stays open — picking three things should not
       // cost three round trips through the trigger.
@@ -155,76 +255,116 @@ export function Combobox(props: ComboboxProps) {
     setOpen(false)
   }
 
-  const chosen = options.filter((option) => current.includes(option.value))
+  const chips = props.multiple === true && props.display === 'chips' && chosen.length > 0
   const summary =
     chosen.length === 0
       ? placeholder
-      : chosen.length <= SUMMARISE_AFTER
+      : chosen.length <= SUMMARISE_AFTER || chips
         ? chosen.map((option) => option.label).join(', ')
-        : `${chosen.length} selected`
+        : summaryLabel(chosen.length)
+  const clears = clearable && chosen.length > 0
+
+  // cmdk highlights the first row when the TEXT changes, but a server's answer
+  // arrives later, and Enter would then choose nothing.
+  const answer = options.some((option) => option.value === highlighted)
+    ? highlighted
+    : (options.find((option) => !option.disabled)?.value ?? '')
+
+  // In declaration order, so a caller arranges the panel by arranging the array.
+  const groups: { name: string | undefined; items: ComboboxOption[] }[] = []
+  for (const option of options) {
+    const last = groups.at(-1)
+    if (last && last.name === option.group) last.items.push(option)
+    else groups.push({ name: option.group, items: [option] })
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        // A combobox trigger is a button that OPENS a listbox; the roles for
-        // the list itself belong to cmdk inside the panel.
-        role="combobox"
-        id={triggerId}
-        aria-expanded={open}
-        // The label and the summary, in that order — never the label alone.
-        // `aria-label` outranks the trigger's own text, so a reader was told
-        // "Tags" and never "3 selected". The two ids are named explicitly
-        // rather than pointing at the whole trigger, which would drag the clear
-        // control's own name into the value.
-        aria-labelledby={`${nameId} ${summaryId}`}
-        aria-describedby={describedBy}
-        aria-required={ariaRequired}
-        aria-invalid={bad || undefined}
-        disabled={disabled}
-        className={cn(
-          CONTROL_BASE,
-          'group flex items-center justify-between gap-2 text-start',
-          bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
-          chosen.length > 0 ? 'text-(--ink)' : 'text-(--ink-3-aa)',
-          className,
-        )}
-      >
-        {field?.labelId == null && (
-          <span id={nameId} className="sr-only">
-            {label}
-          </span>
-        )}
-        <span id={summaryId} className="truncate">
-          {summary}
-        </span>
-        <span className="flex shrink-0 items-center gap-1">
-          {multiple && chosen.length > 0 && (
-            // A `<span role="button">` rather than a nested `<button>`, which
-            // is invalid inside the trigger and which browsers reparent — the
-            // clear control then falls outside the field entirely.
-            <span
-              role="button"
-              tabIndex={0}
-              aria-label={`Clear ${label}`}
-              onClick={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                commit([])
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== 'Enter' && event.key !== ' ') return
-                event.preventDefault()
-                event.stopPropagation()
-                commit([])
-              }}
-              className="grid size-5 cursor-pointer place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-            >
-              <X size={12} aria-hidden />
+    <Popover open={open} onOpenChange={changeOpen}>
+      <PopoverAnchor asChild>
+        <div
+          className={cn(
+            CONTROL_GROUP,
+            bad ? CONTROL_GROUP_BORDER.invalid : CONTROL_GROUP_BORDER.resting,
+            className,
+          )}
+        >
+          <PopoverTrigger
+            ref={triggerRef}
+            // A combobox trigger is a button that OPENS a listbox; the roles for
+            // the list itself belong to cmdk inside the panel.
+            role="combobox"
+            id={triggerId}
+            data-control=""
+            aria-expanded={open}
+            // The label and the summary, in that order — never the label alone.
+            // `aria-label` outranks the trigger's own text, so a reader was told
+            // "Tags" and never "3 selected".
+            aria-labelledby={`${nameId} ${summaryId}`}
+            aria-describedby={describedBy}
+            aria-required={ariaRequired}
+            aria-invalid={bad || undefined}
+            disabled={disabled}
+            onKeyDown={(event) => {
+              // A button opens on Enter and Space; a combobox opens on the arrows too.
+              if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+              event.preventDefault()
+              changeOpen(true)
+            }}
+            className={cn(
+              CONTROL_INNER,
+              'flex cursor-pointer items-center justify-between gap-2 text-start',
+              chosen.length > 0 ? 'text-(--ink)' : 'text-(--ink-3-aa)',
+              // Under the chips, so the whole box still opens the panel.
+              chips && 'absolute inset-0 justify-end',
+            )}
+          >
+            {field?.labelId == null && (
+              <span id={nameId} className="sr-only">
+                {label}
+              </span>
+            )}
+            <span id={summaryId} className={cn(chips ? 'sr-only' : 'truncate', clears && 'pe-7')}>
+              {summary}
+            </span>
+            <ChevronsUpDown size={14} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
+          </PopoverTrigger>
+          {/* Siblings of the trigger, never inside it: a button inside a button
+              is markup a parser takes apart. */}
+          {chips && (
+            <span className="pointer-events-none relative flex min-w-0 flex-1 flex-wrap items-center gap-1.5 py-1.5 ps-1.5 pe-16">
+              {chosen.map((option) =>
+                disabled ? (
+                  <Tag key={option.value}>{option.label}</Tag>
+                ) : (
+                  <Tag
+                    key={option.value}
+                    onRemove={() => remove(current.filter((one) => one !== option.value))}
+                    removeLabel={removeLabel(option.label)}
+                    className="max-w-full [&_button]:pointer-events-auto"
+                  >
+                    <span className="truncate">{option.label}</span>
+                  </Tag>
+                ),
+              )}
             </span>
           )}
-          <ChevronsUpDown size={14} aria-hidden className="text-(--ink-3-aa)" />
-        </span>
-      </PopoverTrigger>
+          {clears && (
+            <button
+              type="button"
+              aria-label={clearLabel}
+              disabled={disabled}
+              onClick={() => remove([])}
+              className="absolute inset-y-0 end-8 my-auto grid size-7 place-items-center rounded-(--radius-control) text-(--ink-3-aa) transition-colors duration-(--duration-fast) before:absolute before:-inset-y-2 before:-inset-x-0.5 hover:bg-(--control-fill) hover:text-(--ink)"
+            >
+              <X size={14} aria-hidden />
+            </button>
+          )}
+          {name !== undefined &&
+            current.map((one) => (
+              <input key={one} type="hidden" name={name} value={one} disabled={disabled} />
+            ))}
+        </div>
+      </PopoverAnchor>
       <PopoverContent
         label={label}
         // `overflow-hidden` so the panel's own corners clip the square-cornered
@@ -233,46 +373,71 @@ export function Combobox(props: ComboboxProps) {
         className="w-(--radix-popover-trigger-width) overflow-hidden p-0"
         align="start"
       >
-        <Command label={`${label}: ${searchPlaceholder}`} className="rounded-none border-0">
+        <Command
+          label={`${label}: ${searchPlaceholder}`}
+          shouldFilter={shouldFilter}
+          {...(shouldFilter === false && { value: answer, onValueChange: setHighlighted })}
+          className="rounded-none border-0"
+        >
           {/* The panel's own name is "<label>: <placeholder>", set on Command
               above. cmdk points the input's aria-labelledby at it, and
               aria-labelledby beats aria-label — so naming the input directly
               did nothing, and a screen reader met two comboboxes called "Tags",
               one inside the other. */}
-          <CommandInput placeholder={searchPlaceholder} />
-          <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => {
-                const selected = current.includes(option.value)
-                return (
-                  <CommandItem
-                    key={option.value}
-                    value={option.value}
-                    keywords={[option.label, ...(option.keywords ?? [])]}
-                    disabled={option.disabled}
-                    onSelect={choose}
-                    aria-selected={selected}
-                  >
-                    <span
-                      className={cn(
-                        'grid size-4 shrink-0 place-items-center transition-opacity duration-(--duration-fast)',
-                        multiple &&
-                          'rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)',
-                      )}
-                      data-on={selected}
+          <CommandInput placeholder={searchPlaceholder} value={search} onValueChange={searchFor} />
+          {/* Above the list and outside it: a listbox may hold only options. */}
+          <div role="status">
+            {loading && (
+              <span className="flex items-center gap-2.5 px-4 py-3 text-sm text-(--ink-3-aa)">
+                <Spinner size="sm" label={null} />
+                {loadingMessage}
+              </span>
+            )}
+          </div>
+          <CommandList className={cn(loading && options.length === 0 && 'hidden')}>
+            {!loading && <CommandEmpty>{emptyMessage}</CommandEmpty>}
+            {groups.map((group, index) => (
+              <CommandGroup key={group.name ?? index} heading={group.name}>
+                {group.items.map((option) => {
+                  const selected = current.includes(option.value)
+                  return (
+                    <CommandItem
+                      key={option.value}
+                      value={option.value}
+                      keywords={[option.label, ...(option.keywords ?? [])]}
+                      disabled={option.disabled}
+                      onSelect={choose}
+                      // Not aria-selected: cmdk owns that one, and means the
+                      // highlighted row by it.
+                      aria-checked={selected}
                     >
-                      <Check
-                        size={12}
-                        aria-hidden
-                        className={selected ? 'opacity-100' : 'opacity-0'}
-                      />
-                    </span>
-                    {option.label}
-                  </CommandItem>
-                )
-              })}
-            </CommandGroup>
+                      <span
+                        className={cn(
+                          'grid size-4 shrink-0 place-items-center transition-opacity duration-(--duration-fast)',
+                          multiple &&
+                            'rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)',
+                        )}
+                        data-on={selected}
+                      >
+                        <Check
+                          size={12}
+                          aria-hidden
+                          className={selected ? 'opacity-100' : 'opacity-0'}
+                        />
+                      </span>
+                      {option.description === undefined ? (
+                        option.label
+                      ) : (
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          {option.label}
+                          <span className="text-xs text-(--ink-3-aa)">{option.description}</span>
+                        </span>
+                      )}
+                    </CommandItem>
+                  )
+                })}
+              </CommandGroup>
+            ))}
           </CommandList>
         </Command>
       </PopoverContent>

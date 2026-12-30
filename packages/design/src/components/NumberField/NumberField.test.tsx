@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Field } from '../Field/Field'
 import { NumberField } from './NumberField'
@@ -99,5 +99,79 @@ describe('NumberField', () => {
 
     rerender(<NumberField aria-label="Count" defaultValue={1} aria-invalid="true" />)
     expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('steps from the buttons, stops at the range and names them by the field', async () => {
+    const user = userEvent.setup()
+    render(
+      <Field label="Seats">
+        <NumberField defaultValue={2} min={1} max={3} steppers />
+      </Field>,
+    )
+    const more = screen.getByRole('button', { name: 'Increase Seats' })
+    await user.click(more)
+    expect(screen.getByRole('spinbutton')).toHaveValue(3)
+    expect(more).toBeDisabled()
+
+    const less = screen.getByRole('button', { name: 'Decrease Seats' })
+    await user.click(less)
+    await user.click(less)
+    expect(screen.getByRole('spinbutton')).toHaveValue(1)
+    expect(less).toBeDisabled()
+  })
+
+  it('steps once for a click that no pointer made', () => {
+    // What a screen reader sends: a click with nothing pressed before it.
+    render(<NumberField aria-label="Seats" defaultValue={2} steppers />)
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }))
+    expect(screen.getByRole('spinbutton')).toHaveValue(3)
+  })
+
+  it('repeats while a stepper is held, and ends with the range', () => {
+    vi.useFakeTimers()
+    try {
+      const seen = vi.fn()
+      render(<NumberField aria-label="Seats" defaultValue={0} max={5} steppers onValueChange={seen} />)
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Increase' }), { button: 0 })
+      act(() => vi.advanceTimersByTime(300))
+      expect(seen).toHaveBeenCalledTimes(1)
+      for (let tick = 0; tick < 40; tick++) act(() => vi.advanceTimersByTime(60))
+      expect(seen.mock.calls.map(([next]) => next)).toEqual([1, 2, 3, 4, 5])
+
+      // The release lands on a button that is disabled by now. Stepping away
+      // from the end must not find the repeat still running.
+      fireEvent.pointerUp(window)
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease' }))
+      act(() => vi.advanceTimersByTime(2000))
+      expect(screen.getByRole('spinbutton')).toHaveValue(4)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives the grip up for the steppers unless both are asked for', () => {
+    const { container, rerender } = render(<NumberField aria-label="Seats" steppers />)
+    expect(container.querySelector('.cursor-ew-resize')).toBeNull()
+    rerender(<NumberField aria-label="Seats" steppers scrub />)
+    expect(container.querySelector('.cursor-ew-resize')).toBeInTheDocument()
+  })
+
+  it('moves ten steps on Page Up and Page Down', async () => {
+    const user = userEvent.setup()
+    render(<NumberField aria-label="Count" defaultValue={20} min={0} max={100} step={2} />)
+    await user.click(screen.getByRole('spinbutton'))
+    await user.keyboard('{PageUp}')
+    expect(screen.getByRole('spinbutton')).toHaveValue(40)
+    await user.keyboard('{PageDown}{PageDown}{PageDown}')
+    expect(screen.getByRole('spinbutton')).toHaveValue(0)
+  })
+
+  it('does not step a read-only number', async () => {
+    const user = userEvent.setup()
+    render(<NumberField aria-label="Count" defaultValue={20} readOnly steppers />)
+    await user.click(screen.getByRole('spinbutton'))
+    await user.keyboard('{PageUp}')
+    expect(screen.getByRole('spinbutton')).toHaveValue(20)
+    expect(screen.getByRole('button', { name: 'Increase' })).toBeDisabled()
   })
 })
