@@ -47,7 +47,7 @@ export function kindLegend(
 ): LegendEntry[] {
   return kinds.map((kind) => ({
     key: kind,
-    // The key names a kind with the SAME word the plate's eyebrow prints. They
+    // The key names a kind with the SAME word everywhere. They
     // were two vocabularies for one fact — a plate reading SERVICE beside a key
     // reading "Datastore" — which is the one thing a key must never do.
     label: overrides?.[kind]?.label ?? KIND_WORD[kind],

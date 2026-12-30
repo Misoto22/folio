@@ -139,7 +139,7 @@ export interface NodeBase {
   label: string
   /** One short line under the label — what it is, a step back. */
   sublabel?: string
-  /** A mono chip on the box: a version, a region, a protocol. */
+  /** A chip on the top edge of the box: a version, a region, a protocol. */
   tag?: string
   /** How wide and tall this box is, when the type's default does not suit it. */
   width?: number
@@ -274,10 +274,23 @@ export interface WorkflowGroup extends WorkflowPhase {
   lane: string
 }
 
+/**
+ * Where a step has got to, for a figure of one run rather than of the process.
+ *
+ * Declared on the nodes and nowhere else: what a line shows is read off the two
+ * steps it joins, so a figure cannot show a run arriving somewhere it never left.
+ */
+export type StepStatus = 'waiting' | 'running' | 'done' | 'failed'
+
 export interface WorkflowNode extends NodeBase {
   lane: string
   col: number
   type?: NodeKind
+  /**
+   * Draws this step as part of a run in progress. Leave it off every node and the
+   * figure is the process at rest.
+   */
+  status?: StepStatus
   /** Nudges this box off its row's centre line, for a branch that needs room. */
   yOffset?: number
 }
@@ -389,7 +402,7 @@ export interface DataflowEdge extends EdgeBase {
   /**
    * What is travelling, in governance terms — `PII`, `aggregated`, `hashed`.
    *
-   * Printed as a mono chip on the line rather than folded into the label,
+   * Printed as a chip on the line rather than folded into the label,
    * because a data-flow diagram is very often read for exactly this and for
    * nothing else.
    */

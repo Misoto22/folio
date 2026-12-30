@@ -216,6 +216,17 @@
   }
 }
 
+/* A light crossing one line of a figure, once. The path declares its length as
+   100, so one distance serves a short line and a long one. */
+@keyframes folio-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
 /* The three-dot "thinking" run, staggered by delay at the call site. */
 @keyframes folio-bounce-dot {
   0%,

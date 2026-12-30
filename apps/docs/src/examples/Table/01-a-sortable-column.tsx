@@ -1,66 +1,82 @@
 'use client'
 
-import { Badge, TBody, TD, TH, THead, TR, Table, type SortDirection } from '@misoto22/folio'
+import { TBody, TD, TH, THead, TR, Table, Text, type SortDirection } from '@misoto22/folio'
 import { useState } from 'react'
+import { ProductImage } from '@/components/ProductImage'
 
-const ROWS = [
-  { sha: 'a1b2c3d', branch: 'main', seconds: 134, state: 'passed' as const },
-  { sha: '9f8e7d6', branch: 'codex/ui-library', seconds: 161, state: 'passed' as const },
-  { sha: '4c5b6a7', branch: 'codex/photo-cache', seconds: 62, state: 'failed' as const },
-  { sha: '77aa2b1', branch: 'main', seconds: 140, state: 'passed' as const },
-]
+const PRODUCTS = [
+  { id: 'lamp', name: 'Halden lamp', kind: 'Lighting', sold: 84, week: 12 },
+  { id: 'speaker', name: 'Shelf speaker', kind: 'Sound', sold: 131, week: -4 },
+  { id: 'carafe', name: 'Stoneware carafe', kind: 'Kitchen', sold: 212, week: 31 },
+] as const
 
-const format = (seconds: number) => `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
+type Column = 'sold' | 'week'
 
 /**
- * Sorting is opt-in per column, because a table where every header is a button
- * invites sorting a column the data cannot be ordered by. A sortable header
- * renders a real button INSIDE the th — a click handler on the cell would not
- * be focusable and would not be announced, so the sort would exist for a mouse
- * and for nothing else — and sets aria-sort from sortDirection, which is the
- * only way a screen reader learns the table is ordered at all. Each header
- * carries its own aria-sort and nothing coordinates them, so reset the others
- * to none when the sort moves. caption is required and hidden by default: it
- * names the scroll region as well as the table.
+ * Sort a column and the rows travel to their new places, which is animateOrder
+ * on TBody. Sorting is opt-in per column, because a table where every header is
+ * a button invites sorting a column the data cannot be ordered by. A sortable
+ * header renders a real button inside the th and sets aria-sort from
+ * sortDirection, which is the only way a screen reader learns the table is
+ * ordered at all. Nothing coordinates the headers, so reset the others to none
+ * when the sort moves.
  */
 export function Example() {
-  const [sort, setSort] = useState<SortDirection>('none')
+  const [sort, setSort] = useState<{ by: Column; direction: SortDirection }>({ by: 'sold', direction: 'descending' })
 
-  const rows =
-    sort === 'none'
-      ? ROWS
-      : [...ROWS].sort((a, b) => (sort === 'ascending' ? a.seconds - b.seconds : b.seconds - a.seconds))
+  const flip = (by: Column) =>
+    setSort({ by, direction: sort.by === by && sort.direction === 'descending' ? 'ascending' : 'descending' })
+  const rows = [...PRODUCTS].sort((a, b) =>
+    sort.direction === 'ascending' ? a[sort.by] - b[sort.by] : b[sort.by] - a[sort.by],
+  )
+  const most = Math.max(...PRODUCTS.map((product) => product.sold))
 
   return (
-    <Table caption="Recent deploys">
+    <Table caption="Best sellers in March">
       <THead>
         <TR>
-          <TH>Commit</TH>
-          <TH>Branch</TH>
-          {/* Sorting is opt-in per column: a table where every header is a
-              button invites sorting a column the data cannot be ordered by. */}
+          <TH>Product</TH>
+          <TH
+            sortable
+            sortDirection={sort.by === 'sold' ? sort.direction : 'none'}
+            onSort={() => flip('sold')}
+          >
+            Sold in March
+          </TH>
           <TH
             align="end"
             sortable
-            sortDirection={sort}
-            onSort={() => setSort(sort === 'ascending' ? 'descending' : 'ascending')}
+            sortDirection={sort.by === 'week' ? sort.direction : 'none'}
+            onSort={() => flip('week')}
           >
-            Duration
+            Against February
           </TH>
-          <TH align="center">State</TH>
         </TR>
       </THead>
-      <TBody>
-        {rows.map((row) => (
-          <TR key={row.sha}>
-            <TD className="font-mono text-xs">{row.sha}</TD>
-            <TD>{row.branch}</TD>
-            {/* Numbers belong at the end edge, so their digits line up. */}
-            <TD align="end" className="tabular-nums">
-              {format(row.seconds)}
+      <TBody animateOrder>
+        {rows.map((product) => (
+          <TR key={product.id}>
+            <TD className="align-middle">
+              <span className="flex items-center gap-4 whitespace-nowrap">
+                <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-(--radius) bg-(--control-fill)">
+                  <ProductImage id={product.id} isSmall className="size-14" />
+                </span>
+                <span className="flex flex-col">
+                  <span className="font-medium text-(--ink)">{product.name}</span>
+                  <Text as="span" size="sm" tone="muted">{product.kind}</Text>
+                </span>
+              </span>
             </TD>
-            <TD align="center">
-              <Badge tone={row.state === 'passed' ? 'success' : 'danger'}>{row.state}</Badge>
+            <TD className="align-middle">
+              <span className="flex items-center gap-3 sm:min-w-36">
+                <span className="w-8 tabular-nums text-(--ink)">{product.sold}</span>
+                <span className="hidden h-2 flex-1 sm:block overflow-hidden rounded-full bg-(--control-fill)">
+                  <span className="block h-full rounded-full bg-(--accent)" style={{ width: `${(product.sold / most) * 100}%` }} />
+                </span>
+              </span>
+            </TD>
+            <TD align="end" className={product.week < 0 ? 'align-middle tabular-nums text-(--danger-ink)' : 'align-middle tabular-nums text-(--success)'}>
+              {product.week > 0 ? '+' : '−'}{Math.abs(product.week)}%
             </TD>
           </TR>
         ))}

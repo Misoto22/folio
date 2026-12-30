@@ -10,7 +10,7 @@ import {
 } from '@misoto22/folio/diagrams'
 
 const SPEC = {
-  meta: { title: 'Request path' },
+  meta: { title: 'Request path, followed' },
   components: [
     { id: 'client', type: 'external' as const, label: 'Browser', row: 0, col: 0 },
     { id: 'edge', type: 'cloud' as const, label: 'CloudFront', row: 0, col: 1 },

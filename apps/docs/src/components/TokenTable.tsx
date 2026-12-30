@@ -1,6 +1,6 @@
 import { TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
 import { Fold } from '@/components/Fold'
-import { SectionHeading } from '@/components/PageIntro'
+import { Chapter } from '@/components/PageIntro'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
 
@@ -52,18 +52,8 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
   if (rows.length === 0) return null
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        {/* h2: this sits directly under the page title, and a heading order
-            that jumps a level is a jump a screen reader has to explain to
-            itself. */}
-        <SectionHeading id={id}>{title}</SectionHeading>
-        {note && (
-          <p className="m-0 max-w-(--measure-record) text-body text-pretty text-(--ink-3-aa)">
-            {note}
-          </p>
-        )}
-      </div>
+    <Chapter id={id} title={title}>
+      {note && <p className="m-0 max-w-(--w-reading) text-body text-pretty text-(--ink-2)">{note}</p>}
 
       <Swatches rows={rows} />
 
@@ -120,7 +110,7 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
           })}
         </TBody>
       </Table>
-    </section>
+    </Chapter>
   )
 }
 

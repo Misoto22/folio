@@ -19,3 +19,8 @@ export const LazyTemplateThumb = dynamic(
   () => import('./TemplateThumb').then((module) => module.TemplateThumb),
   { ssr: false, loading: () => <div aria-hidden className="h-(--thumb-h,--spacing(72))" /> },
 )
+
+export const LazySpecimen = dynamic(
+  () => import('./Specimen').then((module) => module.Specimen),
+  { ssr: false, loading: () => <div aria-hidden className="h-full" /> },
+)

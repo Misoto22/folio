@@ -79,6 +79,8 @@ export interface ExampleData {
   html: string
   /** What the block is written in, printed on the block itself. */
   lang: string
+  /** The same example with its copy in Chinese, where that has been written. */
+  zh?: { snippet: string; html: string }
 }
 
 /** One token, as `@misoto22/folio` emits it. */

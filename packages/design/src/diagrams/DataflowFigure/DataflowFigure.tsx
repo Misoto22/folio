@@ -5,7 +5,7 @@ import { liveEdges, useSpecIdentity, warnStageOutOfRange } from '../lib/dev'
 import { DiagramFrame, type FigureBand, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { kindLegend, resolveLegend } from '../lib/legend'
-import { NodePlate, PLATE, plateHeight } from '../lib/marks'
+import { FIGURE_CAPTION, NodePlate, plateHeight, plateRoom } from '../lib/marks'
 import { renderWires, wiresFor } from '../lib/wires'
 import type { DataflowSpec, NodeKind } from '../spec'
 
@@ -33,7 +33,7 @@ export interface DataflowFigureProps extends FigureChrome {
  * question, which is why it is a separate renderer rather than a preset. An
  * architecture diagram is read for "what talks to what". A data-flow diagram is
  * read for "what is IN this arrow" — and that question is why `classification`
- * gets its own mono chip under the label rather than being folded into the
+ * gets its own chip under the label rather than being folded into the
  * wording. `clickstream / PII touch` and `clickstream` are two different facts,
  * and a governance reviewer is looking for the second one.
  *
@@ -66,6 +66,7 @@ export function DataflowFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -82,8 +83,8 @@ function buildModel(
   const boxes = new Map<string, Box>()
   const placed = spec.nodes.map((node) => {
     const w = node.width ?? GRID.colW
-    const lines = wrapText(node.label, TYPE.label, w - PLATE.padX * 2, 2)
-    const h = plateHeight(lines.length, Boolean(node.sublabel), true, node.height ?? 0)
+    const lines = wrapText(node.label, TYPE.label, plateRoom(w, Boolean(node.type)), 2)
+    const h = plateHeight(lines.length, Boolean(node.sublabel), node.height ?? 0)
 
     // The stage is an INDEX into the headings, and the x is arithmetic on it
     // rather than a lookup — so a stage nothing declares is drawn a full column
@@ -124,7 +125,7 @@ function buildModel(
           key={`${stage.label}-${index}`}
           x={round(GRID.originX + index * (GRID.colW + GRID.gapX))}
           y={round(headerY)}
-          className="fill-(--diagram-ink-3) font-mono [font-size:10.5px] [letter-spacing:0.08em] uppercase"
+          className={FIGURE_CAPTION}
           aria-hidden="true"
         >
           {stage.label}

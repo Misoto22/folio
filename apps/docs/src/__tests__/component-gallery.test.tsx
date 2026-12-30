@@ -32,7 +32,7 @@ afterEach(cleanup)
 
 describe('ComponentGallery', () => {
   it('narrows to what matches, and drops a group left with nothing', () => {
-    render(<ComponentGallery sections={SECTIONS} />)
+    render(<ComponentGallery intro={null} sections={SECTIONS} />)
     expect(screen.getByText('3 components')).toBeInTheDocument()
     filter('docked')
     expect(screen.getByRole('link', { name: 'Sheet' })).toBeInTheDocument()
@@ -41,13 +41,13 @@ describe('ComponentGallery', () => {
   })
 
   it('finds a translated component by its export name', () => {
-    render(<ComponentGallery sections={SECTIONS} />)
+    render(<ComponentGallery intro={null} sections={SECTIONS} />)
     filter('dialog')
     expect(screen.getByRole('link', { name: '对话框' })).toBeInTheDocument()
   })
 
   it('says so when nothing matches, and offers the way back', () => {
-    render(<ComponentGallery sections={SECTIONS} />)
+    render(<ComponentGallery intro={null} sections={SECTIONS} />)
     filter('zzz')
     expect(screen.getByText(/No component matches/)).toBeInTheDocument()
     fireEvent.click(screen.getByText('Clear the filter', { selector: 'button' }))

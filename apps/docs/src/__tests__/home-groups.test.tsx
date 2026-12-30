@@ -5,6 +5,7 @@ import { HomeGroups, type HomeGroupsCopy } from '@/components/HomeGroups'
 import { groupedComponents } from '@/content/registry'
 import { PAGE_ZH } from '@/i18n/content'
 
+vi.stubGlobal('matchMedia', () => ({ matches: true }) as MediaQueryList)
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
 
 afterEach(cleanup)

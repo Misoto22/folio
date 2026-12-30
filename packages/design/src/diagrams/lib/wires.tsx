@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { EdgeBase, Side, Variant } from '../spec'
+import { cn } from '../../lib/cn'
 import type { Box } from './geometry'
 import { edgeClasses, EdgeLabel, edgeMarker, edgeStroke } from './marks'
 import { resolveSides, routeEdge, spreadPorts, type PortUse } from './route'
@@ -11,6 +12,10 @@ export interface Wire {
   to: Box
   /** Overrides the variant's own stroke weight — a main path drawn heavier. */
   weight?: number
+  /** A run is crossing this line now: a light travels along it. */
+  running?: boolean
+  /** A run has not come this way, and the line waits in the quiet colour. */
+  ahead?: boolean
   /** An open arrowhead rather than a filled one. */
   open?: boolean
   /**
@@ -103,15 +108,31 @@ export function renderWires(
     paths: (
       <g data-diagram-wires="">
         {routed.map(({ wire, index, route }) => (
-          <path
+          <g
             key={wire.edge.id ?? index}
-            d={route.d}
-            fill="none"
-            data-edge={wire.edge.id}
-            markerEnd={`url(#${uid}-${wire.open ? 'arrow-open' : edgeMarker(wire.edge.variant)})`}
-            className={edgeClasses(wire.edge.variant)}
-            {...edgeStroke(wire.edge.variant, wire.weight)}
-          />
+            className={cn('transition-opacity duration-(--duration-settle)', wire.ahead && 'opacity-35')}
+          >
+            <path
+              d={route.d}
+              fill="none"
+              data-edge={wire.edge.id}
+              markerEnd={`url(#${uid}-${wire.open ? 'arrow-open' : edgeMarker(wire.edge.variant)})`}
+              className={edgeClasses(wire.edge.variant)}
+              {...edgeStroke(wire.edge.variant, wire.weight)}
+            />
+            {wire.running && (
+              <path
+                d={route.d}
+                fill="none"
+                pathLength={100}
+                strokeWidth={5}
+                strokeLinecap="round"
+                strokeDasharray="0.1 99.9"
+                data-running=""
+                className="stroke-(--diagram-line-strong) motion-safe:animate-[folio-flow_1.1s_var(--ease)_infinite] motion-reduce:hidden"
+              />
+            )}
+          </g>
         ))}
       </g>
     ),
@@ -132,6 +153,7 @@ export function renderWires(
               x={route.label.x}
               y={route.label.y}
               axis={route.label.axis}
+              room={route.label.length}
               text={wire.edge.label}
               chip={wire.edge.classification}
               note={wire.edge.note}

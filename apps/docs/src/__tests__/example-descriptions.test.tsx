@@ -72,7 +72,9 @@ describe('an example description', () => {
     // to copy it wants the JSX, not the paragraph they have just read.
     const leaked = Object.entries(examplesJson as unknown as Record<string, ExampleData[]>)
       .flatMap(([dir, list]) => list.map((example) => ({ dir, ...example })))
-      .filter((example) => example.snippet.includes('/**'))
+      // Read with the comment's own stars and line breaks taken out. A helper
+      // above the example may keep a comment: that one belongs to the code.
+      .filter((example) => example.description && example.snippet.replace(/\s*\n\s*\*? ?/g, ' ').includes(example.description.slice(0, 60)))
       .map((example) => `${example.dir}/${example.id}`)
 
     expect(leaked).toEqual([])

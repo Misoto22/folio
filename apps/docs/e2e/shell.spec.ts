@@ -238,7 +238,7 @@ test.describe('templates', () => {
 
     // Scoped to the preview: the page also prints the template's source below,
     // so an unscoped text match finds the same words twice.
-    const preview = page.getByRole('region', { name: 'Dashboard preview' })
+    const preview = page.getByRole('region', { name: 'Dashboard, preview' })
     await expect(preview.getByRole('table', { name: /Recent deploys/ })).toBeVisible()
     await expect(preview.getByRole('tablist')).toBeVisible()
     await expect(preview.getByText('99.98%')).toBeVisible()
@@ -248,10 +248,10 @@ test.describe('templates', () => {
     await page.goto('/templates/landing/')
     await ready(page)
 
-    const frame = page.getByRole('region', { name: 'Landing page preview' })
+    const frame = page.getByRole('region', { name: 'Landing page, preview' })
     const wide = (await frame.boundingBox())?.width ?? 0
 
-    await page.getByRole('radio', { name: 'Mobile' }).click()
+    await page.getByRole('radio', { name: 'Phone' }).click()
     await expect.poll(async () => (await frame.boundingBox())?.width ?? 0).toBeLessThan(wide)
   })
 
@@ -259,7 +259,7 @@ test.describe('templates', () => {
     await page.goto('/templates/dashboard/')
     await ready(page)
 
-    const frame = page.getByRole('region', { name: 'Dashboard preview' })
+    const frame = page.getByRole('region', { name: 'Dashboard, preview' })
     // By its accessible name, not by tag: the template's rail is the package's
     // Sidebar now, and that renders a <nav>. A tag selector for a landmark is a
     // guess about markup; the name is the contract.
@@ -268,7 +268,7 @@ test.describe('templates', () => {
 
     await expect(sidebar).toBeVisible()
 
-    await page.getByRole('radio', { name: 'Mobile' }).click()
+    await page.getByRole('radio', { name: 'Phone' }).click()
     // The templates and the fluid ramp read the FRAME's width, not the window's.
     // With viewport breakpoints this sidebar stayed open and the type stayed at
     // its desktop size while the frame shrank to 390px around them.

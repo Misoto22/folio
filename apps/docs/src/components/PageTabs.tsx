@@ -32,7 +32,7 @@ export interface PageTab {
  * Read in an effect and not during render, deliberately: the server has no
  * fragment, and choosing a panel from one before hydration is a mismatch.
  */
-export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
+export function PageTabs({ tabs, label, children }: { tabs: PageTab[]; label: string; children?: ReactNode }) {
   const [value, setValue] = useState(tabs[0]?.value ?? '')
 
   // The panels are server-rendered nodes, so `tabs` is a new array on every
@@ -61,15 +61,22 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
 
   return (
     <Tabs value={value} onValueChange={setValue}>
-      <TabsList aria-label={label}>
-        {tabs.map((tab) => (
-          <TabsTrigger key={tab.value} value={tab.value}>
-            {tab.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
+      {/* The strip closes the masthead it is handed, at the edge the first card
+          rises over. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+        {children}
+        <div className="folio-over-light folio-on-light max-w-full shrink-0">
+          <TabsList aria-label={label} variant="segmented">
+            {tabs.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+      </div>
       {tabs.map((tab) => (
-        <TabsContent key={tab.value} value={tab.value} className="flex flex-col gap-16 pt-10">
+        <TabsContent key={tab.value} value={tab.value} className="flex flex-col gap-24 pt-6 sm:gap-32">
           {tab.panel}
         </TabsContent>
       ))}

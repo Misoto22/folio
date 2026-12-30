@@ -1,29 +1,69 @@
+'use client'
+
 import { Alert, Button, Field, Input } from '@misoto22/folio'
+import { useState } from 'react'
+
+type State = 'idle' | 'sending' | 'failed' | 'sent'
 
 /**
- * An error that has to persist, with the way out inside it. Put the retry in
- * action rather than describing it in the prose: action sits inside the live
- * region, which is the difference between the announcement telling the reader
- * what to do and merely telling them something is wrong. Mount the Alert when
- * there is something to say and unmount it when there is not — a region kept
- * permanently in the page announces only when its words change, so a second
- * failed submit carrying the same message is announced to nobody. Move focus to
- * it, or to the field it names: it announces and then stays put, so a keyboard
- * reader hears the error from wherever they were standing.
+ * An invitation came back, because the address has a typing mistake in it.
+ * Correct it and send again. The alert is mounted when there is
+ * something to say and gone when there is not: a region kept permanently in the
+ * page announces only when its words change, so a second failure with the same
+ * message would be announced to nobody. The message names what went wrong, and
+ * the field it is about says how to put it right.
  */
 export function Example() {
+  const [email, setEmail] = useState('ines@haldne.example')
+  const [state, setState] = useState<State>('failed')
+
+  const send = () => {
+    setState('sending')
+    setTimeout(() => setState(email.endsWith('@halden.example') ? 'sent' : 'failed'), 900)
+  }
+
   return (
-    <div className="flex w-full max-w-sm flex-col gap-5">
-      <Alert
-        tone="danger"
-        title="We could not send the invitation"
-        action={<Button size="sm" variant="secondary">Try again</Button>}
-      >
-        The address bounced when we checked it.
-      </Alert>
-      <Field label="Email" error="Enter an address we can deliver to.">
-        <Input defaultValue="henry@exmaple.com" />
+    <form
+      className="flex w-full max-w-sm flex-col gap-5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        send()
+      }}
+    >
+      {state === 'failed' && (
+        <Alert tone="danger" title="The invitation came back" className="motion-safe:animate-[folio-panel-in_var(--duration-settle)_var(--ease)]">
+          Nobody receives mail at haldne.example.
+        </Alert>
+      )}
+      {state === 'sent' && (
+        <Alert tone="success" title="Invitation sent" className="motion-safe:animate-[folio-panel-in_var(--duration-settle)_var(--ease)]">
+          Ines has seven days to accept it.
+        </Alert>
+      )}
+      <Field label="Invite someone to the shop" error={state === 'failed' ? 'Did you mean halden.example?' : undefined}>
+        <Input
+          type="email"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setState('idle')
+          }}
+        />
       </Field>
-    </div>
+      <div className="flex gap-3">
+        <Button type="submit" loading={state === 'sending'}>Send invitation</Button>
+        {state === 'failed' && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setEmail('ines@halden.example')
+              setState('idle')
+            }}
+          >
+            Correct it for me
+          </Button>
+        )}
+      </div>
+    </form>
   )
 }

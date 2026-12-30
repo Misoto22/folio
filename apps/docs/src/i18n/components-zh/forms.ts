@@ -86,11 +86,11 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
       { hash: 'b50491f0', element: '组', description: '画出边框、聚焦环和出错边框的那个盒子，className 也落在它身上。里面的输入框没有自己的边框。' },
       { hash: 'b54b54de', element: '输入框', description: '一个真的 <input>，接收其余所有属性，包括 Field 传下来的 id 和各个 aria 属性。它会填满这个组。' },
       { hash: '664c7d66', element: '前缀与后缀', description: 'prefix 和 suffix，用 --ink-3-aa 画在值的两侧。文字会进入 aria-describedby；元素只会被画出来。按下它们，光标会进到字段里。' },
-      { hash: '9f077996', element: '操作', description: 'action，行尾留给按钮的插槽。它自己占一个 Tab 停靠点，聚焦时亮起的是按钮，不是字段。' },
+      { hash: 'b6e444c9', element: '操作', description: 'action，行尾留给按钮的插槽。它离三条边的距离相等，圆角和外框同心，高度跟着字段走，不看按钮自己的尺寸。它自己占一个 Tab 停靠点，聚焦时亮起的是按钮，不是字段。' },
     ],
     practices: [
       ['2013a6da', '前缀里放读者本来会自己打、还容易打错的东西：协议、货币、国家区号。然后在 hint 里说清楚剩下该打什么。'],
-      ['5fc2782d', '操作用 size="sm" 的 Button。这个尺寸放进字段里，四周都还留有空隙。'],
+      ['d04fd20b', '给每个操作用同一种 variant，默认用 ghost，让图标说明它是哪一个。内边距和圆角由插槽决定，所以并排的两个字段看起来一致。'],
       ['0e40446f', '不要指望提交的值里带着前缀。表单收到的是「example」，不是「https://example」，所以要在读取这个值的地方把它们拼起来。'],
       ['981edc22', '不要在插槽里再放一个字段。两个值就是两个 Field：这里的标签只命名一个输入框，另一个就没有名字了。'],
     ],

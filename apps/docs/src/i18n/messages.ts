@@ -39,6 +39,9 @@ const en = {
     // The count is what makes the fold a decision rather than a guess.
     more: 'Show {count} more',
     less: 'Show less',
+    latest: 'Latest',
+    map: 'Every release, by how much is in it',
+    undated: 'Earlier',
   },
   footer: {
     blurb:
@@ -110,6 +113,17 @@ const en = {
     standalone: 'This one needs a parent above it before it will render — a trigger outside its menu, a panel outside its dialog. Its props are below.',
     fewer: 'One fewer child',
     more: 'One more child',
+  },
+  screen: { mobile: 'Phone', tablet: 'Tablet', desktop: 'Computer', width: 'width', preview: 'preview' },
+  templateGroups: {
+    Console: 'Console',
+    Data: 'Data',
+    Forms: 'Forms',
+    Auth: 'Sign-in',
+    Settings: 'Settings',
+    Content: 'Content',
+    Marketing: 'Marketing',
+    Patterns: 'Patterns',
   },
   gallery: {
     filter: 'Filter components',
@@ -217,6 +231,8 @@ const en = {
     takeLead: 'A theme is a handful of attributes on one element. Paste these on yours.',
     copy: 'Copy',
     copied: 'Copied',
+    previous: 'Previous look',
+    next: 'Next look',
     custom: 'Your own combination',
     customNote: 'Set one dial at a time. It is as complete as the ten that have names.',
     paletteLead: 'What a chart paints its series with. Nothing else on the page changes.',
@@ -289,6 +305,9 @@ const zh: Messages = {
   changelog: {
     more: '展开 {count} 条',
     less: '收起',
+    latest: '最新版本',
+    map: '全部版本，柱子越高内容越多',
+    undated: '更早',
   },
   footer: {
     blurb: '一套面向软件、写作与摄影的设计系统：一种柔光、一个强调色、一套动效，还有按下去会回应你的 React 组件。',
@@ -359,6 +378,17 @@ const zh: Messages = {
     standalone: '这个导出需要外层的组件才能渲染——比如跑到菜单外面的触发器、离开对话框的面板。它的属性列在下面。',
     fewer: '少一个子节点',
     more: '多一个子节点',
+  },
+  screen: { mobile: '手机', tablet: '平板', desktop: '电脑', width: '宽度', preview: '预览' },
+  templateGroups: {
+    Console: '控制台',
+    Data: '数据',
+    Forms: '表单',
+    Auth: '登录',
+    Settings: '设置',
+    Content: '内容',
+    Marketing: '营销',
+    Patterns: '状态',
   },
   gallery: {
     filter: '筛选组件',
@@ -466,6 +496,8 @@ const zh: Messages = {
     takeLead: '一套主题，就是一个元素上的几个属性。贴到你自己的根元素上就行。',
     copy: '复制',
     copied: '已复制',
+    previous: '上一种样子',
+    next: '下一种样子',
     custom: '你自己的组合',
     customNote: '一项一项调出来的，和那十种有名字的一样完整。',
     paletteLead: '图表里每个序列用什么颜色。页面的其他地方不变。',

@@ -1,13 +1,13 @@
 'use client'
 
 import { Button, SURFACE_CARD, cn } from '@misoto22/folio'
-import { RiCheckLine, RiFileCopyLine } from '@remixicon/react'
+import { RiArrowLeftLine, RiArrowRightLine, RiCheckLine, RiFileCopyLine } from '@remixicon/react'
 import { useEffect, useState } from 'react'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
 import { IconSwap } from './IconSwap'
 import { SectionHeading } from './PageIntro'
-import { attribute, AXES, LOOK_AXES, useTheme } from './ThemeProvider'
+import { attribute, AXES, LOOK_AXES, PRESETS, useTheme } from './ThemeProvider'
 import { ThemeShowcase } from './ThemeShowcase'
 
 /**
@@ -19,20 +19,38 @@ import { ThemeShowcase } from './ThemeShowcase'
  */
 export function ThemeGallery({ locale }: { locale: Locale }) {
   const t = getMessages(locale)
-  const { theme, matching } = useTheme()
+  const { theme, matching, apply } = useTheme()
+  const at = PRESETS.findIndex((preset) => preset.id === matching?.id)
+  // A combination of one's own has no neighbours, so it steps on to the first.
+  const step = (by: number) => apply(PRESETS[at < 0 ? 0 : (at + by + PRESETS.length) % PRESETS.length]!)
   const copy = matching ? t.themes.presets[matching.id] : undefined
 
   return (
-    <div className="flex flex-col gap-16">
-      <section aria-live="polite" className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="m-0 font-heading text-section font-(--heading-weight) tracking-tight text-(--ink)">
-            {copy?.name ?? matching?.name ?? t.themes.custom}
-          </h2>
-          <p className="m-0 max-w-(--w-reading) text-body text-pretty text-(--ink-2)">
-            {copy?.note ?? matching?.note ?? t.themes.customNote}
-          </p>
-        </div>
+    <div className="flex flex-col gap-24 sm:gap-32">
+      <section>
+        <header className="folio-over-light folio-on-light folio-intro">
+          <h1 className="m-0 text-body font-medium text-(--ink-2)">{t.themes.title}</h1>
+          <div className="flex w-full flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div aria-live="polite" className="flex min-w-0 flex-col gap-4">
+              {/* Keyed, so each look's name arrives in its own face. */}
+              <h2 key={matching?.id ?? 'custom'} className="folio-look-name m-0 font-heading font-(--heading-weight) text-(--ink)">
+                {copy?.name ?? matching?.name ?? t.themes.custom}
+              </h2>
+              <p className="m-0 min-h-14 max-w-xl text-lede text-pretty text-(--ink-2)">{copy?.note ?? matching?.note ?? t.themes.customNote}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button iconOnly variant="secondary" aria-label={t.themes.previous} onClick={() => step(-1)}>
+                <RiArrowLeftLine size={18} className="rtl:-scale-x-100" />
+              </Button>
+              <Button iconOnly variant="secondary" aria-label={t.themes.next} onClick={() => step(1)}>
+                <RiArrowRightLine size={18} className="rtl:-scale-x-100" />
+              </Button>
+              <span className="ps-2 text-meta text-(--ink-2) tabular-nums">
+                {at + 1 || '–'} / {PRESETS.length}
+              </span>
+            </div>
+          </div>
+        </header>
         <ThemeShowcase />
       </section>
 

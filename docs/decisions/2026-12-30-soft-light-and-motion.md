@@ -140,6 +140,31 @@ stage behind each title) is gone.
 
 Every function of the earlier layout stays.
 
+## Every page opens on a picture
+
+The home page had a scene and every other page had a title, a paragraph and a
+white box. Restyling the boxes did not change that, so the pages were laid out
+again, each kind around a picture of its own subject.
+
+- One table, fifteen corners of it. The scenes in `public/scenes/` are Blender
+  renders in neutral grey, multiplied over the accent's light, so one file
+  serves every accent, both modes and every turn of hue. A page turns the hue
+  with `--hue`; `home-light.test.ts` holds white text at AA at every turn.
+- The rail is a sheet of glass over that scene. The contents list is a column
+  of ticks that opens when it is pointed at.
+- A foundation page opens on a stage that runs on the tokens it documents:
+  the curves are sampled from the browser's own animation engine, the colour
+  bands repaint the site, the layers come apart.
+- A law is shown kept and then broken on the same card.
+- The catalogue is a chapter per group; an overlay is shown open, over a small
+  shop, instead of as the button that would open it.
+- Templates stand behind their page's title as live screens. The changelog is
+  its latest version, a bar for every release, and the releases by month.
+
+Rejected: a colour image per accent (eight times the files, and a reader's own
+accent would have none), and a WebGL scene (the pictures do not need to move,
+and it would have cost more than the rest of the page).
+
 ## Switching light and dark
 
 The switch was slow because hundreds of elements each ran their own colour

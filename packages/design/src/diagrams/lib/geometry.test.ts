@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { inflate, round, textWidth, union, viewBoxOf, wrapText } from './geometry'
-import { plateHeight, PLATE } from './marks'
+import { inflate, round, textWidth, TYPE, union, viewBoxOf, wrapText } from './geometry'
+import { plateHeight, plateRoom, plateWidth, PLATE } from './marks'
 
 describe('estimating a text extent', () => {
   it('gives a CJK ideograph a full em', () => {
@@ -84,24 +84,23 @@ describe('sizing a plate to its content', () => {
     // A specification asking for 40 and then printing a name and a qualifier in
     // it gets a plate that holds them. Honouring the 40 would print the
     // qualifier through the bottom rule.
-    expect(plateHeight(1, true, true, 40)).toBeGreaterThan(40)
+    expect(plateHeight(1, true, 40)).toBeGreaterThan(40)
   })
 
   it('keeps a declared height that is already big enough', () => {
-    expect(plateHeight(1, false, true, 300)).toBe(300)
+    expect(plateHeight(1, false, 300)).toBe(300)
   })
 
   it('grows for a second line of name', () => {
-    expect(plateHeight(2, true, true)).toBe(plateHeight(1, true, true) + PLATE.lineStep)
+    expect(plateHeight(2, true)).toBe(plateHeight(1, true) + PLATE.lineStep)
   })
 
   it('grows for a qualifier', () => {
-    expect(plateHeight(1, true, true)).toBeGreaterThan(plateHeight(1, false, true))
+    expect(plateHeight(1, true)).toBeGreaterThan(plateHeight(1, false))
   })
 
-  it('is shorter without an eyebrow, which is the row it saves', () => {
-    expect(plateHeight(1, true, false)).toBe(
-      plateHeight(1, true, true) - PLATE.riseWithoutEyebrow,
-    )
+  it('is wide enough for the name it is measured for', () => {
+    const width = plateWidth('Roll back', 'previous build', true, true)
+    expect(plateRoom(width, true, true)).toBeGreaterThanOrEqual(textWidth('previous build', TYPE.sub))
   })
 })

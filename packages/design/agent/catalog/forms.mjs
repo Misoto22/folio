@@ -178,7 +178,7 @@ export const FORMS = [
       {
         element: 'Action',
         description:
-          'action, the slot for a button at the inline end. It is a tab stop of its own, and focus on it rings the button and not the field.',
+          'action, the slot for a button at the inline end. It is inset the same distance from three edges, its corner is concentric with the group’s, and it takes the field’s height whatever its own. A tab stop of its own: focus on it rings the button and not the field.',
       },
     ],
     practices: [
@@ -188,7 +188,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Use Button at size="sm" for the action. It is the size that fits inside a field with air on every side.',
+        text: 'Give every action the same variant, ghost by default, and let an icon say which one it is. The slot sets the inset and the corner, so two fields side by side match.',
       },
       {
         kind: 'dont',

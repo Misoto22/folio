@@ -1,13 +1,14 @@
 'use client'
 
 import { useId, useMemo } from 'react'
+import { cn } from '../../lib/cn'
 import { liveEdges, useSpecIdentity, warnUnknownLane } from '../lib/dev'
 import { DiagramFrame, type FigureBand, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, textWidth, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { resolveLegend, variantLegend } from '../lib/legend'
-import { BandFrame, NodePlate, PLATE, plateHeight } from '../lib/marks'
+import { BandFrame, edgeRoom, FIGURE_CAPTION, NodePlate, plateHeight, plateRoom, plateWidth } from '../lib/marks'
 import { renderWires, wiresFor, type Wire } from '../lib/wires'
-import type { Variant, WorkflowEdge, WorkflowEdgeRole, WorkflowSpec } from '../spec'
+import type { StepStatus, Variant, WorkflowEdge, WorkflowEdgeRole, WorkflowGroup, WorkflowSpec } from '../spec'
 
 const VARIANTS: (Variant | 'return')[] = ['default', 'emphasis', 'security', 'dashed']
 
@@ -33,14 +34,28 @@ const variantOf = (edge: WorkflowEdge): Variant | undefined =>
   edge.variant ?? (edge.role ? ROLE_VARIANT[edge.role] : undefined)
 
 const GRID = {
-  /** The gutter the lane names live in. */
-  railW: 118,
-  originY: 74,
-  colW: 168,
-  gapX: 58,
-  laneH: 92,
-  laneGap: 40,
+  /** Between the longest lane name and the first column. */
+  railGap: 32,
+  originY: 60,
+  /** A column is as wide as its widest step needs, between these. */
+  minColW: 140,
+  maxColW: 216,
+  /** Between two columns, until a line between them carries wording. */
+  gapX: 56,
+  laneH: 88,
+  laneGap: 44,
 }
+
+/** A step's status, in the summary's words. */
+const STATUS_WORD: Record<StepStatus, string> = {
+  waiting: 'not started',
+  running: 'running',
+  done: 'done',
+  failed: 'failed',
+}
+
+/** What a dashed line is called when every one drawn is the way out of a failure. */
+const FAILURE_LABEL = 'If it fails'
 
 export interface WorkflowFigureProps extends FigureChrome {
   spec: WorkflowSpec
@@ -52,10 +67,9 @@ export interface WorkflowFigureProps extends FigureChrome {
  * Three structures stacked on one grid, and they are three because they answer
  * three different questions a reader brings to a runbook.
  *
- * **Lanes** are rows and answer WHO. A lane marked `exception` is the one band
- * that gets a wash rather than a rule, and it earns the exception to the
- * frames-are-rules law because nothing routes across it — it IS the ground for
- * the failure path, not a frame drawn over the happy one.
+ * **Lanes** are rows and answer WHO. Each runs the width of the figure with its
+ * name at the near edge. A lane marked `exception` has a ground of its own: it is
+ * where the process goes when it fails.
  *
  * **Phases** are columns across every lane and answer WHEN. Printed as captions
  * on one header rule, because a phase is an axis label. **Groups** are frames
@@ -63,13 +77,17 @@ export interface WorkflowFigureProps extends FigureChrome {
  * evidence path.
  *
  * THE MAIN PATH IS HEAVIER, and that is the whole hierarchy. `mainPath` lists
- * the node ids a reader should be able to follow without thinking. Every edge
- * between two consecutive ids on it is drawn at the emphasis weight whatever
- * its own variant says, which is the one thing that turns fourteen boxes and
- * nineteen arrows into a diagram with a subject. An `error` role goes the other
+ * the node ids a reader should be able to follow without thinking. An edge
+ * between two consecutive ids on it is drawn heavier and in the accent unless
+ * its own variant says otherwise, which is the one thing that turns fourteen
+ * boxes and nineteen arrows into a diagram with a subject. An `error` role goes the other
  * way — dashed and soft — so the exception path recedes without disappearing,
  * and so does `async`. `branch` adds no stroke of its own: a branch is an edge
  * the main path does not list, and that is already the difference on the page.
+ *
+ * GIVE THE STEPS A `status` AND IT IS ONE RUN rather than the process at rest:
+ * finished steps are ticked, a light crosses the line into the step under way,
+ * and what has not happened yet recedes. Change the statuses and the figure moves.
  */
 export function WorkflowFigure({
   spec,
@@ -95,6 +113,7 @@ export function WorkflowFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -102,14 +121,50 @@ export function WorkflowFigure({
   )
 }
 
-/** The x of a column's left edge, and of the whole span from `from` to `to`. */
-const colX = (col: number) => GRID.railW + col * (GRID.colW + GRID.gapX)
-const spanBox = (fromCol: number, toCol: number, y: number, h: number): Box => ({
-  x: colX(fromCol),
-  y,
-  w: colX(toCol) + GRID.colW - colX(fromCol),
-  h,
-})
+/**
+ * Where every column starts and how wide it is.
+ *
+ * Measured from what the figure says rather than fixed: a column takes the width
+ * its widest step needs, and the space after it opens until the wording on a line
+ * across it fits INSIDE the line. A fixed pitch gave short steps a wide empty
+ * plate and left wording floating over a line too short to hold it.
+ */
+function columnsOf(spec: WorkflowSpec, railW: number): (col: number) => { x: number; w: number } {
+  const last = Math.max(
+    0,
+    ...spec.nodes.map((node) => node.col),
+    ...(spec.phases ?? []).map((phase) => phase.toCol),
+    ...(spec.groups ?? []).map((group) => group.toCol),
+  )
+  const widths = Array.from({ length: last + 1 }, (_, col) =>
+    Math.max(
+      GRID.minColW,
+      ...spec.nodes
+        .filter((node) => node.col === col)
+        .map((node) =>
+          node.width ??
+          Math.min(GRID.maxColW, plateWidth(node.label, node.sublabel, Boolean(node.type), Boolean(node.status))),
+        ),
+    ),
+  )
+  const at = new Map(spec.nodes.map((node) => [node.id, node]))
+  const gaps = widths.map((_, col) =>
+    Math.max(
+      GRID.gapX,
+      ...(spec.edges ?? []).map((edge) => {
+        const from = at.get(edge.from)
+        const to = at.get(edge.to)
+        const isAcross = from && to && from.lane === to.lane && Math.min(from.col, to.col) === col
+        return isAcross && Math.abs(from.col - to.col) === 1 && edge.label ? Math.ceil(edgeRoom(edge.label)) : 0
+      }),
+    ),
+  )
+  const starts = widths.map((_, col) =>
+    widths.slice(0, col).reduce((x, width, index) => x + width + gaps[index]!, railW),
+  )
+  // A negative column is a specification error with nowhere to go but the first.
+  return (col) => ({ x: starts[Math.max(0, col)] ?? railW, w: widths[Math.max(0, col)] ?? GRID.minColW })
+}
 
 function buildModel(
   spec: WorkflowSpec,
@@ -117,6 +172,15 @@ function buildModel(
   activeIds: string[] | undefined,
   onSelectNode: ((id: string) => void) | undefined,
 ): FigureModel {
+  const railTextW = Math.max(0, ...spec.lanes.map((lane) => textWidth(lane.label, TYPE.band)))
+  const railW = railTextW > 0 ? Math.ceil(railTextW) + GRID.railGap : 0
+  const columnAt = columnsOf(spec, railW)
+  const spanBox = (fromCol: number, toCol: number, y: number, h: number): Box => {
+    const from = columnAt(fromCol)
+    const to = columnAt(toCol)
+    return { x: from.x, y, w: to.x + to.w - from.x, h }
+  }
+
   const laneIndex = new Map(spec.lanes.map((lane, index) => [lane.id, index]))
   const laneY = (index: number) => GRID.originY + index * (GRID.laneH + GRID.laneGap)
 
@@ -132,13 +196,14 @@ function buildModel(
 
   const boxes = new Map<string, Box>()
   const placed = spec.nodes.map((node) => {
-    const w = node.width ?? GRID.colW
-    const lines = wrapText(node.label, TYPE.label, w - PLATE.padX * 2, 2)
-    const h = plateHeight(lines.length, Boolean(node.sublabel), true, node.height ?? 0)
+    const column = columnAt(node.col)
+    const w = node.width ?? column.w
+    const lines = wrapText(node.label, TYPE.label, plateRoom(w, Boolean(node.type), Boolean(node.status)), 2)
+    const h = plateHeight(lines.length, Boolean(node.sublabel), node.height ?? 0)
     const index = laneOf(node.lane, node.id)
 
     const box: Box = {
-      x: colX(node.col),
+      x: column.x,
       y: laneY(index) + (GRID.laneH - h) / 2 + (node.yOffset ?? 0),
       w,
       h,
@@ -155,52 +220,52 @@ function buildModel(
   }
 
   const edges = liveEdges('WorkflowFigure', spec.edges, (id) => boxes.has(id))
+  const statusOf = new Map(spec.nodes.map((node) => [node.id, node.status]))
   const wires = wiresFor(edges, boxes, (edge: WorkflowEdge): Partial<Wire> => {
     const onMain = mainPairs.has(`${edge.from}→${edge.to}`)
-    const variant = variantOf(edge)
+    const variant = variantOf(edge) ?? (onMain ? 'emphasis' : undefined)
+    // A run shows up on a line only where both its ends say so.
+    const from = statusOf.get(edge.from)
+    const to = statusOf.get(edge.to)
+    const isRun = from !== undefined && to !== undefined
     return {
       edge: variant === edge.variant ? edge : { ...edge, variant },
-      weight: onMain ? 2.1 : undefined,
       open: edge.role === 'return',
+      running: isRun && to === 'running' && from !== 'waiting' && from !== 'running',
+      ahead: isRun && (to === 'waiting' || from === 'waiting' || from === 'running'),
     }
   })
   const { paths, labels } = renderWires(wires, uid)
 
-  // A lane's band spans what the lane actually holds. Starting it at the rail
-  // instead ran the exception wash under the label gutter, which made the
-  // gutter look like part of the band rather than like the axis it is.
-  const laneBoxes = spec.lanes.map((lane, index) => {
-    const inside = placed.filter((entry) => entry.lane === index).map((entry) => entry.box)
-    const span = union(inside)
-    const left = span ? span.x - 14 : GRID.railW - 14
-    return {
-      lane,
-      index,
-      box: {
-        x: left,
-        y: laneY(index) - 8,
-        w: (span ? span.x + span.w + 14 : colX(0) + GRID.colW) - left,
-        h: GRID.laneH + 16,
-      } as Box,
-    }
-  })
+  // Outside its steps by a margin of its own, so the frame and a plate never share an edge.
+  const groupBox = (group: WorkflowGroup, index: number) =>
+    inflate(spanBox(group.fromCol, group.toCol, laneY(index) + 4, GRID.laneH - 8), 10)
+  const isEnteredFromAbove = (group: WorkflowGroup, index: number) =>
+    edges.some((edge) => {
+      const ends = [edge.from, edge.to].map((id) => placed.find((entry) => entry.node.id === id)!)
+      return (
+        ends.some((end) => end.lane === index && end.node.col === group.fromCol) &&
+        ends.some((end) => end.lane < index)
+      )
+    })
 
-  const drawn = [...boxes.values(), ...laneBoxes.map((entry) => entry.box)]
+  // A lane runs the width of the figure, its name at the near edge. Drawn only as
+  // wide as its own steps, a lane holding one of them was a box round a box, with
+  // its name somewhere else and a hole beside it.
+  const right = Math.max(...[...boxes.values()].map((box) => box.x + box.w), railW + GRID.minColW)
+  const lanes = spec.lanes.map((lane, index) => ({
+    lane,
+    index,
+    box: { x: -16, y: laneY(index) - 4, w: right + 32, h: GRID.laneH + 8 } as Box,
+  }))
+  const hasPhases = (spec.phases ?? []).length > 0
   const headerY = GRID.originY - 30
 
-  // The frame has to hold what is printed OUTSIDE the boxes too: the lane names
-  // in the gutter and the phase captions above the header rule. Sizing the
-  // extent from the boxes alone clipped both — and a clipped axis label is the
-  // one kind of overflow a reader reads as a broken renderer rather than as a
-  // long word.
-  const railTextW = Math.max(0, ...spec.lanes.map((lane) => textWidth(lane.label, 9)))
-  const raw = union(drawn) ?? { x: 0, y: 0, w: 600, h: 300 }
-  const left = Math.min(raw.x, GRID.railW - 26 - railTextW)
-  const top = Math.min(raw.y, headerY - 14)
-  const extent = inflate(
-    { x: left, y: top, w: raw.x + raw.w - left, h: raw.y + raw.h - top },
-    24,
-  )
+  const drawn = union([...boxes.values(), ...lanes.map((entry) => entry.box)]) ?? { x: 0, y: 0, w: 600, h: 300 }
+  // What is printed above the first row: a phase's name, or a frame's.
+  const hasGroupOnTop = (spec.groups ?? []).some((group) => laneIndex.get(group.lane) === 0)
+  const top = Math.min(drawn.y, hasPhases ? headerY - 14 : drawn.y, hasGroupOnTop ? laneY(0) - 26 : drawn.y)
+  const extent = inflate({ x: drawn.x, y: top, w: drawn.w, h: drawn.y + drawn.h - top }, 8)
   const active = activeIds && activeIds.length > 0 ? new Set(activeIds) : null
 
   const artwork = (
@@ -228,7 +293,7 @@ function buildModel(
             <text
               x={round(span.x)}
               y={round(headerY)}
-              className="fill-(--diagram-ink-3) font-mono [font-size:9px] [letter-spacing:0.14em] uppercase"
+              className={FIGURE_CAPTION}
             >
               {phase.label}
             </text>
@@ -236,29 +301,45 @@ function buildModel(
         )
       })}
 
-      {/* Lanes. The exception band is the one wash in the system's diagrams. */}
-      {laneBoxes.map(({ lane, box }) => (
-        <g key={lane.id} aria-hidden="true">
-          {lane.variant === 'exception' && (
-            <rect
-              x={round(box.x)}
-              y={round(box.y)}
-              width={round(box.w)}
-              height={round(box.h)}
-              rx={10}
-              className="fill-(--diagram-band) [rx:var(--radius-lg)] [ry:var(--radius-lg)]"
-            />
-          )}
-          <text
-            x={round(GRID.railW - 26)}
-            y={round(box.y + box.h / 2 + 3)}
-            textAnchor="end"
-            className="fill-(--diagram-ink-3) font-mono [font-size:9px] [letter-spacing:0.14em] uppercase"
-          >
-            {lane.label}
-          </text>
-        </g>
-      ))}
+      {/* Lanes. The one a failure goes to is the one with a ground of its own. */}
+      {lanes.map(({ lane, index, box }) => {
+        const isException = lane.variant === 'exception'
+        // In a run that has not failed, the lane is only somewhere it could have gone.
+        const inside = placed.filter((entry) => entry.lane === index).map((entry) => entry.node.status)
+        const isQuiet = inside.length > 0 && inside.every((status) => status === 'waiting')
+        const isUnderNormal = index > 0 && !isException && spec.lanes[index - 1]?.variant !== 'exception'
+        return (
+          <g key={lane.id} aria-hidden="true">
+            {isException && (
+              <rect
+                x={round(box.x)}
+                y={round(box.y)}
+                width={round(box.w)}
+                height={round(box.h)}
+                rx={16}
+                className={cn(
+                  'transition-[fill] duration-(--duration-settle)',
+                  isQuiet ? 'fill-(--diagram-node-2)' : 'fill-(--diagram-band)',
+                  '[rx:var(--radius-lg)] [ry:var(--radius-lg)]',
+                )}
+              />
+            )}
+            {isUnderNormal && (
+              <path
+                d={`M 0 ${round(laneY(index) - GRID.laneGap / 2)} H ${round(right)}`}
+                className="stroke-(--diagram-rule) [stroke-width:1]"
+              />
+            )}
+            <text
+              x={0}
+              y={round(box.y + box.h / 2 + 4.5)}
+              className={cn(FIGURE_CAPTION, isException && !isQuiet && 'fill-(--danger-ink)')}
+            >
+              {lane.label}
+            </text>
+          </g>
+        )
+      })}
 
       {/* Groups: a frame inside one lane. */}
       {(spec.groups ?? []).map((group) => {
@@ -266,8 +347,9 @@ function buildModel(
         return (
           <BandFrame
             key={group.id}
-            box={spanBox(group.fromCol, group.toCol, laneY(index) - 2, GRID.laneH + 4)}
+            box={groupBox(group, index)}
             label={group.label}
+            labelBelow={isEnteredFromAbove(group, index)}
             dashed={group.variant === 'security'}
           />
         )
@@ -275,7 +357,7 @@ function buildModel(
 
       {paths}
 
-      {placed.map(({ node, box }) => (
+      {placed.map(({ node, box, lane }) => (
         <NodePlate
           key={node.id}
           nodeId={node.id}
@@ -284,6 +366,8 @@ function buildModel(
           sublabel={node.sublabel}
           tag={node.tag}
           kind={node.type}
+          status={node.status}
+          muted={spec.lanes[lane]?.variant === 'exception'}
           active={active?.has(node.id)}
           dimmed={active ? !active.has(node.id) : false}
           onSelect={onSelectNode ? () => onSelectNode(node.id) : undefined}
@@ -294,7 +378,18 @@ function buildModel(
     </>
   )
 
-  const used = [...new Set(edges.map((edge) => variantOf(edge) ?? 'default'))]
+  const used = [
+    ...new Set(
+      edges.map((edge) => variantOf(edge) ?? (mainPairs.has(`${edge.from}→${edge.to}`) ? 'emphasis' : 'default')),
+    ),
+  ]
+  const dashed = edges.filter((edge) => variantOf(edge) === 'dashed')
+  const isAllFailure = dashed.length > 0 && dashed.every((edge) => edge.role === 'error')
+  const entries = {
+    ...(isAllFailure && { dashed: { label: FAILURE_LABEL } }),
+    default: { label: 'Next step' },
+    ...spec.meta.legend?.entries,
+  }
 
   // The lanes ARE the list's structure, not a phrase repeated on every row.
   // WHO does a step is half of where the step sits, and it was drawn only in a
@@ -316,6 +411,7 @@ function buildModel(
       label: node.label,
       sublabel: node.sublabel,
       kind: node.type,
+      detail: node.status && STATUS_WORD[node.status],
     })),
     edges: edges.map((edge) => ({
       from: edge.from,
@@ -341,8 +437,8 @@ function buildModel(
       ),
     ],
     legend: variantLegend(
-      resolveLegend(used, spec.meta.legend?.mode, VARIANTS, spec.meta.legend?.entries),
-      spec.meta.legend?.entries,
+      resolveLegend(used, spec.meta.legend?.mode, VARIANTS, entries),
+      entries,
     ),
   }
 }

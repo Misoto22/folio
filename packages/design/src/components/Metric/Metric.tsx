@@ -15,10 +15,10 @@ const CLASS = {
      something. */
   link: `no-underline ${SURFACE_CARD_LIFT}`,
   head: 'flex items-start justify-between gap-2',
-  label: 'eyebrow text-(--ink-3-aa)',
-  /* Mono and tabular: the figures line up between tiles and stay comparable
+  label: 'text-[13px] text-(--ink-3-aa)',
+  /* Tabular: the figures line up between tiles and stay comparable
      down a column, which is the whole reason four of these sit in a row. */
-  value: 'font-mono text-[length:var(--fs-item)] leading-none tabular-nums text-(--ink)',
+  value: 'text-[length:var(--fs-sub)] font-medium leading-tight tabular-nums text-(--ink)',
   detail: 'text-xs text-(--ink-2)',
 } as const
 
@@ -59,13 +59,13 @@ export interface MetricProps extends HTMLAttributes<HTMLElement> {
  *
  * Distinct from `BigNumber`, which is the same idea at headline scale for the
  * ONE figure a view is about, and which needs the charts entry. This is the
- * tile that appears four across on a console: smaller, monospaced rather than
- * editorial, and carrying two things `BigNumber` has nowhere for — a status
- * tone, and a free slot under the number that is not a delta. Those two are the
- * whole reason it exists; a dashboard whose tiles have to be a `<div>` because
- * the delta does not apply is a dashboard with two tile designs in it.
+ * tile that appears four across on a console: smaller, and carrying two things
+ * `BigNumber` has nowhere for — a status tone, and a free slot under the number
+ * that is not a delta. Those two are the whole reason it exists; a dashboard
+ * whose tiles have to be a `<div>` because the delta does not apply is a
+ * dashboard with two tile designs in it.
  *
- * The figure is monospace and tabular by construction, because four of these in
+ * The figure is tabular by construction, because four of these in
  * a row are read down the column as much as along it, and proportional digits
  * put the same magnitude at two different widths.
  *

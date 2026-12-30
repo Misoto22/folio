@@ -17,7 +17,8 @@ export interface InputGroupProps extends Omit<InputProps, 'prefix'> {
   suffix?: ReactNode
   /**
    * A control at the end of the field that acts on the value: copy, reveal,
-   * generate. Use `Button` at `size="sm"`, which fits inside the edge.
+   * generate. Use `Button` at `size="sm"`; it takes the field's height, inset
+   * evenly, whatever its own.
    *
    * A slot of its own, because a button is pressed and a suffix is not:
    * pressing the suffix puts the caret in the field.
@@ -41,6 +42,15 @@ function focusControl(event: MouseEvent<HTMLElement>) {
 }
 
 const SLOT = 'flex shrink-0 cursor-text items-center text-(--ink-3-aa) [&_svg]:size-4'
+
+/**
+ * The action sits the same distance in from all three edges, and its corner is
+ * the field's own less that distance, so the two curves share a centre. A small
+ * button left at its own height filled the field to a pixel of the top and stood
+ * nine from the side.
+ */
+const ACTION =
+  'flex shrink-0 items-stretch gap-0.5 p-0.75 [&>*]:h-full [&>*]:min-h-0 [&>*]:rounded-[calc(var(--radius-input)-var(--spacing))]'
 
 /**
  * An `Input` with something fixed inside its edge.
@@ -86,7 +96,9 @@ export function InputGroup({
     <div
       className={cn(
         CONTROL_GROUP,
-        'has-[[data-control][readonly]]:bg-(--control-fill)',
+        // A value to act on keeps the field's own ground: a grey button on a grey
+        // field was two greys and no edge between them.
+        action == null && 'has-[[data-control][readonly]]:bg-(--control-fill)',
         bad ? CONTROL_GROUP_BORDER.invalid : CONTROL_GROUP_BORDER.resting,
         className,
       )}
@@ -113,7 +125,7 @@ export function InputGroup({
           {suffix}
         </span>
       )}
-      {action != null && <span className="flex shrink-0 items-center gap-1 pe-1">{action}</span>}
+      {action != null && <span className={ACTION}>{action}</span>}
     </div>
   )
 }

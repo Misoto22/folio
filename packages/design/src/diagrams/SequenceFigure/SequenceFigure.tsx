@@ -5,7 +5,7 @@ import { liveEdges, useSpecIdentity, warnUnknownRef } from '../lib/dev'
 import { DiagramFrame, type FigureChrome, type FigureModel } from '../lib/frame'
 import { round, textWidth, TYPE, type Box } from '../lib/geometry'
 import { resolveLegend, variantLegend } from '../lib/legend'
-import { EdgeLabel, NodePlate } from '../lib/marks'
+import { EdgeLabel, FIGURE_CAPTION, NodePlate } from '../lib/marks'
 import type { SequenceSpec, Variant } from '../spec'
 
 const HEAD = { y: 44, h: 62, w: 148, gap: 40 }
@@ -33,7 +33,7 @@ export interface SequenceFigureProps extends FigureChrome {
  * overlapping the second's is the reason to draw them at all.
  *
  * **Segments** band the axis into phases — request, fallback, response —
- * printed as a rule with a mono caption rather than as a tinted panel, for the
+ * printed as a rule with a caption rather than as a tinted panel, for the
  * same reason architecture boundaries are: a second ground inside the figure
  * would sit under every message label's mask.
  *
@@ -66,6 +66,7 @@ export function SequenceFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -139,7 +140,7 @@ function buildModel(
           <text
             x={27}
             y={round(segment.from + 3.5)}
-            className="fill-(--diagram-ink-3) font-mono [font-size:10.5px] [letter-spacing:0.08em] uppercase"
+            className={FIGURE_CAPTION}
           >
             {segment.label}
           </text>

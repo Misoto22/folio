@@ -123,7 +123,7 @@ function Column({ children, className, ...props }: ComponentProps<'div'>) {
     <div
       {...props}
       className={cn(
-        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 scroll-slim lg:scroll-fade lg:px-0 lg:pt-10',
+        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 scroll-slim lg:scroll-fade lg:px-2 lg:pt-4',
         className,
       )}
     >
@@ -182,7 +182,7 @@ function ComponentRail({ pathname }: { pathname: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="px-3 pt-4 pb-3 lg:px-2.5 lg:pt-10">
+      <div className="px-3 pt-4 pb-3 lg:pt-3">
         <Select label={t.gallery.groups} value={shown} onValueChange={(next) => jump(next as ComponentGroup)}>
           {groups.map(({ group, entries }) => (
             <SelectItem key={group} value={group}>
@@ -194,7 +194,7 @@ function ComponentRail({ pathname }: { pathname: string }) {
       <div
         ref={list}
         onScroll={follow}
-        className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-3 pb-10 scroll-slim lg:scroll-fade lg:px-0"
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-3 pb-10 scroll-slim lg:scroll-fade lg:px-2"
       >
         {groups.map((group) => (
           <Section key={group.group} railGroup={group.group} title={groupName(locale, group.group)}>
@@ -205,7 +205,7 @@ function ComponentRail({ pathname }: { pathname: string }) {
               return (
                 <Row key={entry.slug} href={localePath(locale, `/components/${entry.slug}/`)} pathname={pathname}>
                   <span className="shrink-0">{entry.name}</span>
-                  {local && <span className="ms-auto min-w-0 truncate text-micro text-(--ink-3-aa)">{local}</span>}
+                  {local && <span className="ms-auto shrink-0 text-micro text-(--ink-3-aa)">{local}</span>}
                 </Row>
               )
             })}

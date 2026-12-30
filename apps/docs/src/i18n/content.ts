@@ -729,7 +729,7 @@ export const PAGE_ZH = {
       surfaces: { label: '阅读清单', items: [{ name: '谈光', note: '8 分钟' }, { name: '小工具', note: '12 分钟' }, { name: '安静的房间', note: '5 分钟' }, { name: '纸质地图', note: '9 分钟' }, { name: '绕远路', note: '15 分钟' }, { name: '玻璃', note: '7 分钟' }] },
       data: { caption: '响应时间', service: '服务', time: '耗时', state: '状态', up: '正常', slow: '偏慢', names: ['搜索', '结账', '报表', '个人页'] },
       charts: { title: '每月访客', months: ['1月', '2月', '3月', '4月', '5月', '6月'], web: '电脑', phone: '手机' },
-      diagrams: { title: '发布流程', subtitle: '测试通过就上线，部署失败就回滚。', lanes: ['持续集成', '恢复'], phases: ['验证', '上线'], nodes: ['检查', '测试', '部署', '回滚'], green: '通过', red: '检查失败' },
+      diagrams: { title: '发布一个新版本', lanes: ['发布', '出问题时'], steps: { merge: { name: '合并', note: '礼品卡，#482' }, checks: { name: '检查', note: '312 项测试' }, some: { name: '5% 的顾客', note: '观察十分钟' }, all: { name: '全部顾客', note: 'v2.14 已上线' }, back: { name: '退回 v2.13', note: '一步完成' }, tell: { name: '通知作者', note: '附上报错' } }, pass: '全部通过', healthy: '一切正常', errors: '错误增多' },
       website: { play: '播放', pause: '暂停', tracks: [{ title: '晨光', artist: '田野合奏团', seconds: 180 }, { title: '退潮', artist: 'Ines Roy', seconds: 224 }, { title: '纸船', artist: 'Leo Park 三重奏', seconds: 197 }, { title: '末班电车', artist: '田野合奏团', seconds: 251 }] },
     },
     start: {
@@ -749,23 +749,23 @@ export const PAGE_ZH = {
   },
   principles: {
     title: '设计原则',
-    summary: '八条规则，每一条都写成“可以拿一件具体的作品去指认它违反了哪条”。只说该往哪儿努力的原则，什么争论都解决不了。',
+    summary: '八条规则。每一条都能切到犯规的样子，看它差在哪里。',
     rulesOut: '它排除了',
   },
   components: {
     title: '组件',
-    summary: '{count} 个基础组件，按“它们做什么”分组，而不是按“它们由什么构成”。每一个都针对 token 层书写，所以没有一个自带颜色。',
+    summary: '{count} 个 React 组件，按用途分好。这里每张图都是真的在跑。',
   },
   templates: {
     title: '模板',
     summary:
-      '组件目录回答“一张表格长什么样”。模板回答下一个问题——一个真实的屏幕需要哪些组件同时在场，以及当它们有十二个而不是一个时，彼此之间如何排布。',
+      '整张的屏幕，只用包里的组件拼成。打开一张，换换宽度，把源码拿走。',
     builtNote:
       '这里没有任何东西是为模板单独写的样式。只有这样它才能随着系统变化而保持诚实——带自己 CSS 的模板不再是对组件的检验，只是一张截图。',
   },
   changelog: {
     title: '更新日志',
     summary:
-      '每一条记录都来自发布它的那个 pull request 的 Conventional Commit 标题，所以一个版本里写的就是合并进去的东西——用的是合并它的那个人当时的措辞，而不是事后另写的一份总结。',
+      '每一条都是合并那次改动时写下的原话，后面跟着它的 pull request。',
   },
 } as const

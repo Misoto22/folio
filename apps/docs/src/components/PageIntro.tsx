@@ -12,27 +12,31 @@ export interface PageIntroProps {
 }
 
 /**
- * Every page's masthead: the trail, the title, the one-line summary, and
- * whatever facts the page wants pinned under it.
+ * Every page's masthead, standing on the light: the trail, the title at the
+ * size of a headline, the one-line summary, and whatever the page wants under it.
  *
  * One component rather than a heading written per route, so `<h1>` appears
- * exactly once per page and always at the same step. The words stand alone: a
- * tinted tile beside the title was the largest coloured thing on every page and
- * said nothing the title did not.
+ * exactly once per page. A name in two languages is set as a name and its
+ * translation, not as one long line with a dash in it.
  */
 export function PageIntro({ eyebrow, title, summary, crumbs, actions, children }: PageIntroProps) {
+  const [name, local] = title.split(' - ')
   return (
-    <header className="folio-intro flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        {crumbs && <Breadcrumb items={crumbs} />}
-        {!crumbs && eyebrow && <p className="m-0 eyebrow text-(--ink-3-aa)">{eyebrow}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 className="m-0 font-heading text-title font-(--heading-weight) tracking-tight text-balance text-(--ink)">{title}</h1>
-          {actions}
-        </div>
-      </div>
-      {summary && <p className="m-0 max-w-(--w-reading) text-lede text-pretty text-(--ink-3-aa)">{summary}</p>}
+    <header className="folio-over-light folio-on-light folio-intro">
+      {crumbs && <Breadcrumb items={crumbs} />}
+      {!crumbs && eyebrow && <p className="m-0 eyebrow text-(--ink-3-aa)">{eyebrow}</p>}
+      <h1 className="folio-title m-0 font-heading font-semibold text-balance text-(--ink)">
+        {name}
+        {local && (
+          <>
+            <span className="sr-only"> - </span>
+            <span className="folio-title-local">{local}</span>
+          </>
+        )}
+      </h1>
+      {summary && <p className="m-0 max-w-xl text-lede text-pretty text-(--ink-2)">{summary}</p>}
       {children}
+      {actions}
     </header>
   )
 }
@@ -63,4 +67,26 @@ export function SectionHeading({
       {children}
     </h2>
   )
+}
+
+/**
+ * One section of a page: its name down the start edge, what it holds beside it.
+ *
+ * The name stays in view while the section is read, so a long table never loses
+ * the answer to "what is this".
+ */
+export function Chapter({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <section className="folio-chapter-grid">
+      <h2 id={id} data-reveal="" className="folio-chapter-name m-0 scroll-mt-(--scroll-offset) font-heading font-semibold text-(--ink)">
+        {title}
+      </h2>
+      <div className="flex min-w-0 flex-col gap-5">{children}</div>
+    </section>
+  )
+}
+
+/** An example and what it says. The page's first runs the full width, over the light. */
+export function Figure({ isLead = false, children }: { isLead?: boolean; children: ReactNode }) {
+  return <div className={isLead ? 'folio-figure-lead' : 'folio-chapter-grid'}>{children}</div>
 }

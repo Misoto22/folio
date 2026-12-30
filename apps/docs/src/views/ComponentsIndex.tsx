@@ -11,16 +11,14 @@ export function ComponentsIndex({ locale }: { locale: Locale }) {
   const title = copy?.title ?? 'Components'
 
   return (
-    <div className="flex w-full flex-col gap-10">
-      <PageIntro
-        title={title}
-        summary={
-          copy
-            ? fill(copy.summary, { count: COMPONENTS.length })
-            : `${COMPONENTS.length} primitives, grouped by what they do rather than by what they are made of. Every one is styled against the token layer, so none of them carries a colour of its own.`
-        }
-      />
+    <div className="w-full">
       <ComponentGallery
+        intro={
+          <PageIntro
+            title={title}
+            summary={fill(copy?.summary ?? '{count} React components, grouped by what they do. Press anything: every picture here is running.', { count: COMPONENTS.length })}
+          />
+        }
         sections={groupedComponents().map((section) => ({
           group: section.group,
           label: groupName(locale, section.group),

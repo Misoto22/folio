@@ -154,21 +154,20 @@
      the page's own hairline is chosen to disappear. Keeping the two apart is
      what lets a figure be tuned without touching a table.
 
-     Nothing here is a hue. The seven kinds of node are separated by drawn
-     sigils, and the only colour a figure spends is --success / --danger on a
-     terminal lifecycle state — the same two the rest of the system reserves
-     for state and refuses to spend on brand. */
+     Colour is spent on two things and never on a KIND of node, which a drawn
+     sigil carries. The accent is the path to follow. --success and --danger are
+     what happened: an outcome, a step of a run, the lane a failure goes to. */
   --diagram-surface: var(--raised);
-  --diagram-node: var(--raised);
-  --diagram-node-2: var(--paper-2);
-  --diagram-band: var(--stone);
+  --diagram-node: color-mix(in oklab, var(--ink) 6%, var(--raised));
+  --diagram-node-2: color-mix(in oklab, var(--ink) 4%, var(--raised));
+  --diagram-band: var(--danger-wash);
   --diagram-chip: var(--paper-2);
   --diagram-rule: var(--rule-2);
   --diagram-rule-hard: var(--ink-3-aa);
-  --diagram-line: var(--ink-2);
-  --diagram-line-strong: var(--ink);
+  --diagram-line: var(--ink-3-aa);
+  --diagram-line-strong: var(--accent);
   --diagram-line-soft: var(--ink-3-aa);
-  --diagram-sigil: var(--ink-3-aa);
+  --diagram-sigil: var(--ink-2);
   --diagram-ink: var(--ink);
   --diagram-ink-2: var(--ink-2);
   --diagram-ink-3: var(--ink-3-aa);

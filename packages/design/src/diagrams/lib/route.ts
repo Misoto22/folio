@@ -64,7 +64,8 @@ export interface RoutedEdge {
   /** The polyline before rounding — what the label placer reads. */
   points: [number, number][]
   /** Where a label wants to sit, and how the segment under it runs. */
-  label: { x: number; y: number; axis: 'x' | 'y' }
+  /** Where the wording goes, and how long the straight run under it is. */
+  label: { x: number; y: number; axis: 'x' | 'y'; length: number }
   /** The last segment's direction, for the arrowhead. */
   angle: number
 }
@@ -316,7 +317,7 @@ export function roundedPath(points: [number, number][], radius = CORNER): string
  * across both legs and masks the turn — which is the one part of the line that
  * carries information about where it went.
  */
-function labelSpot(points: [number, number][]): { x: number; y: number; axis: 'x' | 'y' } {
+function labelSpot(points: [number, number][]): { x: number; y: number; axis: 'x' | 'y'; length: number } {
   let best = { x: points[0]![0], y: points[0]![1], axis: 'x' as 'x' | 'y', length: -1 }
 
   for (let index = 0; index < points.length - 1; index += 1) {
@@ -333,7 +334,7 @@ function labelSpot(points: [number, number][]): { x: number; y: number; axis: 'x
     }
   }
 
-  return { x: best.x, y: best.y, axis: best.axis }
+  return best
 }
 
 /** Routes one relationship. */

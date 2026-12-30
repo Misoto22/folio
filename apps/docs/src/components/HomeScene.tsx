@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { cn } from '@misoto22/folio'
 import { SceneFilm } from '@/components/SceneFilm'
+import { useLean } from '@/lib/lean'
 
 type Mode = 'light' | 'dark'
 
@@ -43,23 +44,7 @@ const place = ({ x, y, w, h }: Box) => ({
 export function HomeScene() {
   const scene = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)')
-    let frame = 0
-    const lean = (event: PointerEvent) => {
-      if (still.matches || window.scrollY > window.innerHeight) return
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        scene.current?.style.setProperty('--lean-x', String(event.clientX / window.innerWidth - 0.5))
-        scene.current?.style.setProperty('--lean-y', String(event.clientY / window.innerHeight - 0.5))
-      })
-    }
-    window.addEventListener('pointermove', lean, { passive: true })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('pointermove', lean)
-    }
-  }, [])
+  useLean(scene)
 
   return (
     <div ref={scene} className="folio-scene">

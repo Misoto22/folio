@@ -45,8 +45,6 @@ const ENGLISH_BY_DESIGN: Record<string, string> = {
     'A static export serves one 404 for both locales, and it has no locale to read — there is no route parameter on a page that answers requests for routes that do not exist.',
   'app/opengraph-image.tsx':
     'One social card, rendered once at build time and served to both locales. The image has no reader to have a language.',
-  'components/LawDemo.tsx':
-    'The specimens ARE the demonstration: each law is illustrated with English type at the weight and step it argues about, and Chinese would change the thing being shown.',
 }
 
 /**

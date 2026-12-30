@@ -14,17 +14,19 @@ import {
 import { RiCloseLine, RiGithubFill, RiMenuFoldLine, RiMenuLine, RiMenuUnfoldLine, RiSearchLine } from '@remixicon/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { ThemeMenu } from './ThemeMenu'
 import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { DocsFooter } from './DocsFooter'
 import { HomeLight } from './HomeLight'
 import { LocaleMenu } from './LocaleMenu'
+import { PageLight } from './PageLight'
 import { PageMotion } from './PageMotion'
 import { Sidebar } from './Sidebar'
 import { ThemeToggle } from './ThemeToggle'
 import { SECTION_ICON } from '@/content/icons'
+import { sceneFor } from '@/content/scenes'
 import { SECTIONS, SECTION_ROOT, isHomePath, sectionFor, type SectionId } from '@/content/sections'
 import { localePath } from '@/i18n/locales'
 import { useLocale, useMessages } from '@/i18n/useLocale'
@@ -77,7 +79,8 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
   const current = isHome ? null : section
   const isLit = useHomeLight()
   const isAtTop = useIsAtTop()
-  const isOnLight = isHome && isLit && isAtTop
+  const isOnLight = (isLit || !isHome) && isAtTop
+  const scene = sceneFor(pathname)
   // The rail's own name, and what it holds: the themes rail is a set of
   // switches, not an index of documents.
   const railLabel = section === 'themes' ? t.themes.title : t.nav.documentation
@@ -104,8 +107,15 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
   }, [open, mobile, setOpen])
 
   return (
-    <>
-      {isHome ? <HomeLight /> : <div aria-hidden className="folio-ambient" />}
+    <div className="contents" style={isHome ? undefined : ({ '--hue': scene.hue } as CSSProperties)}>
+      {isHome ? (
+        <HomeLight />
+      ) : (
+        <>
+          <div aria-hidden className="folio-ambient" />
+          <PageLight scene={scene.name} />
+        </>
+      )}
       <CommandPalette />
       <a
         href="#content"
@@ -122,7 +132,7 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
         data-top={isAtTop || undefined}
         className={cn(
           'folio-masthead sticky top-0 z-(--z-sticky)',
-          isOnLight && 'folio-on-light',
+          isOnLight && 'folio-over-light folio-on-light',
           'pointer-coarse:[&_a]:min-h-11 pointer-coarse:[&_button]:min-h-11',
         )}
       >
@@ -229,10 +239,11 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
           // trade `data-density` documents.
           data-density="compact"
           // `lg:` on all three, so none can win against the drawer's own
-          // `fixed` below that width. No ground and no edge: the rail is the
-          // page's margin, and a card around it was a second page.
+          // `fixed` below that width. A sheet of glass over the page's light, the
+          // one place on the page where there is always something behind it.
           className={cn(
-            '[--sidebar-w:min(20rem,88vw)] lg:-ms-2.5 lg:[--sidebar-w:calc(var(--rail-w)+0.625rem)] lg:sticky lg:top-(--bar-h) lg:h-[calc(100svh-var(--bar-h))] lg:border-0 lg:bg-transparent',
+            '[--sidebar-w:min(20rem,88vw)] lg:[--sidebar-w:var(--rail-w)] lg:sticky lg:border-0',
+            docked && 'folio-rail',
             isHome && 'lg:hidden',
           )}
         >
@@ -292,7 +303,7 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
         </SidebarInset>
       </div>
       <DocsFooter />
-    </>
+    </div>
   )
 }
 

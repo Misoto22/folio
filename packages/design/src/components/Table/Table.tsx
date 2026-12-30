@@ -1,10 +1,12 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from '../../icons'
 import type { HTMLAttributes, ReactNode, TableHTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
+import { OrderedBody } from '../../lib/ordered-body'
 import { SURFACE_CARD } from '../../lib/surface'
 import { warnBlankName } from '../../lib/warn'
 import { Checkbox, type CheckboxProps } from '../Checkbox/Checkbox'
 import { SkeletonLine } from '../Skeleton/Skeleton'
+
 
 export type TableAlign = 'start' | 'center' | 'end'
 
@@ -46,6 +48,13 @@ const SOFT_HEAD = '[&_thead]:border-(--rule-2)'
 const COLUMNS =
   '[&_th]:border-e [&_td]:border-e [&_th]:border-(--rule) [&_td]:border-(--rule) [&_th:last-child]:border-e-0 [&_td:last-child]:border-e-0'
 const BOXED = `rounded-(--radius-lg) ${SURFACE_CARD} [--table-ground:var(--raised)] [--table-pad-x:0.75rem] [&_caption:not(.sr-only)]:px-3 [&_caption:not(.sr-only)]:pt-3`
+
+/**
+ * A row or a header with a ground of its own needs air at both ends and a corner,
+ * or its words stand on the edge of the grey.
+ */
+const SHADED =
+  '[--table-ground:color-mix(in_oklab,var(--ink)_6%,var(--raised))] [&_:is(th,td):first-child]:ps-3 [&_:is(th,td):last-child]:pe-3 [&_:is(tbody,thead)_:is(th,td):first-child]:rounded-s-(--radius-sm) [&_:is(tbody,thead)_:is(th,td):last-child]:rounded-e-(--radius-sm)'
 
 const BORDERS: Record<TableBorders, string> = {
   rows: ROWS,
@@ -130,6 +139,7 @@ export function Table({
   ...rest
 }: TableProps) {
   warnBlankName('Table', 'caption', caption, 'the table is announced with no name and a reader arrives in it with no idea what it lists')
+  const isShaded = hoverRows || stickyHeader
   return (
     <div
       tabIndex={0}
@@ -140,6 +150,7 @@ export function Table({
         'relative w-full overflow-x-auto scroll-slim',
         BORDERS[borders],
         hoverRows && '[&_tbody_tr:hover]:bg-(--control-fill)',
+        isShaded && borders !== 'bordered' && borders !== 'bordered-grid' && SHADED,
       )}
       style={maxHeight === undefined ? undefined : { maxHeight, overflowY: 'auto' }}
     >
@@ -154,7 +165,7 @@ export function Table({
         )}
         {...rest}
       >
-        <caption className={cn(showCaption ? 'pb-3 text-start eyebrow text-(--ink-3-aa)' : 'sr-only')}>
+        <caption className={cn(showCaption ? 'pb-3 text-start text-base font-medium text-(--ink)' : 'sr-only')}>
           {caption}
         </caption>
         {children}
@@ -168,8 +179,23 @@ export function THead({ className, ...rest }: HTMLAttributes<HTMLTableSectionEle
   return <thead className={className} {...rest} />
 }
 
-export function TBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className={className} {...rest} />
+export interface TBodyProps extends HTMLAttributes<HTMLTableSectionElement> {
+  /**
+   * Slides each row to its new place when the order changes, so a sort shows
+   * which rows went up. Needs a `key` per record: a row keyed by its index is the
+   * same row with other words in it. Still for a reader who asked for less motion.
+   */
+  animateOrder?: boolean
+}
+
+export function TBody({ animateOrder = false, className, ...rest }: TBodyProps) {
+  // The moving one is a client component, so a table that never moves stays one a
+  // server can render on its own.
+  return animateOrder ? (
+    <OrderedBody className={className} {...rest} />
+  ) : (
+    <tbody className={className} {...rest} />
+  )
 }
 
 /** Totals, or a summary of the rows above. Ruled off by the table's border setting. */
@@ -230,7 +256,9 @@ const SORT_ICON = {
 } as const
 
 /**
- * A column label. Mono and uppercase, so it never reads as data.
+ * A column label: smaller than the data and quieter, so it never reads as data.
+ *
+ * As a row's own name, with `scope="row"` in the body, it is set as data is.
  *
  * When sortable, the label becomes a `<button>` INSIDE the `<th>` rather than
  * the `<th>` becoming clickable: a cell with a click handler is not focusable
@@ -254,7 +282,7 @@ export function TH({
     <th
       scope="col"
       aria-sort={sortable ? sortDirection : undefined}
-      className={cn(CELL, 'py-3 align-bottom eyebrow text-(--ink-3-aa)', ALIGN[align], className)}
+      className={cn(CELL, 'font-medium', rest.scope === 'row' ? 'py-[var(--table-pad-y)] align-baseline text-sm text-(--ink)' : 'py-3 align-bottom whitespace-nowrap text-[13px] text-(--ink-3-aa)', ALIGN[align], className)}
       {...rest}
     >
       {sortable ? (
@@ -262,8 +290,8 @@ export function TH({
           type="button"
           onClick={onSort}
           className={cn(
-            // The label is one line of 11px type, so the target is grown past it.
-            "group relative inline-flex items-center gap-1.5 eyebrow before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-['']",
+            // The label is one line of small type, so the target is grown past it.
+            "group relative inline-flex items-center gap-1.5 font-[inherit] before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-['']",
             'transition-colors duration-(--duration-fast) hover:text-(--ink)',
             sortDirection === 'none' ? 'text-(--ink-3-aa)' : 'text-(--ink)',
           )}

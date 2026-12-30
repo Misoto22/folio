@@ -1,0 +1,26 @@
+{
+  "01-default": {
+    "Shop address": "店铺地址",
+    "Letters and hyphens.": "可以用字母和连字符。",
+    "Price of the lamp": "台灯售价",
+    "Halden lamp": "Halden 台灯"
+  },
+  "02-with-an-action": {
+    "Share “Spring catalogue”": "分享“春季目录”",
+    "3 people can open it": "3 人可以打开",
+    "People with access": "有权限的人",
+    "Link": "链接",
+    "Stops working on 14 March.": "3 月 14 日失效。",
+    "Copied": "已复制",
+    "Copy": "复制",
+    "Password to open it": "打开密码",
+    "Hide": "隐藏",
+    "Show": "显示"
+  },
+  "03-icon-and-error": {
+    "Work email": "工作邮箱",
+    "We will send a code to this address.": "验证码会发到这个地址。",
+    "Your team signs in with a halden.example address.": "你的团队使用 halden.example 邮箱登录。",
+    "Send the code": "发送验证码"
+  }
+}

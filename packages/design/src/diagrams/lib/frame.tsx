@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import type { DiagramCard, DiagramMeta, LegendMode } from '../spec'
 import { viewBoxOf, type Box } from './geometry'
@@ -68,6 +68,11 @@ export interface FigureBand {
   ids: string[]
 }
 
+/** The smallest a figure is drawn, as a share of its own size: 14px words at 10.5. */
+const MIN_SCALE = 0.75
+/** And the largest: past it a small figure shouts. */
+const MAX_SCALE = 1.2
+
 export interface FigureChrome {
   className?: string
   /** Prints the key under the figure. `auto` shows only the kinds in use. */
@@ -126,13 +131,21 @@ export function DiagramFrame({
   heading = true,
   activeIds,
   onSelectNode,
+  uid,
 }: {
+  /**
+   * The figure's own id, which its lines already name their arrowheads by.
+   *
+   * Handed down rather than made here: `useId` answers differently in two
+   * components, and a frame that minted its own drew markers nothing pointed at.
+   * Every line in every figure lost its arrowhead that way, and said nothing.
+   */
+  uid: string
   meta: DiagramMeta
   model: FigureModel
   cards?: DiagramCard[]
   showCards?: boolean
 } & Omit<FigureChrome, 'cards'>) {
-  const uid = useId().replace(/:/g, '')
   const titleId = `${uid}-title`
   const descId = `${uid}-desc`
 
@@ -163,26 +176,35 @@ export function DiagramFrame({
   )
 
   return (
-    <figure className={cn('m-0 flex flex-col gap-5', className)}>
-      {/* The title is set in the editorial serif, which is the system's own
-          answer to "this is a heading" — and it is what stops a figure from
-          reading as a screenshot dropped into the page. The subtitle stays in
-          the meta voice underneath it. */}
+    <figure
+      className={cn('m-0 flex w-full flex-col gap-5', className)}
+      style={{ maxWidth: Math.round(model.extent.w * MAX_SCALE) }}
+    >
       {heading && (
         <div className="flex flex-col gap-1.5">
           <h3 className="m-0 font-heading text-[length:var(--fs-sub)] [font-weight:var(--heading-weight)] leading-[1.15] tracking-(--heading-tracking) text-(--ink)">
             {meta.title}
           </h3>
-          {meta.subtitle && <span className="mono-meta text-(--ink-3-aa)">{meta.subtitle}</span>}
+          {meta.subtitle && <p className="m-0 text-sm text-(--ink-2)">{meta.subtitle}</p>}
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-(--radius-lg) border border-(--rule) bg-(--diagram-surface) p-(--space-frame) scroll-slim">
+      {/* A ground and no edge. The figure is already a picture with a ground of
+          its own, and an outline round it was one more box round boxes. */}
+      <div
+        role="region"
+        aria-label={meta.title}
+        tabIndex={0}
+        className="overflow-x-auto rounded-(--radius-lg) bg-(--diagram-surface) scroll-slim"
+      >
         <svg
           viewBox={viewBoxOf(model.extent)}
           role="img"
           aria-labelledby={`${titleId} ${descId}`}
-          className="block h-auto w-full max-w-full font-sans"
+          // Never drawn so small that its words cannot be read: past that the
+          // figure scrolls inside its own ground.
+          style={{ minWidth: Math.round(model.extent.w * MIN_SCALE) }}
+          className="block h-auto w-full font-sans"
           data-diagram-artwork=""
         >
           <title id={titleId}>{meta.title}</title>

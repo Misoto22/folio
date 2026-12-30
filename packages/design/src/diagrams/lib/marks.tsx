@@ -1,24 +1,16 @@
 /**
  * The marks every figure is drawn out of: a plate, a sigil, a line, a band.
  *
- * THE PROBLEM THIS FILE SOLVES. Archify separates seven kinds of node by hue —
- * a cyan frontend, an emerald service, a rose security boundary. This system
- * has no hue to spend: the only chroma left in it is bound to state, and the
- * rest is paper and ink. So the kind is carried TWICE, by a drawn sigil and by
- * a word, on one eyebrow line above the name.
+ * THE PROBLEM THIS FILE SOLVES. Seven kinds of node usually take seven hues.
+ * This system has none to spend, so a kind is a drawn sigil beside the name, and
+ * the key under the figure is where the sigil is put into words. The word is not
+ * repeated on the plate: seven boxes each reading Service in the same weight is a
+ * column of text, not a diagram.
  *
- * Two carriers rather than one, and the redundancy is the design. A 12-unit
- * glyph alone is a guess — a cylinder and a queue are four grey pixels apart at
- * reading size, and a reader who has not learnt the key is looking at smudges
- * that cost 30 units of the plate's width. A word alone scans slowly: seven
- * boxes each reading SERVICE in the same weight is a column of text, not a
- * diagram. Together the sigil does the scanning and the word does the
- * disambiguating, and the key that teaches the sigil shows the pair.
- *
- * THE HIERARCHY IS WEIGHT, RULE AND REVERSAL — the system's own law 7, and the
- * only one available once colour is spent. A plate is paper on a hairline; the
- * one node a figure is ABOUT is ink-filled; a boundary is a rule and never a
- * ground; a main path is a heavier line rather than a different one.
+ * WHAT THE FEW COLOURS SAY. The accent is the main path and whatever is under way
+ * now; success and danger are how a step or a run ended. A plate is a quiet
+ * ground, the one node a figure is ABOUT is filled, and a boundary is a rule and
+ * never a ground.
  *
  * Everything paints through CSS rather than through a presentation attribute,
  * because `fill="var(--ink)"` is not valid markup — a custom property has to
@@ -29,21 +21,24 @@
 
 import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import type { LifecycleStateKind, NodeKind, Variant } from '../spec'
+import type { LifecycleStateKind, NodeKind, StepStatus, Variant } from '../spec'
 import { round, TYPE, textWidth, wrapText, type Box } from './geometry'
 
-/** The corner radius on a plate, tracking the system's ladder. */
-const PLATE_RADIUS = '[rx:var(--radius-sm)] [ry:var(--radius-sm)]' as const
+/** The name of a lane, a stage, a phase or a frame: a caption, in words. */
+export const FIGURE_CAPTION = 'fill-(--diagram-ink-2) font-sans [font-size:12.5px] [font-weight:550]' as const
 
-/** What each kind is called on a plate's eyebrow. Short, because it is a kicker. */
+/** The corner radius on a plate, tracking the system's ladder. */
+const PLATE_RADIUS = '[rx:var(--radius)] [ry:var(--radius)]' as const
+
+/** What each kind is called where words are used: the key, and nowhere on a plate. */
 export const KIND_WORD: Record<NodeKind, string> = {
-  frontend: 'CLIENT',
-  backend: 'SERVICE',
-  database: 'DATA',
-  cloud: 'CLOUD',
-  security: 'POLICY',
-  messagebus: 'QUEUE',
-  external: 'EXTERNAL',
+  frontend: 'Client',
+  backend: 'Service',
+  database: 'Data store',
+  cloud: 'Cloud',
+  security: 'Security',
+  messagebus: 'Queue',
+  external: 'Outside party',
 }
 
 /**
@@ -196,49 +191,67 @@ function plateClasses(variant: Variant | undefined, muted: boolean): string {
     case 'dashed':
       return 'fill-(--diagram-node) stroke-(--diagram-rule) [stroke-width:1] [stroke-dasharray:4_3]'
     default:
-      return muted
-        ? 'fill-(--diagram-node-2) stroke-(--diagram-rule) [stroke-width:1]'
-        : 'fill-(--diagram-node) stroke-(--diagram-rule) [stroke-width:1]'
+      return muted ? 'fill-(--diagram-surface) stroke-none' : 'fill-(--diagram-node) stroke-none'
   }
 }
 
+/** What a step's status does to its plate. A step still to come recedes. */
+const STATUS_PLATE: Record<StepStatus, string> = {
+  waiting: 'fill-none stroke-(--diagram-rule) [stroke-width:1.2] [stroke-dasharray:4_3]',
+  running: 'fill-(--diagram-surface) stroke-(--diagram-line-strong) [stroke-width:1.8]',
+  done: 'fill-(--success-wash) stroke-none',
+  failed: 'fill-(--danger-wash) stroke-(--danger) [stroke-width:1.4]',
+}
+
 /**
- * A plate's internal vertical rhythm, in user units from its top edge.
+ * A plate's internal geometry, in user units.
  *
- * Written out as one object rather than computed inline in three renderers,
- * because these numbers ARE the plate: change one and the card stops looking
- * like a card. The eyebrow sits high and tight, the name is the only thing set
- * at reading size, and the sublabel hangs under it in the meta voice.
+ * One object rather than numbers inline in three renderers, because these
+ * numbers ARE the plate. The mark sits beside the name and is centred on it;
+ * the qualifier hangs under the name on the same edge. Nothing is printed above
+ * the name: a kicker that repeated the mark's own meaning in capitals
+ * (`SERVICE` over a server) was the loudest line on the plate and the one a
+ * reader could always do without.
  */
 export const PLATE = {
-  padX: 15,
-  eyebrow: 19,
-  label: 39,
-  sub: 53,
-  lineStep: 17,
-  /** Where the eyebrow lands when there is none — the label moves up into it. */
-  riseWithoutEyebrow: 16,
+  padX: 14,
+  padY: 15,
+  /** The mark, and the gap to the name beside it. */
+  mark: 14,
+  markGap: 10,
+  /** From one line of the name to the next. */
+  lineStep: 18,
+  /** What the qualifier adds under the name. */
+  sub: 17,
+  /** Room for a status at the trailing edge. */
+  status: 26,
 } as const
+
+/** Where a plate's words start: past the mark, when there is one. */
+const wordsX = (hasMark: boolean) => PLATE.padX + (hasMark ? PLATE.mark + PLATE.markGap : 0)
+
+/** The width a plate leaves for its words. */
+export function plateRoom(width: number, hasMark: boolean, hasStatus = false): number {
+  return width - wordsX(hasMark) - PLATE.padX - (hasStatus ? PLATE.status : 0)
+}
+
+/** The narrowest plate that holds a name on one line and its qualifier on another. */
+export function plateWidth(label: string, sublabel: string | undefined, hasMark: boolean, hasStatus = false): number {
+  const words = Math.max(textWidth(label, TYPE.label), textWidth(sublabel ?? '', TYPE.sub))
+  return Math.ceil(words + 4 + wordsX(hasMark) + PLATE.padX + (hasStatus ? PLATE.status : 0))
+}
 
 /**
  * How tall a plate has to be to hold what it was given.
  *
  * A declared height is a FLOOR, not a ceiling. When a specification asks for a
- * 60-unit box and then puts two lines of name and a qualifier in it, honouring
- * the 60 prints the qualifier through the bottom rule — which reads as a
+ * 40-unit box and then puts two lines of name and a qualifier in it, honouring
+ * the 40 prints the qualifier through the bottom edge, which reads as a
  * rendering fault rather than as a box asked to hold too much. Growing is
  * visible and correct; clipping is invisible and wrong.
  */
-export function plateHeight(
-  labelLines: number,
-  hasSub: boolean,
-  hasEyebrow: boolean,
-  floor = 0,
-): number {
-  const last = hasSub ? PLATE.sub : PLATE.label
-  const content =
-    last + (labelLines - 1) * PLATE.lineStep + 16 - (hasEyebrow ? 0 : PLATE.riseWithoutEyebrow)
-  return Math.max(floor, Math.ceil(content))
+export function plateHeight(labelLines: number, hasSub: boolean, floor = 0): number {
+  return Math.max(floor, PLATE.padY * 2 + labelLines * PLATE.lineStep + (hasSub ? PLATE.sub : 0))
 }
 
 export interface NodePlateProps {
@@ -248,9 +261,9 @@ export interface NodePlateProps {
   tag?: string
   kind?: NodeKind
   variant?: Variant
-  /** Printed in the trailing corner in mono — a step number. */
-  step?: string
-  /** Paints the plate on the recessed ground rather than on paper. */
+  /** Where this step has got to. Draws a mark at the trailing edge. */
+  status?: StepStatus
+  /** Paints the plate on the band's ground rather than on its own. */
   muted?: boolean
   /** Lit by a guided chapter or a reader's focus. */
   active?: boolean
@@ -264,10 +277,9 @@ export interface NodePlateProps {
 /**
  * One box, with everything that can be printed inside it.
  *
- * Three registers, top to bottom, and each is a different voice on purpose: a
- * mono kicker naming the KIND, the name at reading size in the interface face,
- * and the qualifier back in mono. That is the same ladder a record on a page
- * uses — the diagram is not inventing a second typography for itself.
+ * A mark that says what kind of thing this is, its name, and one quiet line
+ * under the name. A tag sits ON the top edge as a chip, so a tagged plate is no
+ * taller than the one beside it.
  *
  * WHAT IT IS NOT is a button, and that is deliberate. The `<svg>` around it
  * carries `role="img"`, which makes everything inside it presentational to
@@ -284,7 +296,7 @@ export function NodePlate({
   tag,
   kind,
   variant,
-  step,
+  status,
   muted,
   active,
   dimmed,
@@ -292,24 +304,17 @@ export function NodePlate({
   nodeId,
 }: NodePlateProps) {
   const reversed = variant === 'emphasis'
-  const lines = wrapText(label, TYPE.label, box.w - PLATE.padX * 2, 2)
-
-  // The eyebrow slot carries the most specific thing known about this node: the
-  // author's own tag when there is one, and the kind word otherwise. Giving the
-  // tag a row of its own instead cost every tagged plate 22 units of height for
-  // one short string, and left the plate a portrait rectangle in a figure of
-  // landscape ones. The sigil never moves, so the kind is still on the plate
-  // either way — which is what makes the substitution safe.
-  const eyebrow = tag ?? (kind ? KIND_WORD[kind] : undefined)
-  const hasEyebrow = Boolean(eyebrow || step)
-  const rise = hasEyebrow ? 0 : PLATE.riseWithoutEyebrow
-  const labelY = box.y + PLATE.label - rise
-  const subY = box.y + PLATE.sub - rise + (lines.length - 1) * PLATE.lineStep
+  const room = plateRoom(box.w, Boolean(kind), Boolean(status))
+  const lines = wrapText(label, TYPE.label, room, 2)
+  const block = lines.length * PLATE.lineStep + (sublabel ? PLATE.sub : 0)
+  const top = box.y + (box.h - block) / 2
+  const textX = box.x + wordsX(Boolean(kind))
 
   return (
     <g
       data-node={nodeId}
       data-active={active ? '' : undefined}
+      data-status={status}
       className={cn(
         'transition-opacity duration-(--duration-fast)',
         dimmed && 'opacity-25',
@@ -317,14 +322,30 @@ export function NodePlate({
       )}
       onClick={onSelect}
     >
+      {/* A status is a wash, and a wash over the lane's own red is mud. */}
+      {status && status !== 'waiting' && !reversed && (
+        <rect
+          x={round(box.x)}
+          y={round(box.y)}
+          width={round(box.w)}
+          height={round(box.h)}
+          rx={10}
+          ry={10}
+          className={cn(PLATE_RADIUS, 'fill-(--diagram-surface)')}
+        />
+      )}
       <rect
         x={round(box.x)}
         y={round(box.y)}
         width={round(box.w)}
         height={round(box.h)}
-        rx={6}
-        ry={6}
-        className={cn(PLATE_RADIUS, plateClasses(variant, Boolean(muted)))}
+        rx={10}
+        ry={10}
+        className={cn(
+          'transition-[fill,stroke] duration-(--duration-settle)',
+          PLATE_RADIUS,
+          status && !reversed ? STATUS_PLATE[status] : plateClasses(variant, Boolean(muted)),
+        )}
       />
 
       {active && (
@@ -333,8 +354,8 @@ export function NodePlate({
           y={round(box.y) - 3.5}
           width={round(box.w) + 7}
           height={round(box.h) + 7}
-          rx={9}
-          ry={9}
+          rx={13}
+          ry={13}
           fill="none"
           className="stroke-(--accent) [stroke-width:1.5]"
         />
@@ -344,46 +365,23 @@ export function NodePlate({
         <Sigil
           kind={kind}
           x={box.x + PLATE.padX}
-          y={box.y + PLATE.eyebrow - 11}
+          y={top + (PLATE.lineStep - PLATE.mark) / 2}
           reversed={reversed}
         />
-      )}
-
-      {eyebrow && (
-        <text
-          x={round(box.x + PLATE.padX + (kind ? 20 : 0))}
-          y={round(box.y + PLATE.eyebrow)}
-          className={cn(
-            'font-mono [font-size:8.5px] [letter-spacing:0.13em] uppercase',
-            reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink-3)',
-          )}
-        >
-          {eyebrow}
-        </text>
-      )}
-
-      {step && (
-        <text
-          x={round(box.x + box.w - PLATE.padX)}
-          y={round(box.y + PLATE.eyebrow)}
-          textAnchor="end"
-          className={cn(
-            'font-mono [font-size:9px] [letter-spacing:0.1em]',
-            reversed ? 'fill-(--diagram-plate-ink) opacity-65' : 'fill-(--diagram-ink-3)',
-          )}
-        >
-          {step}
-        </text>
       )}
 
       {lines.map((line, index) => (
         <text
           key={index}
-          x={round(box.x + PLATE.padX)}
-          y={round(labelY + index * PLATE.lineStep)}
+          x={round(textX)}
+          y={round(top + index * PLATE.lineStep + 13.5)}
           className={cn(
-            'font-sans [font-size:14px] [letter-spacing:-0.005em]',
-            reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink)',
+            'font-sans [font-size:14px] [font-weight:550]',
+            reversed
+              ? 'fill-(--diagram-plate-ink)'
+              : status === 'waiting'
+                ? 'fill-(--diagram-ink-3)'
+                : 'fill-(--diagram-ink)',
           )}
         >
           {line}
@@ -392,23 +390,73 @@ export function NodePlate({
 
       {sublabel && (
         <text
-          x={round(box.x + PLATE.padX)}
-          y={round(subY)}
+          x={round(textX)}
+          y={round(top + lines.length * PLATE.lineStep + 12.5)}
           className={cn(
-            'font-mono [font-size:10px]',
-            reversed ? 'fill-(--diagram-plate-ink) opacity-65' : 'fill-(--diagram-ink-3)',
+            'font-sans [font-size:12px]',
+            reversed ? 'fill-(--diagram-plate-ink) opacity-75' : 'fill-(--diagram-ink-3)',
           )}
         >
           {sublabel}
         </text>
       )}
 
+      {status && <StatusMark status={status} x={box.x + box.w - 20} y={box.y + box.h / 2} />}
+      {tag && <Chip x={box.x + box.w - 10} y={box.y} text={tag} align="end" />}
     </g>
   )
 }
 
 /**
- * A mono chip: a version, a region, a protocol, a data classification.
+ * Where one step has got to: a ring still to fill, an arc going round, a tick,
+ * a cross. Four shapes and not four colours, so a greyscale print keeps them.
+ */
+function StatusMark({ status, x, y }: { status: StepStatus; x: number; y: number }) {
+  if (status === 'waiting') {
+    return <circle cx={round(x)} cy={round(y)} r={7} fill="none" className="stroke-(--diagram-rule) [stroke-width:1.6]" />
+  }
+  if (status === 'running') {
+    return (
+      <g fill="none" className="[stroke-width:2.2]">
+        <circle cx={round(x)} cy={round(y)} r={7} className="stroke-(--diagram-rule)" />
+        <circle
+          cx={round(x)}
+          cy={round(y)}
+          r={7}
+          pathLength={100}
+          strokeDasharray="30 70"
+          strokeLinecap="round"
+          className="origin-center stroke-(--diagram-line-strong) [transform-box:fill-box] motion-safe:animate-[folio-spin_0.9s_linear_infinite]"
+        />
+      </g>
+    )
+  }
+  return (
+    <g
+      key={status}
+      className="origin-center [transform-box:fill-box] motion-safe:animate-[folio-glyph-in_var(--duration-settle)_var(--spring)]"
+    >
+      <circle
+        cx={round(x)}
+        cy={round(y)}
+        r={8}
+        className={status === 'done' ? 'fill-(--success)' : 'fill-(--danger)'}
+      />
+      <path
+        d={
+          status === 'done'
+            ? `M ${round(x - 3.4)} ${round(y + 0.2)} l 2.4 2.5 l 4.4 -5`
+            : `M ${round(x - 2.7)} ${round(y - 2.7)} l 5.4 5.4 m 0 -5.4 l -5.4 5.4`
+        }
+        fill="none"
+        className="stroke-(--diagram-surface) [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.8]"
+      />
+    </g>
+  )
+}
+
+/**
+ * A chip: a version, a region, a protocol, a data classification.
  *
  * A rule and a word, with no fill under it. The filled chip this replaced put a
  * third ground inside a plate that already sat on a figure that sat on the
@@ -428,18 +476,18 @@ export function Chip({
   align?: 'start' | 'middle' | 'end'
   reversed?: boolean
 }) {
-  const width = textWidth(text, TYPE.chip) + 12
+  const width = textWidth(text, TYPE.chip) + 14
   const left = align === 'end' ? x - width : align === 'middle' ? x - width / 2 : x
 
   return (
     <g aria-hidden="true">
       <rect
         x={round(left)}
-        y={round(y - 7.5)}
+        y={round(y - 9)}
         width={round(width)}
-        height={15}
-        rx={3}
-        ry={3}
+        height={18}
+        rx={6}
+        ry={6}
         className={cn(
           '[stroke-width:0.9] fill-(--diagram-surface)',
           reversed ? 'stroke-(--diagram-plate-ink) opacity-40' : 'stroke-(--diagram-rule)',
@@ -447,11 +495,11 @@ export function Chip({
       />
       <text
         x={round(left + width / 2)}
-        y={round(y + 2.8)}
+        y={round(y + 3.7)}
         textAnchor="middle"
         className={cn(
-          'font-mono [font-size:9px] [letter-spacing:0.05em]',
-          reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink-3)',
+          'font-sans [font-size:10.5px] [font-weight:550]',
+          reversed ? 'fill-(--diagram-plate-ink)' : 'fill-(--diagram-ink-2)',
         )}
       >
         {text}
@@ -495,12 +543,12 @@ export function edgeStroke(
 ): { strokeWidth: number; strokeDasharray?: string } {
   switch (variant) {
     case 'emphasis':
-      return { strokeWidth: weight ?? 2.1 }
+      return { strokeWidth: weight ?? 2.2 }
     case 'security':
       return { strokeWidth: weight ?? 1.4, strokeDasharray: '7 4' }
     case 'dashed':
     case 'return':
-      return { strokeWidth: weight ?? 1.3, strokeDasharray: '4.5 4' }
+      return { strokeWidth: weight ?? 1.3, strokeDasharray: '5 4.5' }
     default:
       return { strokeWidth: weight ?? 1.4 }
   }
@@ -518,11 +566,23 @@ export interface EdgeLabelProps {
   y: number
   axis: 'x' | 'y'
   text: string
-  /** A mono chip printed under the wording — a data classification. */
+  /**
+   * How long the stretch of line under the wording is. A line with room to spare
+   * opens to let its wording in; a shorter one carries it above. Absent, the
+   * wording goes above, which is where a message on a time axis belongs.
+   */
+  room?: number
+  /** A chip printed under the wording — a data classification. */
   chip?: string
   /** A second, quieter line — a condition, a timeout, a retry count. */
   note?: string
 }
+
+/** How much line has to stay visible either side of its wording to read as a line. */
+export const EDGE_LEAD = 18
+
+/** The room a line needs to carry this wording inside itself. */
+export const edgeRoom = (text: string): number => textWidth(text, TYPE.edge) + 10 + EDGE_LEAD * 2
 
 /**
  * A relationship's wording, on a mask that punches the line out from under it.
@@ -533,30 +593,29 @@ export interface EdgeLabelProps {
  * belongs to, which is a semantic change; masking is the one that leaves the
  * meaning alone.
  *
- * Set in mono rather than in the interface face. The wording on a line is an
- * ANNOTATION on the picture, not a second rank of content — and at the sans
- * face it competed with the names on the plates, which is the one comparison it
- * must lose.
+ * Every wording in a figure sits the same way on its line, whichever way the
+ * line runs. Only one too short to break carries its wording above.
  */
-export function EdgeLabel({ x, y, axis, text, chip, note }: EdgeLabelProps) {
+export function EdgeLabel({ x, y, axis, text, room = 0, chip, note }: EdgeLabelProps) {
   const width = textWidth(text, TYPE.edge) + 10
   const noteWidth = note ? textWidth(note, TYPE.chip) + 10 : 0
-  const cy = y + (axis === 'x' ? -10 : 0)
+  const isAbove = axis === 'x' && room < edgeRoom(text)
+  const cy = y - (isAbove ? 12 : 0)
 
   return (
     <g aria-hidden="true">
       <rect
         x={round(x - width / 2)}
-        y={round(cy - 7)}
+        y={round(cy - 8)}
         width={round(width)}
-        height={14}
+        height={16}
         className="fill-(--diagram-surface)"
       />
       <text
         x={round(x)}
-        y={round(cy + 3.5)}
+        y={round(cy + 4.2)}
         textAnchor="middle"
-        className="fill-(--diagram-ink-2) font-mono [font-size:10px]"
+        className="fill-(--diagram-ink-2) font-sans [font-size:12px]"
       >
         {text}
       </text>
@@ -564,22 +623,22 @@ export function EdgeLabel({ x, y, axis, text, chip, note }: EdgeLabelProps) {
         <>
           <rect
             x={round(x - noteWidth / 2)}
-            y={round(cy + 6)}
+            y={round(cy + 8)}
             width={round(noteWidth)}
-            height={13}
+            height={14}
             className="fill-(--diagram-surface)"
           />
           <text
             x={round(x)}
-            y={round(cy + 15.5)}
+            y={round(cy + 18.5)}
             textAnchor="middle"
-            className="fill-(--diagram-ink-3) font-mono [font-size:9px]"
+            className="fill-(--diagram-ink-3) font-sans [font-size:10.5px]"
           >
             {note}
           </text>
         </>
       )}
-      {chip && <Chip x={x} y={cy + (note ? 33 : 20)} text={chip} align="middle" />}
+      {chip && <Chip x={x} y={cy + (note ? 36 : 21)} text={chip} align="middle" />}
     </g>
   )
 }
@@ -610,12 +669,13 @@ export function BandFrame({
   box,
   label,
   dashed,
-  muted,
+  labelBelow = false,
 }: {
   box: Box
   label?: string
   dashed?: boolean
-  muted?: boolean
+  /** Names the frame under it, where a line comes in through the top. */
+  labelBelow?: boolean
 }) {
   return (
     <g aria-hidden="true">
@@ -628,17 +688,26 @@ export function BandFrame({
         ry={10}
         className={cn(
           '[rx:var(--radius-lg)] [ry:var(--radius-lg)]',
-          muted ? 'fill-(--diagram-band)' : 'fill-none',
+          'fill-none',
           dashed
             ? 'stroke-(--diagram-rule-hard) [stroke-width:1.2] [stroke-dasharray:6_4]'
             : 'stroke-(--diagram-rule) [stroke-width:1]',
         )}
       />
+      {label && labelBelow && (
+        <rect
+          x={round(box.x)}
+          y={round(box.y + box.h + 4)}
+          width={round(textWidth(label, TYPE.band) + 8)}
+          height={18}
+          className="fill-(--diagram-surface)"
+        />
+      )}
       {label && (
         <text
           x={round(box.x + 2)}
-          y={round(box.y - 7)}
-          className="fill-(--diagram-ink-3) font-mono [font-size:9px] [letter-spacing:0.14em] uppercase"
+          y={round(labelBelow ? box.y + box.h + 17 : box.y - 7)}
+          className={FIGURE_CAPTION}
         >
           {label}
         </text>
@@ -709,7 +778,7 @@ export function StatePlate({
               ? 'fill-(--diagram-node-2) stroke-(--diagram-rule)'
               : 'fill-(--diagram-node) stroke-(--diagram-rule-hard)'
 
-  const radius = kind === 'start' ? h / 2 : 6
+  const radius = kind === 'start' ? h / 2 : 10
 
   return (
     <g>

@@ -3,8 +3,8 @@
 import { Button, OverlayContainer, SURFACE_CARD, cn, useSelectionIndicator } from '@misoto22/folio'
 import { RiCodeSSlashLine, RiPencilLine } from '@remixicon/react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { EXAMPLES } from '@/generated/example-registry'
-import { useMessages } from '@/i18n/useLocale'
+import { exampleFor } from '@/generated/example-registry'
+import { useLocale, useMessages } from '@/i18n/useLocale'
 import { CodeBlock } from './CodeBlock'
 import { ExampleControlsSlot } from './ExampleControls'
 
@@ -61,7 +61,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
   const [direction, setDirection] = useState<Direction>('ltr')
   const [density, setDensity] = useState<Density>('comfortable')
   const t = useMessages()
-  const Example = EXAMPLES[exampleKey]
+  const Example = exampleFor(exampleKey, useLocale())
 
   // An example's overlays open inside its frame, so one started from a card half
   // below the fold opened below it: a dialog out of sight, a menu squeezed to

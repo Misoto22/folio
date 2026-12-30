@@ -77,7 +77,7 @@ const EN = {
     surfaces: { label: 'Reading list', items: [{ name: 'On light', note: '8 min' }, { name: 'Small tools', note: '12 min' }, { name: 'A quiet room', note: '5 min' }, { name: 'Paper maps', note: '9 min' }, { name: 'The long way', note: '15 min' }, { name: 'Glass', note: '7 min' }] },
     data: { caption: 'Response times', service: 'Service', time: 'Time', state: 'State', up: 'Good', slow: 'Slow', names: ['Search', 'Checkout', 'Reports', 'Profile'] },
     charts: { title: 'Visitors per month', months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], web: 'Desktop', phone: 'Phone' },
-    diagrams: { title: 'Release', subtitle: 'Green tests ship; a failed deploy rolls back.', lanes: ['CI', 'Recovery'], phases: ['Verify', 'Ship'], nodes: ['Lint', 'Tests', 'Deploy', 'Roll back'], green: 'green', red: 'check failed' },
+    diagrams: { title: 'Releasing a new version', lanes: ['Release', 'If it goes wrong'], steps: { merge: { name: 'Merge', note: 'Gift cards, #482' }, checks: { name: 'Checks', note: '312 tests' }, some: { name: '5% of shoppers', note: 'For ten minutes' }, all: { name: 'Everyone', note: 'v2.14 is live' }, back: { name: 'Back to v2.13', note: 'In one step' }, tell: { name: 'Tell the author', note: 'With the errors' } }, pass: 'All pass', healthy: 'Healthy', errors: 'Errors rise' },
     website: { play: 'Play', pause: 'Pause', tracks: [{ title: 'Morning light', artist: 'The Field Ensemble', seconds: 180 }, { title: 'Low tide', artist: 'Ines Roy', seconds: 224 }, { title: 'Paper boats', artist: 'Leo Park Trio', seconds: 197 }, { title: 'Last tram home', artist: 'The Field Ensemble', seconds: 251 }] },
   },
   start: {

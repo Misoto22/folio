@@ -2,9 +2,15 @@
 
 import * as Design from '@misoto22/folio'
 import { cn } from '@misoto22/folio'
+import * as Charts from '@misoto22/folio/charts'
+import * as Diagrams from '@misoto22/folio/diagrams'
+import * as FolioIcons from '@misoto22/folio/icons'
+import * as Website from '@misoto22/folio/website'
 import * as Icons from '@remixicon/react'
+import * as React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { LiveEditor, LiveError, LivePreview, LiveProvider } from 'react-live'
+import { ProductImage } from './ProductImage'
 
 /**
  * Everything a snippet can reach without importing it.
@@ -22,7 +28,7 @@ import { LiveEditor, LiveError, LivePreview, LiveProvider } from 'react-live'
  * example and typed `<Badge>` got a small grey outline with no error to explain
  * it. The playground belongs to the package, so the package still wins.
  */
-const SCOPE = { ...Icons, ...Design }
+const SCOPE = { ...React, ...Icons, ...FolioIcons, ...Website, ...Diagrams, ...Charts, ...Design, ProductImage }
 
 export interface PlaygroundProps {
   /** The snippet, exactly as the code block shows it. */
@@ -41,9 +47,13 @@ export interface PlaygroundProps {
 function toEditable(code: string): string {
   return code
     .replace(/^'use client'\n+/, '')
-    .replace(/^import[^\n]*\n/gm, '')
+    .replace(/^import[\s\S]*?from '[^']*'\n/gm, '')
+    .replace(/^export function/m, 'function')
     .trim()
 }
+
+/** An example with state of its own is a component to call, not JSX to print. */
+const isModule = (source: string): boolean => /^function Example\(/m.test(source)
 
 /**
  * The code, editable, rendering as you type.
@@ -79,7 +89,12 @@ export function Playground({ code, className }: PlaygroundProps) {
   }, [])
 
   return (
-    <LiveProvider code={source} scope={SCOPE} noInline={false}>
+    <LiveProvider
+      code={source}
+      scope={SCOPE}
+      noInline={isModule(source)}
+      transformCode={(edited) => (isModule(edited) ? `${edited}\nrender(<Example />)` : edited)}
+    >
       <div className={cn('flex flex-col', className)}>
         {/* Named, because the editor below shows the same words: without a
             handle there is no way to ask whether the RENDERED half followed. */}

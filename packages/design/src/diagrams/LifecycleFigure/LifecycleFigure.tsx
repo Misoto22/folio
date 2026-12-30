@@ -6,7 +6,7 @@ import { liveEdges, useSpecIdentity, warnUnknownLane } from '../lib/dev'
 import { DiagramFrame, type FigureBand, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, TYPE, textWidth, union, wrapText, type Box } from '../lib/geometry'
 import { resolveLegend, stateLegend } from '../lib/legend'
-import { Chip, PLATE, plateHeight, StatePlate } from '../lib/marks'
+import { Chip, FIGURE_CAPTION, PLATE, plateHeight, StatePlate } from '../lib/marks'
 import { renderWires, wiresFor } from '../lib/wires'
 import type { LifecycleSpec, LifecycleStateKind } from '../spec'
 
@@ -88,6 +88,7 @@ export function LifecycleFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -125,7 +126,7 @@ function buildModel(
     // what pushes a decision's name out past its own two sloping edges.
     const w = state.width ?? (state.type === 'decision' ? GRID.colW + 34 : GRID.colW)
     const lines = wrapText(state.label, TYPE.label, textRoom(w, state.type), 2)
-    const h = plateHeight(lines.length, Boolean(state.sublabel), true, state.height ?? GRID.stateH)
+    const h = plateHeight(lines.length, Boolean(state.sublabel), state.height ?? GRID.stateH)
 
     const { index: lane, known } = laneOf(state)
     const col = state.col + (lane === 0 ? 0 : SECONDARY_LANE_OFFSET)
@@ -188,7 +189,7 @@ function buildModel(
             <text
               x={round(rule.x1)}
               y={round(rule.y - 7)}
-              className="fill-(--diagram-ink-3) font-mono [font-size:10.5px] [letter-spacing:0.08em] uppercase"
+              className={FIGURE_CAPTION}
             >
               {rule.lane.label}
             </text>
@@ -238,8 +239,8 @@ function buildModel(
                   y={round(box.y + 15)}
                   className={
                     reversed
-                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:9.5px]'
-                      : 'fill-(--diagram-ink-3) font-mono [font-size:9.5px]'
+                      ? 'fill-(--diagram-plate-ink) font-sans [font-size:10.5px]'
+                      : 'fill-(--diagram-ink-3) font-sans [font-size:10.5px]'
                   }
                 >
                   {state.step}
@@ -253,8 +254,8 @@ function buildModel(
                   textAnchor="middle"
                   className={
                     reversed
-                      ? 'fill-(--diagram-plate-ink) font-sans [font-size:13px]'
-                      : 'fill-(--diagram-ink) font-sans [font-size:13px]'
+                      ? 'fill-(--diagram-plate-ink) font-sans [font-size:14px] [font-weight:550]'
+                      : 'fill-(--diagram-ink) font-sans [font-size:14px] [font-weight:550]'
                   }
                 >
                   {line}
@@ -267,8 +268,8 @@ function buildModel(
                   textAnchor="middle"
                   className={
                     reversed
-                      ? 'fill-(--diagram-plate-ink) font-mono [font-size:10.5px]'
-                      : 'fill-(--diagram-ink-3) font-mono [font-size:10.5px]'
+                      ? 'fill-(--diagram-plate-ink) font-sans [font-size:12px]'
+                      : 'fill-(--diagram-ink-3) font-sans [font-size:12px]'
                   }
                 >
                   {state.sublabel}

@@ -4,9 +4,11 @@ import { Command as CommandPrimitive } from 'cmdk'
 import { Search as SearchIcon } from '../../icons'
 import type { IconComponent } from '../../icons'
 import type { ComponentProps, ReactNode } from 'react'
+import { assignRef } from '../../lib/assign-ref'
 import { cn } from '../../lib/cn'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { COMMAND_INSET } from './command-inset'
+import { keepPageStill } from './keep-page-still'
 import { iconGlyph } from '../../lib/icon-slot'
 import { Dialog, DialogContent, type DialogContentProps } from '../Dialog/Dialog'
 import { Kbd } from '../Kbd/Kbd'
@@ -144,10 +146,15 @@ export function CommandHint({ keys, children, className, ...props }: CommandHint
 
 export function CommandGroup({
   className,
+  ref,
   ...props
 }: ComponentProps<typeof CommandPrimitive.Group>) {
   return (
     <CommandPrimitive.Group
+      ref={(node) => {
+        keepPageStill(node?.querySelector<HTMLElement>('[cmdk-group-heading]') ?? null)
+        return assignRef(ref, node)
+      }}
       className={cn(
         'overflow-hidden [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:eyebrow [&_[cmdk-group-heading]]:text-(--ink-3-aa)',
         className,
@@ -201,9 +208,13 @@ export interface CommandItemProps extends ComponentProps<typeof CommandPrimitive
   destructive?: boolean
 }
 
-export function CommandItem({ shortcut, icon, meta, destructive = false, className, children, ...props }: CommandItemProps) {
+export function CommandItem({ shortcut, icon, meta, destructive = false, className, children, ref, ...props }: CommandItemProps) {
   return (
     <CommandPrimitive.Item
+      ref={(node) => {
+        keepPageStill(node)
+        return assignRef(ref, node)
+      }}
       className={cn(
         'group/row flex cursor-pointer items-center gap-3 rounded-(--radius-row) px-3 py-2.5 text-[15px] text-(--ink-2) outline-none transition-colors duration-(--duration-fast)',
         // The highlighted row is a chosen state, and law 7 says a chosen state

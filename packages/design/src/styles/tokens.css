@@ -813,7 +813,7 @@
   --ok: #0c6a42;
   --ok-soft: rgba(15, 122, 77, 0.11);
   --warn: #7a4f00;
-  --warn-soft: rgba(138, 90, 0, 0.13);
+  --warn-soft: rgba(240, 160, 10, 0.16);
   --danger: #c92438;
   /* The same red set as text, under a name no other system uses: an app's own
      --danger may be a fill that does not clear AA as words. */

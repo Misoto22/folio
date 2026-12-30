@@ -31,13 +31,13 @@ export const DATA = [
         element: 'Caption',
         required: true,
         description:
-          'A real <caption>, visually hidden unless showCaption prints it as an eyebrow above the table. The same string is the scroll region’s accessible name, so it is heard on the way in and again from the table.',
+          'A real <caption>, visually hidden unless showCaption prints it above the table as its title. The same string is the scroll region’s accessible name, so it is heard on the way in and again from the table.',
       },
       {
         element: 'Column label',
         required: true,
         description:
-          'TH — mono and uppercase so it never reads as data, aligned per column, and always emitting scope="col" unless a call site overrides it.',
+          'TH — a step smaller and quieter than the data, aligned per column, and always emitting scope="col" unless a call site overrides it. With scope="row" it is the name of its row, and is set as data is.',
       },
       {
         element: 'Sort control',
@@ -62,7 +62,7 @@ export const DATA = [
         element: 'Cells',
         required: true,
         description:
-          'TD — top-aligned at --ink-2, sharing --table-pad-x with the header so the columns line up, and taking their row height from --table-pad-y, which density halves from 12px to 6px.',
+          'TD — lined up on the text’s baseline at --ink-2, sharing --table-pad-x with the header so the columns line up, and taking their row height from --table-pad-y, which density halves from 12px to 6px.',
       },
     ],
     practices: [
@@ -434,7 +434,7 @@ export const DATA = [
         element: 'Label',
         required: true,
         description:
-          'label as an eyebrow at --ink-3-aa. Nothing binds it to the figure programmatically, so document order is the whole association.',
+          'label at --ink-3-aa, a step smaller than the text around it. Nothing binds it to the figure programmatically, so document order is the whole association.',
       },
       {
         element: 'Tone dot',
@@ -445,7 +445,7 @@ export const DATA = [
         element: 'Figure',
         required: true,
         description:
-          'value in the mono face at --fs-item with tabular figures, printed exactly as handed over — no unit, currency or locale is guessed. Tabular because four tiles in a row are read down the column as much as along it.',
+          'value at --fs-sub with tabular figures, printed exactly as handed over — no unit, currency or locale is guessed. Tabular because four tiles in a row are read down the column as much as along it.',
       },
       {
         element: 'Detail',

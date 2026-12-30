@@ -3,7 +3,7 @@ import { componentCopy, componentName, groupName } from '@/i18n/content'
 import { exampleCopy, exampleTitle } from '@/i18n/examples'
 import { localePath, type Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
-import { Alert, Badge, Kbd, SURFACE_CARD, SURFACE_CARD_LIFT, Separator, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
+import { Alert, Badge, Kbd, SURFACE_CARD, SURFACE_CARD_LIFT, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
 import { RiArrowLeftLine, RiArrowRightLine, RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
 import { HEADING_ICON } from '@/content/icons'
 import Link from 'next/link'
@@ -11,12 +11,14 @@ import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { ComponentCard } from '@/components/ComponentGallery'
 import { ExampleCanvas } from '@/components/ExampleCanvas'
-import { PageIntro, SectionHeading } from '@/components/PageIntro'
+import { Chapter, Figure, PageIntro } from '@/components/PageIntro'
 import { PageTabs } from '@/components/PageTabs'
 import { Prose, RichText } from '@/components/Prose'
 import { PropsPlayground } from '@/components/PropsPlayground'
+import { LazySpecimen } from '@/components/LazyThumbs'
 import { PropsTable } from '@/components/PropsTable'
 import { TocRail } from '@/components/TocRail'
+import { hasSpecimen } from '@/content/specimens'
 import { BY_SLUG, COMPONENTS, groupedComponents } from '@/content/registry'
 import { galleryEntry } from '@/lib/gallery'
 import { componentExamples, componentSource, componentTypes } from '@/lib/docs'
@@ -90,34 +92,46 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
     text: zh.practices?.[index] ?? practice.text,
   }))
 
+  // What only exists once it is opened leads with itself, open.
+  const isOpened = hasSpecimen(entry.slug)
+
   const examplesBlock = (
     <>
       {examples.length > 0 && (
-        <section className="flex flex-col gap-12">
-          <SectionHeading id="examples">{t.section.examples}</SectionHeading>
-          {examples.map((example) => (
-            <div key={example.id} className="flex flex-col gap-2">
-              {/* An <h3>, not a styled <p>. It was the one part of the page a
-                  reader three screens down could not navigate to, and half of
-                  what is worth reading on a component page is under it. */}
-              <h3
-                id={`example-${example.id}`}
-                className="m-0 scroll-mt-(--scroll-offset) text-body font-semibold text-(--ink) first-letter:uppercase"
-              >
-                {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
-              </h3>
-              {example.description && (
-                <p className="m-0 max-w-(--w-reading) pb-1 text-body text-pretty text-(--ink-3-aa)">
-                  <RichText text={exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)} />
-                </p>
-              )}
+        <section className="flex flex-col gap-16 sm:gap-24">
+          {/* The first example IS the masthead's second half, so the heading over
+              it is there for the outline and for a screen reader. */}
+          <h2 id="examples" className="sr-only">{t.section.examples}</h2>
+          {isOpened && (
+            <div className={`folio-specimen ${SURFACE_CARD}`}>
+              <LazySpecimen slug={entry.slug} className="h-full" />
+            </div>
+          )}
+          {examples.map((example, index) => (
+            <Figure key={example.id} isLead={index === 0 && !isOpened}>
+              <div className="folio-figure-words flex flex-col gap-3">
+                {/* An <h3>, not a styled <p>. It was the one part of the page a
+                    reader three screens down could not navigate to, and half of
+                    what is worth reading on a component page is under it. */}
+                <h3
+                  id={`example-${example.id}`}
+                  className="folio-figure-title m-0 scroll-mt-(--scroll-offset) font-heading font-semibold text-balance text-(--ink) first-letter:uppercase"
+                >
+                  {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
+                </h3>
+                {example.description && (
+                  <p className="m-0 max-w-(--w-reading) text-sm leading-relaxed text-pretty text-(--ink-3-aa)">
+                    <RichText text={exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)} />
+                  </p>
+                )}
+              </div>
               <ExampleCanvas
                 exampleKey={`${entry.dir}/${example.id}`}
-                html={example.html}
-                snippet={example.snippet}
+                html={(locale === 'zh' && example.zh?.html) || example.html}
+                snippet={(locale === 'zh' && example.zh?.snippet) || example.snippet}
                 previewHeight={entry.previewHeight}
               />
-            </div>
+            </Figure>
           ))}
         </section>
       )}
@@ -130,8 +144,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
       {/* The component first, then the writing about it. */}
       {examplesBlock}
 
-      <section className="flex flex-col gap-4">
-        <SectionHeading id="usage">{t.section.usage}</SectionHeading>
+      <Chapter id="usage" title={t.section.usage}>
         {(zh.when ?? entry.when) && (
           <Alert title={t.section.whenToReach} hideIcon>
             {zh.when ?? entry.when}
@@ -155,18 +168,16 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           lang="tsx"
           label={`${subject} import`}
         />
-      </section>
+      </Chapter>
 
       {primary?.description && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="notes">{t.section.notes}</SectionHeading>
+        <Chapter id="notes" title={t.section.notes}>
           <Prose text={apiCopy(locale, `${entry.dir}.${primary.name}`, primary.description)} />
-        </section>
+        </Chapter>
       )}
 
       {anatomy.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="anatomy">{t.section.anatomy}</SectionHeading>
+        <Chapter id="anatomy" title={t.section.anatomy}>
           <Table caption={`${entry.name} anatomy`}>
             <THead>
               <TR>
@@ -197,12 +208,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               ))}
             </TBody>
           </Table>
-        </section>
+        </Chapter>
       )}
 
       {practices.length > 0 && (
-        <section className="flex flex-col gap-5">
-          <SectionHeading id="best-practices">{t.section.practices}</SectionHeading>
+        <Chapter id="best-practices" title={t.section.practices}>
           {/* Two cards, and the half a reader is in is said by an icon and a word. A green tick beside a
               red cross is one distinction spent twice; either alone would leave
               the page unreadable to the eight percent of men who cannot tell
@@ -232,12 +242,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               )
             })}
           </div>
-        </section>
+        </Chapter>
       )}
 
       {parts.length > 0 && (
-        <section className="flex flex-col gap-6">
-          <SectionHeading id="parts">{t.section.parts}</SectionHeading>
+        <Chapter id="parts" title={t.section.parts}>
           <p className="m-0 max-w-(--w-reading) text-body text-(--ink-3-aa)">
             {t.section.partsNote}
           </p>
@@ -258,12 +267,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               />
             </div>
           ))}
-        </section>
+        </Chapter>
       )}
 
       {reexports.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="reexports">{t.section.reexports}</SectionHeading>
+        <Chapter id="reexports" title={t.section.reexports}>
           <div className="flex flex-col gap-3">
             {reexports.map((item) => (
               <div key={item.name} className="flex flex-col gap-1">
@@ -276,19 +284,17 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               </div>
             ))}
           </div>
-        </section>
+        </Chapter>
       )}
 
       {types && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="types">{t.section.types}</SectionHeading>
+        <Chapter id="types" title={t.section.types}>
           <CodeBlock {...types} />
-        </section>
+        </Chapter>
       )}
 
       {entry.keyboard && entry.keyboard.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="keyboard">{t.section.keyboard}</SectionHeading>
+        <Chapter id="keyboard" title={t.section.keyboard}>
           <Table caption={`${entry.name} keyboard interactions`}>
             <THead>
               <TR>
@@ -313,12 +319,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               ))}
             </TBody>
           </Table>
-        </section>
+        </Chapter>
       )}
 
       {entry.accessibility && entry.accessibility.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="accessibility">{t.section.accessibility}</SectionHeading>
+        <Chapter id="accessibility" title={t.section.accessibility}>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {(zh.accessibility ?? entry.accessibility).map((note) => (
               <li
@@ -329,28 +334,25 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               </li>
             ))}
           </ul>
-        </section>
+        </Chapter>
       )}
 
       {related.length > 0 && (
         <>
-          <Separator />
-          <section className="flex flex-col gap-4">
-            <SectionHeading id="related">{t.section.related}</SectionHeading>
+          <Chapter id="related" title={t.section.related}>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {related.map((item) => (
                 <ComponentCard key={item!.slug} entry={galleryEntry(locale, item!)} />
               ))}
             </div>
-          </section>
+          </Chapter>
         </>
       )}
     </>
   )
 
   const properties = (
-    <section className="flex flex-col gap-5">
-      <SectionHeading id="props">{t.section.props}</SectionHeading>
+    <Chapter id="props" title={t.section.props}>
       <PropsPlayground
         name={subject}
         rows={propRows}
@@ -368,23 +370,28 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           />
         }
       />
-    </section>
+    </Chapter>
   )
 
   return (
-    // Two real columns, not a centred one with something floated beside it:
-    // the rail is a column, so it can never sit over the prose. It appears
-    // from `xl` up, where there is room for it without taking width off the
-    // reading column.
-    //
-    // NO `items-start`. The rail is a `sticky` block INSIDE its column, and a
-    // sticky element travels only as far as its containing block reaches — so
-    // a column sized to its own content gives it a few hundred pixels and
-    // then lets it scroll away with the page, which is the exact bug the rail
-    // was built to fix. Stretched, the column is as tall as the article and
-    // the rail holds its place the whole way down.
-    <div className="flex w-full gap-(--frame-gap)">
-      <article className="flex min-w-0 flex-1 flex-col gap-8">
+    <article className="flex w-full min-w-0 flex-col gap-8">
+        <PageTabs
+          label={componentName(locale, entry.slug, entry.name)}
+          tabs={[
+            {
+              value: 'overview',
+              label: t.section.overview,
+              anchors: OVERVIEW_ANCHORS,
+              panel: overview,
+            },
+            {
+              value: 'properties',
+              label: t.section.properties,
+              anchors: ['props'],
+              panel: properties,
+            },
+          ]}
+        >
         <PageIntro
           eyebrow={groupName(locale, entry.group)}
           title={componentName(locale, entry.slug, entry.name)}
@@ -411,7 +418,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                   <a
                     key={fact.id}
                     href={`#${fact.id}`}
-                    className="inline-flex h-8 items-center gap-1.5 text-sm text-(--ink-3-aa) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink) pointer-coarse:min-h-11"
+                    className="inline-flex h-8 items-center gap-1.5 text-sm text-(--ink-2) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink) pointer-coarse:min-h-11"
                   >
                     <Icon size={15} aria-hidden />
                     <span className="font-medium text-(--ink)">{fact.count}</span>
@@ -421,29 +428,10 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               })}
           </nav>
         </PageIntro>
-
-        <PageTabs
-          label={componentName(locale, entry.slug, entry.name)}
-          tabs={[
-            {
-              value: 'overview',
-              label: t.section.overview,
-              anchors: OVERVIEW_ANCHORS,
-              panel: overview,
-            },
-            {
-              value: 'properties',
-              label: t.section.properties,
-              anchors: ['props'],
-              panel: properties,
-            },
-          ]}
-        />
+        </PageTabs>
         <Pager locale={locale} slug={entry.slug} />
-      </article>
-
-      <TocRail label={t.section.onThisPage} glyphs className="hidden w-56 shrink-0 xl:block" />
-    </div>
+      <TocRail label={t.section.onThisPage} glyphs className="hidden xl:block" />
+    </article>
   )
 }
 

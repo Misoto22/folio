@@ -48,7 +48,7 @@ import {
   type SortDirection,
 } from '@misoto22/folio'
 import { AreaChart } from '@misoto22/folio/charts'
-import { WorkflowFigure } from '@misoto22/folio/diagrams'
+import { WorkflowFigure, type StepStatus } from '@misoto22/folio/diagrams'
 import { MediaListRow } from '@misoto22/folio/website'
 import {
   RiArrowRightLine,
@@ -61,7 +61,7 @@ import {
   RiStarLine,
 } from '@remixicon/react'
 import Link from 'next/link'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { CountUp } from '@/components/CountUp'
 import { GROUP_ICON } from '@/content/icons'
 import type { ComponentGroup } from '@/content/registry'
@@ -76,7 +76,7 @@ export interface HomeGroupsCopy {
   surfaces: { label: string; items: readonly { name: string; note: string }[] }
   data: { caption: string; service: string; time: string; state: string; up: string; slow: string; names: readonly string[] }
   charts: { title: string; months: readonly string[]; web: string; phone: string }
-  diagrams: { title: string; subtitle: string; lanes: readonly string[]; phases: readonly string[]; nodes: readonly string[]; green: string; red: string }
+  diagrams: { title: string; lanes: readonly string[]; steps: Record<string, { name: string; note: string }>; pass: string; healthy: string; errors: string }
   website: { play: string; pause: string; tracks: readonly { title: string; artist: string; seconds: number }[] }
 }
 
@@ -98,8 +98,8 @@ const SPAN: Record<ComponentGroup, string> = {
   Display: 'lg:col-span-2',
   Surfaces: 'lg:col-span-2',
   Data: 'lg:col-span-3',
-  Diagrams: 'lg:col-span-3',
-  Website: 'md:col-span-2 lg:col-span-6',
+  Website: 'lg:col-span-3',
+  Diagrams: 'md:col-span-2 lg:col-span-6',
 }
 
 /** The order that fills those rows. */
@@ -393,34 +393,86 @@ function Chart({ copy }: { copy: HomeGroupsCopy['charts'] }) {
   )
 }
 
+/**
+ * A release that ships, then one that has to be taken back, over and over. A step
+ * nothing has reached yet is simply absent from its frame.
+ */
+const RUNS: readonly Record<string, StepStatus>[] = [
+  { merge: 'done', checks: 'running' },
+  { merge: 'done', checks: 'done', some: 'running' },
+  { merge: 'done', checks: 'done', some: 'done', all: 'running' },
+  { merge: 'done', checks: 'done', some: 'done', all: 'done' },
+  { merge: 'done', checks: 'running' },
+  { merge: 'done', checks: 'done', some: 'running' },
+  { merge: 'done', checks: 'done', some: 'failed', back: 'running' },
+  { merge: 'done', checks: 'done', some: 'failed', back: 'done', tell: 'running' },
+  { merge: 'done', checks: 'done', some: 'failed', back: 'done', tell: 'done' },
+]
+const FRAME_MS = 1500
+/** What a reader who asked for stillness sees: the run that shows both ways out. */
+const STILL_FRAME = RUNS.length - 1
+
 function Workflow({ copy }: { copy: HomeGroupsCopy['diagrams'] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [frame, setFrame] = useState(STILL_FRAME)
+
+  // Runs only while it can be seen, and not at all under reduced motion.
+  useEffect(() => {
+    const figure = ref.current
+    if (!figure || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let timer: ReturnType<typeof setInterval> | undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer)
+      if (entry?.isIntersecting) timer = setInterval(() => setFrame((now) => (now + 1) % RUNS.length), FRAME_MS)
+    })
+    observer.observe(figure)
+    return () => {
+      clearInterval(timer)
+      observer.disconnect()
+    }
+  }, [])
+
+  const step = (id: string, lane: string, col: number, words: HomeGroupsCopy['diagrams']['steps'][string]) => ({
+    id,
+    lane,
+    col,
+    label: words.name,
+    sublabel: words.note,
+    status: RUNS[frame]![id] ?? ('waiting' as const),
+  })
+  const { steps } = copy
+
   return (
-    <WorkflowFigure
-      spec={{
-        schema_version: 2,
-        meta: { title: copy.title, subtitle: copy.subtitle, legend: { mode: 'hidden' } },
-        lanes: [
-          { id: 'ci', label: copy.lanes[0]! },
-          { id: 'recover', label: copy.lanes[1]!, variant: 'exception' },
-        ],
-        phases: [
-          { id: 'verify', label: copy.phases[0]!, fromCol: 0, toCol: 1 },
-          { id: 'ship', label: copy.phases[1]!, fromCol: 2, toCol: 2 },
-        ],
-        nodes: [
-          { id: 'lint', lane: 'ci', col: 0, type: 'backend', label: copy.nodes[0]! },
-          { id: 'test', lane: 'ci', col: 1, type: 'backend', label: copy.nodes[1]! },
-          { id: 'deploy', lane: 'ci', col: 2, type: 'cloud', label: copy.nodes[2]! },
-          { id: 'roll', lane: 'recover', col: 2, type: 'security', label: copy.nodes[3]! },
-        ],
-        mainPath: ['lint', 'test', 'deploy'],
-        edges: [
-          { id: 'a', from: 'lint', to: 'test' },
-          { id: 'b', from: 'test', to: 'deploy', label: copy.green },
-          { id: 'c', from: 'deploy', to: 'roll', label: copy.red, role: 'error', variant: 'dashed' },
-        ],
-      }}
-    />
+    <div ref={ref}>
+      <WorkflowFigure
+        className="mx-auto"
+        heading={false}
+        legend="hidden"
+        spec={{
+          meta: { title: copy.title },
+          lanes: [
+            { id: 'release', label: copy.lanes[0]! },
+            { id: 'recover', label: copy.lanes[1]!, variant: 'exception' },
+          ],
+          nodes: [
+            step('merge', 'release', 0, steps.merge!),
+            step('checks', 'release', 1, steps.checks!),
+            step('some', 'release', 2, steps.some!),
+            step('all', 'release', 3, steps.all!),
+            step('tell', 'recover', 1, steps.tell!),
+            step('back', 'recover', 2, steps.back!),
+          ],
+          mainPath: ['merge', 'checks', 'some', 'all'],
+          edges: [
+            { id: 'a', from: 'merge', to: 'checks' },
+            { id: 'b', from: 'checks', to: 'some', label: copy.pass },
+            { id: 'c', from: 'some', to: 'all', label: copy.healthy },
+            { id: 'd', from: 'some', to: 'back', label: copy.errors, role: 'error' },
+            { id: 'e', from: 'back', to: 'tell', role: 'error' },
+          ],
+        }}
+      />
+    </div>
   )
 }
 
@@ -429,7 +481,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
 function Player({ copy }: { copy: HomeGroupsCopy['website'] }) {
   const [playing, setPlaying] = useState<number | null>(null)
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 md:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10">
       {copy.tracks.map((track, index) => {
         const isPlaying = playing === index
         return (

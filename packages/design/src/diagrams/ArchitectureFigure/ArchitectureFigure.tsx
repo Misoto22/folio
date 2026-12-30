@@ -5,7 +5,7 @@ import { liveEdges, useSpecIdentity, warnCollision } from '../lib/dev'
 import { DiagramFrame, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { kindLegend, resolveLegend } from '../lib/legend'
-import { BandFrame, NodePlate, PLATE, plateHeight } from '../lib/marks'
+import { BandFrame, NodePlate, plateHeight, plateRoom } from '../lib/marks'
 import { renderWires, wiresFor } from '../lib/wires'
 import type { ArchitectureComponent, ArchitectureSpec, NodeKind } from '../spec'
 
@@ -91,6 +91,7 @@ export function ArchitectureFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -152,11 +153,10 @@ function buildModel(
     // module default here instead spaced the plates further apart at the width
     // they already had, which is a grid with gaps rather than wider boxes.
     const labelWidth = component.size?.[0] ?? component.width ?? layout.cellW
-    const lines = wrapText(component.label, TYPE.label, labelWidth - PLATE.padX * 2, 2)
+    const lines = wrapText(component.label, TYPE.label, plateRoom(labelWidth, Boolean(component.type)), 2)
     const height = plateHeight(
       lines.length,
       Boolean(component.sublabel),
-      Boolean(component.type || component.tag),
       component.size?.[1] ?? component.height ?? 0,
     )
 

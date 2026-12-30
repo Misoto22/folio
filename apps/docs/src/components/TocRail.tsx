@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HEADING_ICON } from '@/content/icons'
 
 export interface TocItem {
@@ -71,13 +71,10 @@ function sameOutline(a: TocItem[], b: TocItem[]): boolean {
  * gap this fills, and it is why it is on every long page rather than on the
  * ones that happen to have asked.
  *
- * It is a real grid or flex COLUMN with a `sticky` block inside it, never a
- * floating overlay, so it can never cover the prose. The sticky offset is
- * `--scroll-offset`, the same token every heading's `scroll-margin-top` uses,
- * so the rail and the heading it points at come to rest against the same line.
- *
- * The active entry is set in ink at medium weight, and one short mark on the
- * rail's line travels to it, so a jump is seen going somewhere.
+ * It stands in the page's margin as a column of ticks, so the page keeps its
+ * width, and opens over the margin into the full outline. Every link is in the
+ * document either way, so a screen reader and the keyboard get the outline
+ * without the pointer.
  */
 export function TocRail({
   scope = '#content',
@@ -89,8 +86,6 @@ export function TocRail({
   const [items, setItems] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [hasRead, setHasRead] = useState(false)
-  const list = useRef<HTMLUListElement>(null)
-  const [mark, setMark] = useState({ top: 0, height: 0 })
 
   useEffect(() => {
     const root = document.querySelector(scope)
@@ -180,16 +175,7 @@ export function TocRail({
     }
   }, [items])
 
-  // Measured after the section it belongs to has unfolded.
-  useLayoutEffect(() => {
-    const row = list.current?.querySelector<HTMLElement>('[aria-current]')
-    if (!row || !list.current) return
-    const [box, frame] = [row.getBoundingClientRect(), list.current.getBoundingClientRect()]
-    setMark({ top: box.top - frame.top, height: box.height })
-  }, [activeId, items])
-
-  // The outline is only known once the page is in the DOM. Until then the empty
-  // column holds its width, or the whole page slides sideways as the rail lands.
+  // The outline is only known once the page is in the DOM.
   if (items.length === 0) return hasRead ? null : <div className={className} />
 
   const top = Math.min(...items.map((item) => item.level))
@@ -203,15 +189,16 @@ export function TocRail({
     else last.subs.push(item)
   })
 
-  const row = 'flex items-baseline gap-2.5 pe-2 leading-snug transition-colors duration-(--duration-fast)'
+  const row = 'folio-toc-row flex min-h-7 items-center gap-2.5 leading-snug transition-colors duration-(--duration-fast)'
 
   return (
-    <nav aria-label={label} className={`print:hidden ${className}`}>
-      <div className="sticky top-(--scroll-offset) flex max-h-[calc(100svh-var(--scroll-offset)-2rem)] flex-col overflow-y-auto scroll-slim">
-        <p className="m-0 mb-3 text-meta font-medium text-(--ink-3-aa)">{label}</p>
-
-        <ul ref={list} className="relative m-0 flex list-none flex-col border-s border-(--rule) p-0">
-          <li aria-hidden role="presentation" className="folio-toc-mark" style={{ top: mark.top, height: mark.height }} />
+    <nav aria-label={label} className={`folio-toc print:hidden ${className}`}>
+      {/* A column of ticks, one to a heading, which opens into the outline when
+          it is pointed at or tabbed into. The outline printed in full took a
+          fifth of the page to say something read once. */}
+      <div className="folio-toc-sheet">
+        <p className="folio-toc-name m-0 mb-2 text-meta font-medium text-(--ink-3-aa)">{label}</p>
+        <ul className="m-0 flex list-none flex-col p-0">
           {groups.map((group) => {
             const open =
               !collapsible ||
@@ -227,12 +214,13 @@ export function TocRail({
                   onClick={() => pin(group.head.id)}
                   aria-current={active ? 'true' : undefined}
                   aria-expanded={collapsible && group.subs.length > 0 ? open : undefined}
-                  className={`${row} py-2 ps-4 text-sm ${
-                    active ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
-                  }`}
+                  className={`${row} text-sm ${active ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'}`}
                 >
-                  {Icon && <Icon size={15} aria-hidden className="shrink-0 self-center" />}
-                  <span>{group.head.label}</span>
+                  <span aria-hidden className="folio-toc-tick" />
+                  <span className="folio-toc-label flex items-center gap-2">
+                    {Icon && <Icon size={15} aria-hidden className="shrink-0" />}
+                    {group.head.label}
+                  </span>
                 </a>
 
                 {group.subs.length > 0 && open && (
@@ -245,11 +233,10 @@ export function TocRail({
                             href={`#${item.id}`}
                             onClick={() => pin(item.id)}
                             aria-current={on ? 'true' : undefined}
-                            className={`${row} py-1.5 ps-8 text-meta ${
-                              on ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
-                            }`}
+                            className={`${row} text-meta ${on ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'}`}
                           >
-                            <span className="inline-block first-letter:uppercase">{item.label}</span>
+                            <span aria-hidden className="folio-toc-tick" data-minor="" />
+                            <span className="folio-toc-label ps-4 first-letter:uppercase">{item.label}</span>
                           </a>
                         </li>
                       )

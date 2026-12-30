@@ -157,43 +157,16 @@ function clampToWidth(text: string, fontSize: number, maxWidth: number): string 
  */
 export const TYPE = {
   /** A node's name. */
-  label: 13,
+  label: 14,
   /** The line under it. */
-  sub: 10.5,
-  /** A mono chip: a tag, a classification, a step number. */
-  chip: 9.5,
+  sub: 12,
+  /** A chip: a tag, a classification, a step number. */
+  chip: 10.5,
   /** A relationship's own wording. */
-  edge: 10.5,
+  edge: 12,
   /** A band, lane or stage heading. */
-  band: 10.5,
+  band: 12.5,
 } as const
-
-/** Default box sizes per diagram type, in user units. */
-export const BOX = {
-  node: { w: 168, h: 62 },
-  wide: { w: 200, h: 62 },
-  participant: { w: 128, h: 46 },
-} as const
-
-/**
- * How tall a box has to be to hold what it was given.
- *
- * A declared height is a FLOOR, not a ceiling. When a specification asks for a
- * 64-unit box and then puts two lines of label, a sublabel and a tag chip in
- * it, honouring the 64 prints the tag over the sublabel — which reads as a
- * rendering fault rather than as a box that was asked to hold too much. Growing
- * the box is visible and correct; clipping is invisible and wrong.
- */
-export function nodeHeight(
-  labelLines: number,
-  hasSub: boolean,
-  hasTag = false,
-  base: number = BOX.node.h,
-): number {
-  const content =
-    20 + labelLines * (TYPE.label * 1.25) + (hasSub ? TYPE.sub * 1.5 : 0) + (hasTag ? 20 : 0)
-  return Math.max(base, Math.ceil(content))
-}
 
 /** `viewBox` as the attribute wants it. */
 export function viewBoxOf(box: Box): string {

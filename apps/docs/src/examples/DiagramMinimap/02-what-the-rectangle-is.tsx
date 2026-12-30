@@ -1,7 +1,7 @@
 import { ArchitectureFigure, DiagramMinimap } from '@misoto22/folio/diagrams'
 
 const SPEC = {
-  meta: { title: 'Request path' },
+  meta: { title: 'Request path, the view' },
   components: [
     { id: 'edge', type: 'cloud' as const, label: 'CloudFront', row: 0, col: 0 },
     { id: 'api', type: 'backend' as const, label: 'API', row: 0, col: 1 },

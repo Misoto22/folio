@@ -50,7 +50,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-heading, var(--serif));
-  font-weight: 400;
+  font-weight: var(--heading-weight, 600);
   line-height: 1.25;
   /* An anchored heading has to clear the masthead it scrolls under. */
   scroll-margin-top: var(--scroll-offset);
@@ -69,12 +69,10 @@
   font-size: var(--fs-item);
 }
 [data-folio-article] :is(h5, h6) {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3-aa);
+  font-size: 1rem;
+}
+[data-folio-article] h6 {
+  color: var(--ink-2);
 }
 
 /* ─── Rhythm ───────────────────────────────────────────────────────────────
@@ -227,11 +225,11 @@
 
 [data-folio-article] blockquote {
   padding-inline-start: var(--space-quote);
-  border-inline-start: 2px solid var(--rule-hard);
+  border-inline-start: 3px solid var(--accent);
   color: var(--ink);
   font-family: var(--serif);
-  font-size: var(--fs-item);
-  line-height: 1.55;
+  font-size: var(--fs-sub);
+  line-height: 1.45;
 }
 [data-folio-article] blockquote p + p {
   margin-block-start: var(--space-list-block);
@@ -240,10 +238,9 @@
   display: block;
   margin-block-start: 0.75em;
   color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 0.875rem;
   font-style: normal;
-  letter-spacing: 0.08em;
 }
 
 /* ─── Code ─────────────────────────────────────────────────────────────────
@@ -287,7 +284,9 @@
   margin-block-start: 2em;
 }
 [data-folio-article] :is(img, video) {
-  display: block;
+  /* Not `display: block`, which would undo a class that hides one: a picture
+     drawn for the light page and one for the dark sit side by side in a figure. */
+  vertical-align: top;
   max-width: 100%;
   height: auto;
   border-radius: var(--radius);
@@ -295,9 +294,7 @@
 [data-folio-article] figcaption {
   margin-block-start: 0.75em;
   color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
@@ -311,15 +308,16 @@
 }
 [data-folio-article] th {
   padding: 0.65em 1.25em 0.65em 0;
-  border-block-end: 1px solid var(--rule-hard);
-  color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  border-block-end: 1px solid var(--rule-2);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-align: start;
   white-space: nowrap;
+}
+/* A row's own name is ruled as its row is. */
+[data-folio-article] tbody th {
+  border-block-end-color: var(--rule);
 }
 [data-folio-article] td {
   padding: 0.65em 1.25em 0.65em 0;
@@ -385,11 +383,7 @@
   font-size: 0.875rem;
 }
 [data-folio-article] .footnotes h2 {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3-aa);
+  font-size: 1rem;
 }
 /* The reference and its back-arrow keep the underline every other link in the
    article has. Stripping it was a WCAG 1.4.1 failure and axe says so: a link

@@ -1,7 +1,8 @@
 'use client'
 
 import { OverlayContainer, cn } from '@misoto22/folio'
-import { EXAMPLES } from '@/generated/example-registry'
+import { exampleFor } from '@/generated/example-registry'
+import { useLocale } from '@/i18n/useLocale'
 import { ScaledPreview } from './ScaledPreview'
 
 /**
@@ -35,7 +36,7 @@ const WIDTH = new Map(Object.entries(WIDE).flatMap(([width, names]) => names.map
  * was the component having a bad time.
  */
 export function ComponentThumb({ exampleKey, className }: { exampleKey: string; className?: string }) {
-  const Example = EXAMPLES[exampleKey]
+  const Example = exampleFor(exampleKey, useLocale())
   if (!Example) return null
 
   return (

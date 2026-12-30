@@ -217,7 +217,7 @@ export const EXAMPLE_TITLE_ZH: Record<string, string> = {
   'a failed write': '保存失败',
   'a third state': '第三种状态',
   'a sortable column': '可排序的列',
-  'seven columns': '七列',
+  'a dense table': '密集的表格',
   'manual activation': '手动切换',
   'what gets hidden': '什么会被藏起来',
   'a filter row': '一行筛选',
@@ -241,7 +241,7 @@ export const EXAMPLE_TITLE_ZH: Record<string, string> = {
   'one provider': '一个 Provider',
   'many small tiles': '很多小块',
   'against a plan': '对照计划',
-  'a branch and both outcomes': '一个分支，两种结果',
+  'the way back': '退回去再来',
   'three structures on one grid': '一张网格，三种结构',
   'what a role draws': '每种角色画成什么',
 }

@@ -45,13 +45,13 @@ export const DATA_ZH: Record<string, ComponentCopyZh> = {
     ],
     anatomy: [
       { hash: '0409b670', element: '滚动区域', description: '包在表格外面、可聚焦的那个 <div role="region">，名字来自 caption。边框设置和密度属性都长在它身上，横向滚动的也是它——所以越出行宽的是表格，不是页面。它同时还是定位过的，正是这一点让单元格里那个 sr-only 的标签不会相对文档去定位，把整个页面横向拖宽。' },
-      { hash: 'd646608d', element: '表名', description: '一个真正的 <caption>，默认视觉隐藏，除非 showCaption 把它当眉题印在表格上方。同一个字符串也是滚动区域的可访问名称，所以进去时听到一次，从表格那边再听到一次。' },
-      { hash: '5b5e1e7c', element: '列标题', description: 'TH——等宽大写，所以它永远不会被读成数据；对齐按列设置；除非调用处覆盖，否则一律输出 scope="col"。' },
+      { hash: '4ba64f37', element: '表名', description: '一个真正的 <caption>，默认视觉隐藏，加上 showCaption 就作为标题印在表格上方。同一个字符串也是滚动区域的可访问名称，所以进去时听到一次，从表格那边再听到一次。' },
+      { hash: 'a8297cb3', element: '列标题', description: 'TH——比数据小一档、颜色更浅，对齐按列设置；除非调用处覆盖，否则一律输出 scope="col"。写成 scope="row" 时它是这一行的名字，样式和数据一样。' },
       { hash: 'dfd40ed0', element: '排序控件', description: '只出现在可排序的表头上：th 里面的一个 <button>，标签旁边是 ArrowUp、ArrowDown 或者一个压暗的 ChevronsUpDown，th 上的 aria-sort 由 sortDirection 设置。' },
       { hash: 'ae1a4aeb', element: '选择单元格', description: 'TableSelect——独占一格的 Checkbox，加上 header 就放进表头。它不保存状态，给这一行加底色的是 TR 上的 selected。' },
       { hash: 'cf322c39', element: '加载与空的表体', description: 'TableLoading 和 TableEmpty，各是一个顶替 TBody 的 <tbody>。两种状态下表头都在，所以行到达时什么都不会移动。' },
       { hash: '133088a2', element: '表尾', description: 'TFoot——合计或总结，用线和上面的行隔开。' },
-      { hash: 'e93e2b3c', element: '单元格', description: 'TD——顶对齐、--ink-2，和表头共用 --table-pad-x，所以列能对齐；行高来自 --table-pad-y，density 会把它从 12px 减半到 6px。' },
+      { hash: 'fa103c81', element: '单元格', description: 'TD——按文字基线对齐、--ink-2，和表头共用 --table-pad-x，所以列能对齐；行高来自 --table-pad-y，density 会把它从 12px 减半到 6px。' },
     ],
     practices: [
       ['f315a4cb', '用 stickyHeader 就要给 maxHeight。它落在包着表格的滚动 div 上，而那里是 className 够不到的；没有上限，滚动的就是页面，表头也跟着跑掉。一个定了高度的 flex 列也能做到。'],
@@ -182,9 +182,9 @@ export const DATA_ZH: Record<string, ComponentCopyZh> = {
     ],
     anatomy: [
       { hash: 'cd179dbc', element: '板', description: '一个 <article>，用的是卡片自己的底、边和阴影；用了 asChild 就是传进来的那个元素。它没有标题也没有地标：一排四个是一排读数，不是四个区块。' },
-      { hash: 'af396005', element: '标签', description: 'label，等宽小字，--ink-3-aa。没有任何东西在程序上把它和那个数字绑起来，所以文档顺序就是它们之间的全部关联。' },
+      { hash: '550631f7', element: '标签', description: 'label，--ink-3-aa，比周围的文字小一档。没有任何东西在程序上把它和那个数字绑起来，所以文档顺序就是它们之间的全部关联。' },
       { hash: '271412d7', element: '状态点', description: '设了 tone 时，标签旁边的一个 StatusDot，不闪，且 aria-hidden。它按构造就是装饰，这也正是它想说的意思必须同时写进 detail 的原因。' },
-      { hash: 'f2581267', element: '数字', description: 'value，等宽字体，字号 --fs-item，表格数字，原样打印——单位、货币和地区一概不猜。用表格数字，是因为一排四个既是横着读的，也是顺着这一列往下读的。' },
+      { hash: 'b82613c6', element: '数字', description: 'value，字号 --fs-sub，表格数字，原样打印——单位、货币和地区一概不猜。用表格数字，是因为一排四个既是横着读的，也是顺着这一列往下读的。' },
       { hash: '390929c0', element: '说明', description: 'detail，在数字下面，--ink-2，小一号。一行：让这个数成为一条读数而不只是一个计数的那句话。' },
       { hash: 'cd35b728', element: '附加位', description: 'aside，放在最后，不包一层也不加样式：一条走势线、一个分母、一句提醒。和 BigNumber 的注释槽位不同，它自己不带外边距，所以一块紧凑的小板仍然紧凑。' },
     ],

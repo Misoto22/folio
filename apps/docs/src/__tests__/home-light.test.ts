@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { FOUNDATIONS } from '@/content/foundations'
+import { COMPONENTS, GROUPS } from '@/content/registry'
+import { sceneFor } from '@/content/scenes'
 import { isHomePath } from '@/content/sections'
 
 const read = (path: string) => readFileSync(resolve(__dirname, path), 'utf8')
@@ -15,20 +18,21 @@ const lightness = (step: string) =>
 
 const linear = (channel: number) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
 
-function chromaAndHue(hex: string) {
+/** `turn` is the page's `--hue`, in degrees. */
+function chromaAndHue(hex: string, turn: number) {
   const [r, g, b] = [1, 3, 5].map((at) => linear(parseInt(hex.slice(at, at + 2), 16) / 255)) as [number, number, number]
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
-  return {
-    a: 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    b: 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  }
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+  const bee = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  const angle = (turn * Math.PI) / 180
+  return { a: a * Math.cos(angle) - bee * Math.sin(angle), b: a * Math.sin(angle) + bee * Math.cos(angle) }
 }
 
 /** The luminance of an accent's hue and chroma at a given lightness, clipped to sRGB as a screen does. */
-function luminanceAt(hex: string, lightnessValue: number) {
-  const { a, b } = chromaAndHue(hex)
+function luminanceAt(hex: string, lightnessValue: number, turn = 0) {
+  const { a, b } = chromaAndHue(hex, turn)
   const l = (lightnessValue + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (lightnessValue - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (lightnessValue - 0.0894841775 * a - 1.291485548 * b) ** 3
@@ -50,6 +54,13 @@ describe('the light on the home page', () => {
   it.each(ACCENTS)('holds white text at AA over %s', (accent) => {
     for (const step of ['deep', 'mid']) {
       expect(1.05 / (luminanceAt(accent, lightness(step)) + 0.05), step).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it.each(ACCENTS)('holds it on every page that turns the hue of %s', (accent) => {
+    const turns = [...GROUPS.map((group) => sceneFor(`/components/${COMPONENTS.find((entry) => entry.group === group)!.slug}/`).hue), ...FOUNDATIONS.map((page) => sceneFor(`/foundations/${page.slug}/`).hue), sceneFor('/changelog/').hue]
+    for (const turn of new Set(turns)) {
+      expect(1.05 / (luminanceAt(accent, lightness('mid'), turn) + 0.05), `turned ${turn}`).toBeGreaterThanOrEqual(4.5)
     }
   })
 

@@ -24,6 +24,8 @@
 /* Generated: the package's vendored faces, rewritten to the paths a static
    export actually serves them from. See scripts/generate.mjs. */
 @import '../generated/fonts.css';
+/* The live picture each kind of page opens on. */
+@import './stages.css';
 
 /* Tailwind scans from the stylesheet's own directory by default, which would
    miss the package entirely. Naming it means a utility used only inside a
@@ -282,17 +284,306 @@
 }
 /* A part made to fill a page brings the page's ground with it. On a card that is
    a plate, so it takes a plate's corner. */
+/* An example stands in the same soft light as its picture in the catalogue. */
+[data-canvas='preview'] {
+  background: radial-gradient(90% 120% at 50% 0%, color-mix(in oklab, var(--light-mid, var(--accent)) 11%, var(--raised)), color-mix(in oklab, var(--light-mid, var(--accent)) 3%, var(--raised)) 90%);
+}
 [data-canvas='preview'] :is(.folio-site-navigation, .folio-site-footer, .folio-media-gallery-page, .folio-media-detail-page, section.bg-\(--paper\)) {
   border-radius: var(--radius-lg);
 }
-/* The mark that travels down the contents rail. */
-.folio-toc-mark {
-  position: absolute;
-  inset-inline-start: -1.5px;
-  width: 2px;
+/* ─── The contents, in the margin ───
+   Ticks until it is wanted. The sheet hangs from the page's end edge and opens
+   towards the start, over the page, on the same glass as every other panel. */
+.folio-toc {
+  position: fixed;
+  z-index: var(--z-sticky);
+  inset-block-start: 50%;
+  inset-inline-end: max(0.25rem, calc((100vw - var(--frame-w)) / 2 - var(--frame-pad) - 3rem));
+  translate: 0 -50%;
+}
+.folio-toc ul {
+  border: 0;
+}
+.folio-toc-sheet {
+  max-height: calc(100svh - var(--bar-h) - 4rem);
+  padding: 0.5rem 0.25rem;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  border-radius: var(--radius-lg);
+}
+.folio-toc-row {
+  justify-content: flex-end;
+}
+.folio-toc-tick {
+  order: 2;
+  flex: none;
+  width: 0.625rem;
+  height: 2px;
   border-radius: var(--radius-pill);
+  background: var(--ink-3-aa);
+  opacity: 0.4;
+  transition: width var(--duration-settle) var(--spring), opacity var(--duration-fast) ease-out;
+}
+.folio-toc-tick[data-minor] {
+  width: 0.5rem;
+}
+.folio-toc-row[aria-current] .folio-toc-tick {
+  width: 0.75rem;
+  opacity: 1;
   background: var(--accent);
-  transition: top var(--duration-settle) var(--spring), height var(--duration-settle) var(--spring);
+}
+.folio-toc-label {
+  max-width: 14rem;
+}
+.folio-toc:not(:hover, :focus-within) :is(.folio-toc-label, .folio-toc-name) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.folio-toc:not(:hover, :focus-within) .folio-toc-row {
+  min-height: 0.75rem;
+}
+.folio-toc:is(:hover, :focus-within) .folio-toc-sheet {
+  width: 16rem;
+  padding: 1rem;
+  background: var(--panel-bg-thick);
+  -webkit-backdrop-filter: var(--panel-filter);
+  backdrop-filter: var(--panel-filter);
+  box-shadow: var(--panel-lift);
+  animation: folio-panel-in var(--duration-base) var(--ease-enter);
+}
+.folio-toc:is(:hover, :focus-within) .folio-toc-row {
+  justify-content: space-between;
+}
+/* ─── The ground a page opens on ───
+   The home page's table, one corner of it. The light is the accent's, turned by
+   `--hue`, and the render multiplies into it: its tiles are white, so they take
+   the light's own colour, and what stands on them is a deeper shade of it. */
+.folio-ground {
+  --lean-x: 0;
+  --lean-y: 0;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: -1;
+  height: var(--ground-h);
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--light-deep) 0%, var(--light-mid) 48%, var(--light-far) 92%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  transition: --hue var(--duration-settle) var(--ease);
+}
+.folio-ground-scene {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: max(100%, 80rem);
+  max-width: none;
+  height: auto;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  translate: calc(var(--lean-x) * -18px) calc(var(--lean-y) * -12px);
+  transition: translate var(--duration-settle) var(--ease-enter);
+  animation: folio-ground-in calc(var(--duration-settle) * 1.6) var(--ease-enter);
+}
+@keyframes folio-ground-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+:root {
+  --ground-h: 46rem;
+}
+@media (width < 48rem) {
+  :root {
+    --ground-h: 44rem;
+  }
+  .folio-ground {
+    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  }
+  .folio-ground-scene {
+    top: 8rem;
+    width: 74rem;
+    inset-inline-end: -16rem;
+  }
+}
+[dir='rtl'] .folio-ground-scene {
+  scale: -1 1;
+}
+[data-mode='dark'] .folio-ground {
+  filter: brightness(0.72);
+}
+
+/* The rail is a sheet of glass lying on that ground, clear of the window's
+   edges on every side so the light shows around it. */
+@media (width >= 64rem) {
+  .folio-rail {
+    top: calc(var(--bar-h) + 0.5rem);
+    height: calc(100svh - var(--bar-h) - 1.25rem);
+    border-radius: var(--radius-frame);
+    background: var(--panel-bg-thick);
+    -webkit-backdrop-filter: var(--panel-filter);
+    backdrop-filter: var(--panel-filter);
+    box-shadow: var(--panel-lift);
+  }
+}
+
+/* ─── The page's grid ───
+   Words down the start edge, the thing itself beside them. Not a stack: read
+   down, a heading, a paragraph and a white box repeated six times is a list. */
+.folio-chapter-grid,
+.folio-figure-lead {
+  display: grid;
+  gap: 1.25rem 3rem;
+}
+.folio-figure-lead > :last-child {
+  order: -1;
+}
+.folio-chapter-name {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.folio-figure-title {
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: -0.02em;
+}
+@media (width >= 80rem) {
+  .folio-chapter-grid {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .folio-chapter-name,
+  .folio-chapter-grid > .folio-figure-words {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.5rem);
+    align-self: start;
+  }
+  .folio-figure-lead .folio-figure-words {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+}
+
+/* ─── A chapter of the catalogue ───
+   The group's own corner of the table with its name on it, and its components
+   rising over the lower edge. */
+.folio-chapter {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 25rem;
+  padding: 2rem 2.5rem 9rem;
+  overflow: hidden;
+  border-radius: var(--radius-frame);
+  background: linear-gradient(105deg, var(--light-deep), var(--light-mid) 55%, var(--light-far));
+}
+.folio-chapter-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 40%;
+  mix-blend-mode: multiply;
+}
+[dir='rtl'] .folio-chapter-scene {
+  scale: -1 1;
+}
+.folio-tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-start: -6.5rem;
+  padding-inline: 0.75rem;
+}
+.folio-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.folio-tile-picture {
+  --thumb-h: 9rem;
+  height: var(--thumb-h);
+  overflow: hidden;
+  background: radial-gradient(120% 130% at 50% 0%, color-mix(in oklab, var(--light-mid, var(--accent)) 9%, var(--raised)), var(--raised) 78%);
+}
+@media (width >= 64rem) {
+  .folio-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    padding-inline: 1.25rem;
+  }
+  .folio-tiles > .folio-tile {
+    grid-column: span 2;
+  }
+  .folio-tiles > .folio-tile[data-span='4'] {
+    grid-column: span 4;
+  }
+  .folio-tiles > .folio-tile[data-span='6'] {
+    grid-column: span 6;
+  }
+}
+@media (width >= 40rem) {
+  .folio-tile-picture {
+    --thumb-h: 11rem;
+  }
+  .folio-tiles .folio-tile-picture {
+    --thumb-h: 16rem;
+  }
+}
+@media (width < 48rem) {
+  .folio-chapter {
+    min-height: 17rem;
+    padding: 1.25rem 1.25rem 7rem;
+  }
+}
+/* What opens, open, across the page's full width and over its light. */
+.folio-specimen {
+  height: 30rem;
+  overflow: hidden;
+  border-radius: var(--radius-frame);
+}
+@media (width < 48rem) {
+  .folio-specimen {
+    height: 24rem;
+  }
+}
+
+/* What a page is called, at the size of a headline. The room under it is where
+   the scene is seen, before the first card rises over its edge. */
+.folio-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 1rem clamp(3rem, 7vw, 7rem);
+}
+.folio-title {
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.folio-title:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.folio-title-local {
+  display: block;
+  padding-block-start: 0.5rem;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--ink-2);
 }
 /* A page's title, its line and its facts, one after another. */
 @media (prefers-reduced-motion: no-preference) {
@@ -307,8 +598,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .folio-toc-mark {
+  .folio-toc-tick,
+  .folio-ground,
+  .folio-ground-scene {
     transition: none;
+  }
+  .folio-ground-scene {
+    animation: none;
   }
 }
 /* ─── The home page ───
@@ -370,8 +666,18 @@
    board. Every step is the accent's own hue at a fixed lightness, so white
    text holds AA on it whichever accent is picked; `home-light.test.ts`
    measures that. A browser without relative colour gets the mixed fallback. */
+@property --hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 .folio-light,
+.folio-ground,
 .folio-over-light,
+.folio-stage-glass,
+.folio-tile-picture,
+[data-canvas='preview'],
+.folio-chapter,
 .folio-close {
   --light-deep: color-mix(in oklab, var(--accent) 34%, #000);
   --light-mid: color-mix(in oklab, var(--accent) 78%, #000);
@@ -379,11 +685,16 @@
 }
 @supports (color: oklch(from red l c h)) {
   .folio-light,
+  .folio-ground,
   .folio-over-light,
+  .folio-stage-glass,
+  .folio-tile-picture,
+  [data-canvas='preview'],
+  .folio-chapter,
   .folio-close {
-    --light-deep: oklch(from var(--accent) 0.27 calc(c * 0.6) h);
-    --light-mid: oklch(from var(--accent) 0.5 c h);
-    --light-far: oklch(from var(--accent) 0.74 calc(c * 0.7) h);
+    --light-deep: oklch(from var(--accent) 0.27 calc(c * 0.6) calc(h + var(--hue)));
+    --light-mid: oklch(from var(--accent) 0.49 c calc(h + var(--hue)));
+    --light-far: oklch(from var(--accent) 0.74 calc(c * 0.7) calc(h + var(--hue)));
   }
 }
 .folio-light {
@@ -563,6 +874,12 @@
   --quiet-fill: color-mix(in srgb, var(--on-photo) 14%, transparent);
   --quiet-fill-hover: color-mix(in srgb, var(--on-photo) 22%, transparent);
   --quiet-edge: color-mix(in srgb, var(--on-photo) 24%, transparent);
+  --field-fill: color-mix(in srgb, var(--on-photo) 14%, transparent);
+  --field-fill-hover: color-mix(in srgb, var(--on-photo) 20%, transparent);
+  --field-fill-focus: color-mix(in srgb, var(--on-photo) 20%, transparent);
+  --field-edge: color-mix(in srgb, var(--on-photo) 40%, transparent);
+  --field-edge-hover: color-mix(in srgb, var(--on-photo) 60%, transparent);
+  --field-edge-focus: var(--on-photo);
   --action: var(--on-photo);
   --action-foreground: var(--light-deep);
   --action-hover: color-mix(in srgb, var(--on-photo) 90%, var(--light-mid));

@@ -142,3 +142,27 @@ describe('CommandItem destructive', () => {
     expect(item).not.toHaveClass('data-[selected=true]:text-(--ink)')
   })
 })
+
+describe('a list set into a page', () => {
+  it('leaves the page where it is until somebody moves through the list', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    render(
+      <Command label="Actions">
+        <CommandInput />
+        <CommandList>
+          <CommandGroup heading="Orders">
+            <CommandItem value="ship">Ship</CommandItem>
+            <CommandItem value="refund">Refund</CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>,
+    )
+    await waitFor(() => expect(screen.getByRole('option', { name: 'Ship' })).toHaveAttribute('data-selected', 'true'))
+    expect(scrolled).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(scrolled).toHaveBeenCalled())
+    scrolled.mockRestore()
+  })
+})

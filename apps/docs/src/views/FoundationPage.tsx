@@ -2,14 +2,13 @@ import Link from 'next/link'
 import { type FoundationCopy, foundationCopy } from '@/i18n/content'
 import { type Locale, localePath } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
-import { SURFACE_CARD } from '@misoto22/folio'
 import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { CommandBlock } from '@/components/CommandBlock'
-import { FoundationFigure } from '@/components/FoundationFigure'
 import { IconSpecimen } from '@/components/IconSpecimen'
 import { MotionLab } from '@/components/MotionLab'
-import { PageIntro, SectionHeading } from '@/components/PageIntro'
+import { Chapter, PageIntro } from '@/components/PageIntro'
+import { FoundationStage } from '@/components/stages/FoundationStage'
 import { Prose, RichText } from '@/components/Prose'
 import { TocRail } from '@/components/TocRail'
 import { TokenTable } from '@/components/TokenTable'
@@ -21,41 +20,38 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
   const page = FOUNDATION_BY_SLUG.get(slug)
   if (!page) notFound()
   const zh = foundationCopy(locale, slug)
+  const t = getMessages(locale)
 
   return (
-    // No `items-start`: a sticky block travels only as far as its own column
-    // reaches, so a column sized to its content drops the rail part-way down
-    // the page. ComponentPage carries the whole of it.
-    <div className="flex w-full gap-(--frame-gap)">
-      <div className="flex min-w-0 flex-1 flex-col gap-10 [&>section]:mt-6">
-        <PageIntro
-          eyebrow={getMessages(locale).nav.foundations}
-          title={zh.title ?? page.title}
-          summary={zh.summary ?? page.summary}
-          crumbs={[{ label: getMessages(locale).nav.foundations }, { label: zh.title ?? page.title }]}
-        />
+    <div className="w-full">
+      <div className="flex min-w-0 flex-col gap-24 sm:gap-32">
+        <div className="flex flex-col gap-16">
+          <div>
+            <PageIntro
+              title={zh.title ?? page.title}
+              summary={zh.summary ?? page.summary}
+              crumbs={[{ label: t.nav.foundations }, { label: zh.title ?? page.title }]}
+            />
+            <FoundationStage slug={slug} locale={locale} />
+          </div>
 
-        <FoundationFigure
-          slug={slug}
-          className={`h-52 rounded-(--radius-lg) [&>*]:scale-[1.7] ${SURFACE_CARD}`}
-        />
-
-        <div className="flex max-w-(--w-reading) flex-col gap-4">
-          {(zh.intro ?? page.intro).map((paragraph) => (
-            <p key={paragraph} className="m-0 text-body leading-relaxed text-(--ink-2)">
-              <RichText text={paragraph} />
-            </p>
-          ))}
-          {page.related && <RelatedPages locale={locale} slugs={page.related} />}
+          {/* The first paragraph is the page's argument and is set as one. */}
+          <div className="folio-opening">
+            {(zh.intro ?? page.intro).map((paragraph) => (
+              <p key={paragraph} className="m-0 text-pretty">
+                <RichText text={paragraph} />
+              </p>
+            ))}
+            {page.related && <RelatedPages locale={locale} slugs={page.related} />}
+          </div>
         </div>
 
         {slug === 'typography' && <TypeSpecimen />}
         {slug === 'icons' && <IconSpecimen locale={locale} />}
         {slug === 'motion' && (
-          <section className="flex flex-col gap-5">
-            <SectionHeading id="see-it-move">{getMessages(locale).motionLab.title}</SectionHeading>
+          <Chapter id="see-it-move" title={t.motionLab.title}>
             <MotionLab />
-          </section>
+          </Chapter>
         )}
 
         {/* Prose sections come BEFORE the token tables, on the two pages that have
@@ -82,7 +78,7 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
         })}
       </div>
 
-      <TocRail label={getMessages(locale).section.onThisPage} className="hidden w-56 shrink-0 xl:block" />
+      <TocRail label={t.section.onThisPage} className="hidden xl:block" />
     </div>
   )
 }
@@ -105,8 +101,7 @@ type SectionCopy = NonNullable<FoundationCopy['sections']>[string]
  */
 function ProseSection({ section, copy }: { section: FoundationSection; copy?: SectionCopy }) {
   return (
-    <section className="flex flex-col gap-5">
-      <SectionHeading id={section.id}>{copy?.title ?? section.title}</SectionHeading>
+    <Chapter id={section.id} title={copy?.title ?? section.title}>
       <Prose text={(copy?.body ?? section.body).join('\n\n')} />
 
       {section.rows && (
@@ -133,7 +128,7 @@ function ProseSection({ section, copy }: { section: FoundationSection; copy?: Se
       {section.commands?.map((command) => (
         <CommandBlock key={command.source} source={command.source} label={command.label} />
       ))}
-    </section>
+    </Chapter>
   )
 }
 

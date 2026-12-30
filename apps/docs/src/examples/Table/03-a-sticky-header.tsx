@@ -1,12 +1,19 @@
-import { TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
+import { Badge, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
 
-const RUNS = Array.from({ length: 24 }, (_, index) => ({
-  sha: (0x9a2f41c + index * 7919).toString(16).slice(0, 7),
-  branch: index % 4 === 0 ? 'main' : `codex/step-${index}`,
-  seconds: 48 + ((index * 37) % 140),
-}))
+const BUYERS = ['Ines Roy', 'Kai Jones', 'Mina Hart', 'Leo Park', 'Ada Lin', 'Tomás Reis', 'Yuki Mori']
+const TOTALS = [148, 54, 232, 296, 38, 202, 108, 464]
 
-const format = (seconds: number) => `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
+/** Today’s orders, newest first: one every eleven minutes or so back from 16:52. */
+const ORDERS = Array.from({ length: 24 }, (_, index) => {
+  const minutes = 16 * 60 + 52 - index * 11 - ((index * 5) % 7)
+  return {
+    id: 4417 - index,
+    time: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`,
+    buyer: BUYERS[(index * 3) % BUYERS.length]!,
+    total: TOTALS[(index * 5) % TOTALS.length]!,
+    isLate: index % 9 === 4,
+  }
+})
 
 /**
  * stickyHeader needs a bounded height, and maxHeight is where it goes: it lands
@@ -17,23 +24,28 @@ const format = (seconds: number) => `${Math.floor(seconds / 60)}m ${String(secon
  */
 export function Example() {
   return (
-    <div className="w-full max-w-md">
-      <Table caption="Every run on this branch" stickyHeader maxHeight="18rem" borders="bordered" density="compact">
+    <div className="w-full max-w-xl">
+      <Table caption="Orders today" stickyHeader maxHeight="20rem">
         <THead>
           <TR>
-            <TH>Commit</TH>
-            <TH>Branch</TH>
-            <TH align="end">Duration</TH>
+            <TH>Order</TH>
+            <TH>Buyer</TH>
+            <TH align="end">Placed</TH>
+            <TH align="end">Total</TH>
           </TR>
         </THead>
         <TBody>
-          {RUNS.map((run) => (
-            <TR key={run.sha}>
-              <TD className="font-mono text-xs">{run.sha}</TD>
-              <TD>{run.branch}</TD>
-              <TD align="end" className="tabular-nums">
-                {format(run.seconds)}
+          {ORDERS.map((order) => (
+            <TR key={order.id}>
+              <TD className="tabular-nums">{order.id}</TD>
+              <TD>
+                <span className="flex items-center gap-2.5 whitespace-nowrap text-(--ink)">
+                  {order.buyer}
+                  {order.isLate && <Badge tone="warning">Late</Badge>}
+                </span>
               </TD>
+              <TD align="end" className="tabular-nums">{order.time}</TD>
+              <TD align="end" className="tabular-nums text-(--ink)">${order.total}.00</TD>
             </TR>
           ))}
         </TBody>
