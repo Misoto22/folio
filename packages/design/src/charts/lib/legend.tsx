@@ -119,7 +119,7 @@ export function ChartLegendContent({
                   onClick={() => onSelectChange?.(selected === key ? null : key)}
                   className={cn(
                     shared,
-                    'cursor-pointer rounded-(--radius-sm) hover:text-(--ink)',
+                    'cursor-pointer rounded-(--radius-inner) hover:text-(--ink)',
                   )}
                 >
                   {body}

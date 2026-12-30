@@ -95,7 +95,7 @@ export function ComponentGallery({ intro, sections }: { intro: ReactNode; sectio
         </div>
         {/* The catalogue's map: a reader after "the thing that shows a date"
             scans eleven glyphs, not 133 tiles. */}
-        <nav aria-label={t.gallery.groups} className="flex gap-2 max-sm:-mx-(--frame-pad) max-sm:overflow-x-auto max-sm:px-(--frame-pad) max-sm:[scrollbar-width:none] sm:max-w-3xl sm:flex-wrap">
+        <nav data-scroll-x aria-label={t.gallery.groups} className="flex gap-2 max-sm:-mx-(--frame-pad) max-sm:overflow-x-auto max-sm:px-(--frame-pad) max-sm:[scrollbar-width:none] sm:max-w-3xl sm:flex-wrap">
           {shown.map((section) => {
             const Icon = GROUP_ICON[section.group]
             return (
@@ -169,7 +169,7 @@ export function ComponentCard({ entry, span = 2 }: { entry: GalleryEntry; span?:
       <div className="folio-tile-picture">
         <div className="h-full transition-transform duration-(--duration-settle) ease-(--spring) group-hover:scale-[1.03] motion-reduce:transform-none">
           {hasSpecimen(entry.slug) ? (
-            <LazySpecimen slug={entry.slug} className="h-full bg-transparent" />
+            <LazySpecimen slug={entry.slug} width={600} className="h-full bg-transparent" />
           ) : (
             entry.exampleKey && <LazyComponentThumb exampleKey={entry.exampleKey} />
           )}

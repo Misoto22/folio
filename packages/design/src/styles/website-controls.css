@@ -39,6 +39,7 @@
 .folio-collection-facet__options { display: flex; flex-direction: column; max-block-size: 18.75rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .folio-collection-facet__option { display: flex; align-items: center; gap: .625rem; inline-size: 100%; min-block-size: 2.5rem; padding-inline: .625rem; border: 0; border-radius: var(--radius); background: none; color: var(--ink-2); font-family: var(--sans); font-size: .90625rem; text-align: start; text-decoration: none; cursor: pointer; }
 .folio-collection-facet__option:hover { background: var(--paper-2); color: var(--ink); }
+.folio-collection-facet__option:focus-visible { outline-offset: calc(var(--focus-w) * -1); } /* inside: the list scrolls, and would cut a ring drawn round the row */
 .folio-collection-facet__option .folio-collection-count { margin-inline-start: auto; }
 .folio-collection-facet__check { opacity: 0; color: var(--ink); }
 .folio-collection-facet__option[data-current] { color: var(--ink); }

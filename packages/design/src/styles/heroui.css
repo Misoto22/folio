@@ -11,16 +11,16 @@
  * in it can win over the app. The components take the app's colours, its
  * corner on fields and its dark mode. Nothing of the app's changes.
  */
-@import './keyframes.css';
 @import './utilities.css';
 
 /* The app's Tailwind compiles the classes the components use. */
 @source './**/*.js';
 
-/* Headings and serif accents stay in whatever face surrounds them. */
-@theme inline {
-  --font-heading: inherit;
-  --font-serif: inherit;
+/* Headings stay in whatever face surrounds them. A utility rather than a
+   `@theme`: Tailwind writes the whole of an app's theme where it meets the
+   first `@theme`, which from here is outside the layer the app expects. */
+@utility font-heading {
+  font-family: inherit;
 }
 
 /* @tokens */

@@ -165,6 +165,9 @@ function ComponentRail({ pathname }: { pathname: string }) {
   }, [pathname])
 
   const follow = () => {
+    const { scrollTop, clientHeight, scrollHeight } = list.current!
+    // The last groups are too short to ever reach the top.
+    if (scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2) return setShown(groups.at(-1)!.group)
     const top = list.current!.getBoundingClientRect().top + 48
     const passed = groups.filter((group) => (headingOf(group.group)?.getBoundingClientRect().top ?? Infinity) <= top)
     setShown((passed.at(-1) ?? groups[0]!).group)

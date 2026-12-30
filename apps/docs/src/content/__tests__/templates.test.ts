@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { TEMPLATES, TEMPLATE_BY_SLUG, TEMPLATE_CATEGORIES } from '../templates'
-import { TEMPLATE_COMPONENTS } from '@/generated/template-registry'
+import { templateFor } from '@/generated/template-registry'
 import templatesJson from '@/generated/templates.json'
 
-const MODULES = templatesJson as Record<string, { source: string }>
+const MODULES = templatesJson as Record<string, { source: string; zh?: { source: string } }>
 
 /**
  * The template list is hand-written; the modules it points at are found on
@@ -19,7 +19,7 @@ describe('templates', () => {
     // The generated map is built by importing each file under `src/templates`.
     // An entry whose `id` is not a key of it is an entry naming a file that
     // does not exist — a typo in a slug's PascalCase twin, usually.
-    const dangling = TEMPLATES.filter((entry) => !TEMPLATE_COMPONENTS[entry.id])
+    const dangling = TEMPLATES.filter((entry) => !templateFor(entry.id, 'en'))
     expect(dangling.map((entry) => `${entry.slug} → ${entry.id}`)).toEqual([])
   })
 
@@ -29,6 +29,17 @@ describe('templates', () => {
     // listing under it.
     const missing = TEMPLATES.filter((entry) => !MODULES[entry.id]?.source)
     expect(missing.map((entry) => entry.id)).toEqual([])
+  })
+
+  it('has a Chinese copy of every entry, screen and listing alike', () => {
+    // A template with no phrase map falls back to English, which puts an
+    // English screen in the middle of a Chinese page and fails nothing.
+    const english = TEMPLATES.filter(
+      (entry) =>
+        templateFor(entry.id, 'zh') === templateFor(entry.id, 'en') ||
+        !/\p{Script=Han}/u.test(MODULES[entry.id]?.zh?.source ?? ''),
+    )
+    expect(english.map((entry) => entry.id)).toEqual([])
   })
 
   it('lists every module that exists', () => {

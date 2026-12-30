@@ -17,7 +17,7 @@ export async function TemplatePage({ locale, slug }: { locale: Locale; slug: str
 
   const t = getMessages(locale)
   const zh = templateCopy(locale, template.slug)
-  const source = templateSource(template.id)
+  const source = templateSource(template.id, locale)
   const parts = COMPONENTS.filter((entry) => template.uses.includes(entry.name))
 
   return (

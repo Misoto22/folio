@@ -31,9 +31,12 @@ describe('utilities.css', () => {
     }
   })
 
+  // `heroui.css` is an entry of its own, never loaded beside the bundle. It spells
+  // out the one utility that the bundle gets from its `@theme`.
   it('is the only stylesheet in the package that declares a utility', () => {
+    expect(declared(read(join(STYLES, 'heroui.css')))).toEqual(['font-heading'])
     const others = readdirSync(STYLES)
-      .filter((file) => file.endsWith('.css') && file !== 'utilities.css')
+      .filter((file) => file.endsWith('.css') && file !== 'utilities.css' && file !== 'heroui.css')
       .filter((file) => declared(read(join(STYLES, file))).length > 0)
     expect(others).toEqual([])
   })

@@ -20,13 +20,14 @@ export interface PageIntroProps {
  * translation, not as one long line with a dash in it.
  */
 export function PageIntro({ eyebrow, title, summary, crumbs, actions, children }: PageIntroProps) {
-  const [name, local] = title.split(' - ')
+  const [name = title, local] = title.split(' - ')
   return (
     <header className="folio-over-light folio-on-light folio-intro">
       {crumbs && <Breadcrumb items={crumbs} />}
       {!crumbs && eyebrow && <p className="m-0 eyebrow text-(--ink-3-aa)">{eyebrow}</p>}
       <h1 className="folio-title m-0 font-heading font-semibold text-balance text-(--ink)">
-        {name}
+        {/* A long component name may break between its words, never inside one. */}
+        {name.split(/(?<=[a-z])(?=[A-Z])/).flatMap((word, i) => (i ? [<wbr key={i} />, word] : [word]))}
         {local && (
           <>
             <span className="sr-only"> - </span>

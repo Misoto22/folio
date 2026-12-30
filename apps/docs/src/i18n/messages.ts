@@ -257,7 +257,7 @@ const en = {
       modern: 'Modern', clear: 'Clear', display: 'Display', editorial: 'Editorial', grotesk: 'Grotesk', bookish: 'Bookish',
       still: 'Still', calm: 'Calm', snappy: 'Snappy',
       comfortable: 'Comfortable', compact: 'Compact',
-      mono: 'Mono', chroma: 'Chroma', accent: 'Accent',
+      mono: 'Mono', chroma: 'Chroma', accent: 'Accent', ink: 'Ink',
       fitted: 'Fitted', pill: 'Pill',
     } as Record<string, string>,
     presets: {} as Record<string, { name: string; note: string }>,
@@ -522,7 +522,7 @@ const zh: Messages = {
       modern: '现代', clear: '清晰', display: '展示', editorial: '书刊', grotesk: '无衬线', bookish: '通篇衬线',
       still: '静止', calm: '从容', snappy: '利落',
       comfortable: '宽松', compact: '紧凑',
-      mono: '单色', chroma: '彩色', accent: '强调色',
+      mono: '单色', chroma: '彩色', accent: '强调色', ink: '墨色',
       fitted: '贴合', pill: '胶囊',
     },
     presets: {

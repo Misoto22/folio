@@ -1,0 +1,15 @@
+{
+  "Sign in to your workspace": "登录你的工作区",
+  "That did not sign you in": "没能登录",
+  "Check the address and the password and try again. Five more failed attempts locks the account for fifteen minutes.": "检查邮箱和密码后再试一次。再错五次，账户会锁定十五分钟。",
+  "Email": "邮箱",
+  "Password": "密码",
+  "We could not sign you in with that combination.": "邮箱和密码对不上。",
+  "Keep me signed in": "保持登录",
+  "Forgot password?": "忘记密码？",
+  "or continue with": "或者用其他方式",
+  "Email a link": "发登录链接",
+  "No account yet?": "还没有账户？",
+  "Create a workspace": "创建工作区",
+  "All authentication systems normal": "登录系统一切正常"
+}

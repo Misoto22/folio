@@ -43,12 +43,37 @@ export interface ExportResult {
 /** A share card is a fixed frame, because the surfaces that consume one are. */
 const SHARE_CARD = { width: 1200, height: 630 } as const
 
-const ITEMS: { format: ExportFormat; title: string; hint: string; group: string }[] = [
-  { group: 'Image', format: 'png', title: 'PNG', hint: 'Lossless, 2× for retina' },
-  { group: 'Image', format: 'jpeg', title: 'JPEG', hint: 'Compact, flattened onto paper' },
-  { group: 'Image', format: 'webp', title: 'WebP', hint: 'Smaller, modern browsers' },
-  { group: 'Vector', format: 'svg', title: 'SVG', hint: 'Editable, colours resolved' },
-  { group: 'Share', format: 'share-card', title: 'Share card', hint: '1200 × 630 PNG' },
+/** The words of the menu, each replaceable: a page in another language needs all of them. */
+export interface DiagramExportLabels {
+  export: string
+  image: string
+  vector: string
+  share: string
+  shareCard: string
+  png: string
+  jpeg: string
+  webp: string
+  svg: string
+}
+
+const LABELS: DiagramExportLabels = {
+  export: 'Export',
+  image: 'Image',
+  vector: 'Vector',
+  share: 'Share',
+  shareCard: 'Share card',
+  png: 'Lossless, 2× for retina',
+  jpeg: 'Compact, flattened onto paper',
+  webp: 'Smaller, modern browsers',
+  svg: 'Editable, colours resolved',
+}
+
+const itemsFor = (words: DiagramExportLabels): { format: ExportFormat; title: string; hint: string; group: string }[] => [
+  { group: words.image, format: 'png', title: 'PNG', hint: words.png },
+  { group: words.image, format: 'jpeg', title: 'JPEG', hint: words.jpeg },
+  { group: words.image, format: 'webp', title: 'WebP', hint: words.webp },
+  { group: words.vector, format: 'svg', title: 'SVG', hint: words.svg },
+  { group: words.share, format: 'share-card', title: words.shareCard, hint: '1200 × 630 PNG' },
 ]
 
 export interface DiagramExportMenuProps {
@@ -61,6 +86,8 @@ export interface DiagramExportMenuProps {
   targetRef: RefObject<HTMLElement | SVGSVGElement | null>
   /** Names the file, and is printed on the share card. */
   title: string
+  /** Replaces any of the menu's words. The file formats keep their names. */
+  labels?: Partial<DiagramExportLabels>
   /** Replaces the trigger. */
   trigger?: ReactNode
   className?: string
@@ -127,6 +154,7 @@ export interface DiagramExportMenuProps {
 export function DiagramExportMenu({
   targetRef,
   title,
+  labels,
   trigger,
   className,
   onExport,
@@ -158,14 +186,16 @@ export function DiagramExportMenu({
     }
   }
 
-  const groups = [...new Set(ITEMS.map((item) => item.group))]
+  const words = { ...LABELS, ...labels }
+  const items = itemsFor(words)
+  const groups = [...new Set(items.map((item) => item.group))]
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {trigger ?? (
           <Button size="sm" variant="secondary" className={className}>
-            Export
+            {words.export}
           </Button>
         )}
       </DropdownMenuTrigger>
@@ -178,7 +208,7 @@ export function DiagramExportMenu({
                 gives an item roving focus, typeahead and close-on-pick; a
                 plain <button> inside a role="menu" gets none of the three and
                 leaves the menu open over the file it just wrote. */}
-            {ITEMS.filter((item) => item.group === group).map((item) => (
+            {items.filter((item) => item.group === group).map((item) => (
               <DropdownMenuItem
                 key={item.format}
                 disabled={busy !== null}

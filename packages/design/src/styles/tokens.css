@@ -584,9 +584,14 @@
   /* At the default factor: 5 for a mark, 7.5 for a chip or a row, 10 for a
      control or a plate, 16 for a card. A field in a card sits about 20px in,
      so 10 inside 16 is what the eye reads as one shape repeated. */
-  --radius-xs: calc(4px * var(--radius-factor)); /* a mark inside a tight box */
-  --radius-tick: min(var(--radius-xs), 6px); /* a tick's 18px box, square enough never to read as a radio */
-  --radius-sm: calc(6px * var(--radius-factor)); /* chips, keys, list rows */
+  /* `mark` and `inner` are what the components read. `xs` and `sm` are the same
+     two steps under the names Tailwind also declares, where an app's own theme
+     would square off every checkbox it was loaded beside. */
+  --radius-mark: calc(4px * var(--radius-factor)); /* a mark inside a tight box */
+  --radius-xs: var(--radius-mark); /* the same step, under Tailwind's name */
+  --radius-tick: min(var(--radius-mark), 6px); /* a tick's 18px box, square enough never to read as a radio */
+  --radius-inner: calc(6px * var(--radius-factor)); /* chips, keys, list rows */
+  --radius-sm: var(--radius-inner); /* the same step, under Tailwind's name */
   --radius: calc(8px * var(--radius-factor)); /* code, small plates */
   --radius-lg: calc(var(--radius-lg-step) * var(--radius-factor)); /* cards, dialogs, menu panels */
   --radius-pill: calc(999px * var(--radius-factor)); /* capsules and counters */
@@ -600,7 +605,7 @@
   /* The same decision for the small labels that sit among controls — a badge,
      a tag. Moved with the controls, so capsule buttons do not stand beside
      square chips. */
-  --radius-chip: var(--radius-sm);
+  --radius-chip: var(--radius-inner);
 
   /* The nesting law, applied to the two insets this system actually uses. */
   --radius-row: max(0px, calc(var(--radius-lg) - 0.375rem)); /* a row in a 6px-padded panel */

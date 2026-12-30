@@ -784,7 +784,7 @@ export function SidebarGroup({
     // a guessed maximum.
     <Collapsible open={open} onOpenChange={setOpen} className={cn('flex flex-col gap-1', className)}>
       <div className="flex min-h-9 items-center gap-1.5">
-        <CollapsibleTrigger className="group/heading flex min-h-8 flex-1 items-center gap-1.5 rounded-(--radius-sm) px-2 py-1 text-start transition-colors duration-(--duration-fast) hover:bg-(--stone)">
+        <CollapsibleTrigger className="group/heading flex min-h-8 flex-1 items-center gap-1.5 rounded-(--radius-inner) px-2 py-1 text-start transition-colors duration-(--duration-fast) hover:bg-(--stone)">
           <ChevronRight
             size={12}
             aria-hidden

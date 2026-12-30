@@ -54,7 +54,7 @@ const BOXED = `rounded-(--radius-lg) ${SURFACE_CARD} [--table-ground:var(--raise
  * or its words stand on the edge of the grey.
  */
 const SHADED =
-  '[--table-ground:color-mix(in_oklab,var(--ink)_6%,var(--raised))] [&_:is(th,td):first-child]:ps-3 [&_:is(th,td):last-child]:pe-3 [&_:is(tbody,thead)_:is(th,td):first-child]:rounded-s-(--radius-sm) [&_:is(tbody,thead)_:is(th,td):last-child]:rounded-e-(--radius-sm)'
+  '[--table-ground:color-mix(in_oklab,var(--ink)_6%,var(--raised))] [&_:is(th,td):first-child]:ps-3 [&_:is(th,td):last-child]:pe-3 [&_:is(tbody,thead)_:is(th,td):first-child]:rounded-s-(--radius-inner) [&_:is(tbody,thead)_:is(th,td):last-child]:rounded-e-(--radius-inner)'
 
 const BORDERS: Record<TableBorders, string> = {
   rows: ROWS,

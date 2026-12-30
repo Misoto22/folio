@@ -353,7 +353,7 @@ export function ChartBrush({
       className={cn('group relative select-none', className)}
       style={{ height }}
     >
-      <div className="absolute inset-0 overflow-hidden rounded-(--radius-sm)">
+      <div className="absolute inset-0 overflow-hidden rounded-(--radius-inner)">
         <BrushStrip
           data={data}
           keys={keys}
@@ -371,18 +371,18 @@ export function ChartBrush({
           strip: dimming the strip itself would also dim the selected window. */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 rounded-(--radius-sm) bg-(--chart-surface)/70 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 rounded-(--radius-inner) bg-(--chart-surface)/70 backdrop-blur-[2px]"
         style={{ left: 0, width: dimBefore }}
       />
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 rounded-(--radius-sm) bg-(--chart-surface)/70 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 rounded-(--radius-inner) bg-(--chart-surface)/70 backdrop-blur-[2px]"
         style={{ right: 0, width: dimAfter }}
       />
 
       <motion.div
         aria-hidden
-        className="absolute inset-y-0 cursor-grab touch-none rounded-(--radius-sm) border border-(--rule-2) active:cursor-grabbing"
+        className="absolute inset-y-0 cursor-grab touch-none rounded-(--radius-inner) border border-(--rule-2) active:cursor-grabbing"
         style={{ left: startEdge, width: spanWidth }}
         {...bind('pan')}
       />
@@ -497,7 +497,7 @@ function BrushHandle({
       >
         <span
           aria-hidden
-          className="flex h-4 w-1.5 flex-col items-center justify-center gap-0.5 rounded-(--radius-sm) bg-(--ink-3-aa) transition-colors duration-(--duration-fast) group-hover/handle:bg-(--ink) group-focus-visible/handle:bg-(--ink)"
+          className="flex h-4 w-1.5 flex-col items-center justify-center gap-0.5 rounded-(--radius-inner) bg-(--ink-3-aa) transition-colors duration-(--duration-fast) group-hover/handle:bg-(--ink) group-focus-visible/handle:bg-(--ink)"
         >
           <span className="size-[2px] rounded-(--radius-pill) bg-(--chart-surface)/70" />
           <span className="size-[2px] rounded-(--radius-pill) bg-(--chart-surface)/70" />

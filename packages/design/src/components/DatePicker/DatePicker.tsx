@@ -10,7 +10,7 @@ import { useLocale } from '../../lib/use-locale'
 import { Calendar, type CalendarLabels, type CalendarProps } from '../Calendar/Calendar'
 import { DATE_CODEC, isOutside } from '../DateField/date-codec'
 import { useFieldControl } from '../Field/field-control'
-import { PickerShell, useWideScreen } from './internal/picker-shell'
+import { PickerShell, useRoomForPair } from './internal/picker-shell'
 
 export type { DateRange }
 
@@ -134,7 +134,7 @@ function PresetRail<T>({
             if (blocked(next)) return
             onPick(next)
           }}
-          className="rounded-(--radius-sm) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) aria-pressed:bg-(--accent-muted) aria-pressed:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none pointer-coarse:min-h-11"
+          className="rounded-(--radius-inner) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) aria-pressed:bg-(--accent-muted) aria-pressed:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none pointer-coarse:min-h-11"
         >
           {preset.label}
         </button>
@@ -492,7 +492,7 @@ export function DateRangePicker({
   const [held, hold] = useHeldValue(value, defaultValue, rangeText)
   const current = held && (held.from || held.to) ? held : undefined
   const { print, segments } = usePickerLocale(locale, min, max)
-  const wide = useWideScreen()
+  const wide = useRoomForPair()
 
   const blocked = refusals(disabledDates, min, max)
   const refuses = (range: DateRange) =>

@@ -46,6 +46,7 @@ await writeFile(
   join(DIST, 'heroui.css'),
   composeHeroui({
     layers: await Promise.all(['tokens.css', 'semantic.css', 'themes.css'].map((file) => readFile(join(SRC, file), 'utf8'))),
+    keyframes: await readFile(join(SRC, 'keyframes.css'), 'utf8'),
     bridge: await readFile(join(SRC, 'heroui.css'), 'utf8'),
   }),
 )

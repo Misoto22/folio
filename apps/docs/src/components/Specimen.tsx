@@ -55,7 +55,7 @@ import { ProductImage } from '@/components/ProductImage'
 import { SPECIMEN_COPY, type SpecimenCopy } from '@/content/specimen-copy'
 import type { ProductId } from '@/content/theme-shop'
 import { useLocale } from '@/i18n/useLocale'
-import { useLoop } from '@/lib/use-loop'
+import { useLoop, useReaderPanel } from '@/lib/use-loop'
 
 const PRODUCTS: ProductId[] = ['lamp', 'speaker', 'carafe']
 
@@ -200,31 +200,70 @@ const SPECIMENS: Record<string, { at: string; isDim?: boolean; draw: (scene: Sce
   },
 }
 
-export function Specimen({ slug, className }: { slug: string; className?: string }) {
+/**
+ * Lays the stage out at `width` at least, and shrinks it to the box it is in.
+ *
+ * A dialog handed the 150 pixels of a small card wraps every word it holds.
+ * `scale`, not `zoom`: the panels in here are placed by measuring, and what
+ * measures them reads a transform back out of its numbers but not a zoom.
+ */
+function useStage(frame: HTMLElement | null, stage: HTMLElement | null, width: number) {
+  useEffect(() => {
+    if (!frame || !stage) return
+    const fit = () => {
+      const scale = Math.min(1, frame.clientWidth / width) || 1
+      stage.style.width = `${frame.clientWidth / scale}px`
+      stage.style.height = `${frame.clientHeight / scale}px`
+      stage.style.scale = String(scale)
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(frame)
+    return () => observer.disconnect()
+  }, [frame, stage, width])
+}
+
+export function Specimen({
+  slug,
+  width = 440,
+  className,
+}: {
+  slug: string
+  /** The narrowest the shop and its panel are laid out at, in pixels. */
+  width?: number
+  className?: string
+}) {
+  const [frame, setFrame] = useState<HTMLElement | null>(null)
   const [box, setBox] = useState<HTMLElement | null>(null)
+  useStage(frame, box, width)
   const step = useLoop(box, BEATS, OPEN)
+  // Closed while the reader has one of their own open: Escape goes to whichever
+  // panel opened last, and this one would take it and close nothing.
+  const isTaken = useReaderPanel()
+  const isOpen = step === OPEN && !isTaken
   const copy = SPECIMEN_COPY[useLocale()]
   const specimen = SPECIMENS[slug]
   if (!specimen) return null
-  const isOpen = step === OPEN
 
   return (
     <div
-      ref={setBox}
+      ref={setFrame}
       inert
       aria-hidden
       data-specimen={slug}
-      className={cn('relative isolate overflow-hidden bg-(--raised) contain-layout', className)}
+      className={cn('relative overflow-hidden bg-(--raised) contain-layout', className)}
     >
-      <Shop copy={copy} hasOwnControl={!specimen.isDim && slug !== 'context-menu'} />
-      <span
-        className={cn(
-          'absolute inset-0 z-1 bg-(--scrim) opacity-0 transition-opacity duration-(--duration-slow)',
-          specimen.isDim && isOpen && 'opacity-100',
-        )}
-      />
-      {box && <OverlayContainer container={box}>{specimen.draw({ copy, isOpen })}</OverlayContainer>}
-      <Hand at={specimen.at} step={step} />
+      <div ref={setBox} className="relative isolate size-full origin-top-left overflow-hidden contain-layout rtl:origin-top-right">
+        <Shop copy={copy} hasOwnControl={!specimen.isDim && slug !== 'context-menu'} />
+        <span
+          className={cn(
+            'absolute inset-0 z-1 bg-(--scrim) opacity-0 transition-opacity duration-(--duration-slow)',
+            specimen.isDim && isOpen && 'opacity-100',
+          )}
+        />
+        {box && <OverlayContainer container={box}>{specimen.draw({ copy, isOpen })}</OverlayContainer>}
+        <Hand at={specimen.at} step={step} />
+      </div>
     </div>
   )
 }

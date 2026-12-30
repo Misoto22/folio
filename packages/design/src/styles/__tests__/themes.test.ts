@@ -202,12 +202,15 @@ describe('the radius ladder', () => {
   })
 
   it('derives every step from --radius-factor', () => {
-    const steps = ['radius-xs', 'radius-sm', 'radius', 'radius-lg', 'radius-pill']
+    const steps = ['radius-mark', 'radius-inner', 'radius', 'radius-lg', 'radius-pill']
     for (const step of steps) {
       const value = new RegExp(`--${step}:\\s*([^;]+);`).exec(RADIUS_BLOCK!)?.[1]
       expect(value, `--${step} must be declared in the ladder block`).toBeDefined()
       expect(value, `--${step} must scale with the factor`).toContain('var(--radius-factor)')
     }
+    // Tailwind's names for the first two, for a page that uses its utilities.
+    expect(RADIUS_BLOCK).toContain('--radius-xs: var(--radius-mark);')
+    expect(RADIUS_BLOCK).toContain('--radius-sm: var(--radius-inner);')
   })
 
   /**

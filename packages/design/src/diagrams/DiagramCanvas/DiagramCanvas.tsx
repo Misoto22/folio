@@ -299,7 +299,7 @@ export function DiagramCanvas({
             type="button"
             onClick={() => apply({ scale: 1, x: 0, y: 0 })}
             aria-label={`${zoomPercent}, reset the view`}
-            className="min-w-12 rounded-(--radius-xs) px-1.5 py-1 mono-meta text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--ring)"
+            className="min-w-12 rounded-(--radius-mark) px-1.5 py-1 mono-meta text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--ring)"
           >
             {zoomPercent}
           </button>
@@ -326,7 +326,7 @@ function CanvasButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex size-7 items-center justify-center rounded-(--radius-xs) font-mono text-[13px] leading-none text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--ring)"
+      className="flex size-7 items-center justify-center rounded-(--radius-mark) font-mono text-[13px] leading-none text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--ring)"
     >
       {children}
     </button>

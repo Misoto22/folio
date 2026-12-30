@@ -33,7 +33,7 @@ export function Kbd({ children, label, className, ...rest }: KbdProps) {
   return (
     <kbd
       className={cn(
-        'inline-flex min-w-[1.6em] items-center justify-center rounded-(--radius-sm) border border-(--rule-2) bg-(--control-fill) px-(--space-chip-x) py-(--space-kbd-y) font-mono text-[0.8em] leading-(--control-lh) text-(--ink)',
+        'inline-flex min-w-[1.6em] items-center justify-center rounded-(--radius-inner) border border-(--rule-2) bg-(--control-fill) px-(--space-chip-x) py-(--space-kbd-y) font-mono text-[0.8em] leading-(--control-lh) text-(--ink)',
         className,
       )}
       {...rest}

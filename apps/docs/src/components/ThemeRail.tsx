@@ -1,13 +1,13 @@
 'use client'
 
-import { Button, Select, SelectItem, cn } from '@misoto22/folio'
+import { Button, cn } from '@misoto22/folio'
 import { RiResetLeftLine } from '@remixicon/react'
 import type { CSSProperties } from 'react'
 import { useMessages } from '@/i18n/useLocale'
 import { ACCENTS, SWATCH } from './AccentProvider'
+import { ThemeDials } from './ThemeDials'
 import {
   attribute,
-  AXES,
   DEFAULTS,
   LOOK_AXES,
   PRESETS,
@@ -131,20 +131,7 @@ export function ThemeRail() {
             </button>
           ))}
         </div>
-        <div className="flex flex-col gap-1.5">
-          {LOOK_AXES.map((axis) => (
-            <div key={axis} className="flex items-center justify-between gap-3">
-              <span aria-hidden className="min-w-0 truncate text-meta text-(--ink-3-aa)">{t.themes.axes[axis]}</span>
-              <Select size="sm" label={t.themes.axes[axis]} value={theme[axis]} onValueChange={(next) => set(axis, next)} className="w-28 shrink-0">
-                {AXES[axis].map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t.themes.values[value] ?? value}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
-          ))}
-        </div>
+        <ThemeDials />
       </div>
     </>
   )

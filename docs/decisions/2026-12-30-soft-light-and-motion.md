@@ -165,6 +165,24 @@ Rejected: a colour image per accent (eight times the files, and a reader's own
 accent would have none), and a WebGL scene (the pictures do not need to move,
 and it would have cost more than the rest of the page).
 
+## Corners
+
+A box inside a box takes the outer corner less the gap between them, down to
+square, everywhere: a panel in its frame, a plate in its track, a row in its
+menu. `apps/docs/e2e/corners.spec.ts` measures it on the live pages.
+
+## Everything a page opens
+
+The theme panel scrolled sideways and left an option outside its own track while
+every check passed, because only resting pages were measured. Its second tab now
+shows each axis as its name, its current value and a row of pictures.
+`apps/docs/e2e/open-states.spec.ts` opens every menu, panel, dialog and tab on
+every page, in English at a desktop's width and Chinese at a phone's, and fails
+on words that are cut, controls outside their box and boxes that scroll sideways.
+
+On the Chinese pages the examples and templates are Chinese too, and the words
+the package supplies itself are passed as the props a Chinese app would pass.
+
 ## Switching light and dark
 
 The switch was slow because hundreds of elements each ran their own colour
@@ -179,3 +197,11 @@ loading `tokens.css` there would recolour the app. `heroui.css` is built from th
 same sources, leaves those names to the app, and sits in a cascade layer the
 app's own rules win over. Checked on a local copy of AGENTIC101: three of its
 pages, in light and dark, kept every computed style.
+
+A second look at both apps found two leaks. The rule that stops motion for a
+reader who asks for less named `*`, and reached 872 elements of AGENTIC101 that
+are not this package's. An `@theme` block opened Tailwind's theme outside the
+layer the app expects, and the shared names `--radius-xs` and `--radius-sm` gave
+folio's checkbox the app's corner. The entry now stops only its own motion,
+declares no theme, and reads `--radius-mark` and `--radius-inner`. A test compiles
+an app with and without it and requires the app's own CSS to come out unchanged.

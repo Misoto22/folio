@@ -88,7 +88,7 @@ export function Link({
       target={target}
       rel={rel ?? (opensTab ? 'noreferrer' : undefined)}
       className={cn(
-        'rounded-(--radius-xs) underline-offset-4 transition-colors duration-(--duration-fast)',
+        'rounded-(--radius-mark) underline-offset-4 transition-colors duration-(--duration-fast)',
         UNDERLINE[underline],
         TONE[tone],
         className,

@@ -158,7 +158,7 @@ export function Blog() {
         <div className="flex flex-wrap items-center gap-3">
           {/* The strip slides on a narrow screen. The padding is the room a
               finger's target needs above and below it, taken back outside. */}
-          <div className="-my-2 max-w-full overflow-x-auto py-2 [scrollbar-width:none]">
+          <div data-scroll-x className="-my-2 max-w-full overflow-x-auto py-2 [scrollbar-width:none]">
             <ToggleGroup
               type="single"
               value={category}

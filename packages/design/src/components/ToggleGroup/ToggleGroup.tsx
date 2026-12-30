@@ -56,6 +56,16 @@ const TRACK_SIZE: Record<ToggleGroupSize, string> = {
   lg: 'min-h-[calc(var(--control-h-lg)-0.5rem)] px-4 text-[15px] pointer-coarse:after:inset-y-[calc((var(--control-h-lg)-3.25rem)/2)]',
 }
 
+/**
+ * The control corner, but never rounder than one row's own capsule: a pill
+ * theme on a strip of two rows would otherwise bite into the outer segments.
+ */
+const TRACK_RADIUS: Record<ToggleGroupSize, string> = {
+  sm: 'rounded-[min(var(--radius-control),calc(var(--control-h-sm)/2))]',
+  md: 'rounded-[min(var(--radius-control),calc(var(--control-h-md)/2))]',
+  lg: 'rounded-[min(var(--radius-control),calc(var(--control-h-lg)/2))]',
+}
+
 const TRACK_ICON: Record<ToggleGroupSize, string> = {
   sm: 'w-[calc(var(--control-h-sm)-0.5rem)] px-0',
   md: 'w-[calc(var(--control-h-md)-0.5rem)] px-0',
@@ -143,13 +153,18 @@ export function ToggleGroup({
         // children to the track by default, and `inline-flex` does not opt out
         // of that. Without it the strip grew to whatever the widest sibling was
         // — a label above it — and left dead space after the last segment.
-        'relative inline-flex w-fit',
+        // Never wider than its container: a strip with more options than room
+        // wraps, and the track grows round the second row. It used to stop at
+        // the container's edge and leave the last option standing outside it.
+        'relative inline-flex w-fit max-w-full',
         single
           ? cn(
               'gap-1 bg-(--control-fill) p-1',
               // A tall box with a pill corner is a stadium that bites into its
               // first and last segment, so a column takes the panel corner.
-              isVertical ? 'flex-col rounded-(--radius)' : 'items-center rounded-(--radius-control)',
+              isVertical
+                ? 'flex-col rounded-(--radius)'
+                : cn('flex-wrap items-center', TRACK_RADIUS[size]),
             )
           : cn(
               JOINED_BASE,
@@ -175,7 +190,7 @@ export function ToggleGroup({
           data-folio-animated
           className={cn(
             'absolute bg-(--segment) shadow-(--thumb-shadow) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none',
-            isVertical ? 'rounded-(--radius-xs)' : 'rounded-(--radius-segment)',
+            isVertical ? 'rounded-(--radius-mark)' : 'rounded-(--radius-segment)',
           )}
           style={{
             transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
@@ -242,14 +257,16 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
         "relative inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium leading-(--control-lh) transition-colors duration-(--duration-fast) pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[''] disabled:opacity-(--disabled-opacity) disabled:pointer-events-none [&_svg]:shrink-0",
         isSingle ? TRACK_SIZE[group.size] : JOINED_SIZE[group.size],
         iconOnly && (isSingle ? TRACK_ICON[group.size] : JOINED_ICON[group.size]),
-        group.isFullWidth && !group.isVertical && 'min-w-0 flex-1',
+        // No `min-w-0`: a segment that cannot hold its word wraps to the next row
+        // instead of printing the word over its neighbour.
+        group.isFullWidth && !group.isVertical && 'flex-1',
         // A stack's targets are its rows. Reaching past one would take the
         // press meant for the next.
         group.isVertical && 'pointer-coarse:min-h-11 pointer-coarse:after:hidden',
         isSingle
           ? cn(
               'z-1',
-              group.isVertical ? 'rounded-(--radius-xs)' : 'rounded-(--radius-segment)',
+              group.isVertical ? 'rounded-(--radius-mark)' : 'rounded-(--radius-segment)',
               active
                 ? cn('text-(--ink)', !group.isPillReady && 'bg-(--segment)')
                 : 'text-(--ink-2) hover:text-(--ink)',

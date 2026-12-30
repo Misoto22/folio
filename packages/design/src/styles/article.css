@@ -249,7 +249,7 @@
 
 [data-folio-article] code {
   background: var(--stone);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   padding: var(--space-code-y) var(--space-chip-x);
   color: var(--ink);
   font-family: var(--mono);
@@ -339,7 +339,7 @@
 
 [data-folio-article] kbd {
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   padding: var(--space-kbd-y) var(--space-chip-x);
   color: var(--ink-2);
   font-family: var(--mono);

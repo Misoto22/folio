@@ -17,7 +17,7 @@
 .folio-tabs-list [role=tab] { position: relative; z-index: 1; }
 /* Keep the focus treatment inside the scrolling strip so no outline is clipped. */
 .folio-tabs-list [role=tab]:focus { outline: none; }
-.folio-tabs-list [role=tab]:focus-visible { outline: none; background-color: var(--paper-2); box-shadow: inset 0 0 0 var(--focus-w) var(--focus); border-radius: var(--radius-sm); }
+.folio-tabs-list [role=tab]:focus-visible { outline: none; background-color: var(--paper-2); box-shadow: inset 0 0 0 var(--focus-w) var(--focus); border-radius: var(--radius-inner); }
 .folio-tabs-list[data-orientation=horizontal][data-measured] [role=tab][data-state=active] { border-bottom-color: transparent; }
 /* The segmented strip: the same measured marker, drawn as a raised plate behind
    the label instead of a rule under it. The track takes the control's corner and

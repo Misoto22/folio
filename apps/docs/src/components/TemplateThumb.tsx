@@ -1,7 +1,8 @@
 'use client'
 
 import { OverlayContainer, cn } from '@misoto22/folio'
-import { TEMPLATE_COMPONENTS } from '@/generated/template-registry'
+import { templateFor } from '@/generated/template-registry'
+import { useLocale } from '@/i18n/useLocale'
 import { ScaledPreview } from './ScaledPreview'
 
 /** A laptop's content width: every template shows its desktop layout at it. */
@@ -28,7 +29,8 @@ export interface TemplateThumbProps {
 }
 
 export function TemplateThumb({ templateId, className, isBare = false }: TemplateThumbProps) {
-  const Template = TEMPLATE_COMPONENTS[templateId]
+  const locale = useLocale()
+  const Template = templateFor(templateId, locale)
   if (!Template) return null
 
   return (

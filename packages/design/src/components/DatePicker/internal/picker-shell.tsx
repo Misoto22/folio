@@ -5,28 +5,31 @@ import { Calendar as CalendarIcon, X } from '../../../icons'
 import { cn } from '../../../lib/cn'
 import { CONTROL_BASE, CONTROL_BORDER } from '../../../lib/control'
 import { SegmentBox } from '../../../lib/segment-group'
+import { useOverlayContainer } from '../../../lib/overlay-container'
 import { useFieldControl } from '../../Field/field-control'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../../Popover/Popover'
 
-/** Tailwind's `sm`. A media query cannot read a token. */
-const WIDE = '(min-width: 40rem)'
+/** Two months side by side with the shortcuts beside them, in pixels. */
+const PAIR = 680
 
 const subscribe = (notify: () => void) => {
-  const list = window.matchMedia?.(WIDE)
-  list?.addEventListener('change', notify)
-  return () => list?.removeEventListener('change', notify)
+  window.addEventListener('resize', notify)
+  return () => window.removeEventListener('resize', notify)
 }
 
 /**
- * Whether two months fit beside each other.
+ * Whether two months fit beside each other in what the panel may cover: the
+ * window, or the frame an `OverlayContainer` names. Asked of the window alone, a
+ * picker in a narrow frame on a wide screen drew its second month past the edge.
  *
  * Asked rather than styled: a second month hidden with CSS is still a month the
  * arrow keys walk into.
  */
-export function useWideScreen(): boolean {
+export function useRoomForPair(): boolean {
+  const container = useOverlayContainer()
   return useSyncExternalStore(
     subscribe,
-    () => window.matchMedia?.(WIDE).matches ?? true,
+    () => (container?.clientWidth || window.innerWidth) >= PAIR,
     () => true,
   )
 }

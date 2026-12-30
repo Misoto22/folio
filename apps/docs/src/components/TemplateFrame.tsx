@@ -3,8 +3,8 @@
 import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
 import { RiComputerLine, RiSmartphoneLine, RiTabletLine } from '@remixicon/react'
 import { useState } from 'react'
-import { useMessages } from '@/i18n/useLocale'
-import { TEMPLATE_COMPONENTS } from '@/generated/template-registry'
+import { useLocale, useMessages } from '@/i18n/useLocale'
+import { templateFor } from '@/generated/template-registry'
 
 const WIDTHS = {
   mobile: { width: 390, icon: RiSmartphoneLine },
@@ -38,7 +38,8 @@ export interface TemplateFrameProps {
 export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
   const t = useMessages().screen
   const [size, setSize] = useState<Size>('desktop')
-  const Template = TEMPLATE_COMPONENTS[templateId]
+  const locale = useLocale()
+  const Template = templateFor(templateId, locale)
 
   if (!Template) {
     return (

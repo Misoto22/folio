@@ -135,4 +135,12 @@ describe('ColorPicker', () => {
     const presets = screen.getByRole('group', { name: 'Brand colour presets' })
     expect(presets.querySelectorAll('button')).toHaveLength(1)
   })
+
+  it('prints the strip names it is given', async () => {
+    render(<ColorPicker label="品牌色" hueLabel="色相" opacityLabel="不透明度" />)
+    await open(/品牌色/)
+    expect(screen.getByText('色相')).toBeInTheDocument()
+    expect(screen.getByText('不透明度')).toBeInTheDocument()
+    expect(screen.queryByText('Hue')).toBeNull()
+  })
 })

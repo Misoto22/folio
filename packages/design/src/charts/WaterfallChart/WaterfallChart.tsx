@@ -540,7 +540,7 @@ function Tooltip({ variant = 'solid', roundness = 'lg', defaultIndex }: ChartToo
           <div
             className={cn(
               'grid min-w-40 gap-1.5 border border-(--rule-2) px-2.5 py-1.5 text-xs',
-              roundness === 'sm' && 'rounded-(--radius-sm)',
+              roundness === 'sm' && 'rounded-(--radius-inner)',
               roundness === 'md' && 'rounded-(--radius)',
               roundness === 'lg' && 'rounded-(--radius-lg)',
               variant === 'frosted'

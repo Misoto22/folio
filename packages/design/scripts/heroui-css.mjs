@@ -39,9 +39,36 @@ const OWNED = new RegExp(`(?<![\\w-])(?:${HEROUI_OWNED.join('|')})\\s*:[^;}]*;?`
 const answerToHeroui = (css) =>
   css.replace(/\[data-mode='(light|dark)'\]/g, (own, mode) => `:is(${own}, .${mode}, [data-theme='${mode}'])`)
 
-export function composeHeroui({ layers, bridge }) {
+/**
+ * The named animations, without the rule that stops everything else.
+ *
+ * The standalone stylesheet cancels motion for `*` when a reader asks for less.
+ * In somebody else's app that reached 872 elements it does not own, so here only
+ * this package's animations stop, and its transitions stop with their durations.
+ */
+const REDUCED = /@media \(prefers-reduced-motion: reduce\) \{\s*\*,[\s\S]*?\n\}\n/
+const OWN_REDUCED = `@media (prefers-reduced-motion: reduce) {
+  [data-folio-animated] {
+    animation: none !important;
+  }
+  :root,
+  [data-motion] {
+    --press: 0.01ms;
+    --fast: 0.01ms;
+    --exit: 0.01ms;
+    --mid: 0.01ms;
+    --slow: 0.01ms;
+    --settle: 0.01ms;
+  }
+}
+`
+
+export function composeHeroui({ layers, keyframes, bridge }) {
+  if (!REDUCED.test(keyframes)) throw new Error('keyframes.css has lost its reduced-motion rule')
+  const motion = keyframes.replace(REDUCED, '').replace(COMMENT, '').replace(/\n\s*\n+/g, '\n').replace('@layer base', '@layer folio')
+
   const tokens = layers.map((css) => answerToHeroui(css.replace(COMMENT, '').replace(OWNED, ''))).join('\n')
   const [head, values] = bridge.split('/* @tokens */')
   if (values === undefined) throw new Error('heroui.css has lost its /* @tokens */ mark')
-  return `${head}@layer folio {\n${tokens.replace(/\n\s*\n+/g, '\n')}\n${answerToHeroui(values)}\n}\n`
+  return `${head}@layer folio {\n${tokens.replace(/\n\s*\n+/g, '\n')}\n${answerToHeroui(values)}\n${OWN_REDUCED}}\n${motion}`
 }

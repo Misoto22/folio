@@ -418,7 +418,7 @@ export function Combobox(props: ComboboxProps) {
                       {multiple && (
                         <span
                           data-on={selected}
-                          className="grid size-4 shrink-0 place-items-center rounded-(--radius-sm) border border-(--control-edge) text-(--accent-foreground) transition-colors duration-(--duration-fast) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)"
+                          className="grid size-4 shrink-0 place-items-center rounded-(--radius-inner) border border-(--control-edge) text-(--accent-foreground) transition-colors duration-(--duration-fast) data-[on=true]:border-(--accent) data-[on=true]:bg-(--accent)"
                         >
                           {selected && <Check size={12} aria-hidden />}
                         </span>

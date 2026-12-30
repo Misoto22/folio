@@ -163,7 +163,7 @@ export function Tag({
         // the hit area out to 24 without changing what is drawn or pushing
         // the chips apart — the 44px floor is for a standalone control, and
         // a chip is 24 tall to begin with.
-        'relative inline-flex size-4 shrink-0 items-center justify-center rounded-(--radius-xs)',
+        'relative inline-flex size-4 shrink-0 items-center justify-center rounded-(--radius-mark)',
         "before:absolute before:-inset-1 before:content-['']",
         // Reaches past the chip's own edge under a finger, on the block axis only,
         // so the target grows without covering the label beside it.

@@ -127,6 +127,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   // the tallest panel on the page. Shorter and it opens already scrolling.
   'dropdown-menu': 'min-h-[30rem]',
   popover: 'min-h-[20rem]',
+  'site-navigation': 'min-h-[18rem]',
   'searchable-menu': 'min-h-[27rem]',
   select: 'min-h-[24rem]',
 
@@ -150,7 +151,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
 
   // A figure's chrome needs the same: an export menu and a minimap both draw
   // over the card rather than inside it.
-  'diagram-export-menu': 'min-h-[26rem]',
+  'diagram-export-menu': 'min-h-[34rem]',
   'diagram-minimap': 'min-h-[24rem]',
 }
 

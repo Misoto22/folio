@@ -35,7 +35,7 @@ export function SkeletonLine({ className, ...rest }: SkeletonProps) {
 
 /** A block: an image mount, a plate, a chart. */
 export function SkeletonBlock({ className, ...rest }: SkeletonProps) {
-  return <Skeleton className={cn('rounded-(--radius-sm)', className)} {...rest} />
+  return <Skeleton className={cn('rounded-(--radius-inner)', className)} {...rest} />
 }
 
 /** A circle: an avatar, a marker. */

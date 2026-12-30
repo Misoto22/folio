@@ -287,7 +287,7 @@ export function Slider({
                           event.currentTarget.blur()
                         }
                       }}
-                      className="w-20 rounded-(--radius-sm) border border-(--field-edge) bg-(--field-fill) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--field-edge-hover) focus:border-(--field-edge-focus) aria-invalid:border-(--danger)"
+                      className="w-20 rounded-(--radius-inner) border border-(--field-edge) bg-(--field-fill) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--field-edge-hover) focus:border-(--field-edge-focus) aria-invalid:border-(--danger)"
                     />
                   </Fragment>
                 )

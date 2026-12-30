@@ -386,7 +386,7 @@ export function SegmentGroup<T>({
           onChange={(event) => onChange(event, segment)}
           onKeyDown={(event) => onKeyDown(event, segment)}
           className={cn(
-            'absolute inset-0 size-full cursor-text rounded-(--radius-xs) border-0 bg-transparent p-0 text-center tabular-nums text-inherit caret-transparent',
+            'absolute inset-0 size-full cursor-text rounded-(--radius-mark) border-0 bg-transparent p-0 text-center tabular-nums text-inherit caret-transparent',
             'placeholder:text-(--ink-3-aa) focus:bg-(--accent) focus:text-(--accent-foreground) focus:outline-none focus:placeholder:text-(--accent-foreground)',
             invalid && 'not-focus:text-(--danger-ink)',
           )}

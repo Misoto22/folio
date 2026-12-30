@@ -449,7 +449,7 @@
   --radius-control: var(--radius);
   --radius-input: var(--radius);
   --radius-segment: max(0px, calc(var(--radius) - 0.25rem));
-  --radius-chip: var(--radius-sm);
+  --radius-chip: var(--radius-inner);
 }
 [data-controls='pill'] {
   --radius-control: var(--radius-pill);

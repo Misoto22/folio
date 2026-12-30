@@ -23,7 +23,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHighlighter } from 'shiki'
-import { localizeExample, rebaseImports } from './localize-example.mjs'
+import { localizeExample, phrasesIn, rebaseImports } from './localize-example.mjs'
+import { speakChinese } from './zh-labels.mjs'
 import { extractChangelog } from './extract-changelog.mjs'
 import { HIGHLIGHT, WHITE_RESET_DARK, WHITE_RESET_LIGHT } from './shiki-theme.mjs'
 import { createRenderer } from './render-markdown.mjs'
@@ -263,6 +264,8 @@ async function main() {
   const examplesDir = join(DOCS, 'src', 'examples')
   const examples = {}
   const localized = []
+  const shared = JSON.parse(readFileSync(join(examplesDir, 'phrases.zh.json'), 'utf8'))
+  const unused = new Set(Object.keys(shared))
   // Written afresh, so an example that lost its translation leaves no copy behind.
   const localizedDir = join(OUT, 'examples-zh')
   rmSync(localizedDir, { recursive: true, force: true })
@@ -283,9 +286,13 @@ async function main() {
         const snippet = toSnippet(source.replace(DOC_BLOCK, ''))
         const id = file.replace(/\.tsx$/, '')
         const zh = {}
-        if (copy[id]) {
-          // Without its doc block, whose words are the page's to translate.
-          const translated = localizeExample(source.replace(DOC_BLOCK, ''), copy[id], `${entry}/${id}`)
+        // Without its doc block, whose words are the page's to translate. An
+        // example with copy of its own uses that; the rest share one list.
+        const body = source.replace(DOC_BLOCK, '')
+        const phrases = copy[id] ?? phrasesIn(body, shared)
+        if (!copy[id]) for (const phrase of Object.keys(phrases)) unused.delete(phrase)
+        const translated = speakChinese(localizeExample(body, phrases, `${entry}/${id}`))
+        if (translated !== body) {
           mkdirSync(join(localizedDir, entry), { recursive: true })
           writeFileSync(join(localizedDir, entry, file), rebaseImports(translated, entry))
           localized.push(`${entry}/${id}`)
@@ -308,6 +315,9 @@ async function main() {
           ...zh,
         }
       })
+  }
+  if (unused.size > 0) {
+    throw new Error(`phrases.zh.json: no example says ${[...unused].map((phrase) => `"${phrase}"`).join(', ')}`)
   }
   writeFileSync(join(OUT, 'examples.json'), JSON.stringify(examples, null, 2))
 
@@ -347,6 +357,10 @@ async function main() {
   // printed under it. Templates are long, so only the highlighted markup is
   // stored — the raw text is read back from disk by the copy button's snippet.
   const templatesDir = join(DOCS, 'src', 'templates')
+  const templatesZhDir = join(OUT, 'templates-zh')
+  rmSync(templatesZhDir, { recursive: true, force: true })
+  mkdirSync(templatesZhDir, { recursive: true })
+  const templatesZh = []
   const templates = {}
   for (const file of readdirSync(templatesDir).filter((name) => name.endsWith('.tsx')).sort()) {
     const source = readFileSync(join(templatesDir, file), 'utf8')
@@ -356,6 +370,14 @@ async function main() {
       lang: 'tsx',
       html: highlighter.codeToHtml(source, { lang: 'tsx', ...HIGHLIGHT }),
     }
+    const copyFile = join(templatesDir, 'zh', `${id}.json`)
+    if (!existsSync(copyFile)) continue
+    const translated = speakChinese(
+      localizeExample(source, JSON.parse(readFileSync(copyFile, 'utf8')), `templates/${id}`),
+    )
+    writeFileSync(join(templatesZhDir, file), translated)
+    templatesZh.push(id)
+    templates[id].zh = { source: translated, html: highlighter.codeToHtml(translated, { lang: 'tsx', ...HIGHLIGHT }) }
   }
   writeFileSync(join(OUT, 'templates.json'), JSON.stringify(templates, null, 2))
 
@@ -368,11 +390,16 @@ async function main() {
       Object.keys(templates)
         .map((id) => `import { ${id} } from '../templates/${id}'`)
         .join('\n') +
-      `\n\nexport const TEMPLATE_COMPONENTS: Record<string, ComponentType> = {\n` +
+      '\n' +
+      templatesZh.map((id) => `import { ${id} as ${id}Zh } from './templates-zh/${id}'`).join('\n') +
+      `\n\nconst TEMPLATE_COMPONENTS: Record<string, ComponentType> = {\n` +
       Object.keys(templates)
         .map((id) => `  ${id},`)
         .join('\n') +
-      `\n}\n`,
+      `\n}\n\nconst TEMPLATES_ZH: Record<string, ComponentType> = {\n${templatesZh.map((id) => `  ${id}: ${id}Zh,`).join('\n')}\n}\n\n` +
+      `/** The template in the reader's language, or in English until it is translated. */\n` +
+      `export const templateFor = (id: string, locale: string): ComponentType | undefined =>\n` +
+      `  (locale === 'zh' ? TEMPLATES_ZH[id] : undefined) ?? TEMPLATE_COMPONENTS[id]\n`,
   )
 
   // ─── Posts ───

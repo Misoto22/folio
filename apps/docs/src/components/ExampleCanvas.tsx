@@ -110,7 +110,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
       // outlines of the things it is demonstrating.
       data-toc-skip=""
       data-reveal=""
-      className={cn('overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}
+      className={cn('flex flex-col overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}
     >
       {!isEditing && (
         <div
@@ -125,7 +125,9 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           // name one.
           data-canvas="preview"
           className={cn(
-            'relative flex justify-center px-5 py-12 sm:px-10',
+            // Grows, so a card held open by a long description beside it is all
+            // canvas rather than a canvas over a blank strip.
+            'relative flex flex-1 justify-center px-5 py-12 sm:px-10',
             // Centred, unless the page asked for a tall frame: that room is for
             // a panel to open into, and it opens downwards. The registry centres the
             // ones that do not.
@@ -189,11 +191,12 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           </Button>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          {/* The example's own knobs land here — see `ExampleControls`. One line
-              that slides, however many options it holds. */}
+          {/* The example's own knobs land here — see `ExampleControls`. A strip
+              with more options than the row holds wraps rather than sliding
+              the rest out of sight. */}
           <div
             ref={setControls}
-            className="flex max-w-full min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none] empty:hidden [&_[role=radiogroup]]:flex-nowrap [&_[role=toolbar]]:flex-nowrap [&_[role=group]]:flex-nowrap [&_[role=radiogroup]]:p-0.5 [&_[role=toolbar]]:p-0.5 [&_[role=group]]:p-0.5 [&_button]:min-h-6.5 [&_button]:shrink-0 [&_button]:px-2.5 [&_button]:py-0.5 [&_button]:text-caption"
+            className="flex max-w-full min-w-0 flex-wrap items-center gap-1 empty:hidden [&_[role=radiogroup]]:p-0.5 [&_[role=toolbar]]:p-0.5 [&_[role=group]]:p-0.5 [&_button]:min-h-6.5 [&_button]:shrink-0 [&_button]:px-2.5 [&_button]:py-0.5 [&_button]:text-caption"
           />
           <Toggle
             label={t.canvas.density}

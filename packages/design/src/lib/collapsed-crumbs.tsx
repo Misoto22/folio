@@ -42,7 +42,7 @@ export function CollapsedCrumbs({ children, label, divider }: CollapsedCrumbsPro
             listRef.current = event.currentTarget.closest('ol')
             setOpen(true)
           }}
-          className="relative inline-flex items-center rounded-(--radius-xs) px-1 text-(--ink-3-aa) transition-colors duration-(--duration-fast) before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] hover:text-(--ink)"
+          className="relative inline-flex items-center rounded-(--radius-mark) px-1 text-(--ink-3-aa) transition-colors duration-(--duration-fast) before:absolute before:-inset-x-1.5 before:-inset-y-3 before:content-[''] hover:text-(--ink)"
         >
           …
         </button>
