@@ -4,11 +4,11 @@
 # subject on main, and that subject is what release-please parses to decide the
 # next version. A sloppy title is a missed release or a wrong bump.
 #
-# The trigger is pull_request_target because a pull_request run from a fork gets
-# a read-only token, and this repository is public, so forks are a real case.
-# That trigger is safe here because the called workflow checks out nothing: it
-# reads the pull-request title through the API and runs no code from the head
-# ref, so no fork content ever executes with the elevated token.
+# The trigger is pull_request, not pull_request_target: GitHub blocks the latter
+# on public repositories by default, and the run then fails at startup without
+# reporting the required check. A fork's read-only token is enough, because the
+# called workflow only reads the title through the API. It writes nothing, uses
+# no secrets and checks out no code.
 #
 # `labeled` / `unlabeled` are in the list so release-please's own
 # `autorelease: pending` label takes effect on its release pull request
@@ -20,8 +20,12 @@
 name: PR title
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: pr-title-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   pull-requests: read
