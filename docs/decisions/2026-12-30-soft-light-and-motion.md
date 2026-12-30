@@ -95,8 +95,10 @@ headline's switch.
 
 The renders and films in `apps/docs/public/home/` were made for this project in
 Blender from original models, lit by Poly Haven's CC0 studio HDRI, with numerals
-in Inter (OFL). The lists of component names below it are gone; eleven
-groups of working components replace them, and each links to its section.
+in Inter (OFL).
+
+The lists of component names below the picture are gone; eleven groups of working
+components replace them, and each links to its section.
 
 ## Layout
 
