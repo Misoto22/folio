@@ -86,3 +86,14 @@ export const CONTROL_GROUP_BORDER = {
  */
 export const CONTROL_INNER =
   'min-w-0 flex-1 bg-transparent px-(--field-px) py-(--field-py) outline-none placeholder:text-(--ink-3-aa) autofill:shadow-[inset_0_0_0_100vmax_var(--field-fill-focus)] autofill:[-webkit-text-fill-color:var(--ink)]'
+
+/** `quiet` is a field on a ground of its own: a tint, with no edge until it is used. */
+export type ControlVariant = 'default' | 'quiet'
+
+/** The quiet look over `CONTROL_BASE`, for a field that is not invalid. */
+export const CONTROL_QUIET =
+  'border-transparent bg-(--control-fill) hover:border-transparent hover:bg-(--control-fill-hover) focus:bg-(--control-fill)'
+
+/** The same over `CONTROL_GROUP`. */
+export const CONTROL_GROUP_QUIET =
+  'border-transparent bg-(--control-fill) hover:border-transparent hover:bg-(--control-fill-hover) has-[[data-control]:focus]:bg-(--control-fill)'
