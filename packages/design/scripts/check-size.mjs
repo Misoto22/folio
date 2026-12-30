@@ -133,8 +133,11 @@ const BUDGET = {
    * Loose, like the others, and for the same reason — it exists to catch a step
    * change rather than a kilobyte. Most of it is the chrome: the export menu
    * pulls in the dropdown, which pulls in Radix.
+   *
+   * Raised from 190 when the menu's words became replaceable: 189.9 to 190.6,
+   * a list of labels rather than a dependency.
    */
-  diagrams: 190,
+  diagrams: 195,
   /**
    * ONE figure, bundled alone.
    *
