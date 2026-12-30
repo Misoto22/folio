@@ -7,9 +7,8 @@ import { Field, Input, Select, SelectItem, Textarea } from '@misoto22/folio'
  * itself, and a longer answer. hint and error are one slot rather than two
  * stacked messages — when a field is wrong, the thing to read is what is wrong
  * with it, so the hint steps aside instead of queueing under the error. The
- * Region row says Region twice on purpose: Radix's select root renders no DOM
- * node, so the label binds to nothing and the control's own label prop is the
- * only name it has.
+ * Region row says Region twice because Select requires a label of its own, for
+ * standing outside a Field; in here it is the Field's that names the trigger.
  */
 export function Example() {
   return (

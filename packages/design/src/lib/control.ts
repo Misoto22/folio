@@ -21,10 +21,25 @@
 export const CONTROL_BASE =
   'min-h-(--control-h-md) w-full rounded-(--radius) border bg-(--raised) px-(--field-px) py-(--field-py) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:border-(--rule-hard) focus:border-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
-/** Resting vs invalid border, named so a call site never writes the colour. */
+/**
+ * A value that can be read and copied but not changed.
+ *
+ * Keyed to the attribute, not to `:read-only` — that pseudo-class also matches
+ * every button, file input and disabled field on the page.
+ */
+export const CONTROL_READONLY = '[&[readonly]]:bg-(--control-fill)'
+
+/**
+ * Resting vs invalid border, named so a call site never writes the colour.
+ *
+ * Invalid repeats itself for hover, focus and open because `CONTROL_BASE` sets
+ * those edges too: without them the red left the field the moment a reader
+ * moved in to fix it.
+ */
 export const CONTROL_BORDER = {
   resting: 'border-(--control-edge)',
-  invalid: 'border-(--danger)',
+  invalid:
+    'border-(--danger) hover:border-(--danger) focus:border-(--danger) data-[state=open]:border-(--danger)',
 } as const
 
 /**
@@ -37,3 +52,34 @@ export const CONTROL_BORDER = {
 export function isInvalid(invalid?: boolean, ariaInvalid?: boolean | 'true' | 'false' | string): boolean {
   return invalid === true || ariaInvalid === true || ariaInvalid === 'true'
 }
+
+/**
+ * The same look, for a field whose edge is drawn AROUND the control rather than
+ * on it: a prefix, a clear button or a row of chips sharing one box with it.
+ *
+ * The inner control is marked `data-control`, and only that element lights the
+ * group. Keyed to `:focus-within` instead, tabbing to a clear button would draw
+ * the field as though the caret were in it. The ring is drawn here because the
+ * inner control has no edge of its own for one to follow.
+ *
+ * The state is read in CSS, so a server-rendered field reacts before hydration
+ * and a `<fieldset disabled>` dims it without telling the component.
+ */
+export const CONTROL_GROUP =
+  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius) border bg-(--raised) text-base md:text-sm text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
+
+/** Resting vs invalid edge for `CONTROL_GROUP`. An invalid one stays `--danger` through hover and focus. */
+export const CONTROL_GROUP_BORDER = {
+  resting:
+    'border-(--control-edge) hover:border-(--rule-hard) has-[[data-control]:focus]:border-(--ink) has-[[data-control][data-state=open]]:border-(--ink)',
+  invalid: 'border-(--danger)',
+} as const
+
+/**
+ * The control inside a `CONTROL_GROUP`: all of the padding, none of the edge.
+ *
+ * The autofill pair is not decoration. A browser paints its own fill on the
+ * input alone, which splits one field into a tinted half and a plain half.
+ */
+export const CONTROL_INNER =
+  'min-w-0 flex-1 bg-transparent px-(--field-px) py-(--field-py) outline-none placeholder:text-(--ink-3-aa) autofill:shadow-[inset_0_0_0_100vmax_var(--raised)] autofill:[-webkit-text-fill-color:var(--ink)]'
