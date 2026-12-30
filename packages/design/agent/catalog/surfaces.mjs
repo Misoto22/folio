@@ -305,7 +305,7 @@ export const SURFACES = [
         element: 'Day grid',
         required: true,
         description:
-          'The month: a mono weekday row over one 36px pill-cornered button per day, five rows in most months and six in some. Days from the neighbouring months are shown and dimmed rather than left as holes.',
+          'The month: a mono weekday row over one pill-cornered button per day — 36px under a mouse, 44px under a finger — five rows in most months and six in some. Days from the neighbouring months are shown and dimmed rather than left as holes.',
       },
       {
         element: 'Caption',
@@ -322,13 +322,13 @@ export const SURFACES = [
       {
         element: 'Month and year picker',
         description:
-          'A role="dialog" drawn IN PLACE of the day grid rather than over it — twelve months in a 3×4 and up to twenty-four years in a 4×6, at exactly the size of the grid they replace. Focus moves in when it opens and Tab wraps inside it; Escape closes it and puts focus back on the caption.',
+          'A role="dialog" drawn IN PLACE of the day grid rather than over it — twelve months in a 3×4 and up to twenty-four years in a 4×6, at exactly the size of the grid they replace. Focus moves in when it opens, the arrows cross the grid and Tab wraps inside it; Escape closes it and puts focus back on the caption.',
       },
       {
         element: 'Day marks',
         required: true,
         description:
-          'Today is a ring and selected is a fill. In a range the wash lives on the CELL and the fill on the ends’ BUTTONS, which is what lets a range read as one band with round ends — and lets a one-day range, which is both ends at once, stay round.',
+          'Today is a ring, selected is a fill, a refused day is struck through, and a marked one carries a dot. In a range the wash lives on the CELL and the fill on the ends’ BUTTONS, which is what lets a range read as one band with round ends — and lets a one-day range, which is both ends at once, stay round.',
       },
     ],
     practices: [
@@ -353,8 +353,12 @@ export const SURFACES = [
         text: 'Translate the picker’s chrome alongside locale. locale reaches the month names and stops there, so a French calendar with the prop set still names its two panels and its four chevrons “Month and year”, “Previous year” and “Earlier years” until the CalendarLabels props are passed.',
       },
       {
+        kind: 'do',
+        text: 'Use marked for days with something on them, and markedLabel to say what. The dot goes under the number in the number’s own colour, so it survives a selected day; the label is the only form of it a screen reader gets.',
+      },
+      {
         kind: 'dont',
-        text: 'Do not stretch it with a width class: it is w-fit and lays out fixed 36px columns, so w-full only replaces w-fit and leaves the same grid sitting at the start edge of a wider box.',
+        text: 'Do not stretch it with a width class: it is w-fit and lays out fixed columns, so w-full only replaces w-fit and leaves the same grid sitting at the start edge of a wider box.',
       },
       {
         kind: 'dont',
@@ -369,7 +373,7 @@ export const SURFACES = [
       'Arrows move a day, Page keys move a month, Home and End reach the week’s ends.',
       '“Today” is an outline and “selected” is a fill — one is a fact about the calendar, the other a choice the reader made, and they must not look alike.',
       'Month and year are one panel of buttons, not a native select: a platform list of a hundred years is a scroll rather than a choice, and it arrives styled by the operating system.',
-      'Tab wraps inside the open panel. It is opaque and the day grid is still mounted under it, so a Tab that left would put the reader on a day they cannot see — and past the caption that owns the Escape handler.',
+      'Tab wraps inside the open panel, and choosing a month puts focus back on the caption. The day grid is hidden while the panel stands in for it, so nothing out of sight can be reached.',
       'The default span is ten years either side. A birth date needs a wider one, and asks for it with startMonth.',
     ],
     keyboard: [

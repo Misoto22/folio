@@ -37,6 +37,7 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
+  DateField,
   DatePicker,
   DescriptionList,
   Diagram,
@@ -117,6 +118,7 @@ import {
   Tag,
   Text,
   Textarea,
+  TimeField,
   Timestamp,
   Toolbar,
   ToggleButton,
@@ -526,6 +528,8 @@ export const SURFACE: SurfaceEntry[] = [
     </ContextMenu>
   ) },
   { dir: 'DatePicker', render: () => <DatePicker label="Publish on" /> },
+  { dir: 'DateField', render: () => <Field label="Date of birth"><DateField locale="en-AU" /></Field> },
+  { dir: 'TimeField', render: () => <Field label="Starts"><TimeField locale="en-US" defaultValue="09:30" /></Field> },
   { dir: 'Popover', opensWith: 'Filters', render: () => (
     <Popover>
       <PopoverTrigger asChild><Button variant="secondary">Filters</Button></PopoverTrigger>
