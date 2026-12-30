@@ -92,7 +92,9 @@ and nothing is wired — the label points at an id that is on nothing.
 | A number in a range | `Slider` | `editable` adds a box to type the exact figure into |
 | A number that is tuned | `NumberField` | Drag the grip to sweep; `min`/`max`/`step` are honoured on the way out |
 | A colour | `ColorPicker` | OKLCH panel; `label` is **required** |
-| A date | `DatePicker` / `DateRangePicker` | |
+| A date being chosen | `DatePicker` / `DateRangePicker` | `editable` lets it be typed too |
+| A date already known | `DateField` | Parts in the reader's own order; no format to guess |
+| A time of day | `TimeField` | The value is always 24-hour `HH:mm` |
 
 `Select` and `Combobox` take `label` even inside a `Field` — it is the
 accessible name of the trigger, which is a button, not a labellable control.

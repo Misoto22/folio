@@ -654,7 +654,7 @@ export const FORMS = [
     name: 'DatePicker',
     group: 'Forms',
     summary: 'A date — or a span of them — chosen from a calendar.',
-    when: 'Deliberately not a text input with a calendar attached: parsing a typed date needs a format, and 03/04 is March the fourth in one country and the third of April in the next. When the date is a long way back, the calendar’s month and year are dropdowns.',
+    when: 'The reader is choosing a date, and the days of the week or the days around it matter. Add editable where they may already know it: the trigger becomes a DateField, whose parts are in the reader’s own order, so typing needs no format to be agreed. A date that is only ever known — a birthday, a card’s expiry — is a DateField alone.',
     anatomy: [
       {
         element: 'Trigger',
@@ -663,19 +663,29 @@ export const FORMS = [
           'A <button> printing format(value) or the placeholder, with a calendar glyph pinned at the end. It is named by the label and the printed date together, so the format is heard as well as seen.',
       },
       {
+        element: 'Typed parts',
+        description:
+          'With editable, a DateField in place of the trigger — two of them in one box for a range — and the calendar behind a button at the end of it.',
+      },
+      {
+        element: 'Clear button',
+        description:
+          'With clearable, an icon button beside the glyph, there only while the control holds something. It hands focus back to the control it emptied.',
+      },
+      {
         element: 'Panel',
         description:
-          'A Popover holding the rail and the grid — side by side from sm up, stacked below it, where two months would not fit anyway.',
+          'A Popover holding the rail and the grid — side by side from sm up, stacked below it. It scrolls inside itself on a screen too short to hold both.',
       },
       {
         element: 'Preset rail',
         description:
-          'A role="group" of plain buttons, present only when presets is set: on by default for DateRangePicker, off by default for DatePicker. A shortcut that lands on a disabledDates day is drawn unavailable and refuses the click.',
+          'A role="group" of plain buttons, present only when presets is set: on by default for DateRangePicker, off by default for DatePicker. A shortcut that lands on a disabledDates day is drawn unavailable and refuses the click, and the one that matches the current value is marked aria-pressed.',
       },
       {
         element: 'Calendar grid',
         description:
-          'The shared Calendar, autoFocus on open so the keyboard lands in the month rather than back at the trigger. Two months at once on the range picker, from months.',
+          'The shared Calendar, autoFocus on open so the keyboard lands in the month rather than back at the trigger. It opens on the chosen date, or on defaultMonth while there is none. The range picker shows two months at once, from months, and one under sm.',
       },
       {
         element: 'Half-range text',
@@ -690,7 +700,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Pick controlled or uncontrolled and stay there. The current value is value ?? uncontrolled, so a controlled picker that clears by setting value to undefined falls through to whatever defaultValue seeded and the old date reappears.',
+        text: 'Say null when you hold the value and it is empty. undefined still clears a picker that held a date a moment ago, but one that has only ever been given undefined keeps its own value, and a caller who refuses a change will not see it refused.',
       },
       {
         kind: 'do',
@@ -698,11 +708,11 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'A Field’s required does not reach the trigger. It is a plain <button>, a role with nowhere to put aria-required, so the asterisk above is the whole of the marking and a screen reader meets an ordinary optional field.',
+        text: 'A Field’s required does not reach the closed trigger. It is a plain <button>, a role with nowhere to put aria-required, so the asterisk above is the whole of the marking. With editable every part announces it.',
       },
       {
         kind: 'dont',
-        text: 'Do not reach for it for a birth date. There is no defaultMonth to pass: the panel always opens on the current month, so a date decades back begins with every reader in the month-and-year picker.',
+        text: 'Do not leave a birth date on the defaults. The panel opens on the current month, decades from every answer: pass editable so it can be typed, max so the future is out, and a defaultMonth near the likely year.',
       },
       {
         kind: 'dont',
@@ -714,12 +724,143 @@ export const FORMS = [
       'DateRangePicker keeps the panel open until both ends are chosen — a range is not a value until it has a second date.',
       'The shortcut rail is plain buttons, not a menu: they set the same value the grid beside them sets, so they belong to one control and Tab in the same pass.',
       'Presets are computed on click, so “today” means today even on a tab left open overnight.',
+      'A typed date outside min, max or disabledDates is reported and marked aria-invalid on every part, rather than being moved to a day the reader did not type.',
     ],
     keyboard: [
       { keys: ['Enter', 'Space'], does: 'Opens the calendar.' },
       { keys: ['Escape'], does: 'Closes it without choosing.' },
+      { keys: ['Alt ↓'], does: 'Opens the calendar from inside a typed date, with editable.' },
     ],
-    related: ['calendar', 'field'],
+    related: ['date-field', 'calendar', 'field'],
+  },
+  {
+    name: 'DateField',
+    group: 'Forms',
+    summary: 'A date, typed part by part.',
+    when: 'The reader already knows the date: a birthday, an expiry, the date on a letter. Choosing one is a question about a calendar — which Friday, how far off — and that is DatePicker, or DatePicker with editable when it could be either.',
+    anatomy: [
+      {
+        element: 'Box',
+        required: true,
+        description:
+          'The same ground, edge and height as every other text control. A press anywhere on it lands in the first part still empty.',
+      },
+      {
+        element: 'Parts',
+        required: true,
+        description:
+          'Day, month and year, each an <input role="spinbutton">, in the order the locale writes them. Real inputs, so a phone brings up its number pad.',
+      },
+      {
+        element: 'Separators',
+        required: true,
+        description: 'The locale’s own, out of Intl.DateTimeFormat, and hidden from a screen reader.',
+      },
+      {
+        element: 'Prefix and suffix',
+        description: 'Optional slots at either end of the box, for an icon or a unit.',
+      },
+      {
+        element: 'Hidden input',
+        description: 'Present with name: the date as yyyy-mm-dd, empty until all three parts are filled.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Put it straight inside a Field. The label names the group and clicking it starts the date; the hint, the error and required reach the parts.',
+      },
+      {
+        kind: 'do',
+        text: 'Pass locale on a server-rendered page that knows the language. A server cannot ask the browser, so the first paint is en-US without it, and the order of the parts may change under the reader.',
+      },
+      {
+        kind: 'do',
+        text: 'Say what the limits are in the hint. min and max mark a date invalid and never explain, so “must be 18 or over” is yours to write.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not treat undefined from onValueChange as a cleared field. It also means a date being edited: the reader has emptied the month and is about to type another.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not write the format into the label or a hint. “dd/mm/yyyy” is already in the box as placeholders, in the reader’s language and order, and yours will disagree with it for half of them.',
+      },
+    ],
+    accessibility: [
+      'Each part is a spin button named in the reader’s language by Intl.DisplayNames, inside a group named by the label.',
+      'A date out of range is marked aria-invalid on every part and reported as typed. Moving it into range would store a day nobody entered.',
+      'The 31st survives while the month passes through February, and settles on the last day only when the field is left.',
+      'Parts are 32px tall inside a 44px box, 40px under a finger, and the whole box takes the press.',
+    ],
+    keyboard: [
+      { keys: ['0–9'], does: 'Fills the part, and moves to the next when it can hold no more.' },
+      { keys: ['↑', '↓'], does: 'Steps the part. An empty one starts from today.' },
+      { keys: ['Page Up', 'Page Down'], does: 'Steps by a week, two months or five years.' },
+      { keys: ['←', '→'], does: 'Moves between parts.' },
+      { keys: ['Home', 'End'], does: 'Goes to the first or last day or month.' },
+      { keys: ['Backspace'], does: 'Empties the part; on an empty one, goes back a part.' },
+    ],
+    related: ['date-picker', 'time-field', 'field'],
+  },
+  {
+    name: 'TimeField',
+    group: 'Forms',
+    summary: 'A time of day, typed part by part.',
+    when: 'Any minute is a legal answer: an alarm, a departure, a log entry. When only some times exist — half-hour appointments, opening slots — that is a list, and a Select never offers 10:17.',
+    anatomy: [
+      {
+        element: 'Parts',
+        required: true,
+        description:
+          'Hour, minute and, from granularity, second — the same spin buttons DateField is made of, sharing one engine with it.',
+      },
+      {
+        element: 'Day period',
+        description:
+          'AM and PM in the locale’s words and on the locale’s side, there only where the locale — or hourCycle — uses a twelve-hour clock.',
+      },
+      {
+        element: 'Prefix and suffix',
+        description: 'Optional slots at either end of the box. The end is where a time zone goes.',
+      },
+      {
+        element: 'Hidden input',
+        description: 'Present with name: the same twenty-four-hour string onValueChange reports.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Store the string as it comes. It is HH:mm on the twenty-four-hour clock whatever the reader sees, sorts as text, and is what a time column and <input type="time"> both use.',
+      },
+      {
+        kind: 'do',
+        text: 'Name the time zone beside it when the time is anyone else’s. The field has none, on purpose, and “9:30” in a meeting invitation is two different times.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not set hourCycle to match a mock-up. The reader’s locale already chose, and a clock they do not use is one they convert in their head. Set it where the convention belongs to the subject: a timetable, a log.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not ask for seconds because the column has them. Every extra part is another stop for every reader.',
+      },
+    ],
+    accessibility: [
+      'Each part is a spin button named in the reader’s language, and the day period announces its word rather than a number.',
+      'A and P set the day period in every language, since not every keyboard can type the locale’s own word for it.',
+      'A max before min is a span across midnight, so a night shift from 22:00 to 06:00 accepts 23:30 and marks noon invalid.',
+    ],
+    keyboard: [
+      { keys: ['0–9'], does: 'Fills the part, and moves to the next when it can hold no more.' },
+      { keys: ['A', 'P'], does: 'Sets the day period.' },
+      { keys: ['↑', '↓'], does: 'Steps the part, round the clock.' },
+      { keys: ['Page Up', 'Page Down'], does: 'Steps by two hours or a quarter of an hour.' },
+      { keys: ['←', '→'], does: 'Moves between parts.' },
+      { keys: ['Backspace'], does: 'Empties the part; on an empty one, goes back a part.' },
+    ],
+    related: ['date-field', 'select', 'field'],
   },
   {
     name: 'ColorPicker',
