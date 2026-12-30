@@ -36,6 +36,12 @@ test('box plot: the value axis counts in round numbers, clear of its unit', asyn
   await expect(ticks.first()).toBeAttached()
   for (const text of await ticks.allTextContents()) expect(text).toMatch(/^[\d,]+0$/)
 
+  // Drawn at the size of its frame: a chart can measure right and show nothing.
+  const [drawing, frame] = [plot.locator('.recharts-wrapper > .recharts-surface'), plot.locator('[data-slot="chart"]')]
+  const [drawn, room] = [(await drawing.boundingBox())!, (await frame.boundingBox())!]
+  expect(Math.abs(drawn.width - room.width)).toBeLessThan(2)
+  expect(Math.abs(drawn.height - room.height)).toBeLessThan(2)
+
   const unit = (await plot.getByText('ms', { exact: true }).first().boundingBox())!
   for (const tick of await ticks.all()) {
     // A pixel of slack: text boxes land on fractions, and the page's own offset moves them.
