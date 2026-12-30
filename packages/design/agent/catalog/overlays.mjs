@@ -27,7 +27,7 @@ export const OVERLAYS = [
         element: 'Panel',
         required: true,
         description:
-          'The centred box at --z-modal (210), capped at min(92vw, 32rem) wide and 85vh tall, scrolling its own body past that. It centres itself with a translate, which has consequences for anything fixed inside it.',
+          'The centred box at --z-modal (210), 85vh tall at most. size caps the width at 24, 32 (the default), 44 or 60rem, or gives it the screen; with no footer the panel itself scrolls. It centres itself with a translate, which has consequences for anything fixed inside it.',
       },
       {
         element: 'Title',
@@ -41,9 +41,19 @@ export const OVERLAYS = [
           'description, a quiet line under the title. It shares one wrapper with the title, so hideTitle hides both.',
       },
       {
+        element: 'Icon',
+        description:
+          'icon, 20px on a 40px plate beside the title, in either spelling and aria-hidden. hideTitle hides it with the rest of the header.',
+      },
+      {
+        element: 'Footer',
+        description:
+          'footer, the actions, aligned to the end. Passing it changes what scrolls: the header and the footer hold still and the content between them moves, with a hairline above and below while there is more to see.',
+      },
+      {
         element: 'Close',
         description:
-          'The 36px X in the top-end corner, rendered while showClose is true (the default) and carrying its own aria-label of “Close”.',
+          'The X in the top-end corner, a 16px glyph in a 44px target, rendered while showClose is true (the default) and named by closeLabel.',
       },
     ],
     practices: [
@@ -57,7 +67,15 @@ export const OVERLAYS = [
       },
       {
         kind: 'do',
-        text: 'Keep it to what fits. The panel stops at 32rem by 85vh and scrolls its own body past that, so a form long enough to scroll has become a Sheet, which gets the full height of the viewport, or a page.',
+        text: 'Put the buttons in footer rather than at the end of the children. In the children they scroll away with the content, and a reader on a short screen meets a dialog with no visible way to answer it.',
+      },
+      {
+        kind: 'do',
+        text: 'Keep it to one task. A form long enough to scroll has usually become a Sheet, which gets the full height of the viewport, or a page; size="full" is for an editor that needs the screen, not for a form that outgrew the box.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not confirm a delete with it. A click on the scrim closes a Dialog, and its first tab stop is the X; AlertDialog ignores the click and starts on Cancel.',
       },
       {
         kind: 'do',
@@ -79,12 +97,88 @@ export const OVERLAYS = [
     accessibility: [
       'Radix owns the focus trap, Escape, the scroll lock and aria-modal.',
       'A dialog without a visible heading still renders a hidden title, rather than shipping an unnamed modal.',
+      'With a footer, the scrolling part is a tab stop only while it overflows, so a keyboard can read text that has no control in it.',
     ],
     keyboard: [
       { keys: ['Escape'], does: 'Closes it, and focus returns to the trigger it came from.' },
       { keys: ['Tab'], does: 'Cycles inside the dialog; focus cannot leave while it is open.' },
     ],
-    related: ['dropdown-menu', 'tooltip'],
+    related: ['alert-dialog', 'sheet'],
+  },
+  {
+    name: 'AlertDialog',
+    group: 'Overlays',
+    summary: 'A question that must be answered before anything else happens.',
+    when: 'Something is about to be destroyed or cannot be taken back. A form, or anything a stray click may safely close, is a Dialog; an action that can be undone wants a Toast with an Undo and no question.',
+    anatomy: [
+      {
+        element: 'Panel',
+        required: true,
+        description:
+          'A Dialog panel, 28rem wide, with role="alertdialog". The role has the description read out along with the title when it opens.',
+      },
+      {
+        element: 'Glyph',
+        description:
+          'The tone’s icon on a tinted plate: a triangle for danger and warning, a tick for success, an i for info. icon replaces it, and null removes it.',
+      },
+      {
+        element: 'Question',
+        required: true,
+        description:
+          'title. Name the thing it is about to happen to, since the page behind is dimmed and may show forty of them.',
+      },
+      {
+        element: 'Consequence',
+        required: true,
+        description:
+          'description, required by the type: what goes, and whether it can come back.',
+      },
+      {
+        element: 'Body',
+        description:
+          'children, between the question and the answers. A field to type a name into, or the reason the last attempt failed.',
+      },
+      {
+        element: 'Answers',
+        required: true,
+        description:
+          'Cancel, then the action. Cancel has focus on open. The action is solid danger in the danger tone and primary in the others, and turns into a spinner while onAction’s promise is pending.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Use the verb from the title as actionLabel: “Delete”, not “OK”. A reader in a hurry reads only the buttons, and “OK” beside “Cancel” does not say what it is OK to do.',
+      },
+      {
+        kind: 'do',
+        text: 'Return the promise from onAction. The dialog then stays up and busy until the work is done; fire and forget closes it at once, and a failure arrives on a page that has already told the reader it worked.',
+      },
+      {
+        kind: 'do',
+        text: 'Resolve false when the action failed, and put the reason in children. The dialog stays open with focus back on the action, so trying again is one key.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put it in front of everything. A confirmation shown for every small action is one readers learn to answer without reading, and they will answer the one that mattered the same way.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not add a third answer. Save, Discard and Cancel is a real choice, but it is a Dialog’s: this one has a single safe answer, and focus and Escape both rely on knowing which.',
+      },
+    ],
+    accessibility: [
+      'Focus starts on Cancel and returns to the trigger on close. After a failed attempt it goes back to the action.',
+      'A click outside does nothing, and there is no X. Escape cancels, except while the action is running.',
+      'The tone is never carried by colour alone: the title and the button say it in words.',
+    ],
+    keyboard: [
+      { keys: ['Enter'], does: 'Presses the focused answer, which is Cancel until the reader moves.' },
+      { keys: ['Tab'], does: 'Moves between the answers and anything in the body.' },
+      { keys: ['Escape'], does: 'Cancels. Ignored while the action is running.' },
+    ],
+    related: ['dialog', 'toast'],
   },
   {
     name: 'DropdownMenu',
@@ -102,12 +196,22 @@ export const OVERLAYS = [
         element: 'Panel',
         required: true,
         description:
-          'The portalled menu: at least 11rem wide, 6px off the trigger, colliding with 8px of padding against the viewport or the OverlayContainer frame. It has no max height, so it flips rather than scrolls.',
+          'The portalled menu: at least 11rem wide, 6px off the trigger, colliding with 8px of padding against the viewport or the OverlayContainer frame. It flips to the side with room, and scrolls when neither side can hold it.',
       },
       {
         element: 'Item',
         description:
-          'A row. icon takes either spelling — the icon component, sized to 16px here, or a rendered element, placed as given; destructive paints the row --danger; disabled drops pointer events and the opacity.',
+          'A row. icon takes either spelling — the icon component, sized to 16px here, or a rendered element, placed as given; destructive paints the row --danger; disabled drops pointer events and the opacity. description adds a quiet second line and shortcut a keycap at the end; both describe the row and neither is part of its name.',
+      },
+      {
+        element: 'Checkbox and radio rows',
+        description:
+          'DropdownMenuCheckboxItem, and DropdownMenuRadioItem inside a DropdownMenuRadioGroup. A check or a dot in a box that is always there, so labels line up either way. Ticking a box leaves the menu open; a radio row closes it.',
+      },
+      {
+        element: 'Nested menu',
+        description:
+          'DropdownMenuSub around a DropdownMenuSubTrigger, which draws the chevron, and a DropdownMenuSubContent beside it.',
       },
       {
         element: 'Label',
@@ -140,7 +244,7 @@ export const OVERLAYS = [
       },
       {
         kind: 'do',
-        text: 'Stop at about a dozen rows. There is no max height on the panel, so a longer menu grows until it hits the collision padding and flips above the trigger — SearchableMenu is the same list once it has outgrown this one.',
+        text: 'Stop at about a dozen rows. A longer menu scrolls inside whatever room the screen leaves it, which keeps every row reachable and none of them findable — SearchableMenu is the same list once it has outgrown this one.',
       },
       {
         kind: 'dont',
@@ -152,7 +256,11 @@ export const OVERLAYS = [
       },
       {
         kind: 'dont',
-        text: 'There is no checkbox item, radio item or submenu in this package’s exports — a menu that needs a checked state has to import from @radix-ui/react-dropdown-menu directly, and that row arrives with none of this file’s styling on it.',
+        text: 'shortcut only prints. Nothing here listens for the key, so bind it in the app first — a printed key that does nothing teaches the reader to ignore the rest.',
+      },
+      {
+        kind: 'dont',
+        text: 'A single choice does not belong in a menu by itself: a DropdownMenu holding only radio rows is a Select that hides its value until it is opened. The checkbox and radio rows are for settings that sit beside actions.',
       },
     ],
     accessibility: [
@@ -163,10 +271,11 @@ export const OVERLAYS = [
     keyboard: [
       { keys: ['Enter', 'Space', '↓'], does: 'Opens the menu and lands on the first item.' },
       { keys: ['↑', '↓'], does: 'Moves between items.' },
+      { keys: ['→', '←'], does: 'Opens and leaves a nested menu, mirrored right to left.' },
       { keys: ['a–z'], does: 'Jumps to the next item starting with that letter.' },
       { keys: ['Escape'], does: 'Closes the menu and returns focus to the trigger.' },
     ],
-    related: ['dialog', 'select'],
+    related: ['searchable-menu', 'select'],
   },
   {
     name: 'Tooltip',
@@ -190,7 +299,17 @@ export const OVERLAYS = [
         element: 'Tip',
         required: true,
         description:
-          'content, in the portalled panel: 11px mono on --feature-surface, capped at 16rem, 6px off the chosen side, at --z-toast (300) so it stays above a modal it was opened inside.',
+          'content, in the portalled panel: 12px sans on --feature-surface, capped at 16rem, 6px off the chosen side, at --z-toast (300) so it stays above a modal it was opened inside.',
+      },
+      {
+        element: 'Shortcut',
+        description:
+          'shortcut, a keycap after the tip in the tip’s own colour. It prints the key and does not bind it.',
+      },
+      {
+        element: 'Arrow',
+        description:
+          'Drawn when arrow is set. For a dense row, where the tip could belong to either neighbour.',
       },
       {
         element: 'Portal',
@@ -209,7 +328,7 @@ export const OVERLAYS = [
       },
       {
         kind: 'do',
-        text: 'Keep the tip to a phrase. It is capped at 16rem and set in 11px mono, so a sentence wraps into a five-line block that covers the thing it was describing.',
+        text: 'Keep the tip to a phrase. It is capped at 16rem and set at 12px, so a sentence wraps into a five-line block that covers the thing it was describing.',
       },
       {
         kind: 'do',
@@ -255,7 +374,7 @@ export const OVERLAYS = [
         element: 'Panel',
         required: true,
         description:
-          'The anchored dialog: a flat 18rem wide with 1rem of padding, 8px off the trigger, named by label. Focus moves into it on open, but it is not trapped there.',
+          'The anchored dialog: a flat 18rem wide with 1rem of padding, 8px off the trigger, named by label. Focus moves into it on open, but it is not trapped there. It scrolls when it is taller than the room it has.',
       },
       {
         element: 'Anchor',
@@ -265,7 +384,12 @@ export const OVERLAYS = [
       {
         element: 'Close',
         description:
-          'PopoverClose, and the 32px X that showClose renders in the top-end corner. Off by default, unlike Dialog’s.',
+          'PopoverClose, and the X that showClose renders in the top-end corner, drawn at 32px and answering at 44. Off by default, unlike Dialog’s; closeLabel names it.',
+      },
+      {
+        element: 'Arrow',
+        description:
+          'Drawn when arrow is set, to say which of several neighbouring controls the panel belongs to. It sits outside the box, so a panel with one does not scroll.',
       },
     ],
     practices: [
@@ -326,7 +450,7 @@ export const OVERLAYS = [
         element: 'Panel',
         required: true,
         description:
-          'The docked box. start and end are a min(24rem, 92vw) column at full height; top and bottom are a full-width band capped at 85vh. A flex column that scrolls itself.',
+          'The docked box. start and end are a full-height column, top and bottom a full-width band. size is how far it reaches from its edge: 20, 24 (the default) or 36rem for a column, 50, 85 or 95vh for a band, or the whole screen.',
       },
       {
         element: 'Title',
@@ -339,6 +463,16 @@ export const OVERLAYS = [
         description: 'description, under the title, sharing the wrapper that hideTitle hides.',
       },
       {
+        element: 'Handle',
+        description:
+          'The grab bar handle draws along the edge facing the page. The bar and the title take the drag, the content never does. Past a quarter of the panel, or on a flick, it closes; short of that it springs back.',
+      },
+      {
+        element: 'Footer',
+        description:
+          'footer, the actions, held at the end of the panel while the content scrolls above them. On a phone a bottom sheet keeps them clear of the home indicator.',
+      },
+      {
         element: 'Close',
         required: true,
         description:
@@ -349,6 +483,10 @@ export const OVERLAYS = [
       {
         kind: 'do',
         text: 'Reach for a Sheet over a Dialog when the content is a list or a form long enough to scroll: it gets the full height of the viewport rather than Dialog’s 32rem by 85vh box, and the reader keeps the page edge as an anchor.',
+      },
+      {
+        kind: 'do',
+        text: 'Turn handle on for a bottom sheet that opens on a phone, where the X is the far corner of the screen. It is a second way out and never the only one, because a drag is a gesture some readers cannot make (WCAG 2.5.7).',
       },
       {
         kind: 'do',
@@ -406,7 +544,12 @@ export const OVERLAYS = [
       {
         element: 'Item',
         description:
-          'A row, taking the same icon, destructive and disabled props as DropdownMenuItem — icon in either spelling — and highlighting on the same data-highlighted.',
+          'A row, taking the same icon, description, shortcut, destructive and disabled props as DropdownMenuItem — icon in either spelling — and highlighting on the same data-highlighted.',
+      },
+      {
+        element: 'Checkbox, radio and nested rows',
+        description:
+          'ContextMenuCheckboxItem, ContextMenuRadioGroup with ContextMenuRadioItem, and ContextMenuSub. The same rows DropdownMenu has, with the same props and the same drawing.',
       },
       {
         element: 'Label',
@@ -471,7 +614,7 @@ export const OVERLAYS = [
         element: 'Panel',
         required: true,
         description:
-          'A Popover with its padding removed and a flat 16rem width, so the filter and the list run edge to edge inside it. Not modal — this is a Popover, not a Dialog.',
+          'A Popover with its padding removed, 16rem wide or as wide as a wider trigger, so the filter and the list run edge to edge inside it. Not modal — this is a Popover, not a Dialog.',
       },
       {
         element: 'Filter',
@@ -482,7 +625,7 @@ export const OVERLAYS = [
       {
         element: 'Rows',
         description:
-          'One per MenuAction, as listbox options. shortcut prints as a Kbd at the end of the row, destructive paints it --danger, and selecting one closes the menu before running onSelect.',
+          'One per MenuAction, as listbox options. icon leads the row, shortcut prints as a Kbd at the end of the row, destructive paints it --danger, and selecting one closes the menu before running onSelect.',
       },
       {
         element: 'Empty state',
@@ -509,7 +652,7 @@ export const OVERLAYS = [
       },
       {
         kind: 'dont',
-        text: 'className lands on the TRIGGER, not on the panel — the panel is a flat 16rem with no prop that widens it, so a long label wraps to a second line instead of the box growing to take it.',
+        text: 'className lands on the TRIGGER, not on the panel — the panel only grows past 16rem to match a wider trigger, so a long label under a short one wraps to a second line instead of the box growing to take it.',
       },
       {
         kind: 'dont',
@@ -549,7 +692,7 @@ export const OVERLAYS = [
       {
         element: 'Item',
         description:
-          'A row: an icon ELEMENT, the label, an optional meta note and a shortcut printed as a Kbd. The highlighted row takes --accent-muted and a leading accent rule, because a fill alone is hard to catch while scrolling.',
+          'A row: an icon in either spelling, the label, an optional meta note and a shortcut printed as a Kbd. destructive paints it --danger, highlighted or not. The highlighted row takes --accent-muted and a leading accent rule, because a fill alone is hard to catch while scrolling.',
       },
       {
         element: 'Empty',

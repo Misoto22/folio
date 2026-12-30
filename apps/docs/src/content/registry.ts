@@ -111,16 +111,20 @@ export interface ComponentEntry {
 
 /** How much room each open-panel preview reserves. The site's only opinion here. */
 const PREVIEW_HEIGHTS: Record<string, string> = {
+  // The modals place themselves against the card as an app's would against the
+  // window, so a short card shows a dialog with its question cut off.
+  'alert-dialog': 'min-h-[24rem]',
+  dialog: 'min-h-[27rem]',
+  sheet: 'min-h-[30rem]',
   calendar: 'min-h-[24rem]',
   combobox: 'min-h-[29rem]',
   command: 'min-h-[24rem]',
   'context-menu': 'min-h-[20rem]',
   'color-picker': 'min-h-[32rem]',
   'date-picker': 'min-h-[26rem]',
-  // 20rem, not 18: the overflow-button example opens a five-row panel from a
-  // trigger part-way down the frame, and 18rem cleared it by a few pixels —
-  // which a compact density or a font fallback would take back.
-  'dropdown-menu': 'min-h-[20rem]',
+  // Set by the view menu, whose two groups, described row and nested trigger are
+  // the tallest panel on the page. Shorter and it opens already scrolling.
+  'dropdown-menu': 'min-h-[30rem]',
   popover: 'min-h-[20rem]',
   'searchable-menu': 'min-h-[27rem]',
   select: 'min-h-[24rem]',

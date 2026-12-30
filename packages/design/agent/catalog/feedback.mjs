@@ -221,7 +221,7 @@ export const FEEDBACK = [
       {
         element: 'Mark',
         description:
-          'The tone’s glyph at 18px — Info, CircleCheck, TriangleAlert or CircleX from @misoto22/folio/icons — aria-hidden, so it doubles the colour for sighted readers only. hideIcon removes it.',
+          'The tone’s glyph at 18px — Info, CircleCheck, TriangleAlert or CircleX from @misoto22/folio/icons — aria-hidden, so it doubles the colour for sighted readers only. icon puts another in its place, such as a Spinner while something runs, and hideIcon removes it.',
       },
       {
         element: 'Title',
@@ -236,7 +236,12 @@ export const FEEDBACK = [
       {
         element: 'Action',
         description:
-          'action, below the body and inside the region — so its label is read out with the message rather than being something the reader has to go looking for.',
+          'action, inside the region — so its label is read out with the message rather than being something the reader has to go looking for. Below the body by default; actionPlacement="end" puts it on the message’s own line.',
+      },
+      {
+        element: 'Close',
+        description:
+          'The X that onClose draws at the end, named by closeLabel. It calls you and removes nothing: the host unmounts the alert, and decides whether it comes back.',
       },
     ],
     practices: [
@@ -416,7 +421,7 @@ export const FEEDBACK = [
         element: 'Token style',
         required: true,
         description:
-          'sonner’s --normal-bg, --normal-text, --normal-border and --border-radius pointed at --paper, --ink, --rule-2 and --radius, plus the sans face. The --success-* and --error-* pairs join them only when richColors is on, which is the only state sonner reads them in.',
+          'sonner’s --normal-bg, --normal-text, --normal-border and --border-radius pointed at --raised, --ink, --rule-2 and --radius, plus the sans face. Its blurred shadow, its 24px action and its hard-coded grey description are replaced through toastOptions.classNames, which merges with yours. The --success-* and --error-* pairs join them only when richColors is on, which is the only state sonner reads them in.',
       },
       {
         element: 'Notification region',
@@ -428,6 +433,16 @@ export const FEEDBACK = [
         element: 'Toast',
         description:
           'One entry, pushed by toast() or one of its typed variants and removed from the DOM after sonner’s default four seconds, which this wrapper does not change. Three are visible at once; the rest queue.',
+      },
+      {
+        element: 'Glyph',
+        description:
+          'The tone, as this system’s icon in the status colour: toast.success, .error, .warning and .info. toast.loading and toast.promise show a spinner until there is an outcome. The ground stays the same for all of them.',
+      },
+      {
+        element: 'Action',
+        description:
+          'action and cancel, a label and an onClick each, drawn as small buttons at the end of the entry. Pressing either closes the toast.',
       },
       {
         element: 'Close button',
@@ -446,6 +461,10 @@ export const FEEDBACK = [
       },
       {
         kind: 'do',
+        text: 'Use toast.promise for work that takes a while. It is one entry that turns from a spinner into its outcome, where a “Saving” toast followed by a “Saved” one is two messages and the first is wrong by the time it is read.',
+      },
+      {
+        kind: 'do',
         text: 'Keep the message to what happened. Three toasts are visible at a time and the rest wait their turn, so a loop that toasts per item shows the last three and delivers the others after the reader has moved on.',
       },
       {
@@ -454,7 +473,7 @@ export const FEEDBACK = [
       },
       {
         kind: 'dont',
-        text: 'Nothing a reader must act on belongs here. Four seconds is a deadline they were never told about, and the button is in a portal at the end of body that a keyboard reaches last — an Undo in a toast is an offer most people cannot take.',
+        text: 'Nothing a reader must act on belongs here. Four seconds is a deadline they were never told about, and the button is in a portal at the end of body that a keyboard reaches last. An Undo is fine as a shortcut to something the page also offers, with a longer duration; an Undo that exists only in the toast is an offer most people cannot take.',
       },
       {
         kind: 'dont',

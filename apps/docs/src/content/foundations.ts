@@ -304,7 +304,7 @@ export const FOUNDATIONS: FoundationPage[] = [
           { term: 'Skeleton', detail: 'The reader is waiting for a view whose shape is known. A shape that describes what is coming beats an indicator that describes nothing.' },
           { term: 'Progress', detail: 'The reader is waiting on a task with a measurable end — an upload, an import. Indeterminate only when the end truly is unknown.' },
           { term: 'Spinner', detail: 'A short wait where the shape of the result does not matter — a button that is submitting.' },
-          { term: 'Dialog', detail: 'The reader must decide before anything else can happen — a destructive confirmation, an unsaved-changes prompt.' },
+          { term: 'AlertDialog', detail: 'The reader must decide before anything else can happen, and one of the answers cannot be taken back — a delete, a withdrawal.' },
           { term: 'Alert', detail: 'The reader must see it and may need to act on it, but can carry on. In place, beside what it is about, and it stays until the condition clears.' },
           { term: 'Toast', detail: 'Something succeeded and needs no response. Dismissed by time, and time is not an acknowledgement — so never for an error.' },
           { term: 'StatusPill', detail: 'Not an event but a standing state of a thing — live, draft, failed. It sits on the thing, not over the page.' },
@@ -319,6 +319,7 @@ export const FOUNDATIONS: FoundationPage[] = [
         ],
         rows: [
           { term: 'Dialog', detail: 'The page has to stop until the reader answers. Centred, with a scrim, and focus is trapped inside it.' },
+          { term: 'AlertDialog', detail: 'A Dialog that a stray click cannot dismiss, for a question whose wrong answer destroys something. It starts on Cancel.' },
           { term: 'Sheet', detail: 'The same stop, but the content needs room — a filter panel, a detail view. It is a Dialog, docked to an edge.' },
           { term: 'Popover', detail: 'Not modal, tied to one control, and it holds something the reader interacts with — a link, a field, a button.' },
           { term: 'Select', detail: 'The reader is choosing a value. A menu that sets a value is a Select, or a RadioGroup when every option fits on the page.' },

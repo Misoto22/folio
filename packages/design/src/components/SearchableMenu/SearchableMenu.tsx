@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from '../../icons'
+import { ChevronDown, type IconComponent } from '../../icons'
 import { isValidElement, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { DEV, warn } from '../../lib/warn'
@@ -30,6 +30,8 @@ export interface MenuAction {
    * Delete. Required in practice only when the label prints no text at all.
    */
   keywords?: string[]
+  /** A leading glyph, as the component or as an element. */
+  icon?: IconComponent | ReactNode
   /** Printed at the end of the row. */
   shortcut?: string
   /** Optional group heading. Rows with the same value are shown together. */
@@ -48,6 +50,8 @@ export interface SearchableMenuProps {
   searchPlaceholder?: string
   emptyMessage?: string
   align?: 'start' | 'center' | 'end'
+  /** Dims the trigger and keeps the menu shut. */
+  disabled?: boolean
   className?: string
 }
 
@@ -125,6 +129,7 @@ export function SearchableMenu({
   searchPlaceholder = 'Filter…',
   emptyMessage = 'Nothing matches.',
   align = 'start',
+  disabled = false,
   className,
 }: SearchableMenuProps) {
   const [open, setOpen] = useState(false)
@@ -142,15 +147,16 @@ export function SearchableMenu({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         aria-label={label}
+        disabled={disabled}
         className={cn(
-          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-control) bg-(--control-fill) px-4 text-sm font-medium text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--control-fill-hover)',
+          'inline-flex min-h-(--control-h-sm) items-center gap-2 rounded-(--radius-control) bg-(--control-fill) px-4 text-sm font-medium text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--control-fill-hover) data-[state=open]:bg-(--control-fill-hover) disabled:pointer-events-none disabled:opacity-(--disabled-opacity)',
           className,
         )}
       >
         {children}
         <ChevronDown size={14} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
       </PopoverTrigger>
-      <PopoverContent label={label} align={align} className="w-64 overflow-hidden p-0">
+      <PopoverContent label={label} align={align} className="w-64 min-w-(--radix-popover-trigger-width) overflow-hidden p-0">
         <Command label={`${label}: ${searchPlaceholder}`} className="rounded-none border-0">
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
@@ -170,7 +176,8 @@ export function SearchableMenu({
                         setOpen(false)
                         action.onSelect()
                       }}
-                      className={action.destructive ? 'text-(--danger)' : undefined}
+                      icon={action.icon}
+                      destructive={action.destructive}
                     >
                       {action.label}
                     </CommandItem>

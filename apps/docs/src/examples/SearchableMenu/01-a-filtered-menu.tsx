@@ -1,6 +1,15 @@
 'use client'
 
 import { SearchableMenu, type MenuAction } from '@misoto22/folio'
+import {
+  RiArchiveLine,
+  RiCodeLine,
+  RiDeleteBinLine,
+  RiDownloadLine,
+  RiFileCopyLine,
+  RiLinkM,
+  RiUserLine,
+} from '@remixicon/react'
 import { useState } from 'react'
 
 /**
@@ -17,15 +26,15 @@ export function Example() {
   const [last, setLast] = useState<string>()
 
   const actions: MenuAction[] = [
-    { id: 'copy-link', label: 'Copy link', group: 'Share', shortcut: 'C', onSelect: () => setLast('Copy link') },
-    { id: 'copy-embed', label: 'Copy embed code', group: 'Share', keywords: ['iframe'], onSelect: () => setLast('Copy embed code') },
-    { id: 'export-csv', label: 'Export as CSV', group: 'Export', onSelect: () => setLast('Export as CSV') },
-    { id: 'export-json', label: 'Export as JSON', group: 'Export', onSelect: () => setLast('Export as JSON') },
-    { id: 'export-pdf', label: 'Export as PDF', group: 'Export', onSelect: () => setLast('Export as PDF') },
-    { id: 'archive', label: 'Archive', group: 'Manage', onSelect: () => setLast('Archive') },
-    { id: 'duplicate', label: 'Duplicate', group: 'Manage', onSelect: () => setLast('Duplicate') },
-    { id: 'transfer', label: 'Transfer ownership', group: 'Manage', onSelect: () => setLast('Transfer ownership') },
-    { id: 'delete', label: 'Delete', group: 'Manage', destructive: true, onSelect: () => setLast('Delete') },
+    { id: 'copy-link', label: 'Copy link', icon: RiLinkM, group: 'Share', shortcut: 'C', onSelect: () => setLast('Copy link') },
+    { id: 'copy-embed', label: 'Copy embed code', icon: RiCodeLine, group: 'Share', keywords: ['iframe'], onSelect: () => setLast('Copy embed code') },
+    { id: 'export-csv', label: 'Export as CSV', icon: RiDownloadLine, group: 'Export', onSelect: () => setLast('Export as CSV') },
+    { id: 'export-json', label: 'Export as JSON', icon: RiDownloadLine, group: 'Export', onSelect: () => setLast('Export as JSON') },
+    { id: 'export-pdf', label: 'Export as PDF', icon: RiDownloadLine, group: 'Export', onSelect: () => setLast('Export as PDF') },
+    { id: 'archive', label: 'Archive', icon: RiArchiveLine, group: 'Manage', onSelect: () => setLast('Archive') },
+    { id: 'duplicate', label: 'Duplicate', icon: RiFileCopyLine, group: 'Manage', onSelect: () => setLast('Duplicate') },
+    { id: 'transfer', label: 'Transfer ownership', icon: RiUserLine, group: 'Manage', onSelect: () => setLast('Transfer ownership') },
+    { id: 'delete', label: 'Delete', icon: RiDeleteBinLine, group: 'Manage', destructive: true, onSelect: () => setLast('Delete') },
   ]
 
   return (

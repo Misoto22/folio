@@ -49,8 +49,13 @@
 .folio-sheet[data-side=end]:dir(rtl) { --sheet-x: -100%; }
 .folio-sheet[data-state=open] { animation: folio-sheet-in var(--duration-base) var(--ease-out-expo); }
 .folio-sheet[data-state=closed] { animation: folio-sheet-out var(--duration-fast) var(--ease); }
+/* A panel being pulled by its handle, and one let go too soon to close. The
+   closing keyframe starts from the same offset, so a panel dropped halfway
+   leaves from there. */
+.folio-sheet[data-dragging] { transform: translate(var(--sheet-drag-x, 0px), var(--sheet-drag-y, 0px)); user-select: none; }
+.folio-sheet[data-settling] { transform: translate(0, 0); transition: transform var(--duration-base) var(--ease-out-expo); }
 @keyframes folio-sheet-in { from { transform: translate(var(--sheet-x), var(--sheet-y)); } to { transform: translate(0, 0); } }
-@keyframes folio-sheet-out { from { transform: translate(0, 0); } to { transform: translate(var(--sheet-x), var(--sheet-y)); } }
+@keyframes folio-sheet-out { from { transform: translate(var(--sheet-drag-x, 0px), var(--sheet-drag-y, 0px)); } to { transform: translate(var(--sheet-x), var(--sheet-y)); } }
 
 /* A surface arriving in place — a panel, a menu, a tab's contents. Short and
    small: the page did not change, only part of it. */

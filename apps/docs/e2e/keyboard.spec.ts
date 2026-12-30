@@ -37,7 +37,7 @@ test('radiogroup: the whole group is one tab stop', async ({ page }) => {
 
 test('dialog: traps focus and restores it to the trigger', async ({ page }) => {
   await page.goto('/components/dialog/')
-  const trigger = page.getByRole('button', { name: 'Delete frame' })
+  const trigger = page.getByRole('button', { name: 'Rename frame' })
   await trigger.click()
 
   const dialog = page.getByRole('dialog')

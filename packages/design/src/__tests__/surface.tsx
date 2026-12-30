@@ -4,6 +4,9 @@ import {
   Accordion,
   AccordionItem,
   Alert,
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTrigger,
   AppShell,
   Article,
   AspectRatio,
@@ -45,9 +48,12 @@ import {
   DialogContent,
   DialogTrigger,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
@@ -214,6 +220,16 @@ export const SURFACE: SurfaceEntry[] = [
       <Checkbox value="email" description="To the billing address.">Email</Checkbox>
       <Checkbox value="sms">SMS</Checkbox>
     </CheckboxGroup>
+    ) },
+  { dir: 'AlertDialog', opensWith: 'Delete archive', render: () => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild><Button variant="danger-soft">Delete archive</Button></AlertDialogTrigger>
+      <AlertDialogContent
+        title="Delete this archive?"
+        description="Every frame in it goes for good."
+        actionLabel="Delete"
+      />
+    </AlertDialog>
   ) },
   { dir: 'Dialog', opensWith: 'Delete frame', render: () => (
     <Dialog>
@@ -228,9 +244,13 @@ export const SURFACE: SurfaceEntry[] = [
       <DropdownMenuTrigger asChild><Button variant="secondary">Account</Button></DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>Signed in</DropdownMenuLabel>
-        <DropdownMenuItem icon={SettingsIcon}>Settings</DropdownMenuItem>
+        <DropdownMenuItem icon={SettingsIcon} description="Profile and keys" shortcut="⌘,">Settings</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={Trash2} destructive>Delete account</DropdownMenuItem>
+        <DropdownMenuCheckboxItem checked>Compact rows</DropdownMenuCheckboxItem>
+        <DropdownMenuRadioGroup label="Sort by" value="new">
+          <DropdownMenuRadioItem value="new">Newest first</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   ) },

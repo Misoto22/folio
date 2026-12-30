@@ -96,6 +96,7 @@ export * from './components/Switch/Switch'
 
 // ─── Overlays ───
 export * from './components/Dialog/Dialog'
+export * from './components/AlertDialog/AlertDialog'
 export * from './components/DropdownMenu/DropdownMenu'
 export * from './components/Tooltip/Tooltip'
 export * from './components/Popover/Popover'

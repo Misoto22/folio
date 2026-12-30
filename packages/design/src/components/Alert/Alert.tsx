@@ -1,6 +1,7 @@
-import { CircleCheck, CircleX, Info, TriangleAlert } from '../../icons'
+import { CircleCheck, CircleX, Info, TriangleAlert, X, type IconComponent } from '../../icons'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { iconGlyph } from '../../lib/icon-slot'
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger'
 
@@ -10,8 +11,23 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   children?: ReactNode
   /** Optional action — a retry, a link to the settings that fix this. */
   action?: ReactNode
+  /**
+   * Where the action sits. `below` (the default) suits a message of a sentence
+   * or more; `end` puts it on the same line, for a one-line notice across a
+   * page. It drops below again when the line runs out of room.
+   */
+  actionPlacement?: 'below' | 'end'
+  /** Replaces the tone's glyph, e.g. with a `Spinner` while something runs. */
+  icon?: IconComponent | ReactNode
   /** Hides the leading icon for a dense inline notice. */
   hideIcon?: boolean
+  /**
+   * Draws a close control and calls this when it is pressed. The host removes
+   * the alert: only it knows whether the message should come back.
+   */
+  onClose?: () => void
+  /** Names the close control, in the reader's language. */
+  closeLabel?: string
 }
 
 const TONE: Record<
@@ -47,11 +63,15 @@ export function Alert({
   title,
   children,
   action,
+  actionPlacement = 'below',
+  icon,
   hideIcon = false,
+  onClose,
+  closeLabel = 'Dismiss',
   className,
   ...rest
 }: AlertProps) {
-  const { surface, mark, icon: Icon, live } = TONE[tone]
+  const { surface, mark, icon: toneIcon, live } = TONE[tone]
 
   return (
     <div
@@ -64,12 +84,35 @@ export function Alert({
       )}
       {...rest}
     >
-      {!hideIcon && <Icon size={18} className={cn('mt-px shrink-0', mark)} aria-hidden />}
-      <div className="min-w-0 flex-1">
-        {title && <p className="m-0 font-medium text-(--ink)">{title}</p>}
-        {children && <div className={cn('leading-relaxed', title && 'mt-1')}>{children}</div>}
-        {action && <div className="mt-3">{action}</div>}
+      {!hideIcon && (
+        <span className={cn('mt-px grid size-[18px] shrink-0 place-items-center self-start', mark)}>
+          {iconGlyph(icon ?? toneIcon, 18)}
+        </span>
+      )}
+      <div
+        className={cn(
+          'min-w-0 flex-1',
+          actionPlacement === 'end' && 'flex flex-wrap items-center justify-between gap-x-4 gap-y-5',
+        )}
+      >
+        <div className="min-w-0">
+          {title && <p className="m-0 font-medium text-(--ink)">{title}</p>}
+          {children && <div className={cn('leading-relaxed', title && 'mt-1')}>{children}</div>}
+        </div>
+        {/* At the end, a small button gives up its extra height to the padding, so the
+            mark, the line and the close control all sit on the first line of text. */}
+        {action && <div className={actionPlacement === 'below' ? 'mt-3' : '-my-2'}>{action}</div>}
       </div>
+      {onClose && (
+        <button
+          type="button"
+          aria-label={closeLabel}
+          onClick={onClose}
+          className="relative -my-1 -me-1 grid size-7 shrink-0 place-items-center self-start rounded-(--radius-pill) text-(--ink-2) transition-colors duration-(--duration-fast) after:absolute after:-inset-2 hover:bg-(--control-fill) hover:text-(--ink)"
+        >
+          <X size={16} aria-hidden />
+        </button>
+      )}
     </div>
   )
 }
