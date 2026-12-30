@@ -61,6 +61,10 @@ file leaves every one of them to the app, so the components take its colours and
 its dark mode (`.dark` or `data-theme`) and nothing of the app's changes. Cards
 read `--radius-lg`, which stays the app's to set.
 
+To replace the app's HeroUI components without its readers seeing a change, put
+`data-look="capsule"` on `<html>`: the same components then take HeroUI's
+measures, corners and movement too.
+
 Diagrams ship from their own specifier, so a page that renders a `Badge` does
 not pay for a routing engine:
 

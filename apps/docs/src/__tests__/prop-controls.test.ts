@@ -167,7 +167,7 @@ describe('the real extracted props', () => {
 
     expect(controls.get('variant')).toEqual({
       kind: 'enum',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'danger', 'danger-soft'],
+      options: ['primary', 'secondary', 'tertiary', 'outline', 'ghost', 'danger', 'danger-soft'],
       fallback: 'primary',
     })
     expect(controls.get('size')).toEqual({
@@ -198,7 +198,7 @@ describe('the real extracted props', () => {
     expect(steerable[0]?.control).toEqual({ kind: 'nodeCount', fallback: 3 })
     expect(steerable[3]?.control).toEqual({
       kind: 'enum',
-      options: ['neutral', 'success', 'warning', 'danger', 'outline'],
+      options: ['neutral', 'accent', 'success', 'warning', 'danger', 'outline'],
       fallback: 'neutral',
     })
   })

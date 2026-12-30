@@ -314,6 +314,7 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
         body: [
           '语义色刻意没有被提升成 Tailwind 的颜色 utility。它们是用任意属性语法消费的——`text-(--ink)`、`bg-(--paper)`、`border-(--rule)`——所以新增一个角色或给它换色，是 `semantic.css` 里的一处改动，别的地方一处都不用动。没有 `bg-paper` 这个 class，以后也不会有。',
           '如果你自己编译 Tailwind，把 `@source` 指向这个包的 `dist`，好让库组件内部用到的 utility 也在你的构建里生成出来，并且把 dark 变体声明成对属性而不是对 class 的匹配。`data-mode` 放在 `<html>` 上是有意的：它可以由一段内联脚本在首次绘制之前写好，没有 class 列表要对齐，也不会闪过错误的主题。',
+          '已经在用 HeroUI 的 app 改为导入 `heroui.css`，组件会用上它的颜色。再给 `<html>` 加上 `data-look="capsule"`，连尺寸也跟着它：按钮的胶囊形、输入框的高度、卡片的圆角、对话框的弹入。它是给把自己的界面整个换过来、又不想让读者看出变化的 app 用的。',
         ],
       },
       'first-component': {

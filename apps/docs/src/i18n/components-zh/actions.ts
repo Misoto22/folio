@@ -26,7 +26,7 @@ import type { ComponentCopyZh } from '../content'
 export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
   button: {
     name: '按钮',
-    summary: ['556cbdcf', '系统的动作：六种样式，三个尺寸。'],
+    summary: ['7eb1423a', '系统的动作：七种样式，三个尺寸。'],
     when: ['54912a55', '任何“会做点什么”的东西。如果它是跳转、而且长得像文字，那它是链接，不是幽灵按钮。'],
     accessibility: [
       ['6ed18202', '默认渲染原生 <button>，所以 Enter 和 Space 都能触发。'],

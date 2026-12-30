@@ -36,6 +36,7 @@ const EXPORT_MENU = `{{
 const LABELS = {
   Alert: { closeLabel: '关闭' },
   AlertDialogContent: { cancelLabel: '取消' },
+  Autocomplete: { emptyMessage: '没有匹配的选项。', loadingMessage: '加载中…', clearLabel: '清除' },
   Calendar: CALENDAR,
   CodeBlock: { copyLabel: '复制代码', copiedLabel: '已复制' },
   ColorPicker: { hueLabel: '色相', opacityLabel: '不透明度' },
@@ -76,6 +77,8 @@ const LABELS = {
 /** Props that only mean something beside another one. */
 const NEEDS = {
   'Alert.closeLabel': /\bonClose\b/,
+  'Autocomplete.clearLabel': /\bclearable\b/,
+  'Autocomplete.loadingMessage': /\bloading\b/,
   'Combobox.clearLabel': /\bclearable\b/,
   'Combobox.loadingMessage': /\bloading\b/,
   'DatePicker.clearLabel': /\bclearable\b/,

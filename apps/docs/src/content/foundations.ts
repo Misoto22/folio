@@ -135,8 +135,9 @@ export const FOUNDATIONS: FoundationPage[] = [
         body: [
           'Semantic colours are deliberately not promoted to Tailwind colour utilities. They are consumed with the arbitrary-property syntax — `text-(--ink)`, `bg-(--paper)`, `border-(--rule)` — so adding or recolouring a role is one edit in `semantic.css` and nothing anywhere else. There is no `bg-paper` class and there is not going to be one.',
           'If you compile your own Tailwind, point `@source` at the package’s `dist` so the utilities used inside a library component are generated for your build too, and declare the dark variant against the attribute rather than a class. The `data-mode` attribute goes on `<html>` on purpose: it can be written by an inline script before first paint, with no class list to reconcile and no flash of the wrong theme.',
+          'An app that runs on HeroUI imports `heroui.css` instead, and the components take its colours. Add `data-look="capsule"` to `<html>` and they take its measures as well: the pill of a button, the height of a field, the corners of a card and the spring of a dialog. That is for an app moving its own interface over without its readers seeing a change.',
         ],
-        snippets: ['tailwind', 'theme', 'override', 'heroui'],
+        snippets: ['tailwind', 'theme', 'override', 'heroui', 'look'],
       },
       {
         id: 'first-component',

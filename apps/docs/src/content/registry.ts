@@ -117,6 +117,7 @@ const PREVIEW_HEIGHTS: Record<string, string> = {
   'alert-dialog': 'min-h-[24rem] items-center',
   dialog: 'min-h-[27rem] items-center',
   sheet: 'min-h-[30rem] items-center',
+  autocomplete: 'min-h-[29rem]',
   calendar: 'min-h-[24rem] items-center',
   combobox: 'min-h-[29rem]',
   command: 'min-h-[24rem] items-center',

@@ -151,6 +151,10 @@ The components take the app's accent, ground, text, fields' corner and dark mode
 `--accent` and fourteen more, and would recolour each other. Cards read
 `--radius-lg`, so set that in your theme if you want them rounder.
 
+To replace the app's HeroUI components without its readers seeing a change, put
+`data-look="capsule"` on `<html>`: the same components then take HeroUI's
+measures, corners and movement too.
+
 </details>
 
 > [!NOTE]

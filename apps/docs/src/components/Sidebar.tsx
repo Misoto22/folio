@@ -135,7 +135,7 @@ function Column({ children, className, ...props }: ComponentProps<'div'>) {
 /**
  * Every component, under a menu of its groups.
  *
- * The list is 133 names long, and every group stays unrolled: folded, a reader
+ * The list is 134 names long, and every group stays unrolled: folded, a reader
  * opened eleven chevrons to find a name. The menu is what makes the length
  * cheap. It says which group the list is showing, and jumps to any other.
  */
@@ -249,7 +249,7 @@ function Row({
 }: {
   href: string
   pathname: string
-  /** Drawn where a row is a place of its own. The components stay names: 133 glyphs tell nobody apart. */
+  /** Drawn where a row is a place of its own. The components stay names: 134 glyphs tell nobody apart. */
   icon?: RemixiconComponentType
   children: ReactNode
 }) {

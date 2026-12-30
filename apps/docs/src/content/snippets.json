@@ -26,5 +26,9 @@
   "heroui": {
     "lang": "css",
     "code": "/* First, before anything else in the app's stylesheet. Folio then takes the\n   app's colours, corners and dark mode, and changes nothing of its own. */\n@import '@misoto22/folio/heroui.css';\n@import 'tailwindcss';\n@import '@heroui/styles';"
+  },
+  "look": {
+    "lang": "html",
+    "code": "<!-- The measures too, where Folio takes over the app's own components. -->\n<html data-look=\"capsule\">"
   }
 }

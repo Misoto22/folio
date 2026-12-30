@@ -94,7 +94,7 @@ export function ComponentGallery({ intro, sections }: { intro: ReactNode; sectio
           </p>
         </div>
         {/* The catalogue's map: a reader after "the thing that shows a date"
-            scans eleven glyphs, not 133 tiles. */}
+            scans eleven glyphs, not 134 tiles. */}
         <nav data-scroll-x aria-label={t.gallery.groups} className="flex gap-2 max-sm:-mx-(--frame-pad) max-sm:overflow-x-auto max-sm:px-(--frame-pad) max-sm:[scrollbar-width:none] sm:max-w-3xl sm:flex-wrap">
           {shown.map((section) => {
             const Icon = GROUP_ICON[section.group]
