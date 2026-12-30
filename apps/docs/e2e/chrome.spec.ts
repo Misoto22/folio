@@ -150,3 +150,32 @@ test('every page ends in a footer rather than in whitespace', async ({ page }) =
   const viewport = page.viewportSize()!
   expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height - 1)
 })
+
+for (const width of [1024, 1280, 1440]) {
+  test(`at ${width}px the page's words stand clear of what is beside them`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/templates/')
+    const box = (selector: string) =>
+      page.locator(selector).first().evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const { left, right, top } = range.getBoundingClientRect()
+        return { left, right, top }
+      })
+
+    const search = (await page.getByRole('button', { name: /Search/ }).first().boundingBox())!
+    expect((await box('header nav[aria-label="Sections"]')).right).toBeLessThan(search.x)
+
+    // The wall of screens is drawn from 80rem up, in white under white words.
+    const screens = await page.locator('.folio-wall-screen').evaluateAll((all) =>
+      all.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0).map(({ left, bottom }) => ({ left, bottom })),
+    )
+    expect(screens).toHaveLength(width >= 1280 ? 3 : 0)
+    const words = Math.max((await box('.folio-intro h1')).right, (await box('.folio-intro p')).right)
+    const strip = (await page.locator('.folio-strip').boundingBox())!.y
+    for (const screen of screens) {
+      expect(screen.left).toBeGreaterThan(words)
+      expect(screen.bottom).toBeLessThan(strip)
+    }
+  })
+}
