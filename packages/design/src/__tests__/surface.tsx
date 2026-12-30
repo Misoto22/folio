@@ -20,6 +20,8 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupAll,
   CollapsibleSection,
   Code,
   CodeBlock,
@@ -51,6 +53,7 @@ import {
   ERROR_ACTION_CLASS,
   ErrorState,
   Field,
+  Fieldset,
   FigureBand,
   Heading,
   FloatingIconButton,
@@ -59,6 +62,9 @@ import {
   InputOTP,
   Kbd,
   LinkArrow,
+  ListBox,
+  ListBoxItem,
+  ListBoxSection,
   Markdown,
   Metric,
   NavItem,
@@ -200,6 +206,13 @@ export const SURFACE: SurfaceEntry[] = [
   { dir: 'Checkbox', render: () => (
     <label><Checkbox defaultChecked /> Ship on merge</label>
   ) },
+  { dir: 'CheckboxGroup', render: () => (
+    <CheckboxGroup label="Channels" description="Any of them." error="Pick at least one." defaultValue={['email']}>
+      <CheckboxGroupAll values={['email', 'sms']}>Every channel</CheckboxGroupAll>
+      <Checkbox value="email" description="To the billing address.">Email</Checkbox>
+      <Checkbox value="sms">SMS</Checkbox>
+    </CheckboxGroup>
+  ) },
   { dir: 'Dialog', opensWith: 'Delete frame', render: () => (
     <Dialog>
       <DialogTrigger asChild><Button>Delete frame</Button></DialogTrigger>
@@ -293,6 +306,12 @@ export const SURFACE: SurfaceEntry[] = [
       </Field>
     </>
   ) },
+  { dir: 'Fieldset', render: () => (
+    <Fieldset legend="Billing address" description="Printed on every invoice." error="No such street in that city.">
+      <Field label="Street"><Input /></Field>
+      <Switch description="Post follows the invoice." defaultChecked>Use for delivery</Switch>
+    </Fieldset>
+  ) },
   { dir: 'FigureBand', render: () => (
     <FigureBand
       label="At a glance"
@@ -355,6 +374,15 @@ export const SURFACE: SurfaceEntry[] = [
       <RadioGroupItem value="light">Light</RadioGroupItem>
       <RadioGroupItem value="dark">Dark</RadioGroupItem>
     </RadioGroup>
+  ) },
+  { dir: 'ListBox', render: () => (
+    <ListBox multiple label="Regions" defaultValue={['syd']}>
+      <ListBoxSection label="Asia Pacific">
+        <ListBoxItem value="syd" description="Two zones">Sydney</ListBoxItem>
+        <ListBoxItem value="nrt" icon={Inbox}>Tokyo</ListBoxItem>
+      </ListBoxSection>
+      <ListBoxItem value="fra" disabled>Frankfurt</ListBoxItem>
+    </ListBox>
   ) },
   { dir: 'Select', render: () => (
     <Field label="Region">

@@ -3,14 +3,11 @@
 import { Slider } from '@misoto22/folio'
 
 /**
- * One value, then two, both with the readout on. Always pass defaultValue or
- * value: the thumbs are rendered from this component's own array rather than
- * from Radix's default, so a Slider given neither draws a track with nothing on
- * it to drag. A two-thumb range needs two names — every thumb after the first
- * falls back to the first name, and both ends of a price filter otherwise
- * announce themselves as Minimum. The heading above the numbers prints that
- * first name only, so read it as the start of the pair rather than as a label
- * for both.
+ * One value, then two, both with the readout on. The number of thumbs comes from
+ * the value, so a slider given neither value nor defaultValue has one, at the
+ * minimum. A two-thumb range needs two names, or both ends of a price filter
+ * announce themselves as the minimum; the readout prints the names in the order
+ * of the thumbs, over the figures in the same order.
  */
 export function Example() {
   return (

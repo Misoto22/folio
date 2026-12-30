@@ -3,12 +3,11 @@
 import { Slider } from '@misoto22/folio'
 
 /**
- * format prints, and nothing more: it renders the readout above the track, and
- * nothing here sets aria-valuetext, so a thumb showing 12s announces the bare
- * number 12. The unit belongs in the name, which is announced — “Request
- * timeout in seconds”, read together with 12, is a fact, while “Timeout” read
- * with 12 is a riddle. The second slider carries no format at all, which is
- * what a plain count should look like.
+ * format is drawn above the track and announced on the thumb, so 12s is what is
+ * read out as well as what is seen. Whatever it leaves out is lost to both,
+ * which is why the unit is in the name too: “Request timeout in seconds, 12s”
+ * is a fact, while “Timeout, 12” is a riddle. The second slider has no format,
+ * which is what a plain count should look like.
  */
 export function Example() {
   return (
