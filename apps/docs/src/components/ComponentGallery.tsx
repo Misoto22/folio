@@ -1,13 +1,12 @@
 'use client'
 
-import { Badge, Card, EmptyState, SearchField, Button } from '@misoto22/folio'
+import { Card, EmptyState, SearchField, Button } from '@misoto22/folio'
 import Link from 'next/link'
 import { useDeferredValue, useState } from 'react'
 import { GROUP_ICON } from '@/content/icons'
 import type { ComponentGroup } from '@/content/registry'
 import { fill } from '@/i18n/messages'
 import { useMessages } from '@/i18n/useLocale'
-import { IconTile } from './IconTile'
 import { LazyComponentThumb } from './LazyThumbs'
 import { SectionHeading } from './PageIntro'
 
@@ -65,12 +64,12 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
         </div>
         {/* The catalogue's map: a reader after "the thing that shows a date"
             scans eleven glyphs, not 133 cards. */}
-        <nav aria-label={t.gallery.groups} className="flex flex-wrap gap-2">
+        <nav aria-label={t.gallery.groups} className="flex flex-wrap gap-x-5 gap-y-1">
           {shown.map((section) => (
             <a
               key={section.group}
               href={`#${section.group.toLowerCase()}`}
-              className="inline-flex min-h-9 items-center gap-2 rounded-(--radius-pill) bg-(--control-fill) py-1 px-3 text-meta font-medium text-(--ink) no-underline pressable hover:bg-(--control-fill-hover) pointer-coarse:min-h-11"
+              className="inline-flex min-h-8 items-center gap-1.5 text-sm text-(--ink-2) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink) pointer-coarse:min-h-11"
             >
               <GroupGlyph group={section.group} />
               {section.label}
@@ -93,10 +92,9 @@ export function ComponentGallery({ sections }: { sections: GallerySection[] }) {
 
       {shown.map((section) => (
         <section key={section.group} className="folio-lazy flex flex-col gap-5">
-          <div className="flex items-center gap-3">
-            <IconTile icon={GROUP_ICON[section.group]} />
+          <div className="flex items-baseline gap-2.5">
             <SectionHeading id={section.group.toLowerCase()}>{section.label}</SectionHeading>
-            <Badge>{section.entries.length}</Badge>
+            <span className="text-body text-(--ink-3-aa)">{section.entries.length}</span>
           </div>
           {/* Two to a row on a phone, picture and name only. One full card per
               row made the catalogue fifty-seven screens long there. */}

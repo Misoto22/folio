@@ -26,7 +26,7 @@ import type { ComponentCopyZh } from '../content'
 export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
   button: {
     name: '按钮',
-    summary: ['a7dfe983', '系统的动作：一枚胶囊，六种样式，三个尺寸。'],
+    summary: ['556cbdcf', '系统的动作：六种样式，三个尺寸。'],
     when: ['54912a55', '任何“会做点什么”的东西。如果它是跳转、而且长得像文字，那它是链接，不是幽灵按钮。'],
     accessibility: [
       ['6ed18202', '默认渲染原生 <button>，所以 Enter 和 Space 都能触发。'],
@@ -36,7 +36,7 @@ export const ACTIONS_ZH: Record<string, ComponentCopyZh> = {
     ],
     keyboard: [['28e064e4', '激活按钮。'], ['c60cfe0e', '激活按钮。原生 <button> 两个键都认；套了样式的 <div> 一个都不认。']],
     anatomy: [
-      { hash: 'c51dfadc', element: '控件盒子', description: '那个 <button>；给了 href 就是 <a>；用了 asChild 就是塞进来的那个元素。variant、size 和 --radius-control 圆角都长在它身上，除非 data-controls 另有说法，否则就是一枚胶囊。' },
+      { hash: 'bc9432d1', element: '控件盒子', description: '那个 <button>；给了 href 就是 <a>；用了 asChild 就是塞进来的那个元素。variant、size 和 --radius-control 圆角都在它身上；data-controls 设为 pill 时，它是一枚胶囊。' },
       { hash: '3ef57167', element: '标签', description: 'children，也是文字按钮的无障碍名称。loading 期间它留在原地，所以宽度不会在指针底下变。' },
       { hash: '4a57fe59', element: '图标', description: 'startIcon 和 endIcon，分列标签两边，尺寸和对辅助技术的隐藏都替你做好了。iconOnly 按钮上，图形就是 children：盒子变成正方形，读屏软件那边不剩任何文字形状的东西。' },
       { hash: 'bc721730', element: '快捷键帽', description: 'keycap，跟在标签后面——一个带边框的小号等宽字符。它是真的文字，不是对辅助技术隐藏的装饰。' },

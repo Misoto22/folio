@@ -13,7 +13,7 @@ import { Heading, Text } from '@misoto22/folio'
 export function Example() {
   return (
     <div className="flex flex-col gap-5">
-      <Heading level={1}>The White Reset</Heading>
+      <Heading level={1}>Field notes</Heading>
       <Heading level={2}>A record title</Heading>
       <Heading level={3}>A sub-head inside it</Heading>
       <Heading level={4} size="label">

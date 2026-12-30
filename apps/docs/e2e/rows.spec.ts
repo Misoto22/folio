@@ -71,11 +71,11 @@ for (const [route, width] of ROUTES.flatMap((path) => WIDTHS.map((size) => [path
 test('a field matches the button beside it in every theme', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/themes/')
-  const cards = page.locator('#docs-sidebar button:has(> span)')
+  const cards = page.locator('#docs-sidebar button[aria-pressed]:has([data-surface])')
   await expect(cards.first()).toBeVisible()
   for (const card of await cards.all()) {
     await card.click()
-    await expect(card).toHaveAttribute('aria-current', 'true')
+    await expect(card).toHaveAttribute('aria-pressed', 'true')
     expect(await unevenRows(page), (await card.textContent()) ?? '').toEqual([])
   }
 })

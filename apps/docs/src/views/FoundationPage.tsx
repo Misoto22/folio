@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { type FoundationCopy, foundationCopy } from '@/i18n/content'
 import { type Locale, localePath } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
+import { SURFACE_CARD } from '@misoto22/folio'
 import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { CommandBlock } from '@/components/CommandBlock'
@@ -9,7 +10,7 @@ import { FoundationFigure } from '@/components/FoundationFigure'
 import { IconSpecimen } from '@/components/IconSpecimen'
 import { MotionLab } from '@/components/MotionLab'
 import { PageIntro, SectionHeading } from '@/components/PageIntro'
-import { Prose } from '@/components/Prose'
+import { Prose, RichText } from '@/components/Prose'
 import { TocRail } from '@/components/TocRail'
 import { TokenTable } from '@/components/TokenTable'
 import type { FoundationSection } from '@/content/foundations'
@@ -25,12 +26,8 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
     // No `items-start`: a sticky block travels only as far as its own column
     // reaches, so a column sized to its content drops the rail part-way down
     // the page. ComponentPage carries the whole of it.
-    <div className="mx-auto flex w-full max-w-4xl gap-10 xl:max-w-[70rem]">
-      <div className="flex min-w-0 flex-1 flex-col gap-12">
-        <FoundationFigure
-          slug={slug}
-          className="folio-stage h-52 rounded-(--radius-lg) bg-(--raised) shadow-(--card-shadow) [&>*]:scale-[1.7]"
-        />
+    <div className="flex w-full gap-(--frame-gap)">
+      <div className="flex min-w-0 flex-1 flex-col gap-10 [&>section]:mt-6">
         <PageIntro
           eyebrow={getMessages(locale).nav.foundations}
           title={zh.title ?? page.title}
@@ -38,10 +35,15 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
           crumbs={[{ label: getMessages(locale).nav.foundations }, { label: zh.title ?? page.title }]}
         />
 
+        <FoundationFigure
+          slug={slug}
+          className={`h-52 rounded-(--radius-lg) [&>*]:scale-[1.7] ${SURFACE_CARD}`}
+        />
+
         <div className="flex max-w-(--w-reading) flex-col gap-4">
           {(zh.intro ?? page.intro).map((paragraph) => (
             <p key={paragraph} className="m-0 text-body leading-relaxed text-(--ink-2)">
-              {paragraph}
+              <RichText text={paragraph} />
             </p>
           ))}
           {page.related && <RelatedPages locale={locale} slugs={page.related} />}
@@ -116,7 +118,7 @@ function ProseSection({ section, copy }: { section: FoundationSection; copy?: Se
             <div key={row.term} className="grid gap-1 py-3.5 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-5">
               <dt className="m-0 font-mono text-xs text-(--ink)">{row.term}</dt>
               <dd className="m-0 max-w-(--measure-record) text-meta leading-relaxed text-(--ink-2)">
-                {copy?.rows?.[row.term] ?? row.detail}
+                <RichText text={copy?.rows?.[row.term] ?? row.detail} />
               </dd>
             </div>
           ))}

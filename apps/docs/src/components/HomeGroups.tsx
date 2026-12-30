@@ -387,8 +387,8 @@ function Chart({ copy }: { copy: HomeGroupsCopy['charts'] }) {
       <AreaChart.Grid />
       <AreaChart.XAxis dataKey="month" />
       <AreaChart.Tooltip />
-      <AreaChart.Area dataKey="web" />
-      <AreaChart.Area dataKey="phone" variant="hatched" />
+      <AreaChart.Area dataKey="web" strokeVariant="solid" />
+      <AreaChart.Area dataKey="phone" />
     </AreaChart>
   )
 }

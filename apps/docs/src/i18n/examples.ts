@@ -1,3 +1,4 @@
+import { EXAMPLE_TITLE_ZH } from './example-titles'
 import { fingerprint } from './api-hash'
 import type { Locale } from './locales'
 import { WEBSITE_EXAMPLES_ZH } from './examples-website'
@@ -524,5 +525,5 @@ export function exampleCopy(locale: Locale, key: string, english: string): strin
  */
 export function exampleTitle(locale: Locale, key: string, english: string): string {
   if (locale !== 'zh') return english
-  return EXAMPLE_ZH[key]?.title ?? english
+  return EXAMPLE_ZH[key]?.title ?? EXAMPLE_TITLE_ZH[english] ?? english
 }

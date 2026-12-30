@@ -1,6 +1,6 @@
 'use client'
 
-import { SidebarItem, Tooltip, useSelectionIndicator } from '@misoto22/folio'
+import { Select, SelectItem, SidebarItem, cn } from '@misoto22/folio'
 import type { RemixiconComponentType } from '@remixicon/react'
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
@@ -10,7 +10,7 @@ import { foundationsInGroup } from '@/content/foundations'
 import { TEMPLATES } from '@/content/templates'
 import { sectionFor } from '@/content/sections'
 import { ThemeRail } from './ThemeRail'
-import { FOUNDATION_ICON, GROUP_ICON, PAGE_ICON, TEMPLATE_ICON } from '@/content/icons'
+import { FOUNDATION_ICON, PAGE_ICON, TEMPLATE_ICON } from '@/content/icons'
 import { componentName, foundationCopy, groupName, templateCopy } from '@/i18n/content'
 import { localePath } from '@/i18n/locales'
 import { useLocale, useMessages } from '@/i18n/useLocale'
@@ -51,7 +51,7 @@ export function Sidebar() {
   if (section === 'templates') {
     return (
       <Column>
-        <Section title={t.nav.templates} count={TEMPLATES.length}>
+        <Section title={t.nav.templates}>
           {TEMPLATES.map((template) => (
             <Row
               key={template.slug}
@@ -102,7 +102,6 @@ export function Sidebar() {
         <Section
           key={group.title}
           title={group.title}
-          count={group.rows.length}
         >
           {group.rows.map((row) => (
             <Row key={row.href} href={row.href} pathname={pathname} icon={row.icon}>
@@ -116,23 +115,28 @@ export function Sidebar() {
 }
 
 /**
- * The rail's scroller. The rail itself does not scroll, so a dock can stand
- * beside the list. The scrollbar's room is kept at all times and taken off the
- * end padding, so the rows sit in the middle of the card with or without one.
+ * The rail's scroller. Its rows are pulled out by their own padding, so their
+ * words stand under the brand and their highlight reaches past it.
  */
-function Column({ children, ...props }: ComponentProps<'div'>) {
+function Column({ children, className, ...props }: ComponentProps<'div'>) {
   return (
-    <div {...props} className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain ps-3 pe-1 pt-4 pb-6 scroll-slim [--scroll-inset:1rem] [scrollbar-gutter:stable]">
+    <div
+      {...props}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 scroll-slim lg:scroll-fade lg:px-0 lg:pt-10',
+        className,
+      )}
+    >
       {children}
     </div>
   )
 }
 
 /**
- * Every component, with its groups standing beside it as glyphs.
+ * Every component, under a menu of its groups.
  *
  * The list is 133 names long, and every group stays unrolled: folded, a reader
- * opened eleven chevrons to find a name. The dock is what makes the length
+ * opened eleven chevrons to find a name. The menu is what makes the length
  * cheap. It says which group the list is showing, and jumps to any other.
  */
 function ComponentRail({ pathname }: { pathname: string }) {
@@ -143,8 +147,6 @@ function ComponentRail({ pathname }: { pathname: string }) {
   const list = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState<ComponentGroup>(open?.group ?? groups[0]!.group)
 
-  const [dock, marker] = useSelectionIndicator<HTMLDivElement>(shown)
-
   const headingOf = (group: ComponentGroup) =>
     list.current?.querySelector<HTMLElement>(`[data-rail-group="${group}"]`)
 
@@ -154,8 +156,12 @@ function ComponentRail({ pathname }: { pathname: string }) {
     const row = list.current?.querySelector<HTMLElement>('[aria-current="page"]')
     if (!row || !list.current) return
     const [box, frame] = [row.getBoundingClientRect(), list.current.getBoundingClientRect()]
-    if (box.top < frame.top + 40 || box.bottom > frame.bottom - 40)
-      list.current.scrollTop += box.top - frame.top - frame.height / 3
+    if (box.top >= frame.top + 40 && box.bottom <= frame.bottom - 40) return
+    // From the top of its group when the row fits below it, so the menu above
+    // names the group being read.
+    const start = row.closest('[data-rail-group]')?.getBoundingClientRect().top ?? box.top
+    const isRowInView = box.bottom - start < frame.height - 80
+    list.current.scrollTop += isRowInView ? start - frame.top - 12 : box.top - frame.top - frame.height / 3
   }, [pathname])
 
   const follow = () => {
@@ -164,61 +170,34 @@ function ComponentRail({ pathname }: { pathname: string }) {
     setShown((passed.at(-1) ?? groups[0]!).group)
   }
 
+  const jump = (group: ComponentGroup) => {
+    const heading = headingOf(group)
+    if (!heading || !list.current) return
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.current.scrollTo({
+      top: list.current.scrollTop + heading.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 12,
+      behavior: isStill ? 'auto' : 'smooth',
+    })
+  }
+
   return (
-    <div className="flex min-h-0 flex-1">
-      <div
-        ref={dock}
-        role="group"
-        aria-label={t.gallery.groups}
-        className="relative flex shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-(--rule) bg-(--paper-2) px-1.5 py-3 [scrollbar-width:none]"
-      >
-        {marker.ready && (
-          <span
-            aria-hidden
-            className="absolute rounded-(--radius) bg-(--accent-muted) transition-transform duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none"
-            // Physical, to match the measured offset.
-            style={{ left: 0, top: 0, width: marker.width, height: marker.height, transform: `translate(${marker.offset}px, ${marker.top}px)` }}
-          />
-        )}
-        {groups.map(({ group }) => {
-          const Icon = GROUP_ICON[group]
-          return (
-            <Tooltip key={group} content={groupName(locale, group)} side="right">
-              <a
-                href={`#rail-${group.toLowerCase()}`}
-                aria-label={groupName(locale, group)}
-                data-shown={shown === group || undefined}
-                data-indicator-active={shown === group ? 'true' : undefined}
-                onClick={(event) => {
-                  event.preventDefault()
-                  const heading = headingOf(group)
-                  if (!heading || !list.current) return
-                  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                  list.current.scrollTo({
-                    top: list.current.scrollTop + heading.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 12,
-                    behavior: isStill ? 'auto' : 'smooth',
-                  })
-                }}
-                className="relative grid size-9 shrink-0 place-items-center rounded-(--radius) text-(--ink-3-aa) pressable hover:bg-(--control-fill) hover:text-(--ink) data-shown:text-(--accent-on-muted) pointer-coarse:size-11"
-              >
-                <Icon size={17} aria-hidden />
-              </a>
-            </Tooltip>
-          )
-        })}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="px-3 pt-4 pb-3 lg:px-2.5 lg:pt-10">
+        <Select label={t.gallery.groups} value={shown} onValueChange={(next) => jump(next as ComponentGroup)}>
+          {groups.map(({ group, entries }) => (
+            <SelectItem key={group} value={group}>
+              {`${groupName(locale, group)} (${entries.length})`}
+            </SelectItem>
+          ))}
+        </Select>
       </div>
       <div
         ref={list}
         onScroll={follow}
-        className="flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain ps-2.5 pe-0.5 pt-3 pb-6 scroll-slim [--scroll-inset:1rem] [scrollbar-gutter:stable]"
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-3 pb-10 scroll-slim lg:scroll-fade lg:px-0"
       >
         {groups.map((group) => (
-          <Section
-            key={group.group}
-            railGroup={group.group}
-            title={groupName(locale, group.group)}
-            count={group.entries.length}
-          >
+          <Section key={group.group} railGroup={group.group} title={groupName(locale, group.group)}>
             {group.entries.map((entry) => {
               // The export's name leads and the Chinese name follows it, on one
               // line: set as one string, every third row wrapped.
@@ -237,25 +216,22 @@ function ComponentRail({ pathname }: { pathname: string }) {
   )
 }
 
-/** A group in the rail: its name, how many rows it holds, and the rows, always open. */
+/** A group in the rail: its name and its rows, always open. */
 function Section({
   title,
-  count,
   railGroup,
   children,
 }: {
   title: string
-  count?: number
-  /** What the dock beside the list looks the heading up by. */
+  /** What the menu over the list looks the heading up by. */
   railGroup?: ComponentGroup
   children: ReactNode
 }) {
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} data-rail-group={railGroup} className="flex flex-col gap-0.5 pb-3">
-      <p id={id} className="m-0 flex items-center gap-2 px-3 pb-1 text-meta font-medium text-(--ink-3-aa)">
+    <div role="group" aria-labelledby={id} data-rail-group={railGroup} className="flex flex-col gap-px">
+      <p id={id} className="m-0 px-2.5 pb-1.5 text-meta font-semibold text-(--ink)">
         {title}
-        {count !== undefined && <span className="ms-auto font-normal">{count}</span>}
       </p>
       {children}
     </div>

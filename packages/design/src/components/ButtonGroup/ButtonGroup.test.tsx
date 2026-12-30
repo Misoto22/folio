@@ -38,7 +38,7 @@ describe('ButtonGroup', () => {
 
   it('defaults to secondary, so a plain group is not a row of primaries', () => {
     render(<ButtonGroup label="Page"><Button>One</Button></ButtonGroup>)
-    expect(button('One')).toHaveClass('bg-(--control-fill)')
+    expect(button('One')).toHaveClass('bg-(--quiet-fill)')
   })
 
   it('reaches a button behind a menu trigger, which still opens the menu', async () => {

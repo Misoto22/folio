@@ -87,7 +87,7 @@ rather than only on the root. An unset axis is the default.
 | `data-surface` | `soft` (default) `paper` `warm` `cool` `glass` `linen` |
 | `data-depth` | `soft` (default) `flat` |
 | `data-radius` | `sharp` `soft` `round` |
-| `data-controls` | `pill` (default) `fitted` |
+| `data-controls` | `fitted` (default) `pill` |
 | `data-rules` | `hairline` (default) `quiet` `firm` |
 | `data-type` | `modern` (default) `editorial` `grotesk` `bookish` |
 | `data-voice` | `clear` (default) `display` `quiet` |

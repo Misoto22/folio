@@ -35,15 +35,6 @@ export interface TocRailProps {
    */
   label: string
   /**
-   * Number the outline — 1, 2, 3 for sections and 1.1, 1.2 beneath.
-   *
-   * On by default. Turn it off where the headings already carry their own
-   * sequence, or where the outline is a set of places rather than an order:
-   * two numbering systems disagreeing about the same heading is worse than
-   * neither, and it happens in the one place whose job is saying where you are.
-   */
-  numbered?: boolean
-  /**
    * Show a section's sub-headings only while it is the section being read.
    *
    * On by default, and it is what keeps the rail shorter than the screen. A
@@ -54,31 +45,13 @@ export interface TocRailProps {
    */
   collapsible?: boolean
   /**
-   * Draw each heading's glyph from `HEADING_ICON` in place of its number.
+   * Draw each heading's glyph from `HEADING_ICON` before its name.
    *
-   * For a page whose `SectionHeading`s carry those glyphs, so the rail and the
-   * heading show one mark. A boolean rather than the map itself: the pages that
-   * want it are server components, and a component cannot cross into this
-   * client one as a prop. A heading with no glyph keeps its number.
+   * A boolean rather than the map itself: the pages that want it are server
+   * components, and a component cannot cross into this client one as a prop.
    */
   glyphs?: boolean
   className?: string
-}
-
-/** "1", "2", … for sections; "1.1", "1.2", … for the level beneath. */
-export function numberToc(items: TocItem[]): string[] {
-  const top = items.length > 0 ? Math.min(...items.map((item) => item.level)) : 0
-  let major = 0
-  let minor = 0
-  return items.map((item) => {
-    if (item.level <= top) {
-      major += 1
-      minor = 0
-      return String(major)
-    }
-    minor += 1
-    return `${major}.${minor}`
-  })
 }
 
 /** Whether two outlines say the same thing, so an idle mutation costs nothing. */
@@ -109,9 +82,8 @@ function sameOutline(a: TocItem[], b: TocItem[]): boolean {
 export function TocRail({
   scope = '#content',
   label,
-  numbered = true,
-  collapsible = true,
   glyphs = false,
+  collapsible = true,
   className = '',
 }: TocRailProps) {
   const [items, setItems] = useState<TocItem[]>([])
@@ -220,16 +192,15 @@ export function TocRail({
   // column holds its width, or the whole page slides sideways as the rail lands.
   if (items.length === 0) return hasRead ? null : <div className={className} />
 
-  const numbers = numberToc(items)
   const top = Math.min(...items.map((item) => item.level))
 
   // Each section with the sub-entries under it. Anything before the first
   // section keeps a group of its own so it cannot vanish.
-  const groups: { head: TocItem; headIndex: number; subs: { item: TocItem; index: number }[] }[] = []
-  items.forEach((item, index) => {
+  const groups: { head: TocItem; subs: TocItem[] }[] = []
+  items.forEach((item) => {
     const last = groups[groups.length - 1]
-    if (item.level <= top || !last) groups.push({ head: item, headIndex: index, subs: [] })
-    else last.subs.push({ item, index })
+    if (item.level <= top || !last) groups.push({ head: item, subs: [] })
+    else last.subs.push(item)
   })
 
   const row = 'flex items-baseline gap-2.5 pe-2 leading-snug transition-colors duration-(--duration-fast)'
@@ -245,8 +216,9 @@ export function TocRail({
             const open =
               !collapsible ||
               group.head.id === activeId ||
-              group.subs.some(({ item }) => item.id === activeId)
+              group.subs.some((item) => item.id === activeId)
             const active = group.head.id === activeId
+            const Icon = glyphs ? HEADING_ICON[group.head.id] : undefined
 
             return (
               <li key={group.head.id}>
@@ -259,32 +231,13 @@ export function TocRail({
                     active ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
                   }`}
                 >
-                  {/* The heading's own glyph where the site has one — the same
-                      mark the heading draws — and the outline number where it
-                      does not. Two markers on one row would be noise. */}
-                  {glyphs && HEADING_ICON[group.head.id] ? (
-                    (() => {
-                      const Icon = HEADING_ICON[group.head.id]!
-                      return <Icon size={15} aria-hidden className="shrink-0 self-center" />
-                    })()
-                  ) : (
-                    numbered && (
-                      <span
-                        aria-hidden="true"
-                        className={`mono-meta shrink-0 text-micro tabular-nums ${
-                          active ? 'text-(--ink)' : 'text-(--ink-3-aa)'
-                        }`}
-                      >
-                        {numbers[group.headIndex]}
-                      </span>
-                    )
-                  )}
+                  {Icon && <Icon size={15} aria-hidden className="shrink-0 self-center" />}
                   <span>{group.head.label}</span>
                 </a>
 
                 {group.subs.length > 0 && open && (
                   <ul className="m-0 flex list-none flex-col p-0">
-                    {group.subs.map(({ item, index }) => {
+                    {group.subs.map((item) => {
                       const on = item.id === activeId
                       return (
                         <li key={item.id}>
@@ -296,16 +249,6 @@ export function TocRail({
                               on ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
                             }`}
                           >
-                            {numbered && (
-                              <span
-                                aria-hidden="true"
-                                className={`mono-meta shrink-0 text-micro tabular-nums ${
-                                  on ? 'text-(--ink)' : 'text-(--ink-3-aa)'
-                                }`}
-                              >
-                                {numbers[index]}
-                              </span>
-                            )}
                             <span className="inline-block first-letter:uppercase">{item.label}</span>
                           </a>
                         </li>

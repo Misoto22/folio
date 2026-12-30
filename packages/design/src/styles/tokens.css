@@ -27,8 +27,8 @@
 [data-mode='light'],
 [data-surface='soft'],
 [data-rules='hairline'] {
-  --paper: #f5f5f7;
-  --paper-2: #eeeef1;
+  --paper: #f7f7f8;
+  --paper-2: #f0f0f2;
   --bar: var(--stone);
   --bar-2: var(--stone);
 
@@ -46,7 +46,7 @@
      without introducing colour. */
   --forest: #33333a;
   --mist: var(--stone);
-  --stone: #e9e9ed;
+  --stone: #ebebee;
 
   /* The accent. `--clay` is the MARK (a fill, a pill, a tick) and
      `--clay-ink` is the same colour set as TEXT, which has to clear AA on the
@@ -64,7 +64,7 @@
 
   /* Three rule weights, for what a change of ground
      does not already separate: hairline, edge, and hard. */
-  --rule: #e6e6ea;
+  --rule: #e7e7eb;
   --rule-2: #d5d5db;
   --rule-hard: var(--ink);
   /* The hard rule as a section DIVIDER — under a band heading, above a form,
@@ -107,46 +107,6 @@
 
   --shadow-offset: var(--clay);
 
-  /* ─── Data ───────────────────────────────────────────────────────────────
-     The series ramp a chart paints with, and the one place the White Reset
-     has to answer a question a monochrome system would rather not be asked:
-     how do you tell six lines apart with no hue left to spend?
-
-     The answer is that hue was never the primary carrier here — TEXTURE is.
-     Every chart primitive ships a fill variant (hatched, dotted, lines,
-     stripped, duotone) and the series ramp below is the SECOND encoding, not
-     the first. That ordering is what makes the set legible to a colour-blind
-     reader, in greyscale print, and under forced-colours, none of which a
-     hue-first categorical palette survives.
-
-     The eight steps are interleaved rather than sequential — light, dark,
-     light, dark — so neighbouring series sit as far apart on the lightness
-     ramp as eight steps allow. Adjacent separation is ΔE 21.0 (OKLab ×100)
-     against a 15 floor, and every step clears 3:1 on its own ground.
-
-     Two checks a chromatic palette would pass fail here BY DESIGN, and are
-     stated rather than hidden: the chroma floor (these are greys) and the
-     lightness band (--series-1 is ink, and ink is the darkest mark the system
-     has). Texture plus a legend is the relief, and both are mandatory —
-     `Chart.Legend` is not optional above one series.
-
-     A consumer who genuinely needs hue does not hand-pick hexes: it sets
-     `data-chart-palette="chroma"` (see themes.css), which re-points these
-     eight names onto a categorical palette validated against both grounds —
-     or `"accent"`, which ladders the same eight names out of `--clay` when
-     what the charts have to carry is a brand rather than eight categories. */
-  --series-1: #101010;
-  --series-2: #565656;
-  --series-3: #202020;
-  --series-4: #6a6a6a;
-  --series-5: #313131;
-  --series-6: #7e7e7e;
-  --series-7: #434343;
-  --series-8: #939393;
-  /* The empty ground a part-of-whole mark is drawn against — the unfilled
-     remainder of a radial bar, the track behind a gauge. Not --rule: a track
-     is a field, and a field that reads as a hairline disappears at radius. */
-  --series-track: #e9e9ed;
 
   /* How solid a translucent mark is, and the one pair of tokens in the file
      that is NOT the same number on both grounds.
@@ -229,6 +189,61 @@
 
   --shadow-offset: var(--clay);
 
+
+  --chart-fill: 0.3;
+  --chart-texture: 0.72;
+
+  color-scheme: dark;
+}
+
+/* `mono` is named as well as the default, so an island that asks for it inside a
+   page wearing another palette gets the ramp and not the page's. */
+:root,
+[data-mode='light'],
+[data-chart-palette='mono'] {
+  /* ─── Data ───────────────────────────────────────────────────────────────
+     The series ramp a chart paints with, and the one place the White Reset
+     has to answer a question a monochrome system would rather not be asked:
+     how do you tell six lines apart with no hue left to spend?
+
+     The answer is that hue was never the primary carrier here — TEXTURE is.
+     Every chart primitive ships a fill variant (hatched, dotted, lines,
+     stripped, duotone) and the series ramp below is the SECOND encoding, not
+     the first. That ordering is what makes the set legible to a colour-blind
+     reader, in greyscale print, and under forced-colours, none of which a
+     hue-first categorical palette survives.
+
+     The eight steps are interleaved rather than sequential — light, dark,
+     light, dark — so neighbouring series sit as far apart on the lightness
+     ramp as eight steps allow. Adjacent separation is ΔE 21.0 (OKLab ×100)
+     against a 15 floor, and every step clears 3:1 on its own ground.
+
+     Two checks a chromatic palette would pass fail here BY DESIGN, and are
+     stated rather than hidden: the chroma floor (these are greys) and the
+     lightness band (--series-1 is ink, and ink is the darkest mark the system
+     has). Texture plus a legend is the relief, and both are mandatory —
+     `Chart.Legend` is not optional above one series.
+
+     A consumer who genuinely needs hue does not hand-pick hexes: it sets
+     `data-chart-palette="chroma"` (see themes.css), which re-points these
+     eight names onto a categorical palette validated against both grounds —
+     or `"accent"`, which ladders the same eight names out of `--clay` when
+     what the charts have to carry is a brand rather than eight categories. */
+  --series-1: #101010;
+  --series-2: #565656;
+  --series-3: #202020;
+  --series-4: #6a6a6a;
+  --series-5: #313131;
+  --series-6: #7e7e7e;
+  --series-7: #434343;
+  --series-8: #939393;
+  /* The empty ground a part-of-whole mark is drawn against — the unfilled
+     remainder of a radial bar, the track behind a gauge. Not --rule: a track
+     is a field, and a field that reads as a hairline disappears at radius. */
+  --series-track: #ebebee;
+}
+[data-mode='dark'],
+[data-mode='dark'] [data-chart-palette='mono'] {
   --series-1: #f4f4f2;
   --series-2: #9b9b9b;
   --series-3: #dddddd;
@@ -238,11 +253,6 @@
   --series-7: #b0b0b0;
   --series-8: #636363;
   --series-track: #2a2a30;
-
-  --chart-fill: 0.3;
-  --chart-texture: 0.72;
-
-  color-scheme: dark;
 }
 
 :root {
@@ -472,31 +482,38 @@
    floats. A panel lets the page through it, blurred and with its colour pushed
    back up (a blur alone averages to fog), and carries a bright upper edge, the
    one cue that says "sheet" rather than "smudge". `--panel-bg-thick` is the same
-   glass for what a reader reads in: a dialog, a sheet. A control you press
-   catches the same light on its own body: `--control-sheen` on a filled one,
-   `--control-sheen-quiet` on a quiet one, `--track-shade` in a groove. A card
+   glass for what a reader reads in: a dialog, a sheet. A
+   control you press carries one bright line along its top and a contact shadow,
+   and no more: a gradient down its body is what plastic looks like. A card
    is never glass. It lies on the page, so there is nothing behind it to see.
 
    A field is here too, because it is the same decision. You type into a field
    and press a button, and the two must not be the same grey plate: the soft
    theme's field is the lightest thing on the page inside a fine line, and its
-   quiet button is a tint with no line. */
+   quiet button is white with a line and a shadow under it: grey on grey read
+   as a button that had been switched off (`--quiet-*`). */
 :root,
 [data-mode='light'],
 [data-depth='soft'] {
   --card-edge: transparent;
-  --card-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 1px 2px rgba(24, 24, 40, 0.05);
-  --card-shadow-hover: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 4px 12px rgba(24, 24, 40, 0.06), 0 16px 32px -12px rgba(24, 24, 40, 0.12);
+  /* A card's own fill, where it is not the raised ground: glass. Unset, a card is
+     `--raised`, and follows whatever a scope makes that. */
+  --card-fill: initial;
+  --card-shadow: 0 0 0 1px rgba(24, 24, 40, 0.075), 0 1px 2px rgba(24, 24, 40, 0.04);
+  --card-shadow-hover: 0 0 0 1px rgba(24, 24, 40, 0.09), 0 4px 12px rgba(24, 24, 40, 0.05), 0 16px 32px -16px rgba(24, 24, 40, 0.14);
   --panel-edge: transparent;
   --panel-bg: color-mix(in srgb, var(--raised) 80%, transparent);
   --panel-bg-thick: color-mix(in srgb, var(--raised) 90%, transparent);
   --panel-border: rgba(255, 255, 255, 0.75);
   --panel-filter: blur(24px) saturate(180%);
-  --panel-lift: 0 0 0 1px rgba(24, 24, 40, 0.06), 0 2px 8px rgba(24, 24, 40, 0.06), 0 20px 40px -12px rgba(24, 24, 40, 0.2), inset 0 1px 0 #ffffff, inset 0 16px 20px -18px #ffffff;
-  --thumb-shadow: 0 0 0 1px rgba(24, 24, 40, 0.05), 0 2px 6px rgba(24, 24, 40, 0.18), inset 0 1px 1px #ffffff, inset 0 -4px 6px -4px rgba(24, 24, 40, 0.18);
-  --track-shade: inset 0 1px 3px rgba(24, 24, 40, 0.16);
-  --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 12px 14px -10px rgba(255, 255, 255, 0.36), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(24, 24, 40, 0.16), 0 6px 14px -8px rgba(24, 24, 40, 0.4);
-  --control-sheen-quiet: inset 0 -6px 10px -10px rgba(24, 24, 40, 0.22);
+  --panel-lift: 0 0 0 1px rgba(24, 24, 40, 0.08), 0 2px 6px rgba(24, 24, 40, 0.05), 0 16px 40px -12px rgba(24, 24, 40, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --thumb-shadow: 0 0 0 1px rgba(24, 24, 40, 0.06), 0 1px 3px rgba(24, 24, 40, 0.14);
+  --track-shade: none;
+  --control-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(24, 24, 40, 0.18);
+  --control-sheen-quiet: 0 1px 2px rgba(24, 24, 40, 0.05);
+  --quiet-fill: #ffffff;
+  --quiet-fill-hover: #f4f4f6;
+  --quiet-edge: rgba(24, 24, 40, 0.13);
   --field-fill: #ffffff;
   --field-fill-hover: #ffffff;
   --field-fill-focus: #ffffff;
@@ -515,11 +532,14 @@
   --panel-bg-thick: color-mix(in srgb, #1c1c20 90%, transparent);
   --panel-border: rgba(255, 255, 255, 0.1);
   --panel-filter: blur(24px) saturate(170%);
-  --panel-lift: 0 20px 40px -12px #000, inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 16px 20px -18px rgba(255, 255, 255, 0.2);
-  --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -4px 6px -4px rgba(0, 0, 0, 0.3);
-  --track-shade: inset 0 1px 3px rgba(0, 0, 0, 0.35);
-  --control-sheen: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 12px 14px -10px rgba(255, 255, 255, 0.28), inset 0 -8px 12px -10px rgba(0, 0, 0, 0.3), 0 6px 16px -8px #000;
-  --control-sheen-quiet: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --panel-lift: 0 16px 40px -12px #000, inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --track-shade: none;
+  --control-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --control-sheen-quiet: none;
+  --quiet-fill: rgba(255, 255, 255, 0.07);
+  --quiet-fill-hover: rgba(255, 255, 255, 0.12);
+  --quiet-edge: rgba(255, 255, 255, 0.1);
   --field-fill: rgba(0, 0, 0, 0.28);
   --field-fill-hover: rgba(0, 0, 0, 0.28);
   --field-fill-focus: #101013;
@@ -553,18 +573,17 @@
 
 :root,
 [data-radius] {
-  --radius-factor: 1.5;
-  --radius-lg-step: 16px;
+  --radius-factor: 1.25;
+  --radius-lg-step: 12.8px;
   /* Clamps the factor at 1 for the ADDING direction only. A frame's air is a
      fixed number of pixels, so `--radius-lg + 16px` would leave a rounded
      frame around a square panel the moment the theme went square; gated, it
      collapses to nothing along with everything else. */
   --radius-gate: min(1, var(--radius-factor));
 
-  /* At the default factor: 6 for a mark, 9 for a chip or a row, 12 for a
-     plate, 24 for a card. The card step has its own base because a soft card
-     is rounder against its fields than a sharp one is; the `data-radius`
-     themes set it back to 12. */
+  /* At the default factor: 5 for a mark, 7.5 for a chip or a row, 10 for a
+     control or a plate, 16 for a card. A field in a card sits about 20px in,
+     so 10 inside 16 is what the eye reads as one shape repeated. */
   --radius-xs: calc(4px * var(--radius-factor)); /* a mark inside a tight box */
   --radius-tick: min(var(--radius-xs), 6px); /* a tick's 18px box, square enough never to read as a radio */
   --radius-sm: calc(6px * var(--radius-factor)); /* chips, keys, list rows */
@@ -572,18 +591,16 @@
   --radius-lg: calc(var(--radius-lg-step) * var(--radius-factor)); /* cards, dialogs, menu panels */
   --radius-pill: calc(999px * var(--radius-factor)); /* capsules and counters */
   /* The corner every pressable control shares: a button, an icon button, a
-     launcher. A role rather than a step, so controls can be capsules while the
-     plates beside them keep a corner. `data-controls="fitted"`
-     hands it back to `--radius`. */
-  --radius-control: var(--radius-pill);
-  /* A field stands in a row with buttons, so it ends as they do: half its own
-     height, which is a capsule on one line and a plain corner on a field that
-     grows. Held to `--radius-pill` so a square theme squares it too. */
-  --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
+     launcher. A role rather than a step, so `data-controls="pill"` can draw
+     them as capsules while the plates beside them keep a corner. */
+  --radius-control: var(--radius);
+  /* A field stands in a row with buttons, so it ends as they do. */
+  --radius-input: var(--radius);
+  --radius-segment: max(0px, calc(var(--radius-control) - 0.25rem)); /* a choice in a 4px-padded track */
   /* The same decision for the small labels that sit among controls — a badge,
      a tag. Moved with the controls, so capsule buttons do not stand beside
      square chips. */
-  --radius-chip: var(--radius-pill);
+  --radius-chip: var(--radius-sm);
 
   /* The nesting law, applied to the two insets this system actually uses. */
   --radius-row: max(0px, calc(var(--radius-lg) - 0.375rem)); /* a row in a 6px-padded panel */

@@ -15,7 +15,7 @@ import { Article } from '@misoto22/folio'
 export function Example() {
   return (
     <Article>
-      <h2 id="a-heading">A heading, in the editorial serif</h2>
+      <h2 id="a-heading">A quiet place to read</h2>
       <p className="lead">
         The opening paragraph is marked, not guessed. It is set at the item size
         in full ink, which is the one place a paragraph is allowed the top of
@@ -27,8 +27,8 @@ export function Example() {
         <strong>strong</strong> word in it.
       </p>
       <blockquote>
-        Depth is a hairline and a change of ground, never a blur.
-        <cite>The White Reset, law 2</cite>
+        Leave out what the reader would not miss.
+        <cite>Notes on editing</cite>
       </blockquote>
       <ul>
         <li>The list marker is a hairline dash, not a filled disc.</li>

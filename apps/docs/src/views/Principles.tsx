@@ -2,6 +2,7 @@ import { lawCopy, PAGE_ZH } from '@/i18n/content'
 import type { Locale } from '@/i18n/locales'
 import { SURFACE_CARD, cn } from '@misoto22/folio'
 import { PageIntro } from '@/components/PageIntro'
+import { RichText } from '@/components/Prose'
 import { LAWS } from '@/content/principles'
 import { LawDemo } from '@/components/LawDemo'
 
@@ -15,18 +16,16 @@ import { LawDemo } from '@/components/LawDemo'
 export function Principles({ locale }: { locale: Locale }) {
   const copy = locale === 'zh' ? PAGE_ZH.principles : undefined
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 xl:max-w-[70rem]">
+    <div className="flex w-full flex-col gap-10">
       <PageIntro
-        eyebrow={locale === 'zh' ? '开始' : 'Start'}
         title={copy?.title ?? 'Principles'}
         summary={
           copy?.summary ??
           'Eight rules, each written so that a specific piece of work can be shown to break it. A principle that only says what to aim for settles no argument.'
         }
-        crumbs={[{ label: copy?.title ?? 'Principles' }]}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {LAWS.map((law, index) => {
           const translated = lawCopy(locale, index)
           return (
@@ -37,12 +36,12 @@ export function Principles({ locale }: { locale: Locale }) {
               className={cn('flex min-w-0 flex-col overflow-hidden', SURFACE_CARD, 'rounded-(--radius-lg)')}
             >
               <div className="flex flex-col gap-3 p-6">
-                <h2 className="m-0 flex items-baseline gap-3 font-heading text-[length:var(--fs-item)] font-semibold text-(--ink)">
+                <h2 className="m-0 flex items-baseline gap-3 font-heading text-lg leading-snug font-semibold text-(--ink)">
                   <span className="mono-meta font-normal text-(--ink-3-aa)">{law.n}</span>
                   {translated?.title ?? law.title}
                 </h2>
                 <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-                  {translated?.body ?? law.body}
+                  <RichText text={translated?.body ?? law.body} />
                 </p>
                 <p className="m-0 max-w-(--w-reading) border-s border-(--rule-2) ps-4 text-meta leading-relaxed text-(--ink-3-aa)">
                   <span className="eyebrow">{copy?.rulesOut ?? 'Rules out'}</span>
@@ -54,7 +53,7 @@ export function Principles({ locale }: { locale: Locale }) {
                   Built only from the primitives
                   the laws were written against: a rule illustrated with a
                   component added later to satisfy it argues in a circle. */}
-              <div className="folio-stage order-first flex flex-1 items-center justify-center border-b border-(--rule) px-5 py-8">
+              <div className="order-first flex flex-1 items-center justify-center border-b border-(--rule) px-5 py-8">
                 <LawDemo n={law.n} />
               </div>
             </article>

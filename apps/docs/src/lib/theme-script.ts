@@ -42,14 +42,14 @@ export const THEME_SCRIPT = `
     // default. The initial object is that preset; the defaults object is what each axis reads with NO attribute, so a value equal
     // to its default is still left unwritten. Both are checked against
     // ThemeProvider by theme-axes.test.ts.
-    var initial = { surface: 'soft', depth: 'soft', action: 'accent', radius: 'smooth', rules: 'hairline', type: 'modern', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'accent', controls: 'pill', accent: 'blue' }
+    var initial = { surface: 'soft', depth: 'soft', action: 'accent', radius: 'smooth', rules: 'hairline', type: 'modern', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'accent', controls: 'fitted', accent: 'blue' }
     var accent = read(keys.accent) || initial.accent
     root.dataset.accent = accent
     // Every other axis, restored the same way and for the same reason: a theme
     // applied on hydration is a theme the reader watches being applied.
     var storedTheme = read(keys.theme)
     var theme = storedTheme ? JSON.parse(storedTheme) : initial
-    var defaults = { surface: 'soft', depth: 'soft', action: 'accent', radius: 'smooth', rules: 'hairline', type: 'modern', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'mono', controls: 'pill' }
+    var defaults = { surface: 'soft', depth: 'soft', action: 'accent', radius: 'smooth', rules: 'hairline', type: 'modern', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'mono', controls: 'fitted' }
     for (var axis in defaults) {
       if (theme[axis] && theme[axis] !== defaults[axis]) root.dataset[axis] = theme[axis]
     }

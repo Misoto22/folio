@@ -36,6 +36,7 @@ import {
 } from '@remixicon/react'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { CountUp } from '@/components/CountUp'
+import { calendarLanguage } from '@/i18n/calendar'
 import { useLocale } from '@/i18n/useLocale'
 
 export interface HomeBoardCopy {
@@ -47,7 +48,7 @@ export interface HomeBoardCopy {
   calendar: string
   budget: { title: string; note: string; spent: string; left: string; day: string }
   team: { title: string; note: string; role: string; roles: Record<Role, string> }
-  release: { title: string; note: string; ready: string; running: string; live: string; start: string; again: string; progress: string; reviewers: string }
+  release: { title: string; note: string; ready: string; running: string; live: string; start: string; again: string; progress: string; reviewers: string; checks: readonly string[] }
 }
 
 /**
@@ -242,6 +243,7 @@ function Code({ copy }: { copy: HomeBoardCopy['code'] }) {
 }
 
 function Month({ label }: { label: string }) {
+  const locale = useLocale()
   const [day, setDay] = useState<Date | undefined>(() => new Date(2026, 5, 18))
   return (
     <Tile step={4} isExtra className="items-center p-2">
@@ -251,7 +253,7 @@ function Month({ label }: { label: string }) {
         selected={day}
         onSelect={setDay}
         defaultMonth={new Date(2026, 5, 1)}
-        labels={{ labelNav: () => label }}
+        {...calendarLanguage(locale, label)}
       />
     </Tile>
   )
@@ -362,6 +364,14 @@ function Release({ copy }: { copy: HomeBoardCopy['release'] }) {
           </StatusPill>
         }
       />
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm text-(--ink-2)">
+        {copy.checks.map((check) => (
+          <li key={check} className="flex items-center gap-2">
+            <RiCheckLine size={16} aria-hidden className="shrink-0 text-(--ok)" />
+            {check}
+          </li>
+        ))}
+      </ul>
       <Progress label={copy.progress} value={progress ?? 0} />
       <div className="mt-auto flex items-center justify-between gap-3">
         <AvatarGroup label={copy.reviewers} size="sm" max={3}>

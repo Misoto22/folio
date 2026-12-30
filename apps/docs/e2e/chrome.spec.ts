@@ -38,19 +38,14 @@ test('the current section is marked by more than a step of grey', async ({ page 
   })
 
   await expect(current).toHaveAttribute('aria-current', 'page')
-  // A raised capsule sits behind it. The label's colour alone was carrying
-  // this, and one step of grey is not a state anyone can see.
-  const isRaised = () =>
-    current.evaluate((link) => {
-      const nav = link.closest('nav')!
-      const label = link.getBoundingClientRect()
-      return [...nav.querySelectorAll('span[aria-hidden]')].some((mark) => {
-        const box = mark.getBoundingClientRect()
-        const isBehind = box.left <= label.left + 1 && box.right >= label.right - 1
-        return isBehind && getComputedStyle(mark).boxShadow !== 'none'
-      })
-    })
-  await expect.poll(isRaised).toBe(true)
+  // Ink and weight both. The label's colour alone was carrying this, and one
+  // step of grey is not a state anyone can see.
+  const other = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Themes' })
+  const styleOf = (link: typeof current) =>
+    link.evaluate((el) => [getComputedStyle(el).color, Number(getComputedStyle(el).fontWeight)] as const)
+  const [[ink, weight], [quietInk, quietWeight]] = [await styleOf(current), await styleOf(other)]
+  expect(ink).not.toBe(quietInk)
+  expect(weight).toBeGreaterThan(quietWeight)
 })
 
 /**

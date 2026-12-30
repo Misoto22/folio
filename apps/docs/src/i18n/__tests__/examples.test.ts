@@ -46,6 +46,17 @@ describe('the Chinese example descriptions', () => {
     expect(missing).toEqual([])
   })
 
+  it('translates every heading over an example', () => {
+    // The build makes these out of file names, so a new example brings a new
+    // English phrase that nothing else would notice on `/zh`.
+    const missing = Object.entries(examplesJson as unknown as Record<string, ExampleData[]>).flatMap(([dir, list]) =>
+      list
+        .filter((example) => !/\p{Script=Han}/u.test(exampleTitle('zh', `${dir}/${example.id}`, example.title)))
+        .map((example) => `${dir}/${example.id}: ${example.title}`),
+    )
+    expect(missing).toEqual([])
+  })
+
   it('translates nothing that no longer exists', () => {
     // A renamed or deleted example file leaves its translation behind, and an
     // orphan is the half of the pair that never fails on its own.
@@ -204,9 +215,11 @@ describe('exampleTitle', () => {
     expect(exampleTitle('en', 'BarChart/06-brush', 'brush')).toBe('brush')
   })
 
-  it('falls back to the English while a group is still untranslated', () => {
-    // The heading is derived from the filename, so the fallback is always a
-    // readable label rather than a gap — which is exactly why nobody noticed.
-    expect(exampleTitle('zh', 'Button/01-variants', 'variants')).toBe('variants')
+  it('shares one Chinese phrase between examples with the same heading', () => {
+    expect(exampleTitle('zh', 'Button/01-variants', 'variants')).toBe('样式')
+  })
+
+  it('falls back to the English for a heading nobody has translated', () => {
+    expect(exampleTitle('zh', 'Button/99-new', 'something new')).toBe('something new')
   })
 })

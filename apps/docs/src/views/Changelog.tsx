@@ -58,25 +58,23 @@ export function Changelog({ locale }: { locale: Locale }) {
   const t = getMessages(locale)
   const copy = locale === 'zh' ? PAGE_ZH.changelog : undefined
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 xl:max-w-[70rem]">
+    <div className="flex w-full flex-col gap-10">
       <PageIntro
-        eyebrow={t.nav.start}
         title={copy?.title ?? t.nav.changelog}
         summary={
           copy?.summary ??
           'Entries come from the Conventional Commit titles of the pull requests that shipped them, so a release says exactly what merged into it — in the words of the person who merged it, not a summary written afterwards.'
         }
-        crumbs={[{ label: copy?.title ?? t.nav.changelog }]}
       />
 
       <div className="flex flex-col gap-5">
         {RELEASES.map((release) => (
           <article
             key={release.version}
-            className="folio-release grid gap-4 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-8"
+            className="folio-release grid gap-4 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-8"
           >
             <div className="flex flex-col gap-2 md:sticky md:top-(--scroll-offset) md:self-start">
-              <h2 className="m-0 font-heading text-[length:var(--fs-item)] font-semibold tabular-nums text-(--ink)">
+              <h2 className="m-0 font-heading text-lg leading-snug font-semibold text-(--ink)">
                 {release.version}
               </h2>
               {release.date && <time className="mono-meta text-(--ink-3-aa)">{release.date}</time>}

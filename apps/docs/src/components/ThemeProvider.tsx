@@ -36,7 +36,7 @@ export const AXES = {
   chartPalette: ['mono', 'chroma', 'accent'],
   // The shape of a pressable control: a capsule, or the corner of the field
   // beside it.
-  controls: ['pill', 'fitted'],
+  controls: ['fitted', 'pill'],
 } as const
 
 export type Axis = keyof typeof AXES
@@ -73,7 +73,7 @@ export const DEFAULTS: Record<Axis, string> = {
   voice: 'clear',
   density: 'comfortable',
   chartPalette: 'mono',
-  controls: 'pill',
+  controls: 'fitted',
 }
 
 export type ThemeState = Record<Axis, string> & { accent: string }
@@ -104,7 +104,7 @@ export interface ThemePreset {
 export const RESET_PRESET: ThemePreset = {
   id: 'soft',
   name: 'Soft Light',
-  note: 'The system as it ships. A pale ground, white cards with large corners, a faint shadow and one accent.',
+  note: 'The system as it ships. A pale ground, white cards, a hairline and a faint shadow, and one accent.',
   values: { ...DEFAULTS, chartPalette: 'accent', accent: 'blue' },
 }
 
@@ -126,7 +126,7 @@ export const PRESETS: ThemePreset[] = [
     id: 'console',
     name: 'Console',
     note: 'Cool ground, tight rows, quick motion, one interface face. Everything a dense operational screen wants.',
-    values: { surface: 'cool', depth: 'flat', action: 'accent', radius: 'sharp', rules: 'firm', type: 'grotesk', motion: 'snappy', voice: 'display', density: 'compact', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
+    values: { surface: 'cool', depth: 'flat', action: 'accent', radius: 'sharp', rules: 'firm', type: 'grotesk', motion: 'snappy', voice: 'clear', density: 'compact', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
   },
   {
     id: 'salon',
@@ -138,7 +138,7 @@ export const PRESETS: ThemePreset[] = [
     id: 'clinic',
     name: 'Clinic',
     note: 'Paper ground and one grotesk, with nothing warm in it. Softened corners keep it from reading as a form.',
-    values: { surface: 'paper', depth: 'flat', action: 'accent', radius: 'round', rules: 'hairline', type: 'grotesk', motion: 'snappy', voice: 'display', density: 'comfortable', chartPalette: 'mono', controls: 'fitted', accent: 'forest' },
+    values: { surface: 'paper', depth: 'flat', action: 'accent', radius: 'round', rules: 'hairline', type: 'grotesk', motion: 'snappy', voice: 'clear', density: 'comfortable', chartPalette: 'mono', controls: 'fitted', accent: 'forest' },
   },
   {
     id: 'atelier',
@@ -149,14 +149,14 @@ export const PRESETS: ThemePreset[] = [
   {
     id: 'aqua',
     name: 'Aqua',
-    note: 'Frosted panels over a cool ground. The one theme that spends a blur, and only behind surfaces that actually float.',
-    values: { surface: 'glass', depth: 'soft', action: 'accent', radius: 'round', rules: 'quiet', type: 'grotesk', motion: 'calm', voice: 'display', density: 'comfortable', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
+    note: 'Sheets of clear glass over a coloured light. Cards take the colour of what is behind them, and panels blur it.',
+    values: { surface: 'glass', depth: 'soft', action: 'accent', radius: 'round', rules: 'quiet', type: 'grotesk', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
   },
   {
     id: 'ledger',
     name: 'Ledger',
     note: 'Cool paper, square corners, comfortable rows. A reporting screen that has to be read for an hour, not scanned for a second.',
-    values: { surface: 'cool', depth: 'flat', action: 'accent', radius: 'sharp', rules: 'hairline', type: 'grotesk', motion: 'calm', voice: 'display', density: 'comfortable', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
+    values: { surface: 'cool', depth: 'flat', action: 'accent', radius: 'sharp', rules: 'hairline', type: 'grotesk', motion: 'calm', voice: 'clear', density: 'comfortable', chartPalette: 'chroma', controls: 'fitted', accent: 'cobalt' },
   },
   {
     id: 'workbench',

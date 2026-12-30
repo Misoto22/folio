@@ -149,7 +149,7 @@ export function ToggleGroup({
               'gap-1 bg-(--control-fill) p-1',
               // A tall box with a pill corner is a stadium that bites into its
               // first and last segment, so a column takes the panel corner.
-              isVertical ? 'flex-col rounded-(--radius-lg)' : 'items-center rounded-(--radius-pill)',
+              isVertical ? 'flex-col rounded-(--radius)' : 'items-center rounded-(--radius-control)',
             )
           : cn(
               JOINED_BASE,
@@ -175,7 +175,7 @@ export function ToggleGroup({
           data-folio-animated
           className={cn(
             'absolute bg-(--segment) shadow-(--thumb-shadow) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none',
-            isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
+            isVertical ? 'rounded-(--radius-xs)' : 'rounded-(--radius-segment)',
           )}
           style={{
             transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
@@ -249,7 +249,7 @@ export function ToggleGroupItem({ className, value, iconOnly = false, ...props }
         isSingle
           ? cn(
               'z-1',
-              group.isVertical ? 'rounded-(--radius)' : 'rounded-(--radius-pill)',
+              group.isVertical ? 'rounded-(--radius-xs)' : 'rounded-(--radius-segment)',
               active
                 ? cn('text-(--ink)', !group.isPillReady && 'bg-(--segment)')
                 : 'text-(--ink-2) hover:text-(--ink)',

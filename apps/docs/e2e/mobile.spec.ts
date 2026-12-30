@@ -104,20 +104,11 @@ test('the drawer opens, closes, and carries the index of the open section', asyn
 
   await page.getByRole('button', { name: 'Open the navigation' }).click()
   await expect(aside).not.toHaveAttribute('inert', '')
-  // The open section's own tree, and only that. The four sections used to be
-  // repeated at the top of the drawer, because they live in the masthead on a
-  // desktop and had nowhere to go on a phone. They have their own strip under
-  // the masthead now, so opening the drawer gives the reader the index they
-  // asked for rather than four rows of something else in front of it.
-  //
-  // The row for the page being read, by `aria-current` rather than by the name
-  // of a link. This used to look for an "All components" row the rail put at
-  // the top of every component group whether anyone wanted it or not; that row
-  // is gone, and asserting the current page is here is the claim the test was
-  // making all along — the drawer carries the INDEX OF THE OPEN SECTION, and
-  // the open section is the one holding the reader.
-  await expect(nav.locator('a[aria-current="page"]')).toBeVisible()
-  await expect(aside.getByRole('link', { name: 'Templates' })).toHaveCount(0)
+  // The four sections first, then the open section's own index. They are in the
+  // masthead on a desktop; on a phone they were four unlabelled glyphs there.
+  const sections = nav.getByRole('navigation', { name: 'Sections' })
+  await expect(sections.locator('a[aria-current="page"]')).toHaveText('Components')
+  await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page')
 
   // Polled: the drawer slides in on --duration-slow, and reading the box once
   // catches it mid-travel.
@@ -130,36 +121,19 @@ test('the drawer opens, closes, and carries the index of the open section', asyn
   await expect(aside).toHaveAttribute('inert', '')
 })
 
-test('the four sections are reachable without opening the drawer', async ({ page }) => {
+test('the four sections are one press away, in words', async ({ page }) => {
   await page.goto('/components/button/')
-  const strip = page.getByRole('navigation', { name: 'Sections' })
+  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Open the navigation' }).click()
 
-  // Visible on arrival: the whole point is that a reader on a component page
-  // can SEE that templates and themes exist without going looking for them.
-  await expect(strip).toBeVisible()
+  const sections = page.getByRole('navigation', { name: 'Documentation' }).getByRole('navigation', { name: 'Sections' })
   for (const name of ['Docs', 'Components', 'Templates', 'Themes']) {
-    await expect(strip.getByRole('link', { name, exact: true })).toBeVisible()
+    const link = sections.getByRole('link', { name, exact: true })
+    await expect(link).toBeVisible()
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
-  await expect(strip.getByRole('link', { name: 'Components', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
 
-  // Sticky, not scrolled away — and IN the masthead rather than a second bar
-  // under it. A strip of its own cost 44px of a phone screen on every page;
-  // as icon tabs inside the masthead it costs nothing and still never leaves.
-  await expect(page.getByRole('banner').getByRole('navigation', { name: 'Sections' })).toBeVisible()
-  await page.evaluate(() => window.scrollTo(0, 2000))
-  await expect.poll(async () => Math.round((await strip.boundingBox())!.y)).toBeLessThan(64)
-
-  // Whatever the labels measure in a given language, they overflow INTO the
-  // strip rather than dragging the document sideways. The sweep at the top of
-  // this file is what enforces the second half; this is the first.
-  await expect(strip).toHaveCSS('overflow-x', 'auto')
-  const box = (await strip.boundingBox())!
-  expect(box.x + box.width).toBeLessThanOrEqual(391)
-
-  await strip.getByRole('link', { name: 'Themes', exact: true }).click()
+  await sections.getByRole('link', { name: 'Themes', exact: true }).click()
   await expect(page).toHaveURL(/\/themes\/$/)
 })
 

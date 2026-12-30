@@ -1,149 +1,154 @@
 'use client'
 
-import { Badge, Button, SURFACE_CARD, cn } from '@misoto22/folio'
-import { RiCheckLine, RiResetLeftLine } from '@remixicon/react'
+import { Button, SURFACE_CARD, cn } from '@misoto22/folio'
+import { RiCheckLine, RiFileCopyLine } from '@remixicon/react'
+import { useEffect, useState } from 'react'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
+import { IconSwap } from './IconSwap'
 import { SectionHeading } from './PageIntro'
-import {
-  attribute,
-  AXES,
-  DEFAULTS,
-  LOOK_AXES,
-  RESET_PRESET,
-  useTheme,
-  type Axis,
-} from './ThemeProvider'
+import { attribute, AXES, LOOK_AXES, useTheme } from './ThemeProvider'
 import { ThemeShowcase } from './ThemeShowcase'
 
 /**
- * The themes page.
+ * The themes page: the look that is on, named, drawn at full size, and then
+ * the lines that produce it.
  *
- * It used to be a wall: eight preset cards side by side, each holding a
- * four-hundred-pixel copy of the same small specimen. That arrangement proves
- * the themes DIFFER, which nobody doubted, and proves nothing about whether any
- * of them is a place you would want to work — a look is what happens when a
- * heading, a table, a form and a chart are on screen together and have to
- * agree, and none of that is legible at thumbnail size.
- *
- * So the comparison and the judgement are split, and each gets the size it
- * needs. The RAIL holds all eight at once, small, which is the only scale at
- * which eight things can be compared at all. The page holds ONE, at full width,
- * on the furniture a real product has. Picking in the rail changes both, and
- * the whole site with them — which is the claim this page exists to make and
- * cannot make from inside a frame.
- *
- * The dials themselves are named in the rail, beside the theme they add up to,
- * and set one at a time in the masthead panel. They were briefly a section on
- * this page — six rows of nineteen small chips, one per value — and that was a
- * reference table for a question this page is not asking. What a reader wants
- * here is a look; what a reader wants from an axis is to turn it, which is a
- * control, not a picture of one.
+ * The rail compares ten looks at the only size ten can be compared at; the
+ * page judges ONE, on the furniture a real product has.
  */
 export function ThemeGallery({ locale }: { locale: Locale }) {
   const t = getMessages(locale)
-  const { theme, apply, matching } = useTheme()
+  const { theme, matching } = useTheme()
   const copy = matching ? t.themes.presets[matching.id] : undefined
 
-  // The exact attributes, complete rather than only the ones that move: this is
-  // the line a reader pastes into their own root element, and an unset axis
-  // there is not "the default", it is whatever their ancestor said.
-  const snippet = LOOK_AXES.map((axis) => `${attribute(axis)}="${theme[axis]}"`).join(' ')
-
   return (
-    <div className="flex flex-col gap-14">
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="m-0 font-heading text-[length:var(--fs-sub)] font-normal text-(--ink)">
+    <div className="flex flex-col gap-16">
+      <section aria-live="polite" className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1.5">
+          <h2 className="m-0 font-heading text-section font-(--heading-weight) tracking-tight text-(--ink)">
             {copy?.name ?? matching?.name ?? t.themes.custom}
           </h2>
-          {matching ? (
-            <Badge tone="outline">
-              <RiCheckLine size={12} aria-hidden />
-              {t.appearance.current}
-            </Badge>
-          ) : (
-            <Badge tone="outline">{t.themes.customBadge}</Badge>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ms-auto gap-1.5"
-            onClick={() => apply(RESET_PRESET)}
-            disabled={matching?.id === RESET_PRESET.id}
-          >
-            <RiResetLeftLine size={13} aria-hidden />
-            {t.appearance.reset}
-          </Button>
+          <p className="m-0 max-w-(--w-reading) text-body text-pretty text-(--ink-2)">
+            {copy?.note ?? matching?.note ?? t.themes.customNote}
+          </p>
         </div>
-        <p className="m-0 max-w-(--w-reading) text-meta leading-relaxed text-(--ink-2)">
-          {copy?.note ?? matching?.note ?? t.themes.customNote}
-        </p>
-        {/* The whole of what a theme IS, in one line a reader can take away.
-            Astryx's page is right about this much: the deliverable is not the
-            picture, it is the attributes that produce it. */}
-        <p className="m-0 rounded-(--radius) bg-(--control-fill) px-4 py-3 font-mono text-caption leading-relaxed text-(--ink-2)">
-          &lt;html {snippet} data-accent=&quot;{theme.accent}&quot;&gt;
-        </p>
-
         <ThemeShowcase />
       </section>
 
-      <section data-reveal="" className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <SectionHeading id="chart-palette">{t.themes.axes.chartPalette}</SectionHeading>
-          <p className="m-0 max-w-(--w-reading) text-meta leading-relaxed text-(--ink-2)">
-            {t.themes.paletteLead}
-          </p>
-        </div>
-        <PaletteRow locale={locale} />
-      </section>
+      <div className="grid gap-x-(--frame-gap) gap-y-16 lg:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <SectionHeading id="take-it">{t.themes.takeTitle}</SectionHeading>
+            <p className="m-0 text-body text-pretty text-(--ink-2)">{t.themes.takeLead}</p>
+          </div>
+          {/* Every attribute, not only the ones that moved: an unset one is not
+              the default, it is whatever its ancestor said. */}
+          <RootElement
+            attributes={[...LOOK_AXES.map((axis) => [attribute(axis), theme[axis]] as const), ['data-accent', theme.accent] as const]}
+            copyLabel={t.themes.copy}
+            copiedLabel={t.themes.copied}
+          />
+        </section>
+
+        <section className="flex min-w-0 flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <SectionHeading id="chart-palette">{t.themes.axes.chartPalette}</SectionHeading>
+            <p className="m-0 text-body text-pretty text-(--ink-2)">{t.themes.paletteLead}</p>
+          </div>
+          <Palettes locale={locale} />
+        </section>
+      </div>
     </div>
   )
 }
 
-/**
- * The seventh axis, shown as what it produces rather than as a control.
- *
- * The rack sets it like any other axis now — a themed console whose charts
- * stayed grey was the axis being unreachable rather than being separate. What
- * belongs HERE is the thing a toggle cannot say: three ramps side by side, so
- * a reader picking between them is looking at the colours rather than at three
- * words.
- */
-function PaletteRow({ locale }: { locale: Locale }) {
-  const t = getMessages(locale)
-  const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4', '--series-5']
+/** The whole of what a theme IS, one attribute to a line, ready to paste. */
+function RootElement({
+  attributes,
+  copyLabel,
+  copiedLabel,
+}: {
+  attributes: (readonly [string, string])[]
+  copyLabel: string
+  copiedLabel: string
+}) {
+  const [isCopied, setIsCopied] = useState(false)
+  useEffect(() => {
+    if (!isCopied) return
+    const timer = setTimeout(() => setIsCopied(false), 1600)
+    return () => clearTimeout(timer)
+  }, [isCopied])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`<html\n${attributes.map(([name, value]) => `  ${name}="${value}"`).join('\n')}\n>`)
+      setIsCopied(true)
+    } catch {
+      // Denied in some embedded contexts. The text can still be selected.
+    }
+  }
 
   return (
-    <div className="flex flex-wrap gap-6">
+    <div className={cn('flex-1 overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}>
+      <div className="flex items-center justify-between border-b border-(--rule) py-1.5 ps-5 pe-1.5">
+        <span className="text-meta text-(--ink-3-aa)">HTML</span>
+        <Button size="sm" variant="ghost" onClick={copy} className="gap-1.5">
+          <IconSwap name={isCopied ? 'done' : 'copy'}>{isCopied ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}</IconSwap>
+          {isCopied ? copiedLabel : copyLabel}
+        </Button>
+      </div>
+      <pre className="m-0 overflow-x-auto px-5 py-4 font-mono text-meta leading-relaxed text-(--ink-3-aa) scroll-slim">
+        {'<html\n'}
+        {attributes.map(([name, value]) => (
+          <span key={name}>
+            {`  ${name}=`}
+            <span className="text-(--accent-on-muted)">{`"${value}"`}</span>
+            {'\n'}
+          </span>
+        ))}
+        {'>'}
+      </pre>
+    </div>
+  )
+}
+
+const SERIES = [60, 85, 45, 100, 70, 55, 90, 75]
+
+/** The three palettes a chart can wear, each a choice that sets it. */
+function Palettes({ locale }: { locale: Locale }) {
+  const t = getMessages(locale)
+  const { theme, set } = useTheme()
+
+  return (
+    <div role="group" aria-label={t.themes.axes.chartPalette} className="flex flex-1 flex-col gap-4">
       {AXES.chartPalette.map((value) => (
-        <figure
+        <button
           key={value}
+          type="button"
           data-chart-palette={value}
-          className={cn('m-0 flex flex-col gap-2 rounded-(--radius-lg) p-5', SURFACE_CARD)}
+          aria-pressed={theme.chartPalette === value}
+          onClick={() => set('chartPalette', value)}
+          className={cn(
+            'flex min-h-24 flex-1 cursor-pointer items-stretch justify-between gap-6 rounded-(--radius-lg) p-5 text-start outline-2 -outline-offset-1 outline-transparent pressable aria-pressed:outline-(--accent)',
+            SURFACE_CARD,
+          )}
         >
-          <div className="flex items-end gap-1.5" aria-hidden>
-            {SERIES.map((token, index) => (
+          <span className="flex flex-col justify-center gap-0.5">
+            <span className="text-body font-medium text-(--ink)">{t.themes.values[value] ?? value}</span>
+            <span className="text-meta text-(--ink-3-aa)">{t.themes.palettes[value]}</span>
+          </span>
+          <span aria-hidden className="flex w-40 shrink-0 items-end gap-1.5 max-sm:w-28">
+            {SERIES.map((height, index) => (
               <span
-                key={token}
-                style={{ background: `var(${token})`, height: `${1.25 + index * 0.5}rem` }}
-                className="w-6 rounded-(--radius-sm)"
+                key={index}
+                style={{ height: `${height}%`, background: `var(--series-${index + 1})` }}
+                className="min-w-0 flex-1 rounded-(--radius-sm)"
               />
             ))}
-          </div>
-          <figcaption className="flex items-baseline gap-2.5">
-            <span className="text-sm text-(--ink)">{t.themes.values[value] ?? value}</span>
-            <code className="mono-meta text-(--ink-3-aa)">
-              {attribute('chartPalette')}=&quot;{value}&quot;
-            </code>
-          </figcaption>
-        </figure>
+          </span>
+        </button>
       ))}
     </div>
   )
 }
-
-/** Re-exported so nothing else has to know where the axis list lives. */
-export type { Axis }
-export { DEFAULTS }

@@ -15,14 +15,14 @@ export const ACTIONS = [
   {
     name: 'Button',
     group: 'Actions',
-    summary: 'The system’s action, a capsule in six variants and three sizes.',
+    summary: 'The system’s action, in six variants and three sizes.',
     when: 'Anything that DOES something. If it navigates and looks like text, it is a link, not a ghost button.',
     anatomy: [
       {
         element: 'Control box',
         required: true,
         description:
-          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the --radius-control corner, a capsule unless data-controls says otherwise.',
+          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the --radius-control corner, a capsule when data-controls says pill.',
       },
       {
         element: 'Label',

@@ -74,7 +74,8 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
     node.style.zoom = '1'
     const room = band.clientWidth - inset * 2
     const natural = { width: node.scrollWidth, height: node.scrollHeight }
-    if (natural.width === 0 || natural.height === 0) return
+    // Only the width: an example that is all fixed, a site's header, has no height.
+    if (natural.width === 0) return
     const scale = Math.min(1, room / natural.width)
     node.style.zoom = String(scale)
     band.dataset.cropped = natural.height * scale > band.clientHeight - 24 ? 'true' : 'false'
@@ -94,6 +95,9 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
     })
     const observer = new ResizeObserver(fit)
     observer.observe(band)
+    // And the example itself, which can grow after it was measured: text that
+    // arrives late left a cut edge with no fade over it.
+    if (box.current?.firstElementChild) observer.observe(box.current.firstElementChild)
     return () => {
       cancelAnimationFrame(outer)
       cancelAnimationFrame(inner)
@@ -125,7 +129,8 @@ export function ScaledPreview({ width, inset = 0, className, children }: ScaledP
         <div
           ref={box}
           style={{ width }}
-          className="pointer-events-none flex flex-col items-center opacity-0 transition-opacity duration-(--duration-slow) group-data-[drawn=true]/band:opacity-100"
+          // A row that wraps is centred like everything else in the band.
+          className="pointer-events-none flex flex-col items-center [&>.flex-wrap]:justify-center opacity-0 transition-opacity duration-(--duration-slow) group-data-[drawn=true]/band:opacity-100"
         >
           {children(band)}
         </div>

@@ -16,7 +16,6 @@ import {
   RiProfileLine,
   RiRobot2Line,
   RiRouteLine,
-  RiRulerLine,
   RiScales3Line,
   RiSettings3Line,
   RiShape2Line,
@@ -24,7 +23,6 @@ import {
   RiSpace,
   RiStackshareLine,
   RiSwap2Line,
-  RiTerminalBoxLine,
   RiToggleLine,
   RiBarChartBoxLine,
   RiBookOpenLine,
@@ -132,14 +130,6 @@ export const PAGE_ICON = {
   overview: RiHome5Line,
   principles: RiScales3Line,
   changelog: RiHistoryLine,
-} satisfies Record<string, RemixiconComponentType>
-
-/** The home page's sections, which are not headings any other page has. */
-export const HOME_ICON = {
-  install: RiTerminalBoxLine,
-  foundations: RiRulerLine,
-  tailwind: RiPuzzleLine,
-  agents: RiRobot2Line,
 } satisfies Record<string, RemixiconComponentType>
 
 export const TEMPLATE_ICON: Record<string, RemixiconComponentType> = {

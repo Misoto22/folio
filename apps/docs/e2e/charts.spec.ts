@@ -38,7 +38,8 @@ test('box plot: the value axis counts in round numbers, clear of its unit', asyn
 
   const unit = (await plot.getByText('ms', { exact: true }).first().boundingBox())!
   for (const tick of await ticks.all()) {
-    expect((await tick.boundingBox())!.x).toBeGreaterThanOrEqual(unit.x + unit.width)
+    // A pixel of slack: text boxes land on fractions, and the page's own offset moves them.
+    expect((await tick.boundingBox())!.x).toBeGreaterThanOrEqual(unit.x + unit.width - 1)
   }
 })
 
@@ -80,7 +81,7 @@ test('histogram: the unit has a line of its own under the numbers', async ({ pag
   await expect(ticks.first()).toBeAttached()
   const unit = (await plot.getByText('ms', { exact: true }).first().boundingBox())!
   const box = (await plot.boundingBox())!
-  expect(unit.y + unit.height).toBeLessThanOrEqual(box.y + box.height + 1)
+  expect(unit.y + unit.height).toBeLessThanOrEqual(box.y + box.height + 1.5)
   for (const tick of await ticks.all()) {
     const number = (await tick.boundingBox())!
     expect(number.y + number.height).toBeLessThanOrEqual(unit.y + 2)

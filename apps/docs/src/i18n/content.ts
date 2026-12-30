@@ -380,16 +380,16 @@ const FOUNDATIONS_ZH: Record<string, FoundationCopy> = {
     title: '形状',
     summary: '一个数生出五级，以及让其中两级保持同心的那道算术。',
     intro: [
-      '五级，一个数带动全部。6px、9px、12px、24px 和胶囊，每一个都写成一级乘以 --radius-factor 而不是字面量——主题只改这个系数，各级之间的比例就保持不变，不会像四个各自重新敲一遍的数字那样必然走形。data-radius="sharp" 把系数设为 0，整套系统方角化；data-radius="round" 设为 2，data-radius="soft" 设为 1，圆角更收。这两个取值都在 themes.css 里，那是一个单独的 CSS 入口。',
-      '每一级都说明了自己是给什么用的，而这些分配不可互换。--radius-xs，6px，是紧盒子里的一个记号。--radius-sm，9px，是按键、小方块、列表行。--radius，12px，是输入区：输入框、选择器触发器、多行文本框。按钮是胶囊形，因为用来按的和用来填的不该长得一样；data-controls="fitted" 会让它改用输入框的角。--radius-lg，24px，是卡片、对话框、菜单面板。--radius-pill 是胶囊和计数——徽标、状态标、分段条、进度轨。',
+      '五级，一个数带动全部。5px、7.5px、10px、16px 和胶囊，每一个都写成一级乘以 --radius-factor 而不是字面量——主题只改这个系数，各级之间的比例就保持不变，不会像四个各自重新敲一遍的数字那样必然走形。data-radius="sharp" 把系数设为 0，整套系统方角化；data-radius="round" 设为 2，data-radius="soft" 设为 1，圆角更收。这两个取值都在 themes.css 里，那是一个单独的 CSS 入口。',
+      '每一级都说明了自己是给什么用的，而这些分配不可互换。--radius-xs，5px，是紧盒子里的一个记号。--radius-sm，7.5px，是按键、小方块、列表行。--radius，10px，是控件：按钮、输入框、选择器触发器、多行文本框，排成一行时用的是同一个角。data-controls="pill" 会把按钮和单行输入框变成胶囊。--radius-lg，16px，是卡片、对话框、菜单面板。--radius-pill 是胶囊和计数——徽标、状态标、进度轨。',
       '真正的圆不在这条阶梯上，也永远不会随主题变成方角。头像、状态点、加载圈和单选框都是 rounded-full，因为单选框是圆的，才不会被当成复选框——那是几何在承载含义，不是一种圆角处理。',
-      '嵌套法则。两条相隔 p 的圆角边，只有在内圆角等于外圆角减 p 时才是同心的。别的写法都会夹紧：缝隙在转角处变窄，那正是你先看见、过一会儿才叫得出名字的那种不对。两个方向都有名字，任何表面都不必去猜。--radius-row 是减——max(0px, calc(var(--radius-lg) - 0.375rem))，也就是 24px 减去面板给行留的 6px 内边距，得 18px。--radius-frame 是加——calc(var(--radius-lg) + 1rem * var(--radius-gate))，所以一个坐在 24px 面板外 16px 处的外框是 40px。',
+      '嵌套法则。两条相隔 p 的圆角边，只有在内圆角等于外圆角减 p 时才是同心的。别的写法都会夹紧：缝隙在转角处变窄，那正是你先看见、过一会儿才叫得出名字的那种不对。两个方向都有名字，任何表面都不必去猜。--radius-row 是减——max(0px, calc(var(--radius-lg) - 0.375rem))，也就是 16px 减去面板给行留的 6px 内边距，得 10px。--radius-frame 是加——calc(var(--radius-lg) + 1rem * var(--radius-gate))，所以一个坐在 16px 面板外 16px 处的外框是 32px。',
       '--radius-gate 是 min(1, var(--radius-factor))，它只守着加的那个方向。外框的留白是一个固定的像素数，所以一旦主题切到方角，没有闸门的 --radius-lg + 16px 会在一个完全方正的面板外面留下一圈圆角的外框；有闸门，外框跟着其余部分一起塌掉。减的方向不需要闸门，因为 max(0px, …) 已经给了它下限。在系数为 1 时把这道算术算一次，它在 0 和 2 上同样成立——一条这么粗暴的主题轴敢发出去，唯一的理由就是这个。',
     ],
     categories: {
       radius: {
         title: '圆角',
-        note: '构建时从包的 CSS 里读出来的。哪一级用在哪里，以上面的正文为准——xs 是紧盒子里的记号，sm 是按键或列表行，--radius 是输入区，lg 是卡片或面板，pill 是按钮或计数。',
+        note: '构建时从包的 CSS 里读出来的。哪一级用在哪里，以上面的正文为准——xs 是紧盒子里的记号，sm 是按键或列表行，--radius 是按钮或输入框，lg 是卡片或面板，pill 是计数。',
       },
     },
   },
@@ -688,7 +688,7 @@ export const PAGE_ZH = {
       calendar: '选一天，切换月份',
       budget: { title: '每月预算', note: '到这个数就提醒团队。', spent: '已经花掉', left: '本月还剩', day: '平均每天' },
       team: { title: '团队', note: '四个人能看到这个项目。', role: '角色', roles: { owner: '所有者', editor: '编辑', viewer: '查看' } },
-      release: { title: '发布', note: '面向所有人。', ready: '就绪', running: '部署中', live: '已上线', start: '部署', again: '再部署一次', progress: '放量', reviewers: '审阅者' },
+      release: { title: '发布', note: '面向所有人。', ready: '就绪', running: '部署中', live: '已上线', start: '部署', again: '再部署一次', progress: '放量', reviewers: '审阅者', checks: ['测试通过', '说明写好', '体积没超'] },
     },
     motion: {
       title: '四种动作，所有组件共用。',

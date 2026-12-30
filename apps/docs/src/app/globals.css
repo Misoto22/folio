@@ -60,8 +60,9 @@
        caption  12px  code and table metadata
        meta     13px  kickers, captions, secondary rows
        body     16px  running text — up from 14/15, which read as faint
-       lede     20px  the one summary under a page title
-       title    32–40px  the page's <h1> */
+       lede     17px  the one summary under a page title
+       section  22px  a heading inside the page
+       title    28–36px  the page's <h1> */
   --text-thumb: 0.4375rem;
   --text-micro: 0.6875rem;
   --text-caption: 0.75rem;
@@ -69,18 +70,39 @@
   --text-meta--line-height: 1.25rem;
   --text-body: 1rem;
   --text-body--line-height: 1.65;
-  --text-lede: 1.25rem;
-  --text-lede--line-height: 1.5;
+  --text-lede: 1.0625rem;
+  --text-lede--line-height: 1.6;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.3;
   /* A page's one <h1>. Not the package's --fs-title: under the quiet voice
      the display steps come down to two-thirds, which suits a portfolio's
      headline and leaves a reference page's title smaller than its lede. */
-  --text-title: clamp(2rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-title: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
   --text-title--line-height: 1.15;
 }
 
-/* Room above and below the row of controls: 64px, over the package's snug bar. */
+/* ─── The frame ───
+   Three edges the whole site hangs from: where the brand and the rail start,
+   where the sections and the content start, and where the tools and the content
+   end. The masthead, the body and the footer all sit in `.folio-frame`. */
 :root {
-  --bar-h: 4.5rem;
+  --bar-h: 3.5rem;
+  --frame-w: 90rem;
+  --frame-pad: 1.25rem;
+  --rail-w: 14.5rem;
+  --frame-gap: 3rem;
+}
+@media (width >= 640px) {
+  :root {
+    --frame-pad: 2rem;
+  }
+}
+.folio-frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--frame-w) + var(--frame-pad) * 2);
+  margin-inline: auto;
+  padding-inline: var(--frame-pad);
 }
 
 @layer base {
@@ -167,25 +189,6 @@
     opacity: 0.55;
   }
 }
-/* The masthead's panes land one after another, on the first load only. */
-@media (prefers-reduced-motion: no-preference) {
-  .folio-island {
-    animation: folio-docs-land var(--duration-settle) var(--spring) backwards;
-  }
-  .folio-island:nth-child(2) {
-    animation-delay: calc(var(--stagger) * 2);
-  }
-  .folio-island:nth-child(3) {
-    animation-delay: calc(var(--stagger) * 4);
-  }
-}
-@keyframes folio-docs-land {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-}
-
 /* ─── The motion page's runner ───
    One mark crossing a track, so a duration or a curve can be watched instead of
    read. It ends where it lands, which is also all a reader under reduced motion
@@ -227,56 +230,55 @@
 }
 
 /* ─── The masthead ───
-   Three panes of glass over the page rather than a bar across it. The ground
-   behind them fades out downwards, so a line of text is gone before it reaches
-   the gap between two panes. */
+   The page's own ground, let through a little. The line under it appears with
+   the first pixel of scroll, when there is something for it to separate. */
 .folio-masthead {
-  background: linear-gradient(to bottom, var(--paper) 45%, transparent);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid var(--rule);
+  transition:
+    border-color var(--duration-base) ease-out,
+    background-color var(--duration-base) ease-out;
 }
-.folio-island {
-  display: flex;
-  align-items: center;
-  max-width: 100%;
-  height: --spacing(12);
-  border-radius: var(--radius-pill);
-  background: var(--panel-bg);
-  -webkit-backdrop-filter: var(--panel-filter);
-  backdrop-filter: var(--panel-filter);
-  box-shadow: var(--panel-lift);
-  border: 1px solid var(--panel-border);
-}
-@media (pointer: coarse) {
-  .folio-island {
-    height: --spacing(13);
-  }
-}
-/* The glyph of a section leans towards the pointer, and settles when chosen. */
-.folio-tab-glyph {
-  transition: scale var(--duration-settle) var(--spring), rotate var(--duration-settle) var(--spring);
-}
-.group\/tab:hover .folio-tab-glyph {
-  scale: 1.14;
-  rotate: -6deg;
+.folio-masthead[data-top] {
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* ─── The other pages' light ───
-   The same accent, thinned to a tint in two corners of the window. It is what
-   the masthead's glass and an open panel have to show through them. */
+/* ─── The glass theme's light ───
+   Glass over a flat ground is a flat ground. So this one theme lights the page,
+   in the accent and its two neighbours, and its cards take the colour. */
 .folio-ambient {
+  display: none;
+}
+[data-surface='glass'] .folio-ambient {
+  display: block;
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(48rem 26rem at 88% -6rem, color-mix(in oklab, var(--accent) 22%, transparent), transparent 100%),
-    radial-gradient(40rem 30rem at 8% 0, color-mix(in oklab, var(--accent) 12%, transparent), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - 8rem), transparent);
 }
-/* The ground an example stands on. */
-.folio-stage {
+[data-surface='glass'] .folio-ambient,
+.folio-glass-light {
   background:
-    radial-gradient(70% 90% at 50% 100%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 100%),
-    radial-gradient(var(--rule) 1px, transparent 1px) center / 20px 20px;
+    radial-gradient(64rem 40rem at 88% -6%, color-mix(in oklab, #6fb0ff 78%, transparent), transparent 72%),
+    radial-gradient(56rem 44rem at 2% 24%, color-mix(in oklab, #b29cff 62%, transparent), transparent 72%),
+    radial-gradient(44rem 34rem at 46% 58%, color-mix(in oklab, #ffb9d6 52%, transparent), transparent 72%),
+    radial-gradient(60rem 44rem at 82% 104%, color-mix(in oklab, #7fe0dc 66%, transparent), transparent 72%),
+    var(--paper);
+}
+[data-mode='dark'] [data-surface='glass'] .folio-ambient,
+[data-mode='dark'][data-surface='glass'] .folio-ambient,
+[data-mode='dark'] .folio-glass-light {
+  background:
+    radial-gradient(64rem 40rem at 88% -6%, color-mix(in oklab, #2f63c9 58%, transparent), transparent 72%),
+    radial-gradient(56rem 44rem at 2% 24%, color-mix(in oklab, #5a3fb8 50%, transparent), transparent 72%),
+    radial-gradient(44rem 34rem at 46% 58%, color-mix(in oklab, #7d2f63 34%, transparent), transparent 72%),
+    radial-gradient(60rem 44rem at 82% 104%, color-mix(in oklab, #1f7f86 48%, transparent), transparent 72%),
+    var(--paper);
 }
 /* A part made to fill a page brings the page's ground with it. On a card that is
    a plate, so it takes a plate's corner. */
@@ -309,16 +311,6 @@
     transition: none;
   }
 }
-/* The masthead's four sections share a phone's width with two other panes. */
-@media (width < 40rem) {
-  nav.folio-island {
-    padding-inline: calc(var(--spacing) * 0.5);
-  }
-  nav.folio-island a {
-    padding-inline: calc(var(--spacing) * 2);
-  }
-}
-
 /* ─── The home page ───
    The headline, its two actions and the eight tiles come in as one arrival,
    each a step after the last, once per load. The bars grow to a new reading in
@@ -568,6 +560,9 @@
   --rule: color-mix(in srgb, var(--on-photo) 18%, transparent);
   --rule-2: color-mix(in srgb, var(--on-photo) 30%, transparent);
   --raised: transparent;
+  --quiet-fill: color-mix(in srgb, var(--on-photo) 14%, transparent);
+  --quiet-fill-hover: color-mix(in srgb, var(--on-photo) 22%, transparent);
+  --quiet-edge: color-mix(in srgb, var(--on-photo) 24%, transparent);
   --action: var(--on-photo);
   --action-foreground: var(--light-deep);
   --action-hover: color-mix(in srgb, var(--on-photo) 90%, var(--light-mid));
@@ -587,23 +582,13 @@
   --accent: var(--on-photo);
   --accent-foreground: var(--light-mid);
 }
-.folio-masthead.folio-masthead-clear {
-  background: transparent;
-}
-.folio-on-light .folio-island {
-  background: color-mix(in srgb, var(--on-photo) 12%, transparent);
-  border-color: color-mix(in srgb, var(--on-photo) 16%, transparent);
-  box-shadow: none;
-}
-
 /* ─── The home page's headings ───
-   One step past the reference pages' own, in the accent darkened towards the
-   ink: a landing page is skimmed by its headings alone. */
+   One step past the reference pages' own, because a landing
+   page is skimmed by its headings alone. */
 .folio-loud {
   font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
-  color: color-mix(in oklab, var(--accent) 55%, var(--ink));
 }
 
 /* Chinese breaks between any two characters, so a balanced heading splits a word

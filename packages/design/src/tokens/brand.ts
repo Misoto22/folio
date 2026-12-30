@@ -10,11 +10,11 @@
  */
 export const BRAND = {
   /** = light --paper. The page ground. */
-  paper: '#f5f5f7',
+  paper: '#f7f7f8',
   /** = dark --paper. The dark viewport's `theme-color`. */
   paperDark: '#0c0c0e',
   /** = light --paper-2. One step off the ground. */
-  paperElevated: '#eeeef1',
+  paperElevated: '#f0f0f2',
   /** = light --ink. The mark. */
   ink: '#18181b',
   /** = dark --ink. */
@@ -24,9 +24,9 @@ export const BRAND = {
   /** = light --ink-3-aa. The lightest text step that still clears AA on paper. */
   muted: '#5e5e68',
   /** = light --stone. The fill under a skeleton, a bar, a quiet plate. */
-  stone: '#e9e9ed',
+  stone: '#ebebee',
   /** = light --rule. Hairline. */
-  rule: '#e6e6ea',
+  rule: '#e7e7eb',
   /** = light --rule-2. Edge. */
   ruleStrong: '#d5d5db',
   /** = --feature-surface. The one reversed plate. */

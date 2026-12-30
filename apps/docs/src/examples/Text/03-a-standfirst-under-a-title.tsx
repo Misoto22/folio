@@ -11,14 +11,14 @@ import { Heading, Text } from '@misoto22/folio'
 export function Example() {
   return (
     <div className="flex max-w-prose flex-col gap-3">
-      <Heading level={2}>The White Reset</Heading>
+      <Heading level={2}>Folio</Heading>
       <Text size="lead">
-        A monochrome system for software and writing, published as one package
-        and one stylesheet.
+        Components for software and writing, published as one package and one
+        stylesheet.
       </Text>
       <Text>
-        Structure is carried by weight, rules and space rather than by colour,
-        which leaves the two status hues free to mean something when they appear.
+        Weight, rules and space carry the structure, so a colour can mean
+        something when it appears.
       </Text>
       <Text size="sm" tone="muted">Updated this morning</Text>
     </div>

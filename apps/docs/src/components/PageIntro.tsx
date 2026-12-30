@@ -1,16 +1,13 @@
-import { Breadcrumb, cn, type Crumb } from '@misoto22/folio'
-import type { RemixiconComponentType } from '@remixicon/react'
+import { Breadcrumb, type Crumb } from '@misoto22/folio'
 import type { ReactNode } from 'react'
-import { IconTile } from './IconTile'
-import { HEADING_ICON } from '@/content/icons'
 
 export interface PageIntroProps {
   eyebrow?: string
   title: string
   summary?: string
   crumbs?: Crumb[]
-  /** The page's own glyph, drawn as the one accented tile on the page. */
-  icon?: RemixiconComponentType
+  /** What a reader does with this page: a copy button, the way to its source. */
+  actions?: ReactNode
   children?: ReactNode
 }
 
@@ -19,35 +16,22 @@ export interface PageIntroProps {
  * whatever facts the page wants pinned under it.
  *
  * One component rather than a heading written per route, so `<h1>` appears
- * exactly once per page and always at the same step.
- *
- * With an icon, the trail and the title sit beside it as one block — the tile
- * is the page's "you are here", on the accent's wash, and the only such tile in view. The
- * eyebrow is dropped when there is a trail: it named the same group twice.
+ * exactly once per page and always at the same step. The words stand alone: a
+ * tinted tile beside the title was the largest coloured thing on every page and
+ * said nothing the title did not.
  */
-export function PageIntro({ eyebrow, title, summary, crumbs, icon, children }: PageIntroProps) {
-  const heading = (
-    <h1 className="m-0 font-heading text-title font-semibold tracking-tight text-balance text-(--ink)">{title}</h1>
-  )
-
+export function PageIntro({ eyebrow, title, summary, crumbs, actions, children }: PageIntroProps) {
   return (
-    <header className="folio-intro flex flex-col gap-5">
-      {icon ? (
-        <div className="flex items-center gap-4">
-          <IconTile icon={icon} size="lg" current />
-          <div className="flex min-w-0 flex-col gap-1">
-            {crumbs && <Breadcrumb items={crumbs} />}
-            {heading}
-          </div>
+    <header className="folio-intro flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        {crumbs && <Breadcrumb items={crumbs} />}
+        {!crumbs && eyebrow && <p className="m-0 eyebrow text-(--ink-3-aa)">{eyebrow}</p>}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h1 className="m-0 font-heading text-title font-(--heading-weight) tracking-tight text-balance text-(--ink)">{title}</h1>
+          {actions}
         </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {crumbs && <Breadcrumb items={crumbs} />}
-          {!crumbs && eyebrow && <p className="m-0 eyebrow text-(--ink-3-aa)">{eyebrow}</p>}
-          {heading}
-        </div>
-      )}
-      {summary && <p className="m-0 max-w-(--w-reading) text-lede text-(--ink-2)">{summary}</p>}
+      </div>
+      {summary && <p className="m-0 max-w-(--w-reading) text-lede text-pretty text-(--ink-3-aa)">{summary}</p>}
       {children}
     </header>
   )
@@ -55,19 +39,13 @@ export function PageIntro({ eyebrow, title, summary, crumbs, icon, children }: P
 
 /**
  * A section heading inside a page, one step below the title.
- *
- * It carries the section's glyph when the site has one for that anchor — the
- * same glyph the contents rail draws beside it, so the two read as one thing.
  */
 export function SectionHeading({
   id,
-  icon = HEADING_ICON[id],
   isLoud = false,
   children,
 }: {
   id: string
-  /** For a heading only one page has. */
-  icon?: RemixiconComponentType
   /** The home page's size, where a heading has to carry the section alone. */
   isLoud?: boolean
   children: ReactNode
@@ -76,12 +54,12 @@ export function SectionHeading({
     <h2
       id={id}
       data-reveal=""
-      className={cn(
-        'm-0 flex scroll-mt-(--scroll-offset) items-center gap-3 font-heading',
-        isLoud ? 'folio-loud font-semibold text-balance' : 'text-[length:var(--fs-heading)] font-medium tracking-tight text-(--ink)',
-      )}
+      // Joined by hand: tailwind-merge reads `text-section` as a colour and
+      // drops it beside `text-(--ink)`.
+      className={`m-0 scroll-mt-(--scroll-offset) font-heading text-(--ink) ${
+        isLoud ? 'folio-loud font-semibold text-balance' : 'text-section font-(--heading-weight) tracking-tight'
+      }`}
     >
-      {icon && <IconTile icon={icon} />}
       {children}
     </h2>
   )

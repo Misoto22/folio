@@ -1,5 +1,6 @@
 import { TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
 import { Fold } from '@/components/Fold'
+import { SectionHeading } from '@/components/PageIntro'
 import type { Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
 
@@ -29,7 +30,7 @@ export interface TokenTableProps {
    * title here: the title is translated, and an anchor that changes with the
    * page's language is an anchor that breaks every link written against it.
    */
-  id?: string
+  id: string
   title: string
   note?: string
   rows: TokenRow[]
@@ -56,14 +57,9 @@ export function TokenTable({ id, title, note, rows, dark, locale = 'en' }: Token
         {/* h2: this sits directly under the page title, and a heading order
             that jumps a level is a jump a screen reader has to explain to
             itself. */}
-        <h2
-          id={id}
-          className="m-0 scroll-mt-(--scroll-offset) font-heading text-[length:var(--fs-item)] font-normal text-(--ink)"
-        >
-          {title}
-        </h2>
+        <SectionHeading id={id}>{title}</SectionHeading>
         {note && (
-          <p className="m-0 max-w-(--measure-record) text-meta leading-relaxed text-(--ink-3-aa)">
+          <p className="m-0 max-w-(--measure-record) text-body text-pretty text-(--ink-3-aa)">
             {note}
           </p>
         )}
@@ -159,7 +155,7 @@ function Swatches({ rows }: { rows: TokenRow[] }) {
     <ul aria-hidden className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-3 p-0">
       {painted.map(({ name, swatch }) => (
         <li key={name} data-reveal="" className="flex min-w-0 flex-col gap-2">
-          <span className="block h-20 rounded-(--radius) shadow-(--card-shadow)" style={{ background: swatch }} />
+          <span className="block h-20 rounded-(--radius) border border-(--rule-2)" style={{ background: swatch }} />
           <code className="truncate font-mono text-caption text-(--ink-2)">{name}</code>
         </li>
       ))}

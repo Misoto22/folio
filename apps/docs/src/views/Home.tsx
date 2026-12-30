@@ -1,5 +1,5 @@
 import { Button, Card } from '@misoto22/folio'
-import { RiArrowRightLine, RiPaletteLine } from '@remixicon/react'
+import { RiArrowRightLine } from '@remixicon/react'
 import Link from 'next/link'
 import { FoundationFigure } from '@/components/FoundationFigure'
 import { HeadlineSwitch } from '@/components/HeadlineSwitch'
@@ -12,7 +12,7 @@ import { HomeStart } from '@/components/HomeStart'
 import { InstallButton } from '@/components/InstallButton'
 import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { SectionHeading } from '@/components/PageIntro'
-import { FOUNDATION_ICON, HOME_ICON } from '@/content/icons'
+import { FOUNDATION_ICON } from '@/content/icons'
 import { FOUNDATIONS } from '@/content/foundations'
 import { COMPONENTS, groupedComponents } from '@/content/registry'
 import { TEMPLATE_BY_SLUG } from '@/content/templates'
@@ -36,7 +36,7 @@ const EN = {
     calendar: 'Pick a day, month navigation',
     budget: { title: 'Monthly budget', note: 'Warn the team at this amount.', spent: 'Spent so far', left: 'Left this month', day: 'A day' },
     team: { title: 'Team', note: 'Four people can see this project.', role: 'Role', roles: { owner: 'Owner', editor: 'Editor', viewer: 'Viewer' } },
-    release: { title: 'Release', note: 'Goes to everyone.', ready: 'Ready', running: 'Deploying', live: 'Live', start: 'Deploy', again: 'Deploy again', progress: 'Rollout', reviewers: 'Reviewers' },
+    release: { title: 'Release', note: 'Goes to everyone.', ready: 'Ready', running: 'Deploying', live: 'Live', start: 'Deploy', again: 'Deploy again', progress: 'Rollout', reviewers: 'Reviewers', checks: ['Tests passed', 'Notes written', 'Size within budget'] },
   },
   motion: {
     title: 'Four movements, shared by everything.',
@@ -111,7 +111,7 @@ export function Home({ locale }: { locale: Locale }) {
   const copy = locale === 'zh' ? PAGE_ZH.home : EN
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-28 sm:gap-36">
+    <div className="flex w-full flex-col gap-28 sm:gap-36">
       {/* The landing page's own masthead rather than `PageIntro`, which every
           other route shares: one claim, a switch inside it that proves the
           claim, and the board straight after. */}
@@ -147,21 +147,15 @@ export function Home({ locale }: { locale: Locale }) {
         <HomeMotion copy={copy.motion} />
       </section>
 
-      <section className="folio-lazy grid items-center gap-x-16 gap-y-8 lg:grid-cols-2">
+      <section className="folio-lazy flex flex-col gap-8">
         <div className="flex flex-col gap-4">
-          <SectionHeading isLoud id="themes">{copy.dials.title}</SectionHeading>
-          <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">{copy.dials.note}</p>
-          <Button asChild variant="secondary" className="self-start">
-            <Link href={localePath(locale, '/themes/')}>
-              <RiPaletteLine size={16} aria-hidden />
-              {copy.dials.more}
-            </Link>
-          </Button>
+          <SectionTop id="themes" title={copy.dials.title} href={localePath(locale, '/themes/')} more={copy.dials.more} />
+          <p className="m-0 max-w-(--w-reading) text-lede text-(--ink-2)">{copy.dials.note}</p>
         </div>
         <HomeDials accent={copy.dials.accent} corners={copy.dials.corners} />
       </section>
 
-      <section className="folio-lazy flex flex-col gap-5">
+      <section className="folio-lazy flex flex-col gap-8">
         <SectionTop
           id="components"
           title={copy.featured}
@@ -179,8 +173,8 @@ export function Home({ locale }: { locale: Locale }) {
         />
       </section>
 
-      <section className="folio-lazy flex flex-col gap-5">
-        <SectionHeading isLoud id="install" icon={HOME_ICON.install}>{t.section.install}</SectionHeading>
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionHeading isLoud id="install">{t.section.install}</SectionHeading>
         <HomeStart
           label={copy.start.label}
           more={copy.start.more}
@@ -194,8 +188,8 @@ export function Home({ locale }: { locale: Locale }) {
         />
       </section>
 
-      <section className="folio-lazy flex flex-col gap-5">
-        <SectionHeading isLoud id="foundations" icon={HOME_ICON.foundations}>{t.nav.foundations}</SectionHeading>
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionHeading isLoud id="foundations">{t.nav.foundations}</SectionHeading>
         {/* One sheet ruled into ten, rather than ten more cards: they are one
             system. Each is drawn as the thing it governs. */}
         <Card className="grid grid-cols-2 gap-px overflow-hidden bg-(--rule) md:grid-cols-5">
@@ -219,7 +213,7 @@ export function Home({ locale }: { locale: Locale }) {
         </Card>
       </section>
 
-      <section className="folio-lazy flex flex-col gap-5">
+      <section className="folio-lazy flex flex-col gap-8">
         <SectionTop
           id="templates"
           title={t.nav.templates}

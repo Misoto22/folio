@@ -61,7 +61,7 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
 
   return (
     <Tabs value={value} onValueChange={setValue}>
-      <TabsList variant="segmented" aria-label={label} className="self-start">
+      <TabsList aria-label={label}>
         {tabs.map((tab) => (
           <TabsTrigger key={tab.value} value={tab.value}>
             {tab.label}
@@ -69,7 +69,7 @@ export function PageTabs({ tabs, label }: { tabs: PageTab[]; label: string }) {
         ))}
       </TabsList>
       {tabs.map((tab) => (
-        <TabsContent key={tab.value} value={tab.value} className="flex flex-col gap-14 pt-8">
+        <TabsContent key={tab.value} value={tab.value} className="flex flex-col gap-16 pt-10">
           {tab.panel}
         </TabsContent>
       ))}

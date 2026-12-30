@@ -40,6 +40,15 @@ describe('an interactive Card', () => {
     expect(screen.getByRole('button', { name: 'Save' }).closest('a')).toBeNull()
   })
 
+  it('lifts its controls without taking over a position they set themselves', () => {
+    // The lift was as specific as the component's own `absolute`, and came
+    // later: a floating button or a segmented field inside a card fell apart.
+    const { container } = render(<Card interactive>Atlas</Card>)
+    const lifts = [...container.firstElementChild!.classList].filter((name) => name.includes('not([data-card-link])'))
+    expect(lifts).toHaveLength(2)
+    for (const name of lifts) expect(name).toMatch(/^\[:where\(/)
+  })
+
   it('becomes the element it is given', () => {
     const { container } = render(<Card asChild><a href="/work">Work</a></Card>)
     expect(container.firstElementChild?.tagName).toBe('A')

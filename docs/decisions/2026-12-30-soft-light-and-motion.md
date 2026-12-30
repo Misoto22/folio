@@ -83,9 +83,9 @@ opened an 86px panel with taller rows.
 
 - A field is the lightest thing on the page, white inside a fine line, and in
   the dark a well inside a light one. It was grey on grey beside a grey button.
-- A field ends as the button beside it does. `--radius-input` is half a
-  control's height, which is a capsule on one line and a plain corner on a field
-  that grows. `data-controls="fitted"` and a HeroUI app set it back to a corner.
+- A field, a button and a segmented strip share one 10px corner, and a card has
+  16px. Buttons began as capsules; beside a field, a tab and a card they made a
+  fourth shape in every row. `data-controls="pill"` still draws them.
 - Both are one height, on a phone too: the 16px text a phone needs sits on the
   same 20px line. `e2e/rows.spec.ts` measures it on the pages that put fields
   and buttons together, at two widths and in every theme.
@@ -117,10 +117,26 @@ components replace them, and each links to its section.
 
 ## Layout
 
-- The masthead is three separate panes: brand, sections, tools.
-- The component sidebar has a dock of group icons beside the list, which stays
-  open and follows the page.
-- A component page shows the working component before it describes it.
+Henry called the pages still rough and asked for every detail and the layout to
+be redone, with the layout, the content and the style all open. The first
+version of this section (three panes in the masthead, a dock of group icons, a
+stage behind each title) is gone.
+
+- One frame. The brand stands over the rail, the sections over the content and
+  the tools over its far edge, on every page, so no page shifts when another
+  opens.
+- Four sizes carry the pages: title, lede, section heading, body. Section
+  numbers, icon tiles and coloured heading words are gone.
+- The component rail is a menu of groups over a list that stays open. A
+  component page describes an example, shows it, and opens its code beneath the
+  running preview rather than in place of it.
+- The Themes page is one working shop in the chosen look: three products to
+  switch, a checkout whose total follows them, orders to search. Its product
+  pictures are Blender renders made for this project, lit by the same CC0 HDRI.
+  A look is taken home as one copied block of attributes.
+- A gallery card lays each example out at the width that example needs and only
+  then shrinks it. Drawing all 133 also exposed a fault in `Card`: an
+  interactive one took over the position of any control inside it.
 
 Every function of the earlier layout stays.
 

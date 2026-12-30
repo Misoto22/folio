@@ -39,7 +39,7 @@ const VARIANT = {
  * link's stretched area so a button in the footer still takes its own click.
  */
 const INTERACTIVE =
-  `relative ${SURFACE_CARD_LIFT} has-[[data-card-link]:focus-visible]:outline-(length:--focus-w) has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-(--focus) has-[[data-card-link]:focus-visible]:outline-offset-(--focus-off) [&_:is(a,button,input,select,textarea):not([data-card-link])]:relative [&_:is(a,button,input,select,textarea):not([data-card-link])]:z-1`
+  `relative ${SURFACE_CARD_LIFT} has-[[data-card-link]:focus-visible]:outline-(length:--focus-w) has-[[data-card-link]:focus-visible]:outline-solid has-[[data-card-link]:focus-visible]:outline-(--focus) has-[[data-card-link]:focus-visible]:outline-offset-(--focus-off) [:where(&_:is(a,button,input,select,textarea):not([data-card-link]))]:relative [:where(&_:is(a,button,input,select,textarea):not([data-card-link]))]:z-1`
 
 /**
  * A bounded surface.

@@ -286,7 +286,7 @@ export function NumberField({
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
           className={cn(
-            'absolute inset-y-0 start-0 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
+            'absolute inset-y-0 start-0 z-1 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
             disabled ? 'pointer-events-none' : 'cursor-ew-resize hover:text-(--ink)',
           )}
         >
@@ -297,7 +297,7 @@ export function NumberField({
         <span
           id={unitId}
           className={cn(
-            'pointer-events-none absolute inset-y-0 flex items-center text-sm text-(--ink-3-aa)',
+            'pointer-events-none absolute inset-y-0 z-1 flex items-center text-sm text-(--ink-3-aa)',
             steppers ? 'end-[calc(var(--control-h-md)*2)] pe-2' : 'end-0 pe-3',
           )}
         >

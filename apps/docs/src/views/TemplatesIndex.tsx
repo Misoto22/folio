@@ -8,7 +8,6 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { PageIntro } from '@/components/PageIntro'
-import { SECTION_ICON } from '@/content/icons'
 import { TEMPLATES, TEMPLATE_CATEGORIES } from '@/content/templates'
 
 /** The strip's "no filter" value. Not a category, so it cannot collide with one. */
@@ -39,17 +38,16 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
     category === ALL ? TEMPLATES : TEMPLATES.filter((template) => template.category === category)
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
+    <div className="flex w-full flex-col gap-10">
       <PageIntro
         title={copy?.title ?? t.nav.templates}
         summary={
           copy?.summary ??
           'A gallery answers what a Table looks like. These answer the question after it — which components a real screen needs together, and how they space against each other once there are twelve of them rather than one.'
         }
-        icon={SECTION_ICON.templates}
       />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <ToggleGroup
           type="single"
           value={category}

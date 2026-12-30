@@ -13,7 +13,7 @@
  * Every axis has an unset default, and the defaults together are Soft Light.
  * The White Reset, which was the default until 0.24, is `data-surface="paper"
  * data-accent="ink" data-depth="flat" data-radius="soft"
- * data-controls="fitted" data-type="editorial" data-voice="display"`.
+ * data-type="editorial" data-voice="display"`.
  */
 
 /* ─── Accent ───────────────────────────────────────────────────────────────
@@ -247,6 +247,10 @@
 
 /* The White Reset: paper white, near-black ink, rules in a warm grey, and a
    hard ink divider under a section heading. */
+/* Only glass has a card of its own; every other surface hands the choice back. */
+[data-surface] {
+  --card-fill: initial;
+}
 [data-surface='paper'] {
   --paper: #ffffff;
   --paper-2: #f7f7f5;
@@ -373,9 +377,7 @@
  * which is a different claim. A shadow says "this is raised above the page"; a
  * frosted panel says "the page is still there, and you are looking through
  * something at it". The first is a fiction about light the White Reset has no
- * source for. The second is a material, and it is honest about what it costs:
- * only surfaces that actually float get it, because a card on the page ground
- * has nothing behind it and would be blurring its own background.
+ * source for. The second is a material.
  *
  * The panel's own edge is brighter than the page's rules on purpose. Glass has
  * a specular edge — it is the one cue that says the surface is a sheet rather
@@ -389,6 +391,9 @@
   --rule: #e2e5ec;
   --rule-2: #ced3dd;
 
+  /* A card is a thinner sheet of the same: clear enough to take the colour of
+     the ground, with no blur, since a page's ground has nothing in it to blur. */
+  --card-fill: color-mix(in srgb, #ffffff 52%, transparent);
   --panel-bg: color-mix(in srgb, #ffffff 62%, transparent);
   --panel-border: color-mix(in srgb, #ffffff 85%, transparent);
   /* Saturation as well as blur. A blur alone greys whatever is behind it,
@@ -405,6 +410,7 @@
   --rule: rgba(244, 244, 242, 0.12);
   --rule-2: rgba(244, 244, 242, 0.22);
 
+  --card-fill: color-mix(in srgb, #2a303a 46%, transparent);
   --panel-bg: color-mix(in srgb, #1b1f26 62%, transparent);
   --panel-border: color-mix(in srgb, #ffffff 16%, transparent);
   --panel-filter: blur(20px) saturate(160%);
@@ -442,10 +448,12 @@
 [data-controls='fitted'] {
   --radius-control: var(--radius);
   --radius-input: var(--radius);
+  --radius-segment: max(0px, calc(var(--radius) - 0.25rem));
   --radius-chip: var(--radius-sm);
 }
 [data-controls='pill'] {
   --radius-control: var(--radius-pill);
+  --radius-segment: var(--radius-pill);
   --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
   --radius-chip: var(--radius-pill);
 }
@@ -468,6 +476,9 @@
   --track-shade: none;
   --control-sheen: none;
   --control-sheen-quiet: none;
+  --quiet-fill: var(--control-fill);
+  --quiet-fill-hover: var(--control-fill-hover);
+  --quiet-edge: transparent;
   --field-fill: var(--raised);
   --field-fill-hover: var(--raised);
   --field-fill-focus: var(--raised);
@@ -488,6 +499,9 @@
   --track-shade: none;
   --control-sheen: none;
   --control-sheen-quiet: none;
+  --quiet-fill: var(--control-fill);
+  --quiet-fill-hover: var(--control-fill-hover);
+  --quiet-edge: transparent;
 }
 
 /* ─── Rules ────────────────────────────────────────────────────────────────

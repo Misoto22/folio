@@ -61,7 +61,7 @@ const FIGURES: Record<string, ReactNode> = {
   shape: (
     <span className="flex items-center gap-2">
       {['rounded-(--radius-xs)', 'rounded-(--radius)', 'rounded-(--radius-lg)', 'rounded-(--radius-pill)'].map((corner) => (
-        <span key={corner} className={cn('size-7 border border-(--ink) bg-(--paper)', corner)} />
+        <span key={corner} className={cn('size-7 border border-(--ink) bg-(--paper) last:w-10 sm:size-10 sm:last:w-14', corner)} />
       ))}
     </span>
   ),

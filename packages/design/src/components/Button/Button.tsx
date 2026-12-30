@@ -16,9 +16,9 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 /**
  * The base every variant shares.
  *
- * It reads `--radius-control`, a capsule by default. The shape is a theme
- * decision: `data-controls="fitted"` gives every button the corner of the field
- * beside it, so a host never re-rounds a single button by hand.
+ * It reads `--radius-control`, the corner of the field beside it. The shape is a
+ * theme decision: `data-controls="pill"` makes every button a capsule, so a host
+ * never re-rounds a single button by hand.
  *
  * `pressable` is the whole of its motion: down fast under the finger, back on a
  * spring when it is let go. A menu trigger is left alone because its menu is the
@@ -33,11 +33,10 @@ const BASE =
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-(--action) text-(--action-foreground) border border-transparent shadow-(--control-sheen) hover:bg-(--action-hover) active:bg-(--action-press)',
-  /* A fill, not an outline. An outlined button beside an outlined field is two
-     boxes of the same weight, and over an alert's wash its hairline vanished
-     and left a floating word. Translucent, so it holds on any ground. */
+  /* What it is made of belongs to the depth axis: white with a hairline and a
+     contact shadow, or a translucent tint on a flat theme. */
   secondary:
-    'border border-transparent text-(--ink) bg-(--control-fill) shadow-(--control-sheen-quiet) hover:bg-(--control-fill-hover)',
+    'border border-(--quiet-edge) text-(--ink) bg-(--quiet-fill) shadow-(--control-sheen-quiet) hover:bg-(--quiet-fill-hover)',
   outline:
     'border border-(--control-edge) text-(--ink) bg-transparent hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
   ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
