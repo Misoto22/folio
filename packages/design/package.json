@@ -1,6 +1,6 @@
 {
   "name": "@misoto22/folio",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": false,
   "description": "Soft Light design system: CSS tokens and accessible React components",
   "license": "MIT",
