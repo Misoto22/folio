@@ -91,6 +91,26 @@ test('a default button grows to a thumb', async ({ page }) => {
   expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 })
 
+test('the send button of a conversation answers a whole thumb', async ({ page }) => {
+  // It is drawn at 40px. Its touch area was worked out from a height token that
+  // a coarse pointer had already raised, and came to 40px as well.
+  await page.goto('/components/conversation/')
+  const area = await page.locator('.folio-question-composer__send').first().evaluate((button) => {
+    const style = getComputedStyle(button, '::after')
+    return Math.min(parseFloat(style.width), parseFloat(style.height))
+  })
+  expect(area).toBeGreaterThanOrEqual(44)
+})
+
+test('the numbers of a workbench hero share their row evenly', async ({ page }) => {
+  await page.goto('/components/workbench/')
+  const widths = await page.locator('.folio-wb-hero-stats').first().locator('> div').evaluateAll((items) =>
+    items.map((item) => Math.round(item.getBoundingClientRect().width)),
+  )
+  expect(widths.length).toBeGreaterThan(1)
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+})
+
 test('the copy control is reachable without a hover', async ({ page }) => {
   await page.goto('/')
   const copy = page.getByRole('button', { name: /Copy the snippet/ }).first()

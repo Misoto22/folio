@@ -39,7 +39,8 @@
   .folio-wb-hero-statement { font-size: clamp(1.5rem, 2.2vw, 1.75rem); line-height: 1.3; }
   .folio-wb-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
   .folio-wb-hero-stats { grid-column: 10 / -1; display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin: 0; align-self: end; }
-  .folio-wb-hero-stats > div { display: flex; flex-direction: column-reverse; gap: .125rem; }
+  /* Equal shares while they fit, and a second row once a label would not. */
+  .folio-wb-hero-stats > div { flex: 1 0 0; min-inline-size: max-content; display: flex; flex-direction: column-reverse; gap: .125rem; }
   .folio-wb-hero-stats dd { margin: 0; font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
   .folio-wb-hero-stats dt { font-size: .8125rem; color: var(--ink-3-aa); }
   .folio-wb-hero-figure { grid-column: 1 / -1; }
