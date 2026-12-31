@@ -1,5 +1,12 @@
 # @misoto22/folio
 
+## [0.26.0](https://github.com/Misoto22/folio/compare/v0.25.0...v0.26.0) (2026-12-31)
+
+
+### Features
+
+* **design:** add a capsule look, Autocomplete and the props two apps need ([#232](https://github.com/Misoto22/folio/issues/232)) ([b5f3ea3](https://github.com/Misoto22/folio/commit/b5f3ea32606b89ddd9395a905c1f60a16af4739a))
+
 ## [0.25.0](https://github.com/Misoto22/folio/compare/v0.24.0...v0.25.0) (2026-12-31)
 
 
