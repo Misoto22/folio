@@ -1,5 +1,12 @@
 # @misoto22/folio
 
+## [0.25.0](https://github.com/Misoto22/folio/compare/v0.24.0...v0.25.0) (2026-12-31)
+
+
+### Features
+
+* **design:** make Soft Light and glass the default look, and rebuild the docs site ([#230](https://github.com/Misoto22/folio/issues/230)) ([e2134e4](https://github.com/Misoto22/folio/commit/e2134e4a6d74e1e215add89ddaa59aa1c83ce72d))
+
 ## [0.24.0](https://github.com/Misoto22/folio/compare/v0.23.0...v0.24.0) (2026-11-20)
 
 
