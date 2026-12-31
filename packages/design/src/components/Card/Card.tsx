@@ -87,7 +87,7 @@ export function Card({
     <Comp
       className={cn(
         // `block` for the slotted anchor, which would otherwise be inline.
-        'block overflow-hidden rounded-(--radius-lg)',
+        'block [overflow:var(--card-overflow,hidden)] rounded-(--card-radius,var(--radius-lg))',
         VARIANT[variant],
         interactive && INTERACTIVE,
         className,
@@ -159,7 +159,7 @@ export function CardHeader({ className, children, ...rest }: HTMLAttributes<HTML
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 px-5 pt-5',
+        'flex items-center justify-between gap-4 px-(--card-pad,1.25rem) pt-(--card-pad,1.25rem)',
         className,
       )}
       {...rest}
@@ -189,7 +189,7 @@ export function CardTitle({
       // 1.25:1 — invisible, and invisible only on the one variant whose whole
       // job is to be different.
       className={cn(
-        'm-0 font-heading text-[length:var(--fs-item)] [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-[var(--card-title,var(--ink))]',
+        'm-0 font-heading text-(length:--card-title-size,var(--fs-item)) [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-[var(--card-title,var(--ink))]',
         className,
       )}
       {...rest}
@@ -215,7 +215,7 @@ export function CardDescription({ className, children, ...rest }: HTMLAttributes
 /** The content well. */
 export function CardBody({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('p-5 not-first:pt-3 text-sm leading-relaxed text-[var(--card-text,var(--ink-2))]', className)} {...rest}>
+    <div className={cn('p-(--card-pad,1.25rem) not-first:pt-3 text-sm leading-relaxed text-[var(--card-text,var(--ink-2))]', className)} {...rest}>
       {children}
     </div>
   )
@@ -234,7 +234,7 @@ export function CardFooter({ layout = 'text', className, children, ...rest }: Ca
   return (
     <div
       className={cn(
-        'px-5 pb-5 mono-meta text-[var(--card-meta,var(--ink-3-aa))]',
+        'px-(--card-pad,1.25rem) pb-(--card-pad,1.25rem) mono-meta text-[var(--card-meta,var(--ink-3-aa))]',
         layout === 'row' && 'flex flex-wrap items-center gap-3',
         className,
       )}

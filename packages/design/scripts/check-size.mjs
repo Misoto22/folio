@@ -31,6 +31,11 @@ const BUDGET = {
    * measured): a material on every floating surface, held and pressed states on
    * the switch and the slider, and three sizes of Select.
    *
+   * 170 → 190 for the measures a look may set (186 kB measured, up from 168):
+   * a component reads its height, corner and type size from a property with its
+   * own value as the fallback, and the utility for that is longer. The rest is
+   * Autocomplete, the quiet fields and the shimmer.
+   *
    * 115 → 150 for the December 2026 pass against HeroUI: seventeen new
    * components and new states on thirty-odd existing ones (145.9 kB measured, up
    * from 112.9). Tailwind emits a rule once per distinct utility, so this follows
@@ -43,8 +48,11 @@ const BUDGET = {
    * families (206.4 kB measured). Website compositions have their own JS entry
    * and tree-shaking checks below.
    */
-  styles: 170,
+  styles: 190,
   /**
+   * 555 → 565 for Autocomplete and the class strings of those measures (558.5 kB
+   * measured). The single-component budget remains unchanged.
+   *
    * Everything, bundled and minified — the worst case a consumer can hit.
    *
    * 460 → 555 for the same pass (540.2 kB measured, up from 453.9). All of it is
@@ -70,7 +78,7 @@ const BUDGET = {
    * like the whole set arriving in the bundle rather than three kilobytes.
    * (`diagrams` went the other way, 172.8 → 171.0, for the same reason.)
    */
-  everything: 555,
+  everything: 565,
   /**
    * One leaf component, bundled and minified. If this ever approaches
    * `everything`, tree shaking has stopped working and every consumer is

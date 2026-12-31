@@ -4,7 +4,7 @@ import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { OverlayArrow } from '../../lib/overlay-arrow'
-import { SURFACE_FEATURE } from '../../lib/surface'
+import { SURFACE_FEATURE, SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
 import { Kbd } from '../Kbd/Kbd'
 
@@ -33,7 +33,19 @@ export interface TooltipProps
   sideOffset?: number
   /** Points at the trigger, for a dense row where the tip could belong to a neighbour. */
   arrow?: boolean
+  /**
+   * `plate` is the reversed ground, for a word or two. `panel` is the ground of
+   * a menu, which carries a sentence or a small layout more calmly.
+   */
+  variant?: 'plate' | 'panel'
+  /** Classes for the tip. */
+  contentClassName?: string
 }
+
+const VARIANT = {
+  plate: `max-w-64 rounded-(--radius) px-2.5 py-1.5 leading-snug ${SURFACE_FEATURE}`,
+  panel: `max-w-80 rounded-(--tooltip-radius,var(--radius)) border-(length:--panel-edge-w,1px) p-(--tooltip-pad,0.625rem) leading-(--tooltip-lh,1.375) text-(--ink) ${SURFACE_PANEL}`,
+} as const
 
 /**
  * A short label on hover and on focus.
@@ -61,6 +73,8 @@ export function Tooltip({
   align = 'center',
   sideOffset = 6,
   arrow = false,
+  variant = 'plate',
+  contentClassName,
   ...root
 }: TooltipProps) {
   const container = useOverlayContainer()
@@ -77,9 +91,10 @@ export function Tooltip({
           sideOffset={sideOffset}
           data-folio-animated
           className={cn(
-            'z-(--z-toast) max-w-64 rounded-(--radius) px-2.5 py-1.5 font-sans text-xs leading-snug wrap-anywhere',
-            SURFACE_FEATURE,
+            'z-(--z-toast) font-sans text-xs wrap-anywhere',
+            VARIANT[variant],
             'origin-(--radix-tooltip-content-transform-origin) data-[state=delayed-open]:animate-[folio-tip-in_var(--duration-fast)_var(--ease-enter)]',
+            contentClassName,
           )}
         >
           {shortcut === undefined ? (
@@ -92,7 +107,9 @@ export function Tooltip({
           )}
           {arrow && (
             <TooltipPrimitive.Arrow asChild>
-              <OverlayArrow className="fill-(--feature-surface) text-(--feature-surface)" />
+              <OverlayArrow
+                className={variant === 'panel' ? 'fill-(--panel-bg) text-(--panel-border)' : 'fill-(--feature-surface) text-(--feature-surface)'}
+              />
             </TooltipPrimitive.Arrow>
           )}
         </TooltipPrimitive.Content>

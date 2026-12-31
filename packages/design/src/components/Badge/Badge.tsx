@@ -2,15 +2,15 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import type { IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
 
-export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'outline'
+export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'outline'
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode
   /**
-   * `neutral` is the default and the right answer nearly always. The three
-   * status tones are the system's only chroma and are bound to STATE — a badge
-   * that is red because the design wanted a red badge is the thing this scale
-   * exists to prevent.
+   * `neutral` is the default and the right answer nearly always. `accent` marks
+   * the one that is new, chosen or yours. The three status tones are bound to
+   * STATE — a badge that is red because the design wanted a red badge is the
+   * thing this scale exists to prevent.
    */
   tone?: BadgeTone
   /**
@@ -28,15 +28,16 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const SIZE = {
-  sm: 'min-h-4 min-w-4 gap-1 px-1.5 py-0 text-[11px]',
-  md: 'gap-1.5 px-2.5 py-1 text-xs',
-  lg: 'gap-1.5 px-3 py-1.5 text-sm',
+  sm: 'min-h-4 min-w-4 gap-(--badge-gap,0.25rem) px-(--badge-px-sm,0.375rem) py-0 text-(length:--badge-text-sm,11px) leading-(--badge-lh,inherit)',
+  md: 'gap-(--badge-gap,0.375rem) px-(--badge-px,0.625rem) py-(--badge-py,0.25rem) text-xs leading-(--badge-lh,1rem)',
+  lg: 'gap-(--badge-gap,0.375rem) px-(--badge-px-lg,0.75rem) py-(--badge-py-lg,0.375rem) text-sm',
 } as const
 
 const ICON_SIZE = { sm: 11, md: 12, lg: 14 } as const
 
 const SOLID: Record<BadgeTone, string> = {
   neutral: 'bg-(--action) text-(--action-foreground) border-transparent',
+  accent: 'bg-(--accent) text-(--accent-foreground) border-transparent',
   success: 'bg-(--ok) text-(--paper) border-transparent',
   warning: 'bg-(--warn) text-(--paper) border-transparent',
   danger: 'bg-(--danger) text-(--paper) border-transparent',
@@ -44,10 +45,11 @@ const SOLID: Record<BadgeTone, string> = {
 }
 
 const TONE: Record<BadgeTone, string> = {
-  neutral: 'bg-(--control-fill) text-(--ink-2) border-transparent',
-  success: 'bg-(--ok-soft) text-(--ok) border-transparent',
-  warning: 'bg-(--warn-soft) text-(--warn) border-transparent',
-  danger: 'bg-(--danger-soft) text-(--danger-ink) border-transparent',
+  neutral: 'bg-(--badge-fill,var(--control-fill)) text-(--badge-ink,var(--ink-2)) border-transparent',
+  accent: 'bg-(--red-soft) text-(--clay-ink) border-transparent',
+  success: 'bg-(--ok-soft) text-(--ok-soft-ink,var(--ok)) border-transparent',
+  warning: 'bg-(--warn-soft) text-(--warn-soft-ink,var(--warn)) border-transparent',
+  danger: 'bg-(--danger-soft) text-(--danger-soft-ink,var(--danger-ink)) border-transparent',
   outline: 'bg-transparent text-(--ink-2) border-(--rule-2)',
 }
 
@@ -80,7 +82,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-(--radius-chip) border font-(family-name:--label-font) font-medium tracking-[calc(0.025em*var(--label-tracking-scale))]',
+        'inline-flex items-center justify-center rounded-(--radius-chip) border-(length:--badge-edge-w,1px) font-(family-name:--label-font) font-medium tracking-[calc(0.025em*var(--label-tracking-scale))]',
         SIZE[size],
         variant === 'solid' ? SOLID[tone] : TONE[tone],
         className,

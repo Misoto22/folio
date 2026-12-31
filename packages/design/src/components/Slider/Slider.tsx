@@ -220,7 +220,7 @@ export function Slider({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3',
+        'flex flex-col gap-(--slider-gap,0.75rem)',
         isVertical ? 'h-full min-h-40 w-fit' : 'w-full',
         // Labels stand on one side of the track, so centring over the pair would
         // put the heading over neither.
@@ -236,7 +236,7 @@ export function Slider({
       {readout && (
         <div
           className={cn(
-            'flex mono-meta text-(--ink-3-aa)',
+            'flex mono-meta text-(length:--measure-text,11px) leading-(--measure-lh,inherit) [font-weight:var(--measure-weight,inherit)] text-(--measure-ink,var(--ink-3-aa))',
             isVertical ? cn('flex-col gap-1', labelled.length === 0 && 'items-center') : 'items-baseline justify-between gap-4',
           )}
         >
@@ -310,7 +310,7 @@ export function Slider({
       <SliderPrimitive.Root
         className={cn(
           'group relative flex touch-none select-none',
-          isVertical ? 'min-h-0 w-fit flex-1 flex-row px-3' : 'w-full flex-col py-3',
+          isVertical ? 'min-h-0 w-fit flex-1 flex-row px-3' : 'w-full flex-col py-(--slider-py,0.75rem)',
         )}
         value={current}
         min={min}
@@ -328,7 +328,7 @@ export function Slider({
         >
           <SliderPrimitive.Track
             className={cn(
-              'relative grow overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover) shadow-(--track-shade)',
+              'relative grow overflow-hidden rounded-(--radius-pill) bg-(--track-fill,var(--control-fill-hover)) shadow-(--track-shade)',
               isVertical ? 'w-5' : 'h-5',
             )}
           >
@@ -367,7 +367,7 @@ export function Slider({
               // set by Radix as a `left` percentage, and transitioning that would
               // make it lag the pointer. Only the grow-on-grab is animated.
               className={cn(
-                'relative block rounded-(--radius-pill) border-2 border-(--accent) bg-(--accent-foreground) shadow-(--thumb-shadow) transition-[scale,border-width,background-color] duration-(--duration-settle) ease-(--spring) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[""] active:scale-115 active:bg-(--accent-foreground)/60 aria-invalid:border-(--danger) motion-reduce:transition-none',
+                'relative block rounded-(--radius-pill) border-2 border-(--accent) bg-(--accent-foreground) shadow-(--thumb-shadow) transition-[scale,border-width,background-color] duration-(--duration-settle) ease-(--spring) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[""] active:scale-(--thumb-grab,1.15) active:bg-[color-mix(in_oklab,var(--accent-foreground)_var(--thumb-held,60%),transparent)] aria-invalid:border-(--danger) motion-reduce:transition-none',
                 isVertical ? 'h-7 w-5' : 'h-5 w-7',
               )}
             />

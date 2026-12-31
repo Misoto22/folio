@@ -21,7 +21,7 @@ describe('CloseButton', () => {
     const { rerender } = render(<CloseButton label="Close" size="sm" />)
     expect(screen.getByRole('button')).toHaveClass('size-7', 'after:-inset-2')
     rerender(<CloseButton label="Close" />)
-    expect(screen.getByRole('button')).toHaveClass('size-9', 'after:-inset-1')
+    expect(screen.getByRole('button')).toHaveClass('size-(--close-size,2.25rem)', 'after:inset-[calc((var(--close-size,--spacing(9))---spacing(11))/2)]')
   })
 
   it('hides the glyph, so the name is the label and nothing else', () => {

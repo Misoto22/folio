@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
-import { Breadcrumb } from './Breadcrumb'
+import { Breadcrumb, type CrumbLinkProps } from './Breadcrumb'
 import { resetWarnings } from '../../lib/warn'
 
 const ITEMS = [
@@ -99,5 +99,25 @@ describe('a long trail', () => {
     render(<Breadcrumb items={LONG} maxItems={0} />)
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument()
     expect(screen.getByText('Frame 12')).toBeInTheDocument()
+  })
+})
+
+describe('a trail inside a router', () => {
+  it('draws its links with the router and dresses one crumb alone', () => {
+    const Link = ({ href, ...rest }: CrumbLinkProps) => <a data-router="" href={`/app${href}`} {...rest} />
+    render(
+      <Breadcrumb
+        linkComponent={Link}
+        items={[
+          { label: 'Home', href: '/', className: 'hidden sm:block' },
+          { label: 'Work', href: '/work' },
+          { label: 'Atlas' },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/app/work')
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('data-router')
+    expect(screen.getByText('Home').closest('li')).toHaveClass('hidden', 'sm:block')
+    expect(screen.getByText('Work').closest('li')).not.toHaveClass('hidden')
   })
 })

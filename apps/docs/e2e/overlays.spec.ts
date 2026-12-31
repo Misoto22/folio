@@ -46,7 +46,7 @@ for (const slug of ANCHORED) {
         .poll(() => frame.evaluate((el) => el.closest<HTMLElement>('[data-reveal]')?.dataset.reveal))
         .not.toBe('wait')
       await settle(page)
-      const triggers = frame.locator('[aria-haspopup], [aria-expanded]')
+      const triggers = frame.locator(':is([aria-haspopup], [aria-expanded]):not(:disabled)')
 
       for (let i = 0; i < Math.min(await triggers.count(), 2); i++) {
         const trigger = triggers.nth(i)

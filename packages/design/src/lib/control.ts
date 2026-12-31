@@ -22,7 +22,7 @@
  * on which utility Tailwind happened to emit last.
  */
 export const CONTROL_BASE =
-  'min-h-(--control-h-md) w-full rounded-(--radius-input) border bg-(--field-fill) px-(--field-px) py-(--field-py) text-base/5 md:text-sm/5 text-(--ink) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'min-h-(--field-h,var(--control-h-md)) w-full rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) px-(--field-px) py-(--field-py) text-(length:--field-text,1rem)/(--field-lh,1.25rem) md:text-(length:--field-text,0.875rem)/(--field-lh,1.25rem) text-(--field-ink,var(--ink)) shadow-(--field-lift,0_0_#0000) outline-offset-(--field-focus-off,var(--focus-off)) transition-[color,background-color,border-color,box-shadow] duration-(--duration-fast) placeholder:text-(--ink-3-aa) hover:bg-(--field-fill-hover) focus:bg-(--field-fill-focus) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * A value that can be read and copied but not changed.
@@ -42,7 +42,7 @@ export const CONTROL_READONLY = '[&[readonly]]:bg-(--control-fill)'
 export const CONTROL_BORDER = {
   resting: 'border-(--field-edge) hover:border-(--field-edge-hover) focus:border-(--field-edge-focus) data-[state=open]:border-(--field-edge-focus)',
   invalid:
-    'border-(--danger) hover:border-(--danger) focus:border-(--danger) data-[state=open]:border-(--danger)',
+    'border-(--danger) not-focus:outline-(length:--field-invalid-w,0px) not-focus:outline-(--danger) hover:border-(--danger) focus:border-(--danger) data-[state=open]:border-(--danger)',
 } as const
 
 /**
@@ -69,13 +69,13 @@ export function isInvalid(invalid?: boolean, ariaInvalid?: boolean | 'true' | 'f
  * and a `<fieldset disabled>` dims it without telling the component.
  */
 export const CONTROL_GROUP =
-  'relative flex min-h-(--control-h-md) w-full items-stretch rounded-(--radius-input) border bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-base/5 md:text-sm/5 text-(--ink) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--focus-off)] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
+  'relative flex min-h-(--field-h,var(--control-h-md)) w-full items-stretch rounded-(--radius-input) border-(length:--field-edge-w,1px) bg-(--field-fill) hover:bg-(--field-fill-hover) has-[[data-control]:focus]:bg-(--field-fill-focus) text-(length:--field-text,1rem)/(--field-lh,1.25rem) md:text-(length:--field-text,0.875rem)/(--field-lh,1.25rem) text-(--field-ink,var(--ink)) shadow-(--field-lift,0_0_#0000) transition-colors duration-(--duration-fast) has-[[data-control]:focus-visible]:[outline:var(--focus-w)_solid_var(--focus)] has-[[data-control]:focus-visible]:[outline-offset:var(--field-focus-off,var(--focus-off))] has-[[data-control]:disabled]:opacity-(--disabled-opacity) has-[[data-control]:disabled]:pointer-events-none'
 
 /** Resting vs invalid edge for `CONTROL_GROUP`. An invalid one stays `--danger` through hover and focus. */
 export const CONTROL_GROUP_BORDER = {
   resting:
     'border-(--field-edge) hover:border-(--field-edge-hover) has-[[data-control]:focus]:border-(--field-edge-focus) has-[[data-control][data-state=open]]:border-(--field-edge-focus)',
-  invalid: 'border-(--danger)',
+  invalid: 'border-(--danger) outline-(length:--field-invalid-w,0px) outline-(--danger)',
 } as const
 
 /**
@@ -86,3 +86,14 @@ export const CONTROL_GROUP_BORDER = {
  */
 export const CONTROL_INNER =
   'min-w-0 flex-1 bg-transparent px-(--field-px) py-(--field-py) outline-none placeholder:text-(--ink-3-aa) autofill:shadow-[inset_0_0_0_100vmax_var(--field-fill-focus)] autofill:[-webkit-text-fill-color:var(--ink)]'
+
+/** `quiet` is a field on a ground of its own: a tint, with no edge until it is used. */
+export type ControlVariant = 'default' | 'quiet'
+
+/** The quiet look over `CONTROL_BASE`, for a field that is not invalid. */
+export const CONTROL_QUIET =
+  'border-transparent bg-(--field-quiet,var(--control-fill)) shadow-none hover:border-transparent hover:bg-(--field-quiet-hover,var(--control-fill-hover)) focus:bg-(--field-quiet,var(--control-fill))'
+
+/** The same over `CONTROL_GROUP`. */
+export const CONTROL_GROUP_QUIET =
+  'border-transparent bg-(--field-quiet,var(--control-fill)) shadow-none hover:border-transparent hover:bg-(--field-quiet-hover,var(--control-fill-hover)) has-[[data-control]:focus]:bg-(--field-quiet,var(--control-fill))'

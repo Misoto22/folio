@@ -16,7 +16,7 @@ import { cn } from './cn'
  * thumb cannot, and the row is the whole target.
  */
 export const CHOICE_ROW =
-  'flex cursor-pointer items-start gap-2.5 text-sm text-(--ink) has-disabled:cursor-default has-disabled:text-(--ink-3-aa) pointer-coarse:py-3'
+  'flex cursor-pointer items-start gap-(--choice-gap,0.625rem) text-sm [font-weight:var(--choice-weight,inherit)] text-(--ink) has-disabled:cursor-default has-disabled:text-(--ink-3-aa) pointer-coarse:py-(--choice-py,0.75rem)'
 
 export interface ChoiceWordsProps {
   /** The visible name. */

@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ComponentProps, ReactNode } from 'react'
 import type { IconComponent } from '../../icons'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { SURFACE_PANEL_THICK } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
@@ -17,10 +18,10 @@ export const DialogClose = DialogPrimitive.Close
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
 
 const SIZE: Record<DialogSize, string> = {
-  sm: 'w-[min(92vw,24rem)]',
-  md: 'w-[min(92vw,32rem)]',
-  lg: 'w-[min(92vw,44rem)]',
-  xl: 'w-[min(92vw,60rem)]',
+  sm: 'w-[min(var(--modal-max-w,92vw),24rem)]',
+  md: 'w-[min(var(--modal-max-w,92vw),32rem)]',
+  lg: 'w-[min(var(--modal-max-w,92vw),44rem)]',
+  xl: 'w-[min(var(--modal-max-w,92vw),60rem)]',
   full: 'h-[calc(100dvh-2rem)] max-h-none w-[calc(100vw-2rem)]',
 }
 
@@ -113,9 +114,11 @@ export function DialogContent({
   showClose = true,
   closeLabel = 'Close',
   hideTitle = false,
+  onCloseAutoFocus,
   ...rest
 }: DialogContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
 
   if (DEV && title === undefined) {
     warn({
@@ -134,7 +137,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-folio-animated
         className={cn(
-          'fixed left-1/2 top-1/2 z-(--z-modal) max-h-[85vh] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-(--radius-lg) border p-6 scroll-slim',
+          'fixed left-1/2 top-(--modal-top,50%) z-(--z-modal) max-h-(--modal-max-h,85vh) -translate-x-1/2 translate-y-(--modal-shift,-50%) overflow-auto rounded-(--dialog-radius,var(--radius-lg)) border-(length:--panel-edge-w,1px) p-6 scroll-slim',
           SIZE[size],
           footer !== undefined && 'flex flex-col overflow-hidden',
           SURFACE_PANEL_THICK,
@@ -145,7 +148,12 @@ export function DialogContent({
           className,
         )}
         {...rest}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented) giveFocusBack()
+        }}
       >
+        <RememberOpener into={opener} />
         <ModalHeader
           title={title}
           description={description}

@@ -33,13 +33,13 @@ export interface CloseButtonProps
  */
 const SIZE: Record<CloseButtonSize, string> = {
   sm: 'size-7 after:-inset-2',
-  md: 'size-9 after:-inset-1',
+  md: 'size-(--close-size,2.25rem) after:inset-[calc((var(--close-size,--spacing(9))---spacing(11))/2)]',
 }
 
 const GLYPH: Record<CloseButtonSize, number> = { sm: 14, md: 16 }
 
 const VARIANT = {
-  ghost: 'text-(--ink-3-aa) hover:bg-(--control-fill) hover:text-(--ink)',
+  ghost: 'bg-(--close-fill,transparent) text-(--ink-3-aa) hover:bg-(--close-fill-hover,var(--control-fill)) hover:text-(--close-ink-hover,var(--ink))',
   soft: 'bg-(--control-fill) text-(--ink) hover:bg-(--control-fill-hover)',
 } as const
 

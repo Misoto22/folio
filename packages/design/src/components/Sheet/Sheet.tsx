@@ -3,6 +3,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { ModalBody, ModalClose, ModalFooter, ModalHeader, ModalScrim } from '../../lib/modal'
 import { SURFACE_PANEL_THICK } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
@@ -23,11 +24,11 @@ export type SheetSize = 'sm' | 'md' | 'lg' | 'full'
  */
 const SIDE: Record<SheetSide, string> = {
   start:
-    'inset-y-0 start-0 h-full border-e data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
-  end: 'inset-y-0 end-0 h-full border-s data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
-  top: 'inset-x-0 top-0 w-full border-b data-[state=closed]:-translate-y-full',
+    'inset-y-0 start-0 h-full border-e-(length:--panel-edge-w,1px) data-[state=closed]:-translate-x-full rtl:data-[state=closed]:translate-x-full',
+  end: 'inset-y-0 end-0 h-full border-s-(length:--panel-edge-w,1px) data-[state=closed]:translate-x-full rtl:data-[state=closed]:-translate-x-full',
+  top: 'inset-x-0 top-0 w-full border-b-(length:--panel-edge-w,1px) data-[state=closed]:-translate-y-full',
   bottom:
-    'inset-x-0 bottom-0 w-full border-t data-[state=closed]:translate-y-full',
+    'inset-x-0 bottom-0 w-full border-t-(length:--panel-edge-w,1px) data-[state=closed]:translate-y-full',
 }
 
 /**
@@ -122,9 +123,11 @@ export function SheetContent({
   closeLabel = 'Close',
   className,
   children,
+  onCloseAutoFocus,
   ...rest
 }: SheetContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
   const drag = useSheetDrag(side)
   const axis = side === 'start' || side === 'end' ? 'inline' : 'block'
   const holdsStill = handle || footer !== undefined
@@ -157,7 +160,12 @@ export function SheetContent({
           className,
         )}
         {...rest}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented) giveFocusBack()
+        }}
       >
+        <RememberOpener into={opener} />
         {handle && (
           <div
             aria-hidden

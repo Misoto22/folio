@@ -100,7 +100,7 @@ test('the Chinese pages translate the API reference too', async ({ page }) => {
   // tab boundary here is the point — both halves are translated.
   await page.getByRole('tab', { name: '属性面板' }).click()
   const table = page.getByRole('table', { name: /Badge/ })
-  await expect(table).toContainText('是这套系统里唯一的彩色')
+  await expect(table).toContainText('三个状态语气绑定在状态上')
 
   // Identifiers and type signatures are code and stay as they are.
   await expect(table).toContainText('BadgeTone')

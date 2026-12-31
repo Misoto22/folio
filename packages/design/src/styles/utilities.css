@@ -117,7 +117,7 @@
     var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--settle);
   transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, var(--spring);
   &:active:not(:disabled, [aria-disabled='true'], [aria-haspopup]) {
-    scale: var(--press-scale);
+    scale: var(--press-own, var(--press-scale));
     transition-duration:
       var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--press);
     transition-timing-function: ease-out;

@@ -22,7 +22,7 @@ export interface ScaledPreviewProps {
  * first heading.
  *
  * Mounted when it comes near the window, not with the page. The catalogue is
- * 133 components and the template gallery is fourteen whole screens; building
+ * 134 components and the template gallery is fourteen whole screens; building
  * them all to show the first six made the page stutter for its first second.
  * It is never server-rendered either — the export is months older than the
  * visit, and an example that draws today's date would hydrate against a

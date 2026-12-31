@@ -15,7 +15,7 @@ export const ACTIONS = [
   {
     name: 'Button',
     group: 'Actions',
-    summary: 'The system’s action, in six variants and three sizes.',
+    summary: 'The system’s action, in seven variants and three sizes.',
     when: 'Anything that DOES something. If it navigates and looks like text, it is a link, not a ghost button.',
     anatomy: [
       {

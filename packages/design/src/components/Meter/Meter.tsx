@@ -45,7 +45,11 @@ export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   size?: 'sm' | 'md' | 'lg'
 }
 
-const SIZE = { sm: 'h-1', md: 'h-2', lg: 'h-3' } as const
+const SIZE = {
+  sm: 'h-1 rounded-(--track-radius-sm,var(--radius-pill))',
+  md: 'h-2 rounded-(--track-radius,var(--radius-pill))',
+  lg: 'h-3 rounded-(--track-radius-lg,var(--radius-pill))',
+} as const
 
 /** The band a value falls in, or undefined below every one of them. */
 function bandFor(value: number, thresholds: MeterThreshold[]): MeterThreshold | undefined {
@@ -96,12 +100,12 @@ export function Meter({
   const reading = formatValue ? formatValue(bounded, max) : `${Math.round(percent)}%`
 
   return (
-    <div className={cn('flex w-full flex-col gap-2', className)} {...rest}>
+    <div className={cn('flex w-full flex-col gap-(--measure-gap,0.5rem)', className)} {...rest}>
       {!hideLabel && (
         // Hidden from assistive tech: the meter below says all three.
-        <div aria-hidden="true" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+        <div aria-hidden="true" className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm [font-weight:var(--measure-weight,inherit)]">
           <span className="text-(--ink)">{label}</span>
-          <span className="tabular-nums text-(--ink-2)">
+          <span className="tabular-nums text-(--measure-ink,var(--ink-2))">
             {band?.label && <span className={cn('me-2 font-medium', MEASURE_TONE[band.tone])}>{band.label}</span>}
             {reading}
           </span>
@@ -114,13 +118,13 @@ export function Meter({
         aria-valuemax={max}
         aria-valuenow={bounded}
         aria-valuetext={band?.label ? `${reading}, ${band.label}` : reading}
-        className={cn('relative w-full overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover)', SIZE[size])}
+        className={cn('relative w-full overflow-hidden bg-(--track-fill,var(--control-fill-hover))', SIZE[size])}
       >
         <div
           data-folio-animated
           className={cn(
-            'origin-left rtl:origin-right motion-safe:animate-[folio-fill-in_var(--duration-slow)_var(--ease)]',
-            'h-full rounded-(--radius-pill) bg-current transition-[width] duration-(--duration-slow) ease-(--ease-out-expo)',
+            'origin-left rtl:origin-right motion-safe:animate-[folio-fill-in_var(--fill-in,var(--duration-slow))_var(--ease)]',
+            'h-full rounded-[inherit] bg-current transition-[width] duration-(--fill-move,var(--duration-slow)) ease-(--ease-out-expo)',
             MEASURE_TONE[band?.tone ?? 'neutral'],
           )}
           style={{ width: `${percent}%` }}

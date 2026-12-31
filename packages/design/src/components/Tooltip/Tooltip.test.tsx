@@ -31,3 +31,17 @@ describe('Tooltip', () => {
     expect(document.querySelector('svg')).not.toBeNull()
   })
 })
+
+it('takes the ground of a menu, and classes of its own', () => {
+  render(
+    <TooltipProvider>
+      <Tooltip defaultOpen content="Why this matters" variant="panel" contentClassName="max-w-96">
+        <button type="button">Why</button>
+      </Tooltip>
+    </TooltipProvider>,
+  )
+  const tip = document.querySelector('[data-radix-popper-content-wrapper] > *')!
+  expect(tip).toHaveClass('bg-(--panel-bg)', 'max-w-96')
+  expect(tip.className).not.toContain('max-w-80')
+  expect(tip.className).not.toContain('bg-(--feature-surface)')
+})

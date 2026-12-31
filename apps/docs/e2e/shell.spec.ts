@@ -261,7 +261,6 @@ test.describe('templates', () => {
     // Sidebar now, and that renders a <nav>. A tag selector for a landmark is a
     // guess about markup; the name is the contract.
     const sidebar = frame.getByRole('navigation', { name: 'Console' })
-    const heading = page.locator('[data-fluid-frame] h1, [data-fluid-frame] .font-heading').first()
 
     await expect(sidebar).toBeVisible()
 

@@ -351,6 +351,30 @@ export const FORMS_ZH: Record<string, ComponentCopyZh> = {
       ['361b1dfd', '不要从调用处加 transition-all。它会把 transition-[translate,width] 整个换掉，于是轨道的颜色被套上滑块那条更长的时长，一次拨动就变成了一次淡入淡出。'],
     ],
   },
+  autocomplete: {
+    name: '自动补全输入框',
+    summary: ['a11d8194', '一边输入、一边在列表里找到答案的字段。'],
+    when: ['286df35a', '列表很长，而读者已经知道其中一个词：职业、机场、街道。字段本身就是筛选框。要选好几个值，或者打开之前应该看起来像个按钮时，用 Combobox。'],
+    keyboard: [
+      ['e811fcf4', '打开列表，然后移动高亮，到两端会绕回去。'],
+      ['a8c3f43c', '选中高亮的那一行。列表打开时，它绝不会提交表单。'],
+      ['dbd22e0b', '关闭列表，并把上一次的选择放回字段。'],
+      ['094e3e24', '离开字段，同时把上一次的选择放回去。'],
+    ],
+    anatomy: [
+      { hash: '293feba2', element: '字段', description: '一个长得和 Input 一样的 <input role="combobox">。焦点从不离开它；高亮的那一行由 aria-activedescendant 指明，所以方向键移动时文字仍然能改。' },
+      { hash: 'b0ec1c80', element: '清除', description: '有文字时由 clearable 画出。清空后的字段就表示没有选择。' },
+      { hash: '562929d7', element: '列表', description: '一个和字段等宽的 listbox，拿到焦点就打开；关掉 openOnFocus 时则等第一次按键。group 相同的相邻选项共用一个标题。' },
+      { hash: '141c12e1', element: '选项行', description: '标签和它的说明，或者 renderOption 画出的任何内容。自己画的行，念出来的仍然是它的标签。' },
+      { hash: '2bccba13', element: '页脚', description: '列表下方不随它滚动的一行：还有多少条，或者可以去哪里找。' },
+    ],
+    practices: [
+      ['3c7159c8', '要的是选择，不是文字。输入了却没有选中的词，会在离开字段时换回上一次的选择，所以 onValueChange 给出的永远是 options 里的值。'],
+      ['57a8878c', '从 onInputValueChange 向服务器搜索，把命中的结果作为 options 传进来，并设 shouldFilter={false}。选中的选项可以不在新列表里，它的标签会留在字段中。'],
+      ['e7559ac1', '长列表要设上限，并在 footer 里说明：「还有 340 条，继续输入」。这里没有任何东西做虚拟化，所以每个选项都是页面里的一行。'],
+      ['a50c9353', '不要用它接收新的值。它没有办法给出列表之外的答案；自由文字用 Input。'],
+    ],
+  },
   combobox: {
     name: '可搜索选择器',
     summary: ['9fd12fb7', '一个能打字的 select，可以选一个，也可以选多个。'],

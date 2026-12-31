@@ -2,8 +2,9 @@
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { CloseButton } from '../CloseButton/CloseButton'
-import type { ComponentProps } from 'react'
+import { useRef, type ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
+import { RememberOpener, useFocusReturn } from '../../lib/focus-return'
 import { OverlayArrow } from '../../lib/overlay-arrow'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
@@ -58,9 +59,14 @@ export function PopoverContent({
   className,
   sideOffset = 8,
   children,
+  onCloseAutoFocus,
+  onInteractOutside,
   ...rest
 }: PopoverContentProps) {
   const container = useOverlayContainer()
+  const { opener, giveFocusBack } = useFocusReturn()
+  // A press elsewhere is the reader going there, so nothing is given back.
+  const hasLeft = useRef(false)
 
   return (
     <PopoverPrimitive.Portal container={container ?? undefined}>
@@ -71,7 +77,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         data-folio-animated
         className={cn(
-          'z-(--z-dropdown) w-72 rounded-(--radius-lg) border p-4',
+          'z-(--z-dropdown) w-72 rounded-(--popover-radius,var(--radius-lg)) border-(length:--panel-edge-w,1px) p-4 [--pop-from:var(--popover-from)]',
           // Capped by the room Radix measured, or a tall panel on a short
           // screen puts its last control where nothing can scroll to it. Not
           // with an arrow, which sits outside the box and would be clipped.
@@ -82,7 +88,17 @@ export function PopoverContent({
           className,
         )}
         {...rest}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (!event.defaultPrevented) hasLeft.current = true
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          if (!event.defaultPrevented && !hasLeft.current) giveFocusBack()
+          hasLeft.current = false
+        }}
       >
+        <RememberOpener into={opener} />
         {children}
         {showClose && (
           <PopoverPrimitive.Close asChild>

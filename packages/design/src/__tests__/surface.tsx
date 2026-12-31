@@ -33,6 +33,7 @@ import {
   Code,
   CodeBlock,
   ColorPicker,
+  Autocomplete,
   Combobox,
   Command,
   CommandEmpty,
@@ -565,6 +566,15 @@ export const SURFACE: SurfaceEntry[] = [
     <Field label="Brand colour">
       <ColorPicker label="Brand colour" defaultValue="#a78bfa" />
     </Field>
+  ) },
+  { dir: 'Autocomplete', render: () => (
+    <Autocomplete
+      label="Occupation"
+      options={[
+        { value: '261313', label: 'Software engineer' },
+        { value: '233211', label: 'Civil engineer' },
+      ]}
+    />
   ) },
   { dir: 'Combobox', render: () => (
     <Combobox

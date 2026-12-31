@@ -37,7 +37,7 @@ export function ModalScrim({ contained }: { contained: boolean }) {
     <DialogPrimitive.Overlay
       data-folio-animated
       className={cn(
-        'inset-0 z-(--z-overlay) bg-(--scrim) data-[state=open]:animate-[folio-fade-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-fade-out_var(--duration-exit)_var(--ease-exit)_forwards]',
+        'inset-0 z-(--z-overlay) bg-(--scrim) [backdrop-filter:var(--scrim-filter,none)] data-[state=open]:animate-[folio-fade-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-fade-out_var(--duration-exit)_var(--ease-exit)_forwards]',
         contained ? 'absolute' : 'fixed',
       )}
     />
@@ -70,7 +70,7 @@ export function ModalHeader({
   return (
     <div
       className={cn(
-        'mb-4 flex shrink-0 items-start gap-4',
+        'mb-(--modal-gap,1rem) flex shrink-0 items-start gap-4',
         clearsClose && 'pe-8',
         concealed && 'sr-only',
         className,
@@ -90,7 +90,7 @@ export function ModalHeader({
       )}
       <div className={cn('flex min-w-0 flex-col gap-1', icon && 'pt-1')}>
         {title !== undefined && (
-          <DialogPrimitive.Title className="m-0 font-heading text-[length:var(--fs-item)] [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)">
+          <DialogPrimitive.Title className="m-0 font-heading text-(length:--modal-title-size,var(--fs-item)) leading-(--modal-title-lh,inherit) [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)">
             {title}
           </DialogPrimitive.Title>
         )}
@@ -144,7 +144,7 @@ export function ModalBody({ children }: { children: ReactNode }) {
       data-slot="modal-body"
       data-overflows={overflows || undefined}
       tabIndex={overflows ? 0 : undefined}
-      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-transparent px-6 py-1 scroll-slim data-[overflows]:border-(--rule) data-[overflows]:py-3 focus-visible:-outline-offset-2"
+      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain border-y-(length:--modal-rule-w,1px) border-transparent px-6 py-(--modal-body-py,0.25rem) scroll-slim data-[overflows]:border-(--rule) data-[overflows]:py-3 focus-visible:-outline-offset-2"
     >
       <div>{children}</div>
     </div>
@@ -156,7 +156,7 @@ export function ModalFooter({ children }: { children: ReactNode }) {
   return (
     <div
       data-slot="modal-footer"
-      className="mt-5 flex shrink-0 flex-wrap items-center justify-end gap-3"
+      className="mt-5 flex shrink-0 flex-wrap items-center justify-end gap-(--modal-actions-gap,0.75rem)"
     >
       {children}
     </div>

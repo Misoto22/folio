@@ -14,6 +14,22 @@ import { settle } from './settle'
  */
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
+test('a Select stands in a column narrower than its longest option', async ({ page }) => {
+  // The option that holds the field's width could not wrap, so the field could
+  // be no narrower than it and pushed a phone's column off the screen.
+  await page.goto('/components/select/')
+  await settle(page)
+  const [narrowest, longest] = await page.locator('main button[role=combobox]').evaluateAll((fields) => {
+    const field = fields.find((one) => /\s/.test(one.querySelector('[data-label]')?.getAttribute('data-label') ?? '')) as HTMLElement
+    const measure = (width: string) => {
+      field.style.width = width
+      return field.getBoundingClientRect().width
+    }
+    return [measure('min-content'), measure('max-content')]
+  })
+  expect(narrowest).toBeLessThan(longest! - 8)
+})
+
 test('no page is wider than the phone it is read on', async ({ page }) => {
   // One test rather than one per route, because the check is a loop of
   // navigations and paying browser startup a hundred and seventy times to

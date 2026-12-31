@@ -205,3 +205,30 @@ layer the app expects, and the shared names `--radius-xs` and `--radius-sm` gave
 folio's checkbox the app's corner. The entry now stops only its own motion,
 declares no theme, and reads `--radius-mark` and `--radius-inner`. A test compiles
 an app with and without it and requires the app's own CSS to come out unchanged.
+
+## The capsule look
+
+Taking the app's colours is enough to put a folio component beside a HeroUI one.
+It is not enough to put it in its place: AGENTIC101 and the EOI calculator are
+moving their whole interface to folio, and their readers should not see it
+happen.
+
+Three ways were open. A second set of components would be a second system to
+keep. Classes at every call would leave each app with its own copy of the
+measures. The third is what is here: a component reads a measure from a custom
+property with its own value as the fallback, and `data-look="capsule"` on the
+root, in `look-capsule.css`, declares those properties. Without the attribute no
+property is declared, and every component stays as it was. Tests hold both
+halves: the look has no rule that reaches a page without the attribute, and sets
+no value that nothing reads.
+
+The values were measured, not copied from a picture: HeroUI's own components and
+these stood on two pages with the same markup, and a script compared the box, the
+colours, the type and the place of the words, in light and dark and at a phone's
+width. What still differs is deliberate: a control that was reached by the
+keyboard always shows its focus ring.
+
+What those apps had and folio had not became props any app may use: a tertiary
+Button, an accent Badge, quiet fields, steppers at both ends of a NumberField, a
+joined single choice, a panel Tooltip, a shimmer on a Skeleton, a Select's own
+value and end content, and `Autocomplete`, a field that is its own filter.

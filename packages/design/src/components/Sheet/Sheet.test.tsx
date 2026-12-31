@@ -83,7 +83,7 @@ describe('SheetContent close action', () => {
         <SheetContent title="Filters" closeLabel="Close filters">Body</SheetContent>
       </Sheet>,
     )
-    expect(screen.getByRole('button', { name: 'Close filters' }).className).toContain('size-9 after:-inset-1')
+    expect(screen.getByRole('button', { name: 'Close filters' }).className).toContain('size-(--close-size,2.25rem) after:inset-[calc((var(--close-size,--spacing(9))---spacing(11))/2)]')
   })
 })
 

@@ -32,7 +32,7 @@ export const JOINED_SHAPE: Record<JoinedOrientation, string> = {
  */
 export const JOINED_DIVIDER: Record<JoinedOrientation, string> = {
   horizontal:
-    "*:not-first:before:absolute *:not-first:before:inset-y-1/4 *:not-first:before:start-0 *:not-first:before:w-px *:not-first:before:bg-(--control-fill-hover) *:not-first:before:content-['']",
+    "*:not-first:before:absolute *:not-first:before:inset-y-1/4 *:not-first:before:start-0 *:not-first:before:w-px *:not-first:before:bg-(--joined-rule,var(--control-fill-hover)) *:not-first:before:content-['']",
   vertical:
-    "*:not-first:before:absolute *:not-first:before:inset-x-1/4 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-(--control-fill-hover) *:not-first:before:content-['']",
+    "*:not-first:before:absolute *:not-first:before:inset-x-1/4 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-(--joined-rule,var(--control-fill-hover)) *:not-first:before:content-['']",
 }

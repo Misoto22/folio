@@ -7,6 +7,7 @@ import { Spinner } from '../Spinner/Spinner'
 export type ButtonVariant =
   | 'primary'
   | 'secondary'
+  | 'tertiary'
   | 'outline'
   | 'ghost'
   | 'danger'
@@ -29,23 +30,27 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
  * wrap, and a flex row left to itself squeezes the glyph first.
  */
 const BASE =
-  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0'
+  'inline-flex items-center justify-center gap-(--control-gap) rounded-(--radius-control) font-sans font-medium [white-space:var(--control-wrap,inherit)] pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none aria-disabled:opacity-(--disabled-opacity) aria-disabled:pointer-events-none [&_svg]:shrink-0 [:where(&_svg)]:mx-(--control-icon-mx,0px)'
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-(--action) text-(--action-foreground) border border-transparent shadow-(--control-sheen) hover:bg-(--action-hover) active:bg-(--action-press)',
+  primary: 'bg-(--action) text-(--action-foreground) border-(length:--control-edge-w,1px) border-transparent shadow-(--control-sheen) hover:bg-(--action-hover) active:bg-(--action-press)',
   /* What it is made of belongs to the depth axis: white with a hairline and a
      contact shadow, or a translucent tint on a flat theme. */
   secondary:
-    'border border-(--quiet-edge) text-(--ink) bg-(--quiet-fill) shadow-(--control-sheen-quiet) hover:bg-(--quiet-fill-hover)',
+    'border-(length:--control-edge-w,1px) border-(--quiet-edge) text-(--quiet-ink,var(--ink)) bg-(--quiet-fill) shadow-(--control-sheen-quiet) hover:bg-(--quiet-fill-hover)',
+  /* A tint in the colour of the words around it, so it is as quiet on a tinted
+     band as on the page. */
+  tertiary:
+    'border-(length:--control-edge-w,1px) border-transparent text-inherit bg-(--control-fill) hover:bg-(--control-fill-hover)',
   outline:
-    'border border-(--control-edge) text-(--ink) bg-transparent hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
-  ghost: 'border border-transparent text-(--ink-2) hover:text-(--ink) hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
+    'border border-(--outline-edge,var(--control-edge)) text-(--ink) bg-transparent hover:bg-(--outline-fill,var(--control-fill)) active:bg-(--outline-fill,var(--control-fill-hover))',
+  ghost: 'border-(length:--control-edge-w,1px) border-transparent text-(--ghost-ink,var(--ink-2)) hover:text-(--ink) hover:bg-(--control-fill) active:bg-(--control-fill-hover)',
   /* The one place chroma is allowed on a control, and only because the action
      is destructive — that is a state, not a brand colour. */
-  danger: 'bg-(--danger-fill) text-(--on-danger) border border-transparent shadow-(--control-sheen) hover:bg-[color-mix(in_oklab,var(--danger-fill)_92%,var(--raised))] active:bg-[color-mix(in_oklab,var(--danger-fill)_90%,#000)]',
+  danger: 'bg-(--danger-fill) text-(--on-danger) border-(length:--control-edge-w,1px) border-transparent shadow-(--control-sheen) hover:bg-(--danger-fill-hover,color-mix(in_oklab,var(--danger-fill)_92%,var(--raised))) active:bg-(--danger-fill-hover,color-mix(in_oklab,var(--danger-fill)_90%,#000))',
   /* The way IN to a destructive action, where the solid one would outshout the
      screen it sits on. */
-  'danger-soft': 'bg-(--danger-soft) text-(--danger-ink) border border-transparent hover:bg-[color-mix(in_oklab,var(--danger-soft)_88%,var(--danger))]',
+  'danger-soft': 'bg-(--danger-soft) text-(--danger-soft-ink,var(--danger-ink)) border-(length:--control-edge-w,1px) border-transparent hover:bg-(--danger-soft-hover-fill,color-mix(in_oklab,var(--danger-soft)_88%,var(--danger)))',
 }
 
 /**
@@ -70,23 +75,23 @@ const TOUCH =
  * {@link TOUCH}).
  */
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-(--control-h-sm) px-(--control-px-sm) py-(--control-py-sm) text-[13px] leading-(--control-lh)',
+  sm: 'min-h-(--control-h-sm) px-(--control-px-sm) py-(--control-py-sm) text-(length:--control-text-sm,13px) leading-(--control-lh) [--control-icon:1rem] [--press-own:var(--press-scale-sm)]',
   md: 'min-h-(--control-h-md) px-(--control-px-md) py-(--control-py-md) text-sm leading-(--control-lh)',
-  lg: 'min-h-(--control-h-lg) px-(--control-px-lg) py-(--control-py-lg) text-[15px] leading-(--control-lh)',
+  lg: 'min-h-(--control-h-lg) px-(--control-px-lg) py-(--control-py-lg) text-(length:--control-text-lg,15px) leading-(--control-lh-lg,var(--control-lh)) [--press-own:var(--press-scale-lg)]',
 }
 
 /** Square, because an icon has no label to give the box its width. */
 const ICON_SIZE: Record<ButtonSize, string> = {
-  sm: 'size-(--control-h-sm) p-0',
+  sm: 'size-(--control-h-sm) p-0 [--control-icon:1rem] [--press-own:var(--press-scale-sm)]',
   md: 'size-(--control-h-md) p-0',
-  lg: 'size-(--control-h-lg) p-0',
+  lg: 'size-(--control-h-lg) p-0 [--press-own:var(--press-scale-lg)]',
 }
 
 /** One box for the glyph and for the spinner that stands in for it, so the swap moves nothing. */
 const SLOT_ICON: Record<ButtonSize, string> = {
-  sm: 'inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
-  md: 'inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
-  lg: 'inline-flex size-[18px] shrink-0 items-center justify-center [&>svg]:size-[18px]',
+  sm: 'mx-(--control-icon-mx,0px) inline-flex size-4 shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
+  md: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,1rem) shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
+  lg: 'mx-(--control-icon-mx,0px) inline-flex size-(--control-icon,18px) shrink-0 items-center justify-center [&>svg]:mx-0 [&>svg]:size-full',
 }
 
 const SPINNER_SIZE: Record<ButtonSize, 'sm' | 'md'> = { sm: 'sm', md: 'sm', lg: 'md' }
@@ -96,7 +101,8 @@ interface CommonProps {
   /**
    * Which action this is. `primary` is the one thing the screen wants you to
    * do, so there is at most one per view. `secondary` is a quiet fill and the
-   * usual partner to it; `outline` is the same rank on a ground that is already
+   * usual partner to it; `tertiary` is a tint in the colour of the words around
+   * it, for the third action of a row; `outline` is the same rank on a ground that is already
    * filled, or over an image; `ghost` has no box until it is pointed at.
    * `danger` confirms a destructive action and `danger-soft` leads to one —
    * the only two places chroma is allowed on a control.
@@ -252,7 +258,7 @@ export function Button(props: ButtonProps) {
   if (asChild) {
     const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
     return (
-      <Slot className={cls} {...rest}>
+      <Slot data-slot="button" className={cls} {...rest}>
         {children}
       </Slot>
     )
@@ -263,6 +269,7 @@ export function Button(props: ButtonProps) {
     const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, href, ...rest } = props
     return (
       <a
+        data-slot="button"
         {...rest}
         // A link cannot be `disabled`. Dropping `href` is what stops Enter from
         // following it — `aria-disabled` only says so, and pointer-events only
@@ -280,6 +287,7 @@ export function Button(props: ButtonProps) {
   const { children: _c, variant: _v, size: _s, startIcon: _si, endIcon: _ei, fullWidth: _f, keycap: _k, loading: _l, iconOnly: _i, asChild: _a, className: _cn, ...rest } = props
   return (
     <button
+      data-slot="button"
       {...rest}
       // After the spread: `disabled={!isValid}` passed alongside `loading` would
       // otherwise put `false` back and let a second submit through.

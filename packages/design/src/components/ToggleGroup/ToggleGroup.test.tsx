@@ -105,3 +105,32 @@ describe('ToggleGroup layout', () => {
     warn.mockRestore()
   })
 })
+
+describe('a joined single choice', () => {
+  const group = (onValueChange = vi.fn()) => {
+    render(
+      <ToggleGroup type="single" variant="joined" defaultValue="grid" aria-label="Layout" onValueChange={onValueChange}>
+        <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+        <ToggleGroupItem value="list">List</ToggleGroupItem>
+      </ToggleGroup>,
+    )
+    return onValueChange
+  }
+
+  it('fills the chosen segment and draws no pill', () => {
+    group()
+    expect(screen.getByRole('radio', { name: 'Grid' }).className).toContain('data-[state=on]:bg-(--joined-on,var(--action))')
+    expect(document.querySelector('[data-folio-animated]')).toBeNull()
+  })
+
+  it('moves the choice and cannot be emptied', async () => {
+    const user = userEvent.setup()
+    const onValueChange = group()
+    await user.click(screen.getByRole('radio', { name: 'Grid' }))
+    expect(screen.getByRole('radio', { name: 'Grid' })).toBeChecked()
+    expect(onValueChange).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('radio', { name: 'List' }))
+    expect(screen.getByRole('radio', { name: 'List' })).toBeChecked()
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('list')
+  })
+})

@@ -1,7 +1,14 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
-export type SkeletonProps = HTMLAttributes<HTMLDivElement>
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * Sweeps a light across this one shape. For a shape that waits alone, in a
+   * card or a cell already on the page. A page of them breathes together in a
+   * `SkeletonPage` instead, or twenty lights cross it at once.
+   */
+  shimmer?: boolean
+}
 
 /**
  * The fill every skeleton part is drawn from: `--control-fill`, at the height of
@@ -10,7 +17,7 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement>
  * Translucent ink rather than a surface colour, so the shape shows on paper, in
  * a card and on a filled panel alike. Drawn in `--stone` it vanished on stone.
  *
- * Deliberately NOT a shimmer. A shimmer sweeps a highlight across the shape,
+ * Not a shimmer unless asked. A shimmer sweeps a highlight across the shape,
  * and a page of them sweeps in a dozen places at once, which draws the eye to
  * the parts that have nothing to say. The whole page breathes together instead —
  * see `SkeletonPage`, which owns the single pulse.
@@ -24,8 +31,19 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement>
  * @example
  * <Skeleton className="h-3 w-40 rounded-(--radius-pill)" />
  */
-export function Skeleton({ className, ...rest }: SkeletonProps) {
-  return <div aria-hidden="true" className={cn('h-3 bg-(--control-fill)', className)} {...rest} />
+export function Skeleton({ shimmer = false, className, ...rest }: SkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'h-3 rounded-(--skeleton-radius,0px) bg-(--skeleton-fill,var(--control-fill))',
+        shimmer &&
+          "relative overflow-hidden after:absolute after:inset-0 after:-translate-x-full rtl:after:translate-x-full after:bg-linear-to-r after:from-transparent after:via-(--skeleton-light,var(--control-fill-hover)) after:to-transparent after:content-[''] motion-safe:after:animate-[folio-shimmer_2s_linear_infinite] rtl:after:[--shimmer-way:-1]",
+        className,
+      )}
+      {...rest}
+    />
+  )
 }
 
 /** A line of type. Height is the line's; width is how far it runs. */

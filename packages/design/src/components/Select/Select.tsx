@@ -3,12 +3,14 @@
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from '../../icons'
 import { Children, isValidElement, useId, type ComponentProps, type ReactNode } from 'react'
+import { joinIds } from '../../lib/choice'
 import { cn } from '../../lib/cn'
 import { SURFACE_PANEL } from '../../lib/surface'
+import { OPTION_ROW, OPTION_TICK } from '../../lib/option-row'
 import { warnBlankName } from '../../lib/warn'
 import { useOverlayContainer } from '../../lib/overlay-container'
 import { useFieldControl } from '../Field/field-control'
-import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
+import { CONTROL_BASE, CONTROL_BORDER, CONTROL_QUIET, isInvalid, type ControlVariant } from '../../lib/control'
 
 /** Radix Select root, group and label, as typed passthroughs. */
 export const SelectRoot = SelectPrimitive.Root
@@ -24,9 +26,9 @@ const FIELD: Record<SelectSize, string> = {
 
 /** The height of one option, set on the panel and read by every row in it. */
 const ROW: Record<SelectSize, string> = {
-  sm: '[--select-row:var(--control-h-sm)]',
-  md: '[--select-row:var(--control-h-md)]',
-  lg: '[--select-row:var(--control-h-lg)]',
+  sm: '[--option-h:var(--row-h,var(--control-h-sm))]',
+  md: '[--option-h:var(--row-h,var(--control-h-md))]',
+  lg: '[--option-h:var(--row-h,var(--control-h-lg))]',
 }
 
 /** Latin letters are about half as wide as a CJK one, which is all this has to know. */
@@ -82,6 +84,21 @@ export interface SelectProps extends ComponentProps<typeof SelectPrimitive.Root>
    * field unrolled.
    */
   size?: SelectSize
+  /** `quiet` is a tint with no edge, for a field on a ground of its own. */
+  variant?: ControlVariant
+  /**
+   * What the trigger shows in place of the chosen option's own words: the words
+   * with a flag before them, or a shorter form. It is also what the trigger is
+   * announced with, so it has to say the choice.
+   */
+  valueContent?: ReactNode
+  /**
+   * Stands at the end of the trigger in place of the chevron, for a value that
+   * is not the reader's to change: "from your dates" on a disabled field.
+   */
+  endContent?: ReactNode
+  /** Pixels between the trigger and its list. */
+  sideOffset?: number
   className?: string
   /** The TRIGGER's id — the element a label points at. A `Field` sets it. */
   id?: string
@@ -132,6 +149,10 @@ export function Select({
   className,
   contentClassName,
   children,
+  variant = 'default',
+  valueContent,
+  endContent,
+  sideOffset = 6,
   id,
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
@@ -166,8 +187,9 @@ export function Select({
         className={cn(
           CONTROL_BASE,
           FIELD[size],
-          'group flex cursor-pointer items-center justify-between gap-2 text-start data-[state=open]:border-(--ink) data-[placeholder]:text-(--ink-3-aa)',
+          'group flex cursor-pointer items-center justify-between gap-(--select-gap,0.5rem) pe-(--select-pe,var(--field-px)) text-start outline-offset-(--focus-off) data-[state=open]:border-(--ink) data-[placeholder]:text-(--ink-3-aa)',
           bad ? CONTROL_BORDER.invalid : CONTROL_BORDER.resting,
+          variant === 'quiet' && !bad && CONTROL_QUIET,
           className,
         )}
       >
@@ -179,26 +201,31 @@ export function Select({
         {/* Wrapped rather than styled directly: Radix's Value drops className.
             The wrapper is also what `aria-labelledby` points at, so the name
             picks up the value and not the chevron. */}
-        <span className="flex min-w-0 flex-col">
+        <span className={cn('flex min-w-0 flex-col', valueContent != null && 'flex-1')}>
           <span id={valueId} className="truncate">
-            <SelectPrimitive.Value placeholder={placeholder} />
+            <SelectPrimitive.Value placeholder={placeholder}>{valueContent}</SelectPrimitive.Value>
           </span>
           {/* The longest option, holding the width without being text on the
               page: a field that hugs its value would otherwise change width
-              with every choice, and stand narrower than its own list. */}
+              with every choice, and stand narrower than its own list. It may wrap,
+              or a phone's column could be no narrower than that option. */}
           <span
             aria-hidden
             data-label={longestLabel(children)}
-            className="invisible h-0 overflow-hidden whitespace-nowrap pe-2 before:content-[attr(data-label)]"
+            className="invisible h-0 overflow-hidden pe-2 before:content-[attr(data-label)]"
           />
         </span>
-        <SelectPrimitive.Icon asChild>
-          <ChevronDown
-            size={16}
-            aria-hidden
-            className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-settle) ease-(--spring) group-data-[state=open]:rotate-180"
-          />
-        </SelectPrimitive.Icon>
+        {endContent != null ? (
+          <span className="shrink-0">{endContent}</span>
+        ) : (
+          <SelectPrimitive.Icon asChild>
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-settle) ease-(--spring) group-data-[state=open]:rotate-180"
+            />
+          </SelectPrimitive.Icon>
+        )}
       </SelectPrimitive.Trigger>
 
       <SelectPrimitive.Portal container={container ?? undefined}>
@@ -206,10 +233,10 @@ export function Select({
         collisionBoundary={container ?? undefined}
         collisionPadding={8}
           position="popper"
-          sideOffset={6}
+          sideOffset={sideOffset}
           data-folio-animated
           className={cn(
-            'z-(--z-dropdown) max-h-72 max-w-(--radix-select-content-available-width) min-w-(--radix-select-trigger-width) overflow-hidden rounded-(--radius-lg) border',
+            'z-(--z-dropdown) max-h-72 max-w-(--radix-select-content-available-width) min-w-(--radix-select-trigger-width) overflow-hidden rounded-(--list-radius,var(--radius-lg)) border-(length:--panel-edge-w,1px) [--pop-from:var(--list-from)]',
             SURFACE_PANEL,
             ROW[size],
             contentClassName,
@@ -238,16 +265,23 @@ export interface SelectItemProps extends ComponentProps<typeof SelectPrimitive.I
    * does typeahead, which is why this is a prop and not more children.
    */
   description?: ReactNode
+  /**
+   * Stands at the end of the row, before the tick: a price, a count, points.
+   * It stays in the panel, and is read out with the option as its description.
+   */
+  endContent?: ReactNode
 }
 
 /** One option. The tick marks the chosen one; the fill marks the highlighted one. */
-export function SelectItem({ className, children, description, ...props }: SelectItemProps) {
+export function SelectItem({ className, children, description, endContent, ...props }: SelectItemProps) {
   const descriptionId = useId()
+  const endId = useId()
   return (
     <SelectPrimitive.Item
-      aria-describedby={description != null ? descriptionId : undefined}
+      aria-describedby={joinIds(description != null && descriptionId, endContent != null && endId)}
       className={cn(
-        'flex min-h-(--select-row) cursor-pointer select-none items-center gap-2 rounded-(--radius-row) px-2.5 py-1 text-sm text-(--ink-2) outline-none transition-colors duration-(--duration-fast) data-[highlighted]:bg-(--control-fill) data-[highlighted]:text-(--ink) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity)',
+        OPTION_ROW,
+        'transition-colors duration-(--duration-fast) hover:bg-(--control-fill) focus-visible:bg-(--control-fill) data-[highlighted]:bg-(--row-lit,var(--control-fill)) data-[highlighted]:text-(--ink) data-[disabled]:pointer-events-none data-[disabled]:opacity-(--disabled-opacity)',
         className,
       )}
       {...props}
@@ -262,11 +296,16 @@ export function SelectItem({ className, children, description, ...props }: Selec
           </span>
         </span>
       )}
+      {endContent != null && (
+        <span id={endId} className="ms-auto shrink-0 ps-2 text-(--ink-3-aa) tabular-nums">
+          {endContent}
+        </span>
+      )}
       {/* The box is always there and only the tick inside it appears, so
           choosing an option does not change how wide the list is. */}
-      <span className="ms-auto grid size-3.5 shrink-0 place-items-center">
+      <span className={cn(OPTION_TICK, endContent != null && 'ms-0')}>
         <SelectPrimitive.ItemIndicator asChild>
-          <Check size={14} aria-hidden />
+          <Check aria-hidden />
         </SelectPrimitive.ItemIndicator>
       </span>
     </SelectPrimitive.Item>
