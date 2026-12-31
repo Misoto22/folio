@@ -457,6 +457,10 @@
   --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
   --radius-chip: var(--radius-pill);
 }
+/* A corner this round needs its text further in than one line does. */
+[data-controls='pill'] textarea {
+  --field-py: 0.625rem;
+}
 
 /* ─── Depth ────────────────────────────────────────────────────────────────
    `soft` is the default and lives in `tokens.css`. `flat` is the White Reset's

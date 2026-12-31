@@ -34,7 +34,8 @@
    place; the hit area around it is the 44px target. */
 .folio-question-composer__send { position: relative; flex-shrink: 0; display: inline-grid; place-items: center; inline-size: var(--control-h-sm); block-size: var(--control-h-sm); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--ink); color: var(--paper); cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), scale var(--fast) var(--ease); }
 .folio-question-composer:not([data-compact]) .folio-question-composer__send { inline-size: 2.5rem; block-size: 2.5rem; }
-.folio-question-composer__send::after { content: ''; position: absolute; inset: calc((var(--control-h-sm) - var(--control-h-md)) / 2); }
+/* Measured from the drawn button, which is not always --control-h-sm. */
+.folio-question-composer__send::after { content: ''; position: absolute; inset: 50% auto auto 50%; inline-size: max(100%, 2.75rem); block-size: max(100%, 2.75rem); translate: -50% -50%; }
 .folio-question-composer__send:active:not(:disabled) { scale: .94; }
 .folio-question-composer__send:disabled { background: var(--stone); color: var(--ink-3-aa); cursor: default; }
 .folio-question-composer__glyph { grid-area: 1 / 1; transition: opacity var(--fast) var(--ease), scale var(--fast) var(--ease); }
