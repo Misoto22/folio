@@ -24,7 +24,7 @@ export type ChartTooltipVariant = 'solid' | 'frosted'
 export type ChartTooltipIndicator = 'dot' | 'line' | 'dashed'
 
 const ROUNDNESS: Record<ChartTooltipRoundness, string> = {
-  sm: 'rounded-(--radius-sm)',
+  sm: 'rounded-(--radius-inner)',
   md: 'rounded-(--radius)',
   lg: 'rounded-(--radius-lg)',
 }

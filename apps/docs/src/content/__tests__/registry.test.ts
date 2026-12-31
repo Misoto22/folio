@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { COMPONENTS, GROUPS, groupedComponents } from '../registry'
 import propsJson from '@/generated/props.json'
 import examplesJson from '@/generated/examples.json'
-import { EXAMPLES } from '@/generated/example-registry'
+import { exampleFor } from '@/generated/example-registry'
 
 const SOURCE_DIRS = new Set(Object.keys(propsJson))
 const EXAMPLE_DIRS = examplesJson as Record<string, { id: string }[]>
@@ -39,7 +39,7 @@ describe('component registry', () => {
     for (const [dir, list] of Object.entries(EXAMPLE_DIRS)) {
       for (const example of list) {
         const key = `${dir}/${example.id}`
-        if (!EXAMPLES[key]) dangling.push(key)
+        if (!exampleFor(key, 'en')) dangling.push(key)
       }
     }
     expect(dangling).toEqual([])

@@ -1,11 +1,12 @@
 'use client'
 
 import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
+import { RiLayoutGridLine, RiListUnordered, RiMapPinLine } from '@remixicon/react'
 
 /**
  * The same strip in both of its modes. single has radio semantics and moves one
- * filled pill between its options, so the eye follows a thing travelling;
- * multiple fills each pressed segment on its own, because there is no single
+ * filled pill along a track, so the eye follows a thing travelling; multiple is
+ * a row of joined buttons, each filled on its own, because there is no single
  * selection to travel. The choice is not cosmetic — the wrong one tells a
  * screen reader that picking one format unpicks the others. A single group
  * needs a defaultValue or a value: the pill appears only once it has measured a
@@ -18,9 +19,9 @@ export function Example() {
       <div className="flex flex-col gap-2">
         <p className="m-0 eyebrow text-(--ink-3-aa)">single — one of these</p>
         <ToggleGroup type="single" defaultValue="grid" aria-label="Layout">
-          <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
-          <ToggleGroupItem value="list">List</ToggleGroupItem>
-          <ToggleGroupItem value="map">Map</ToggleGroupItem>
+          <ToggleGroupItem value="grid"><RiLayoutGridLine size={16} aria-hidden />Grid</ToggleGroupItem>
+          <ToggleGroupItem value="list"><RiListUnordered size={16} aria-hidden />List</ToggleGroupItem>
+          <ToggleGroupItem value="map"><RiMapPinLine size={16} aria-hidden />Map</ToggleGroupItem>
         </ToggleGroup>
       </div>
 

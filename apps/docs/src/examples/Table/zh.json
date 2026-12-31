@@ -1,0 +1,33 @@
+{
+  "01-a-sortable-column": {
+    "Halden lamp": "Halden 台灯", "Shelf speaker": "书架音箱", "Stoneware carafe": "粗陶水瓶",
+    "Lighting": "灯具", "Sound": "音响", "Kitchen": "厨房",
+    "Best sellers in March": "三月畅销商品", "Product": "商品", "Sold in March": "三月销量", "Against February": "比二月"
+  },
+  "02-borders": {
+    "Australia": "澳大利亚", "Japan": "日本", "Portugal": "葡萄牙",
+    "Borders": "分隔线", "Rows": "横线", "Grid": "网格", "Edge": "外框", "Both": "外框加网格",
+    "March by region": "三月各地区销售", "Region": "地区", "Orders": "订单", "Sales": "销售额", "Sent back": "退货率"
+  },
+  "03-a-sticky-header": {
+    "Ines Roy": "罗怡", "Kai Jones": "江凯", "Mina Hart": "韩敏", "Leo Park": "朴乐", "Ada Lin": "林雅", "Tomás Reis": "雷拓", "Yuki Mori": "森雪",
+    "Orders today": "今天的订单", "Order": "订单", "Buyer": "买家", "Placed": "下单时间", "Total": "金额", "Late": "延误"
+  },
+  "04-a-dense-table": {
+    "Halden lamp, opal": "Halden 台灯，乳白", "Halden lamp, sand": "Halden 台灯，沙色", "Shelf speaker": "书架音箱", "Stoneware carafe": "粗陶水瓶",
+    "Stock on Monday": "周一库存", "Product": "商品", "Sydney": "悉尼", "Porto": "波尔图", "On order": "补货中", "Sold a week": "每周售出", "Lasts": "还能卖", "weeks": "周"
+  },
+  "05-choosing-rows": {
+    "Ines Roy": "罗怡", "Kai Jones": "江凯", "Mina Hart": "韩敏", "Ada Lin": "林雅",
+    "Fremantle": "弗里曼特尔", "Osaka": "大阪", "Lisbon": "里斯本", "Taipei": "台北",
+    "Ready to pack": "待打包", "chosen,": "已选，共", "of": "/", "Print labels": "打印面单",
+    "Orders ready to pack": "待打包的订单", "Choose every order": "全选订单", "Order": "订单", "Goes to": "寄往", "Weight": "重量", "Choose order": "选择订单"
+  },
+  "06-loading-and-empty": {
+    "Northwind Hotels": "北风酒店", "Atlas Studio": "阿特拉斯工作室", "Café Miro": "米罗咖啡",
+    "14 March": "3 月 14 日", "21 March": "3 月 21 日", "2 April": "4 月 2 日",
+    "State": "状态", "Loading": "加载中", "Empty": "空", "Full": "有数据",
+    "Invoices to be paid": "待收款的发票", "Invoice": "发票", "Client": "客户", "Due": "到期", "Total": "金额",
+    "Loading invoices": "正在加载发票", "Everybody has paid": "款项都收齐了", "Your next invoice will wait here until it is settled.": "下一张发票在结清之前会留在这里。", "Write an invoice": "开一张发票", "To come": "待收合计"
+  }
+}

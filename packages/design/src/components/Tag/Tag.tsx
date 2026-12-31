@@ -1,4 +1,4 @@
-import { X as XIcon } from '../../icons'
+import { X as XIcon, type IconComponent } from '../../icons'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 
@@ -30,7 +30,31 @@ interface TagBase extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> {
    * inside the other.
    */
   onClick?: () => void
+  /** `sm` for a dense row, `lg` for a filter bar that is the main control. */
+  size?: 'sm' | 'md' | 'lg'
+  /** A glyph before the label, sized to it and hidden from assistive tech. */
+  icon?: IconComponent
+  /**
+   * Turns off both controls and dims the chip. The label stays readable, so the
+   * reader still knows which filter is unavailable.
+   */
+  disabled?: boolean
 }
+
+/**
+ * Padding is split three ways because the chip hands its leading side to the
+ * label button when it holds two controls.
+ */
+const SIZE = {
+  sm: { text: 'text-[11px]', block: 'py-0.5', start: 'ps-2', end: 'pe-2', close: 'pe-1', icon: 11 },
+  md: { text: 'text-xs', block: 'py-1', start: 'ps-2.5', end: 'pe-2.5', close: 'pe-1.5', icon: 12 },
+  lg: { text: 'text-sm', block: 'py-1.5', start: 'ps-3', end: 'pe-3', close: 'pe-2', icon: 14 },
+} as const
+
+const TYPE = 'font-(family-name:--label-font) tracking-[calc(0.025em*var(--label-tracking-scale))]'
+
+/** A finger gets the full target the density allows; a pointer keeps the small chip. */
+const TOUCH = 'pointer-coarse:min-h-(--control-h-md)'
 
 /**
  * The removable form: a chip for one thing the reader has already chosen.
@@ -87,25 +111,51 @@ export type TagProps = TagBase & (TagRemovable | TagStatic)
  * // Both: a filter the reader can toggle and also take out of the row.
  * <Tag active={on} onClick={toggle} onRemove={drop} removeLabel="Remove Rust filter">Rust</Tag>
  */
-export function Tag({ children, active, onClick, onRemove, removeLabel, className, ...rest }: TagProps) {
+export function Tag({
+  children,
+  active,
+  onClick,
+  onRemove,
+  removeLabel,
+  size = 'md',
+  icon: Icon,
+  disabled = false,
+  className,
+  ...rest
+}: TagProps) {
+  const scale = SIZE[size]
   // Two controls cannot nest, so a chip that is both a filter and a selection
   // splits its label out into a button of its own beside the remove button.
   const split = Boolean(onClick && onRemove)
 
   const chip = cn(
-    'inline-flex items-center rounded-(--radius-sm) font-(family-name:--label-font) text-xs tracking-[calc(0.025em*var(--label-tracking-scale))] transition-colors duration-(--duration-fast)',
-    active ? 'bg-(--action) text-(--action-foreground)' : 'bg-(--stone) text-(--ink-3-aa)',
-    onRemove ? 'gap-1 pe-1.5' : 'pe-2.5',
+    'inline-flex items-center gap-1.5 rounded-(--radius-chip) transition-colors duration-(--duration-fast)',
+    TYPE,
+    scale.text,
+    active ? 'bg-(--action) text-(--action-foreground)' : 'bg-(--control-fill) text-(--ink-2)',
+    // Only a chip that answers a press reacts to the pointer over it.
+    onClick && !active && 'hover:bg-(--control-fill-hover) hover:text-(--ink)',
+    onClick && TOUCH,
+    disabled && 'pointer-events-none opacity-(--disabled-opacity)',
+    onRemove ? cn('gap-1', scale.close) : scale.end,
     // Handed to the label button in the split form, so the padding is part of
     // the target rather than a ring of dead space around it.
-    !split && 'py-1 ps-2.5',
+    !split && cn(scale.block, scale.start),
     className,
+  )
+
+  const label = (
+    <>
+      {Icon && <Icon size={scale.icon} aria-hidden className="shrink-0" />}
+      {children}
+    </>
   )
 
   const remove = onRemove ? (
     <button
       type="button"
       onClick={onRemove}
+      disabled={disabled}
       aria-label={removeLabel}
       className={cn(
         // The drawn box is 16px, which is under the 24px minimum a pointer
@@ -113,9 +163,12 @@ export function Tag({ children, active, onClick, onRemove, removeLabel, classNam
         // the hit area out to 24 without changing what is drawn or pushing
         // the chips apart — the 44px floor is for a standalone control, and
         // a chip is 24 tall to begin with.
-        'relative inline-flex size-4 shrink-0 items-center justify-center rounded-(--radius-xs)',
+        'relative inline-flex size-4 shrink-0 items-center justify-center rounded-(--radius-mark)',
         "before:absolute before:-inset-1 before:content-['']",
-        'opacity-60 transition-opacity duration-(--duration-fast) hover:opacity-100 focus-visible:opacity-100',
+        // Reaches past the chip's own edge under a finger, on the block axis only,
+        // so the target grows without covering the label beside it.
+        'pointer-coarse:before:-inset-y-3.5 pointer-coarse:before:-end-2',
+        'opacity-70 transition-opacity duration-(--duration-fast) hover:opacity-100 focus-visible:opacity-100',
       )}
     >
       <XIcon size={12} aria-hidden />
@@ -129,9 +182,10 @@ export function Tag({ children, active, onClick, onRemove, removeLabel, classNam
           type="button"
           onClick={onClick}
           aria-pressed={active}
-          className="rounded-(--radius-sm) py-1 ps-2.5 font-(family-name:--label-font) text-xs tracking-[calc(0.025em*var(--label-tracking-scale))]"
+          disabled={disabled}
+          className={cn('inline-flex items-center gap-1.5 rounded-(--radius-chip)', TYPE, TOUCH, scale.text, scale.block, scale.start)}
         >
-          {children}
+          {label}
         </button>
         {remove}
       </span>
@@ -140,15 +194,15 @@ export function Tag({ children, active, onClick, onRemove, removeLabel, classNam
 
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} aria-pressed={active} className={chip} {...rest}>
-        {children}
+      <button type="button" onClick={onClick} aria-pressed={active} disabled={disabled} className={chip} {...rest}>
+        {label}
       </button>
     )
   }
 
   return (
     <span className={chip} {...rest}>
-      {children}
+      {label}
       {remove}
     </span>
   )

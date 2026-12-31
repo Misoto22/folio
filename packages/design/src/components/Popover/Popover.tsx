@@ -1,9 +1,10 @@
 'use client'
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { X } from '../../icons'
+import { CloseButton } from '../CloseButton/CloseButton'
 import type { ComponentProps } from 'react'
 import { cn } from '../../lib/cn'
+import { OverlayArrow } from '../../lib/overlay-arrow'
 import { SURFACE_PANEL } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
 
@@ -19,6 +20,13 @@ export interface PopoverContentProps
   label: string
   /** Show the top-end close control. */
   showClose?: boolean
+  /** Names the close control, in the reader's language. */
+  closeLabel?: string
+  /**
+   * Points at the anchor. Worth it when several controls sit close together and
+   * the panel could belong to any of them; on its own it is one more shape.
+   */
+  arrow?: boolean
 }
 
 /**
@@ -45,6 +53,8 @@ export interface PopoverContentProps
 export function PopoverContent({
   label,
   showClose = false,
+  closeLabel = 'Close',
+  arrow = false,
   className,
   sideOffset = 8,
   children,
@@ -62,20 +72,27 @@ export function PopoverContent({
         data-folio-animated
         className={cn(
           'z-(--z-dropdown) w-72 rounded-(--radius-lg) border p-4',
+          // Capped by the room Radix measured, or a tall panel on a short
+          // screen puts its last control where nothing can scroll to it. Not
+          // with an arrow, which sits outside the box and would be clipped.
+          !arrow &&
+            'max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain scroll-slim',
           SURFACE_PANEL,
-          'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-out-expo)] data-[state=closed]:animate-[folio-pop-out_var(--duration-fast)_var(--ease)] origin-(--radix-popper-transform-origin)',
+          'data-[state=open]:animate-[folio-pop-in_var(--duration-base)_var(--ease-enter)] data-[state=closed]:animate-[folio-pop-out_var(--duration-exit)_var(--ease-exit)_forwards] origin-(--radix-popper-transform-origin)',
           className,
         )}
         {...rest}
       >
         {children}
         {showClose && (
-          <PopoverPrimitive.Close
-            aria-label="Close"
-            className="absolute end-2 top-2 grid size-8 place-items-center rounded-(--radius-pill) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)"
-          >
-            <X size={14} aria-hidden />
+          <PopoverPrimitive.Close asChild>
+            <CloseButton label={closeLabel} size="sm" className="absolute end-2 top-2" />
           </PopoverPrimitive.Close>
+        )}
+        {arrow && (
+          <PopoverPrimitive.Arrow asChild>
+            <OverlayArrow className="fill-(--panel-bg) text-(--panel-border)" />
+          </PopoverPrimitive.Arrow>
         )}
       </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>

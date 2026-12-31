@@ -3,8 +3,10 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
+import { OverlayArrow } from '../../lib/overlay-arrow'
 import { SURFACE_FEATURE } from '../../lib/surface'
 import { useOverlayContainer } from '../../lib/overlay-container'
+import { Kbd } from '../Kbd/Kbd'
 
 /**
  * Wrap the app — or the smallest subtree that has tooltips — once. Radix needs
@@ -23,8 +25,14 @@ export interface TooltipProps
    * the page instead.
    */
   content: ReactNode
+  /** A key that does the same thing, printed as a keycap after the tip. */
+  shortcut?: string
   side?: ComponentProps<typeof TooltipPrimitive.Content>['side']
+  /** Which end of the trigger the tip lines up with. */
+  align?: ComponentProps<typeof TooltipPrimitive.Content>['align']
   sideOffset?: number
+  /** Points at the trigger, for a dense row where the tip could belong to a neighbour. */
+  arrow?: boolean
 }
 
 /**
@@ -48,8 +56,11 @@ export interface TooltipProps
 export function Tooltip({
   children,
   content,
+  shortcut,
   side = 'top',
+  align = 'center',
   sideOffset = 6,
+  arrow = false,
   ...root
 }: TooltipProps) {
   const container = useOverlayContainer()
@@ -59,18 +70,31 @@ export function Tooltip({
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={container ?? undefined}>
         <TooltipPrimitive.Content
-        collisionBoundary={container ?? undefined}
-        collisionPadding={8}
+          collisionBoundary={container ?? undefined}
+          collisionPadding={8}
           side={side}
+          align={align}
           sideOffset={sideOffset}
           data-folio-animated
           className={cn(
-            'z-(--z-toast) max-w-64 rounded-(--radius) px-2.5 py-1.5 font-mono text-[11px] leading-snug',
+            'z-(--z-toast) max-w-64 rounded-(--radius) px-2.5 py-1.5 font-sans text-xs leading-snug wrap-anywhere',
             SURFACE_FEATURE,
-            'data-[state=delayed-open]:animate-[folio-fade-in_var(--duration-fast)_var(--ease)]',
+            'origin-(--radix-tooltip-content-transform-origin) data-[state=delayed-open]:animate-[folio-tip-in_var(--duration-fast)_var(--ease-enter)]',
           )}
         >
-          {content}
+          {shortcut === undefined ? (
+            content
+          ) : (
+            <span className="inline-flex items-center gap-2">
+              {content}
+              <Kbd className="border-current/40 bg-transparent text-current">{shortcut}</Kbd>
+            </span>
+          )}
+          {arrow && (
+            <TooltipPrimitive.Arrow asChild>
+              <OverlayArrow className="fill-(--feature-surface) text-(--feature-surface)" />
+            </TooltipPrimitive.Arrow>
+          )}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

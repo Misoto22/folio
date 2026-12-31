@@ -22,13 +22,13 @@ export const DISPLAY = [
         element: 'Chip',
         required: true,
         description:
-          'The <span>: inline-flex on the --radius-sm corner, mono at 12px with wide tracking. The mono face is the whole signal — it is what tells a reader this is metadata rather than a word of the sentence it sits in.',
+          'The <span>: inline-flex on the --radius-chip corner, in the label voice at 11, 12 or 14px. The voice is the whole signal — mono by default, the sans under a quiet theme — and it is what tells a reader this is metadata rather than a word of the sentence it sits in.',
       },
       {
         element: 'Ground',
         required: true,
         description:
-          'The tone’s fill — --stone for neutral, the soft tint of --ok, --warn or --danger for the three status tones, and nothing at all for outline.',
+          'The tone’s fill — --control-fill for neutral, the soft tint of --ok, --warn or --danger for the three status tones, and nothing at all for outline. variant="solid" fills the same tones outright.',
       },
       {
         element: 'Border',
@@ -42,6 +42,16 @@ export const DISPLAY = [
         description:
           'children, with a 6px gap between them — so a StatusDot or a Kbd set beside the text spaces itself without a wrapper.',
       },
+      {
+        element: 'Dot and icon',
+        description:
+          'dot and icon, before the words and in their colour. Both are aria-hidden, so neither can be the only thing that says the state.',
+      },
+      {
+        element: 'Anchor',
+        description:
+          'BadgeAnchor, a wrapper that pins the badge to a corner of what it holds. The badge is aria-hidden there, takes no clicks, and has a 2px ring of --paper round it. label is what is read in its place.',
+      },
     ],
     practices: [
       {
@@ -50,7 +60,7 @@ export const DISPLAY = [
       },
       {
         kind: 'do',
-        text: 'Reach for outline when the badge sits on --stone already — every other tone fills its own ground, and a neutral badge on stone is a chip with no visible edge at all.',
+        text: 'Reach for outline or variant="solid" when the badge sits on a filled ground — the soft tones are translucent, so a neutral badge on stone is one quiet fill on another.',
       },
       {
         kind: 'do',
@@ -67,6 +77,10 @@ export const DISPLAY = [
       {
         kind: 'dont',
         text: 'There is no dismiss affordance here. A × written into children is text inside the accessible name, so the badge is announced as “beta ×” and the close it advertises does not exist.',
+      },
+      {
+        kind: 'do',
+        text: 'Say what the number counts in BadgeAnchor’s label — “3 unread messages” — or pass an empty string and put it in the button’s own name, which is what a reader hears on reaching the button.',
       },
     ],
     accessibility: [
@@ -85,19 +99,19 @@ export const DISPLAY = [
         element: 'Chip',
         required: true,
         description:
-          'The <span>: the same --radius-sm corner, the same 10px by 4px padding and the same 12px mono as a Badge, with no border of its own.',
+          'The <span>: the same --radius-chip corner and label voice as a Badge, with no border of its own. size sets the type at 11, 12 or 14px and the padding with it, and icon puts a glyph before the label.',
       },
       {
         element: 'Ground',
         required: true,
         description:
-          '--stone at rest, --accent once active, cross-fading over --duration-fast. The accent is the system’s one pointer at a choice, which is why it is what selection is drawn in.',
+          '--control-fill at rest, a step darker under the pointer when it can be pressed, and --action once active, cross-fading over --duration-fast. The accent is the system’s one pointer at a choice, which is why it is what selection is drawn in.',
       },
       {
         element: 'Label',
         required: true,
         description:
-          'children, in --ink-3-aa — the AA floor rather than a light grey — and in --accent-foreground once active.',
+          'children, in --ink-2 at rest and in --action-foreground once active.',
       },
       {
         element: 'Remove button',
@@ -107,7 +121,7 @@ export const DISPLAY = [
       {
         element: 'Filter control',
         description:
-          'On onClick only: the chip itself becomes the <button>, carrying aria-pressed from active. Given onRemove as well, the label splits into its own button beside the X — two siblings, never one inside the other — and takes the leading padding with it so the target is the chip up to the X rather than just the words.',
+          'On onClick only: the chip itself becomes the <button>, carrying aria-pressed from active. Given onRemove as well, the label splits into its own button beside the X — two siblings, never one inside the other — and takes the leading padding with it so the target is the chip up to the X rather than just the words. On a touch screen the chip grows to --control-h-md.',
       },
     ],
     practices: [
@@ -139,6 +153,10 @@ export const DISPLAY = [
         kind: 'dont',
         text: 'Do not wrap it in a button of your own. Around a removable chip that is a button inside a button — invalid markup a parser splits into siblings, leaving a DOM neither the author nor the accessibility tree expects. onClick is what that wrapper was for.',
       },
+      {
+        kind: 'do',
+        text: 'Pass disabled for a filter that does not apply right now rather than taking it out of the row. Both controls go off together and the word stays readable, so the reader sees which one is out.',
+      },
     ],
     accessibility: [
       'Presentational until it is given a handler. onClick makes the chip a real button carrying aria-pressed from active, so the focus ring and the pressed state stay on the element that draws them.',
@@ -156,13 +174,13 @@ export const DISPLAY = [
         element: 'Key',
         required: true,
         description:
-          'The <kbd>: a --rule-2 hairline on the --radius-sm corner, min-w-[1.6em] so a single character is a cap rather than a sliver, and 0.8em type so the whole cap scales with the copy around it.',
+          'The <kbd>: a --rule-2 hairline round a --control-fill cap on the --radius-sm corner, min-w-[1.6em] so a single character is a cap rather than a sliver, and 0.8em type so the whole cap scales with the copy around it.',
       },
       {
         element: 'Legend',
         required: true,
         description:
-          'children, printed verbatim. One key per element — the space between two of them is a real space in the markup, not a separator the component draws.',
+          'children, printed verbatim. One key per element — the space between two of them is a real space in the markup, not a separator the component draws. With label the glyph is aria-hidden and the words are read instead.',
       },
     ],
     practices: [
@@ -176,11 +194,11 @@ export const DISPLAY = [
       },
       {
         kind: 'do',
-        text: 'Give a glyph-only key an aria-label — ⌘, ⌥ and ⇧ are read out as their Unicode names or skipped entirely, so a Mac shortcut written in symbols alone is a silent instruction.',
+        text: 'Give a glyph-only key a label — ⌘, ⌥ and ⇧ are read out as their Unicode names or skipped entirely, so a Mac shortcut written in symbols alone is a silent instruction.',
       },
       {
         kind: 'dont',
-        text: 'An outline Badge and a Kbd are near enough identical on screen, so the choice between them is entirely about meaning: <kbd> says the reader presses this, and a badge shaped like a key invites a press nothing answers.',
+        text: 'A neutral Badge and a Kbd are close enough on screen that the choice between them is about meaning: <kbd> says the reader presses this, and a badge shaped like a key invites a press nothing answers.',
       },
       {
         kind: 'dont',
@@ -189,6 +207,7 @@ export const DISPLAY = [
     ],
     accessibility: [
       'Renders <kbd>, which carries the meaning a styled <span> does not.',
+      'label is visually hidden text rather than an aria-label, which ARIA does not allow on an element with no role of its own.',
     ],
     related: ['badge'],
   },
@@ -201,7 +220,7 @@ export const DISPLAY = [
         element: 'Circle',
         required: true,
         description:
-          'The Radix root: a --rule hairline over --stone, overflow hidden, and one of three fixed squares — 28px, 36px or 48px. It carries role="img" and alt as its own name, because it is the one element in here that is always rendered.',
+          'The Radix root: a --rule hairline over --stone, overflow hidden, and one of four fixed squares — 28px, 36px, 48px or 64px. It carries role="img" and alt as its own name, because it is the one element in here that is always rendered.',
       },
       {
         element: 'Image',
@@ -211,7 +230,7 @@ export const DISPLAY = [
       {
         element: 'Initials',
         description:
-          'The Radix fallback: mono, uppercase, --ink-3-aa, and aria-hidden. Radix shows it while the image is loading and once it has failed, which is why it does not flash on every render the way a hand-rolled onError swap does.',
+          'The Radix fallback: the label face at medium weight, uppercase, --ink-2, and aria-hidden. Radix shows it while the image is loading and once it has failed, which is why it does not flash on every render the way a hand-rolled onError swap does. It takes an icon too, for a bot or a team.',
       },
     ],
     practices: [
@@ -233,7 +252,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'children is deliberately omitted from the props: the image and the fallback are the only two things that go in the circle, and the root is overflow-hidden, so a presence dot placed inside it is clipped by the very border that makes it round.',
+        text: 'children is deliberately omitted from the props: the image and the fallback are the only two things that go in the circle, and the root is overflow-hidden, so a presence dot placed inside it is clipped by the very border that makes it round. Wrap the avatar in BadgeAnchor instead.',
       },
     ],
     accessibility: [
@@ -241,6 +260,62 @@ export const DISPLAY = [
       'An empty alt is correct when the name is already printed beside it: the circle then takes no role at all rather than an unnamed one, and leaves the tree entirely.',
       'The initials are aria-hidden — read aloud beside a name the root already gives, they are noise.',
     ],
+    related: ['avatar-group', 'badge'],
+  },
+  {
+    name: 'AvatarGroup',
+    group: 'Display',
+    summary: 'Several people in the space of two or three.',
+    when: 'A set of people who share something: reviewers, watchers, a team. One person with their name beside them is an Avatar on its own.',
+    anatomy: [
+      {
+        element: 'Row',
+        required: true,
+        description:
+          'A <div role="group"> named by label. It holds one number, the diameter, and the overlap and the seam are both shares of it.',
+      },
+      {
+        element: 'Circle',
+        required: true,
+        description:
+          'One wrapper per child, pulled a fifth of a diameter over the one before. size decides every Avatar inside, whatever each one asked for.',
+      },
+      {
+        element: 'Seam',
+        required: true,
+        description:
+          'A 2px gap cut out of the circle underneath with a mask, not a ring drawn in the page colour, so the ground shows through on paper, in a card and over a row hover.',
+      },
+      {
+        element: 'Count',
+        description:
+          'The “+3” that stands in for everyone past max, at the same height as the circles. The figure is aria-hidden and overflowLabel is what is read.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Name what the people have in common in label. “Reviewers” is a fact about the row, and four names one after another are not.',
+      },
+      {
+        kind: 'do',
+        text: 'Pass total when the server sent only some of them. The count is worked out from it, so “+199” is right even though the page holds five avatars.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not hang an onClick on the count. It is a <span>, so put the whole group inside a Button and let the button say what opens.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not hide the one name that matters behind max. The order is yours, so put the reader, or whoever has to act, first.',
+      },
+    ],
+    accessibility: [
+      'The group is named, and each Avatar inside keeps its own name from alt.',
+      'The count is read as words through overflowLabel, a function because the number moves around between languages.',
+      'The seam lifts while something inside has keyboard focus, so a mask never cuts off the focus ring.',
+    ],
+    related: ['avatar', 'badge'],
   },
   {
     name: 'StatusDot',
@@ -374,7 +449,7 @@ export const DISPLAY = [
         element: 'Pill',
         required: true,
         description:
-          'The outlined <span>: --radius-pill, a --rule-2 hairline, --paper ground, and deliberately uneven padding — 10px before the dot, 12px after the label — so the pair sits optically centred rather than mathematically.',
+          'The outlined <span>: --radius-pill, a --rule-2 hairline, --raised ground, and deliberately uneven padding — 10px before the dot, 12px after the label — so the pair sits optically centred rather than mathematically.',
       },
       {
         element: 'Dot',
@@ -386,7 +461,7 @@ export const DISPLAY = [
         element: 'Label',
         required: true,
         description:
-          'children in the eyebrow idiom — 11px uppercase mono, tracking pulled back from 0.2em to 0.12em because a pill is a shorter run than a section kicker.',
+          'children in the eyebrow idiom — 11px in the label voice, uppercase and tracked where the voice is, with that tracking pulled back because a pill is a shorter run than a section kicker.',
       },
       {
         element: 'Severity',
@@ -424,6 +499,67 @@ export const DISPLAY = [
     related: ['status-dot', 'badge'],
   },
   {
+    name: 'Link',
+    group: 'Display',
+    summary: 'A link in text: underlined, and the size of the words around it.',
+    when: 'A word or two inside a sentence, a footer or a caption. Something that looks like a button is a Button with an href, and a row of a menu is a NavItem.',
+    anatomy: [
+      {
+        element: 'Anchor',
+        required: true,
+        description:
+          'An <a>, or whatever asChild hands it. It sets no size, weight or family, so it is right wherever it is put.',
+      },
+      {
+        element: 'Underline',
+        required: true,
+        description:
+          'Drawn in --control-edge and darkened under the pointer. Not in the dividing rule, which a theme may quiet to nothing.',
+      },
+      {
+        element: 'Mark',
+        description:
+          'A LinkArrow, on external. It is aria-hidden and stands outside the underline.',
+      },
+      {
+        element: 'New tab note',
+        description:
+          'Visually hidden words after the link when target is _blank, from newTabLabel.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Leave underline at always inside a sentence. There is no link colour here, so without the line the word looks like every other word.',
+      },
+      {
+        kind: 'do',
+        text: 'Write the link as the thing it leads to. A screen reader can list links on their own, and a page of “here” and “read more” is a list of nothing.',
+      },
+      {
+        kind: 'do',
+        text: 'Use asChild for a router’s own link, so moving inside the site does not reload the page.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not open a new tab to keep people on your site. It takes away the Back button, and the reader who wanted a tab already knows how to ask for one.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use tone="inherit" with underline="none". That is a link with no sign of being one.',
+      },
+    ],
+    accessibility: [
+      'The line is held at 3:1, the contrast WCAG 1.4.11 asks of a mark that carries meaning.',
+      'target="_blank" is announced in words, because no screen reader mentions it unprompted.',
+      'target="_blank" also sets rel="noreferrer" unless you pass a rel of your own.',
+    ],
+    keyboard: [
+      { keys: ['Enter'], does: 'Follows the link.' },
+    ],
+    related: ['link-arrow', 'button'],
+  },
+  {
     name: 'LinkArrow',
     group: 'Display',
     summary: 'The mark on a link that leaves the page.',
@@ -432,13 +568,13 @@ export const DISPLAY = [
         element: 'Marker box',
         required: true,
         description:
-          'An aria-hidden inline-block <span> carrying the 0.22em of lead-in, the 0.28em baseline lift and --ink-3-aa. inline-block is load-bearing twice over: it stops an underlined parent drawing its rule through the glyph, and it is what the alignment is measured against.',
+          'An aria-hidden inline-block <span> carrying the 0.22em of lead-in, the 0.18em baseline lift and --ink-3-aa. inline-block is load-bearing twice over: it stops an underlined parent drawing its rule through the glyph, and it is what the alignment is measured against.',
       },
       {
         element: 'Glyph',
         required: true,
         description:
-          'The ↗ itself at 0.68em, so it tracks the type beside it instead of competing with it. Exported as EXTERNAL_LINK_ARROW, so a surface that is not React uses the same character.',
+          'The ↗ itself at 0.8em, so it tracks the type beside it instead of competing with it. Exported as EXTERNAL_LINK_ARROW, so a surface that is not React uses the same character.',
       },
     ],
     practices: [
@@ -460,7 +596,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'Do not pin it to a px size. 0.68em is what makes one component right in body copy and in a heading; fixed at 11px it is correct in one of them and a speck in the other.',
+        text: 'Do not pin it to a px size. 0.8em is what makes one component right in body copy and in a heading; fixed at 11px it is correct in one of them and a speck in the other.',
       },
       {
         kind: 'dont',
@@ -777,7 +913,7 @@ export const DISPLAY = [
       },
       {
         kind: 'dont',
-        text: 'size="label" is the mono kicker at 11px and --ink-3-aa, not a small serif heading — it is what levels 5 and 6 should look like, and setting it on an <h2> makes the section title read as metadata.',
+        text: 'size="label" is the mono kicker at 11px and --ink-3-aa, not a small heading — it is what levels 5 and 6 should look like, and setting it on an <h2> makes the section title read as metadata.',
       },
     ],
     accessibility: [

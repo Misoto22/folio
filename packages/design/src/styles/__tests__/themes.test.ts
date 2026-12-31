@@ -168,14 +168,21 @@ describe('themes.css', () => {
    * Re-typing the steps is what let the ladder go out of proportion with
    * itself, and a corner nested inside another corner is only ever right while
    * the two stay in proportion. One number keeps every step — the pill
-   * included — on the same ratio at every setting. The control ROLE is the one
-   * other name a theme may set, and only to point it at a step, never at a
+   * included — on the same ratio at every setting. `--radius-lg-step` is the
+   * card step's base, which the default holds at 16 and the older themes at
+   * 12; it is multiplied by the factor like the rest. The two ROLES are the only
+   * other names a theme may set, and only to point them at a step, never at a
    * number.
    */
   it('themes the radius through the factor alone', () => {
     const touched = [...declared(THEMES)].filter((name) => name.startsWith('radius'))
-    expect(touched).toEqual(['radius-factor', 'radius-control'])
+    expect(touched).toEqual(['radius-factor', 'radius-lg-step', 'radius-control', 'radius-input', 'radius-segment', 'radius-chip'])
     expect(THEMES).toMatch(/--radius-control:\s*var\(--radius-pill\);/)
+    // A field ends as the button beside it does, whichever way controls are cut.
+    const cut = (name: string) => new RegExp(`\\[data-controls='${name}'\\] \\{([^}]*)\\}`).exec(THEMES)![1]
+    expect(cut('fitted')).toMatch(/--radius-control: var\(--radius\);\s*--radius-input: var\(--radius\);/)
+    expect(cut('pill')).toMatch(/--radius-input: min\(var\(--radius-pill\), calc\(var\(--control-h-md\) \/ 2\)\);/)
+    expect(THEMES).toMatch(/--radius-chip:\s*var\(--radius-pill\);/)
   })
 })
 
@@ -195,12 +202,15 @@ describe('the radius ladder', () => {
   })
 
   it('derives every step from --radius-factor', () => {
-    const steps = ['radius-xs', 'radius-sm', 'radius', 'radius-lg', 'radius-pill']
+    const steps = ['radius-mark', 'radius-inner', 'radius', 'radius-lg', 'radius-pill']
     for (const step of steps) {
       const value = new RegExp(`--${step}:\\s*([^;]+);`).exec(RADIUS_BLOCK!)?.[1]
       expect(value, `--${step} must be declared in the ladder block`).toBeDefined()
       expect(value, `--${step} must scale with the factor`).toContain('var(--radius-factor)')
     }
+    // Tailwind's names for the first two, for a page that uses its utilities.
+    expect(RADIUS_BLOCK).toContain('--radius-xs: var(--radius-mark);')
+    expect(RADIUS_BLOCK).toContain('--radius-sm: var(--radius-inner);')
   })
 
   /**

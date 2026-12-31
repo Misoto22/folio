@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, Field, Popover, PopoverClose, PopoverContent, PopoverTrigger, Select, SelectItem } from '@misoto22/folio'
+import { RiEqualizerLine } from '@remixicon/react'
 
 /**
  * A panel with controls in it, which is the whole distinction from a tooltip:
@@ -16,7 +17,7 @@ export function Example() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="secondary">Filters</Button>
+        <Button variant="secondary" startIcon={<RiEqualizerLine />}>Filters</Button>
       </PopoverTrigger>
       <PopoverContent label="Deploy filters" showClose>
         <div className="flex flex-col gap-4">

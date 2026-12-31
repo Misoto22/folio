@@ -167,7 +167,7 @@ describe('the real extracted props', () => {
 
     expect(controls.get('variant')).toEqual({
       kind: 'enum',
-      options: ['primary', 'secondary', 'ghost', 'danger'],
+      options: ['primary', 'secondary', 'outline', 'ghost', 'danger', 'danger-soft'],
       fallback: 'primary',
     })
     expect(controls.get('size')).toEqual({
@@ -188,9 +188,15 @@ describe('the real extracted props', () => {
 
   it('reads Badge, whose required children sort ahead of its tone', () => {
     const steerable = steerableProps(propsOf('Badge', 'Badge'), everyAlias())
-    expect(steerable.map((entry) => entry.row.name)).toEqual(['children', 'tone'])
+    expect(steerable.map((entry) => entry.row.name)).toEqual([
+      'children',
+      'dot',
+      'size',
+      'tone',
+      'variant',
+    ])
     expect(steerable[0]?.control).toEqual({ kind: 'nodeCount', fallback: 3 })
-    expect(steerable[1]?.control).toEqual({
+    expect(steerable[3]?.control).toEqual({
       kind: 'enum',
       options: ['neutral', 'success', 'warning', 'danger', 'outline'],
       fallback: 'neutral',

@@ -41,6 +41,8 @@ import {
   Download as LucideDownload,
   Ellipsis as LucideEllipsis,
   ExternalLink as LucideExternalLink,
+  Eye as LucideEye,
+  EyeOff as LucideEyeOff,
   FileDown as LucideFileDown,
   FileText as LucideFileText,
   Focus as LucideFocus,
@@ -132,6 +134,8 @@ export const Database = /* @__PURE__ */ folioIcon(LucideDatabase)
 export const Download = /* @__PURE__ */ folioIcon(LucideDownload)
 export const Ellipsis = /* @__PURE__ */ folioIcon(LucideEllipsis)
 export const ExternalLink = /* @__PURE__ */ folioIcon(LucideExternalLink)
+export const Eye = /* @__PURE__ */ folioIcon(LucideEye)
+export const EyeOff = /* @__PURE__ */ folioIcon(LucideEyeOff)
 export const FileDown = /* @__PURE__ */ folioIcon(LucideFileDown)
 export const FileText = /* @__PURE__ */ folioIcon(LucideFileText)
 export const Focus = /* @__PURE__ */ folioIcon(LucideFocus)

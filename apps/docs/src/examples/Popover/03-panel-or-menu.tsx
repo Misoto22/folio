@@ -32,7 +32,7 @@ export function Example() {
         <PopoverTrigger asChild>
           <Button variant="secondary">Export size</Button>
         </PopoverTrigger>
-        <PopoverContent label="Export size" showClose>
+        <PopoverContent label="Export size">
           <div className="flex flex-col gap-4">
             <Slider
               label="Longest edge"

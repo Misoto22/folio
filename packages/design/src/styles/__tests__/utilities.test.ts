@@ -17,9 +17,26 @@ describe('utilities.css', () => {
     expect(own).toEqual(expect.arrayContaining(['eyebrow', 'mono-meta', 'scroll-slim', 'scroll-hairline', 'panel-blur', 'scroll-fade']))
   })
 
+  it('draws its own scrollbar, and reserves no room for one', () => {
+    const css = read(join(STYLES, 'utilities.css')).replace(/\/\*[\s\S]*?\*\//g, '')
+    // Where both are set the standard properties win, and the platform's eleven
+    // pixels come back over the four drawn here.
+    const drawn = css.replace(/@supports not selector\(::-webkit-scrollbar\) \{[^}]*\}/g, '')
+    expect(drawn).toContain('::-webkit-scrollbar-thumb')
+    expect(drawn).not.toMatch(/scrollbar-(width|color|gutter):/)
+
+    for (const file of readdirSync(STYLES).filter((name) => name.endsWith('.css'))) {
+      const outside = read(join(STYLES, file)).replace(/@supports not selector\(::-webkit-scrollbar\) \{[^}]*\}/g, '')
+      expect(outside, file).not.toMatch(/scrollbar-width: *thin/)
+    }
+  })
+
+  // `heroui.css` is an entry of its own, never loaded beside the bundle. It spells
+  // out the one utility that the bundle gets from its `@theme`.
   it('is the only stylesheet in the package that declares a utility', () => {
+    expect(declared(read(join(STYLES, 'heroui.css')))).toEqual(['font-heading'])
     const others = readdirSync(STYLES)
-      .filter((file) => file.endsWith('.css') && file !== 'utilities.css')
+      .filter((file) => file.endsWith('.css') && file !== 'utilities.css' && file !== 'heroui.css')
       .filter((file) => declared(read(join(STYLES, file))).length > 0)
     expect(others).toEqual([])
   })

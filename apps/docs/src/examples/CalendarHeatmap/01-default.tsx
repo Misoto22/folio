@@ -33,7 +33,7 @@ export function Example() {
     <CalendarHeatmap
       title="Commits per day"
       showTitle
-      description="Darker is busier"
+      description="A stronger blue is a busier day"
       values={values}
       from={FROM}
       to="2026-07-03"

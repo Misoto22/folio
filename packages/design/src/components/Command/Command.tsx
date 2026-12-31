@@ -3,33 +3,13 @@
 import { Command as CommandPrimitive } from 'cmdk'
 import { Search as SearchIcon } from '../../icons'
 import type { IconComponent } from '../../icons'
-import { isValidElement, type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { assignRef } from '../../lib/assign-ref'
 import { cn } from '../../lib/cn'
 import { SURFACE_PANEL } from '../../lib/surface'
-
-/**
- * True for a component type — `icon={Settings}` — rather than a rendered element.
- *
- * Everything a `ReactNode` can be is an element, a primitive, an array, another
- * iterable or a promise; an icon component is none of those, it is a plain
- * function component. So both spellings are tellable apart at runtime, which is
- * what lets one prop take either — and it has to, because this prop meant the
- * opposite thing one import away and the wrong spelling failed at render, not
- * at the type.
- */
-function isIconComponent(icon: IconComponent | ReactNode): icon is IconComponent {
-  if (isValidElement(icon)) return false
-  if (typeof icon === 'function') return true
-  if (typeof icon !== 'object' || icon === null) return false
-  return !Array.isArray(icon) && !(Symbol.iterator in icon) && !('then' in icon)
-}
-
-/** The leading glyph, sized by this component when it was handed a component. */
-function iconNode(icon: IconComponent | ReactNode): ReactNode {
-  if (!isIconComponent(icon)) return icon
-  const Icon = icon
-  return <Icon size={16} aria-hidden />
-}
+import { COMMAND_INSET } from './command-inset'
+import { keepPageStill } from './keep-page-still'
+import { iconGlyph } from '../../lib/icon-slot'
 import { Dialog, DialogContent, type DialogContentProps } from '../Dialog/Dialog'
 import { Kbd } from '../Kbd/Kbd'
 
@@ -166,10 +146,15 @@ export function CommandHint({ keys, children, className, ...props }: CommandHint
 
 export function CommandGroup({
   className,
+  ref,
   ...props
 }: ComponentProps<typeof CommandPrimitive.Group>) {
   return (
     <CommandPrimitive.Group
+      ref={(node) => {
+        keepPageStill(node?.querySelector<HTMLElement>('[cmdk-group-heading]') ?? null)
+        return assignRef(ref, node)
+      }}
       className={cn(
         'overflow-hidden [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:eyebrow [&_[cmdk-group-heading]]:text-(--ink-3-aa)',
         className,
@@ -219,38 +204,37 @@ export interface CommandItemProps extends ComponentProps<typeof CommandPrimitive
    * stops being scannable at about six of them.
    */
   meta?: ReactNode
+  /** Paints the row as destructive, highlighted or not. Use for delete, revoke, disconnect. */
+  destructive?: boolean
 }
 
-export function CommandItem({ shortcut, icon, meta, className, children, ...props }: CommandItemProps) {
+export function CommandItem({ shortcut, icon, meta, destructive = false, className, children, ref, ...props }: CommandItemProps) {
   return (
     <CommandPrimitive.Item
+      ref={(node) => {
+        keepPageStill(node)
+        return assignRef(ref, node)
+      }}
       className={cn(
-        'flex cursor-pointer items-center gap-3 overflow-hidden rounded-(--radius-row) px-3 py-2.5 text-[15px] text-(--ink-2) outline-none transition-colors duration-(--duration-fast)',
+        'group/row flex cursor-pointer items-center gap-3 rounded-(--radius-row) px-3 py-2.5 text-[15px] text-(--ink-2) outline-none transition-colors duration-(--duration-fast)',
         // The highlighted row is a chosen state, and law 7 says a chosen state
-        // reads --accent. The leading rule gives it an edge the eye catches
-        // while scrolling, which a fill alone does not.
-        //
-        // `overflow-hidden` above clips the bar below to the row's own
-        // `--radius-row` corner. Without it the bar is a straight-edged
-        // absolutely-positioned box that ignores the rounded highlight behind
-        // it — invisible at `sharp` (0px radius) and barely off at the
-        // default, but at `round` the row's radius outgrows the bar's own
-        // inset and the bar pokes past the curve by several pixels. The row
-        // is never a clip boundary for anything but itself: padding keeps
-        // every child (icon, label, meta, shortcut) inside it already, so
-        // clipping to the row's shape costs nothing else. The focus ring
-        // is unaffected too — `outline` paints outside the border box, which
-        // an element's own `overflow` never clips.
-        'relative data-[selected=true]:bg-(--accent-muted) data-[selected=true]:text-(--ink)',
-        'before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-(--radius-pill) before:bg-transparent data-[selected=true]:before:bg-(--accent)',
+        // reads --accent: the row's fill and its glyph both take it.
+        'data-[selected=true]:bg-(--accent-muted) data-[selected=true]:text-(--ink)',
+        destructive &&
+          'text-(--danger-ink) data-[selected=true]:bg-(--danger-soft) data-[selected=true]:text-(--danger-ink)',
         'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-(--disabled-opacity)',
         className,
       )}
       {...props}
     >
       {icon && (
-        <span className="grid size-4 shrink-0 place-items-center text-(--ink-3-aa) [&_svg]:size-4">
-          {iconNode(icon)}
+        <span
+          className={cn(
+            'grid size-4 shrink-0 place-items-center [&_svg]:size-4',
+            !destructive && 'text-(--ink-3-aa) group-data-[selected=true]/row:text-(--info)',
+          )}
+        >
+          {iconGlyph(icon)}
         </span>
       )}
       {children}
@@ -323,22 +307,14 @@ export function CommandDialog({
         // Above centre, not at it. A palette is read as a layer over the page
         // rather than as a message about it, and centring it puts the list
         // under the reader's own hands on a laptop.
-        // `scrollbar-gutter: auto` undoes the `stable` that `Dialog`'s own
-        // `scroll-slim` sets. The dialog never scrolls — the list inside it
-        // does — but the reserved gutter was still there, so the list stopped
-        // thirteen pixels short of the panel and drew its own hairline inside
-        // an empty channel. Two bars, one of them permanently blank.
-        className={cn('top-(--space-palette-top) w-[min(94vw,44rem)] translate-y-0 overflow-hidden p-0 [scrollbar-gutter:auto]', className)}
+        className={cn('top-(--space-palette-top) w-[min(94vw,44rem)] translate-y-0 overflow-hidden p-0', className)}
       >
         {/* The modal has the whole screen, so its list may be taller than the
-            default an inline menu should keep.
-
-            `scroll-hairline` rather than `scroll-slim`: eleven pixels of grey
-            down the side of a palette is the widest thing in it. */}
+            default an inline menu should keep. */}
         <Command
           label={inputLabel ?? label}
           shouldFilter={shouldFilter}
-          className="rounded-none border-0 [&_[cmdk-list]]:max-h-[26rem] [&_[cmdk-list]]:scroll-hairline"
+          className={cn(COMMAND_INSET, '[&_[cmdk-list]]:max-h-[26rem]')}
         >
           {children}
         </Command>

@@ -1,17 +1,16 @@
 'use client'
 
-import { SidebarItem } from '@misoto22/folio'
+import { Select, SelectItem, SidebarItem, cn } from '@misoto22/folio'
 import type { RemixiconComponentType } from '@remixicon/react'
 import Link from 'next/link'
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
-import { groupedComponents } from '@/content/registry'
+import { groupedComponents, type ComponentGroup } from '@/content/registry'
 import { foundationsInGroup } from '@/content/foundations'
 import { TEMPLATES } from '@/content/templates'
 import { sectionFor } from '@/content/sections'
 import { ThemeRail } from './ThemeRail'
-import { IconTile } from './IconTile'
-import { FOUNDATIONS_ICON, GROUP_ICON, SECTION_ICON } from '@/content/icons'
+import { FOUNDATION_ICON, PAGE_ICON, TEMPLATE_ICON } from '@/content/icons'
 import { componentName, foundationCopy, groupName, templateCopy } from '@/i18n/content'
 import { localePath } from '@/i18n/locales'
 import { useLocale, useMessages } from '@/i18n/useLocale'
@@ -39,56 +38,32 @@ export function Sidebar() {
 
   // One page, so there is nothing to INDEX — but plenty to do. The rail is the
   // switch itself rather than a list of links to one destination.
-  if (section === 'themes') return <ThemeRail />
-
-  if (section === 'components') {
+  if (section === 'themes') {
     return (
-      <>
-        {/* Every group unrolled. Rolled up, the rail was eleven chevrons and a
-            reader opened them one at a time to find a name; unrolled it is a
-            list the eye runs down, with a glyph per heading to land on. The
-            rail scrolls in its own box, so its length costs the page nothing,
-            and the group holding the open page is marked by its ink tile. */}
-        {groupedComponents().map((group) => (
-          <Section
-            key={group.group}
-            title={groupName(locale, group.group)}
-            icon={GROUP_ICON[group.group]}
-            count={group.entries.length}
-            current={group.entries.some((entry) =>
-              pathname.includes(`/components/${entry.slug}/`),
-            )}
-          >
-            {group.entries.map((entry) => (
-              <Row
-                key={entry.slug}
-                href={localePath(locale, `/components/${entry.slug}/`)}
-                pathname={pathname}
-              >
-                {componentName(locale, entry.slug, entry.name)}
-              </Row>
-            ))}
-          </Section>
-        ))}
-      </>
+      <Column>
+        <ThemeRail />
+      </Column>
     )
   }
 
+  if (section === 'components') return <ComponentRail pathname={pathname} />
+
   if (section === 'templates') {
     return (
-      <>
-        <Section title={t.nav.templates} icon={SECTION_ICON.templates} count={TEMPLATES.length} current>
+      <Column>
+        <Section title={t.nav.templates}>
           {TEMPLATES.map((template) => (
             <Row
               key={template.slug}
               href={localePath(locale, `/templates/${template.slug}/`)}
               pathname={pathname}
+              icon={TEMPLATE_ICON[template.slug]}
             >
               {templateCopy(locale, template.slug).name ?? template.name}
             </Row>
           ))}
         </Section>
-      </>
+      </Column>
     )
   }
 
@@ -103,79 +78,165 @@ export function Sidebar() {
   // Foundations, because a reader looking for the install command is not
   // looking for a scale.
   const guide = [
-    { href: localePath(locale, '/'), label: t.nav.overview },
+    { href: localePath(locale, '/'), label: t.nav.overview, icon: PAGE_ICON.overview },
     ...foundationsInGroup('guide').map((page) => ({
       href: localePath(locale, `/foundations/${page.slug}/`),
       label: foundationCopy(locale, page.slug).title ?? page.title,
+      icon: FOUNDATION_ICON[page.slug],
     })),
-    { href: localePath(locale, '/principles/'), label: t.nav.principles },
-    { href: localePath(locale, '/changelog/'), label: t.nav.changelog },
+    { href: localePath(locale, '/principles/'), label: t.nav.principles, icon: PAGE_ICON.principles },
+    { href: localePath(locale, '/changelog/'), label: t.nav.changelog, icon: PAGE_ICON.changelog },
   ]
   const foundations = foundationsInGroup('foundations').map((page) => ({
     href: localePath(locale, `/foundations/${page.slug}/`),
     label: foundationCopy(locale, page.slug).title ?? page.title,
+    icon: FOUNDATION_ICON[page.slug],
   }))
 
   return (
-    <>
+    <Column>
       {[
-        { title: t.nav.guide, icon: SECTION_ICON.docs, rows: guide },
-        { title: t.nav.foundations, icon: FOUNDATIONS_ICON, rows: foundations },
+        { title: t.nav.guide, rows: guide },
+        { title: t.nav.foundations, rows: foundations },
       ].map((group) => (
         <Section
           key={group.title}
           title={group.title}
-          icon={group.icon}
-          count={group.rows.length}
-          current={group.rows.some((row) => row.href === pathname)}
         >
           {group.rows.map((row) => (
-            <Row key={row.href} href={row.href} pathname={pathname}>
+            <Row key={row.href} href={row.href} pathname={pathname} icon={row.icon}>
               {row.label}
             </Row>
           ))}
         </Section>
       ))}
-    </>
+    </Column>
   )
 }
 
 /**
- * A group in the rail: its glyph, its name, how many rows it holds, and the
- * rows — always open.
- *
- * Not the package's `SidebarGroup`, which folds and has no place for a glyph.
- * Folding was the rail's worst habit: eleven headings with chevrons and
- * counts, and a reader had to open each to learn what was inside. The rows are
- * short enough to scan unrolled, and the glyph beside each heading is what
- * lets an eye find "Charts" without reading eleven words. The tile is ink for
- * the group holding the open page and stone for the rest — the rail's "you are
- * here" before the row itself is found.
+ * The rail's scroller. Its rows are pulled out by their own padding, so their
+ * words stand under the brand and their highlight reaches past it.
  */
+function Column({ children, className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      {...props}
+      className={cn(
+        'flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-4 pb-10 scroll-slim lg:scroll-fade lg:px-2 lg:pt-4',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+/**
+ * Every component, under a menu of its groups.
+ *
+ * The list is 133 names long, and every group stays unrolled: folded, a reader
+ * opened eleven chevrons to find a name. The menu is what makes the length
+ * cheap. It says which group the list is showing, and jumps to any other.
+ */
+function ComponentRail({ pathname }: { pathname: string }) {
+  const locale = useLocale()
+  const t = useMessages()
+  const groups = groupedComponents()
+  const open = groups.find((group) => group.entries.some((entry) => pathname.includes(`/components/${entry.slug}/`)))
+  const list = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState<ComponentGroup>(open?.group ?? groups[0]!.group)
+
+  const headingOf = (group: ComponentGroup) =>
+    list.current?.querySelector<HTMLElement>(`[data-rail-group="${group}"]`)
+
+  // The open page's row, brought into view when the page is opened from
+  // somewhere other than the rail.
+  useEffect(() => {
+    const row = list.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!row || !list.current) return
+    const [box, frame] = [row.getBoundingClientRect(), list.current.getBoundingClientRect()]
+    if (box.top >= frame.top + 40 && box.bottom <= frame.bottom - 40) return
+    // From the top of its group when the row fits below it, so the menu above
+    // names the group being read.
+    const start = row.closest('[data-rail-group]')?.getBoundingClientRect().top ?? box.top
+    const isRowInView = box.bottom - start < frame.height - 80
+    list.current.scrollTop += isRowInView ? start - frame.top - 12 : box.top - frame.top - frame.height / 3
+  }, [pathname])
+
+  const follow = () => {
+    const { scrollTop, clientHeight, scrollHeight } = list.current!
+    // The last groups are too short to ever reach the top.
+    if (scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2) return setShown(groups.at(-1)!.group)
+    const top = list.current!.getBoundingClientRect().top + 48
+    const passed = groups.filter((group) => (headingOf(group.group)?.getBoundingClientRect().top ?? Infinity) <= top)
+    setShown((passed.at(-1) ?? groups[0]!).group)
+  }
+
+  const jump = (group: ComponentGroup) => {
+    const heading = headingOf(group)
+    if (!heading || !list.current) return
+    const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.current.scrollTo({
+      top: list.current.scrollTop + heading.getBoundingClientRect().top - list.current.getBoundingClientRect().top - 12,
+      behavior: isStill ? 'auto' : 'smooth',
+    })
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="px-3 pt-4 pb-3 lg:pt-3">
+        <Select label={t.gallery.groups} value={shown} onValueChange={(next) => jump(next as ComponentGroup)}>
+          {groups.map(({ group, entries }) => (
+            <SelectItem key={group} value={group}>
+              {`${groupName(locale, group)} (${entries.length})`}
+            </SelectItem>
+          ))}
+        </Select>
+      </div>
+      <div
+        ref={list}
+        onScroll={follow}
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-3 pt-3 pb-10 scroll-slim lg:scroll-fade lg:px-2"
+      >
+        {groups.map((group) => (
+          <Section key={group.group} railGroup={group.group} title={groupName(locale, group.group)}>
+            {group.entries.map((entry) => {
+              // The export's name leads and the Chinese name follows it, on one
+              // line: set as one string, every third row wrapped.
+              const local = componentName(locale, entry.slug, entry.name).slice(entry.name.length).replace(/^ - /, '')
+              return (
+                <Row key={entry.slug} href={localePath(locale, `/components/${entry.slug}/`)} pathname={pathname}>
+                  <span className="shrink-0">{entry.name}</span>
+                  {local && <span className="ms-auto shrink-0 text-micro text-(--ink-3-aa)">{local}</span>}
+                </Row>
+              )
+            })}
+          </Section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** A group in the rail: its name and its rows, always open. */
 function Section({
   title,
-  icon,
-  count,
-  current = false,
+  railGroup,
   children,
 }: {
   title: string
-  icon: RemixiconComponentType
-  count?: number
-  current?: boolean
-  children: React.ReactNode
+  /** What the menu over the list looks the heading up by. */
+  railGroup?: ComponentGroup
+  children: ReactNode
 }) {
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-0.5 pb-4">
-      <p id={id} className="m-0 flex items-center gap-2.5 px-2 pb-1 text-sm font-medium text-(--ink)">
-        <IconTile icon={icon} size="sm" current={current} />
+    <div role="group" aria-labelledby={id} data-rail-group={railGroup} className="flex flex-col gap-px">
+      <p id={id} className="m-0 px-2.5 pb-1.5 text-meta font-semibold text-(--ink)">
         {title}
-        {count !== undefined && (
-          <span className="ms-auto font-normal text-meta text-(--ink-3-aa) tabular-nums">{count}</span>
-        )}
       </p>
-      <div className="flex flex-col gap-0.5 ps-8">{children}</div>
+      {children}
     </div>
   )
 }
@@ -183,11 +244,14 @@ function Section({
 function Row({
   href,
   pathname,
+  icon: Icon,
   children,
 }: {
   href: string
   pathname: string
-  children: React.ReactNode
+  /** Drawn where a row is a place of its own. The components stay names: 133 glyphs tell nobody apart. */
+  icon?: RemixiconComponentType
+  children: ReactNode
 }) {
   // Exact match: `/components/` must not light up while `/components/button/`
   // is open, or two rows claim to be the current page at once.
@@ -199,6 +263,7 @@ function Row({
     // 14, which this has never used.
     <SidebarItem asChild href={href} active={active}>
       <Link href={href}>
+        {Icon && <Icon size={16} aria-hidden className="shrink-0 text-(--ink-3-aa)" />}
         {children}
       </Link>
     </SidebarItem>

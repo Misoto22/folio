@@ -32,6 +32,16 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
    * way; this is what a screen reader hears instead of a bare number.
    */
   pageLabel?: (page: number) => string
+  /** 36 / 44 / 48px boxes. On a touch screen `sm` grows to 44 on its own. */
+  size?: 'sm' | 'md' | 'lg'
+  /**
+   * Swaps the numbers for one line, "Page 3 of 12", between the two steps.
+   * `auto` does it below the `sm` breakpoint once there are more than five
+   * pages, which is where a row of numbers stops fitting a phone.
+   */
+  compact?: boolean | 'auto'
+  /** Writes that line. A function, for the same reason `pageLabel` is one. */
+  statusLabel?: (page: number, pageCount: number) => string
 }
 
 const GAP = '…' as const
@@ -77,8 +87,16 @@ export function paginationRange(page: number, pageCount: number, siblings = 1): 
   return pages
 }
 
+const SIZE = {
+  sm: 'size-(--control-h-sm) pointer-coarse:size-(--control-h-md)',
+  md: 'size-(--control-h-md)',
+  lg: 'size-(--control-h-lg)',
+} as const
+
+const TYPE = { sm: 'text-[13px]', md: 'text-sm', lg: 'text-[15px]' } as const
+
 const STEP =
-  'inline-flex size-(--control-h-sm) items-center justify-center rounded-(--radius-pill) border transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'inline-flex shrink-0 items-center justify-center rounded-(--radius-control) border pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 /**
  * Numbered pagination.
@@ -112,6 +130,9 @@ export function Pagination({
   previousLabel = 'Previous page',
   nextLabel = 'Next page',
   pageLabel = (page) => `Page ${page}`,
+  size = 'sm',
+  compact = 'auto',
+  statusLabel = (page, pageCount) => `Page ${page} of ${pageCount}`,
   className,
   ...rest
 }: PaginationProps) {
@@ -122,6 +143,7 @@ export function Pagination({
 
   if (pageCount <= 1) return null
   const pages = paginationRange(page, pageCount, siblings)
+  const folds = compact === 'auto' && pageCount > 5
 
   return (
     <nav aria-label={label} className={cn('flex items-center gap-1.5', className)} {...rest}>
@@ -130,62 +152,82 @@ export function Pagination({
         aria-label={previousLabel}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={cn(STEP, 'border-(--rule-2) text-(--ink-2) hover:border-(--ink) hover:text-(--ink)')}
+        className={cn(STEP, SIZE[size], 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)')}
       >
-        <ChevronLeft size={16} aria-hidden />
+        <ChevronLeft size={16} aria-hidden className="rtl:-scale-x-100" />
       </button>
 
-      <ol ref={listRef} className="relative m-0 flex list-none items-center gap-1 p-0">
-        {indicator.ready && (
-          <span
-            aria-hidden
-            data-folio-animated
-            className="absolute rounded-(--radius-pill) bg-(--action) transition-[transform,width] duration-(--duration-base) ease-(--ease-out-expo) motion-reduce:transition-none"
-            style={{
-              transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
-              width: indicator.width,
-              height: indicator.height,
-              insetInlineStart: 0,
-              top: 0,
-            }}
-          />
-        )}
-        {pages.map((entry, index) =>
-          entry === GAP ? (
-            <li key={`gap-${index}`} aria-hidden="true" className="px-1 mono-meta text-(--ink-3-aa)">
-              {GAP}
-            </li>
-          ) : (
-            <li key={entry} className="relative z-1">
-              <button
-                type="button"
-                aria-current={entry === page ? 'page' : undefined}
-                aria-label={pageLabel(entry)}
-                data-indicator-active={entry === page ? 'true' : undefined}
-                onClick={() => onPageChange(entry)}
-                className={cn(
-                  STEP,
-                  'mono-meta tabular-nums',
-                  entry === page
-                    ? 'border-transparent text-(--action-foreground)'
-                    : 'border-transparent text-(--ink-2) hover:border-(--rule-2) hover:text-(--ink)',
-                )}
-              >
-                {entry}
-              </button>
-            </li>
-          ),
-        )}
-      </ol>
+      {(compact === true || folds) && (
+        <span className={cn('px-2 tabular-nums text-(--ink-2)', TYPE[size], folds && 'sm:hidden')}>
+          {statusLabel(page, pageCount)}
+        </span>
+      )}
+
+      {compact !== true && (
+        <ol
+          ref={listRef}
+          className={cn(
+            'relative m-0 flex list-none items-center gap-1 p-0 pointer-coarse:gap-0',
+            folds && 'max-sm:hidden',
+          )}
+        >
+          {indicator.ready && (
+            <span
+              aria-hidden
+              data-folio-animated
+              className="absolute rounded-(--radius-control) bg-(--action) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none"
+              style={{
+                transform: `translate(${indicator.offset}px, ${indicator.top}px)`,
+                width: indicator.width,
+                height: indicator.height,
+                // Physical, to match the measured offset. Pinned to the inline
+                // start, the pill left the strip altogether in a right-to-left page.
+                left: 0,
+                top: 0,
+              }}
+            />
+          )}
+          {pages.map((entry, index) =>
+            entry === GAP ? (
+              <li key={`gap-${index}`} aria-hidden="true" className="px-1 mono-meta text-(--ink-3-aa)">
+                {GAP}
+              </li>
+            ) : (
+              <li key={entry} className="relative z-1">
+                <button
+                  type="button"
+                  aria-current={entry === page ? 'page' : undefined}
+                  aria-label={pageLabel(entry)}
+                  data-indicator-active={entry === page ? 'true' : undefined}
+                  onClick={() => onPageChange(entry)}
+                  className={cn(
+                    STEP,
+                    SIZE[size],
+                    TYPE[size],
+                    'font-(family-name:--label-font) font-medium tabular-nums',
+                    entry === page
+                      ? // Fills itself until the pill is measured, so the current
+                        // page is legible in server-rendered HTML too.
+                        cn('border-transparent text-(--action-foreground)', !indicator.ready && 'bg-(--action)')
+                      : 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)',
+                  )}
+                >
+                  {entry}
+                </button>
+              </li>
+            ),
+          )}
+        </ol>
+      )}
 
       <button
         type="button"
         aria-label={nextLabel}
         disabled={page >= pageCount}
         onClick={() => onPageChange(page + 1)}
-        className={cn(STEP, 'border-(--rule-2) text-(--ink-2) hover:border-(--ink) hover:text-(--ink)')}
+        className={cn(STEP, SIZE[size], 'border-transparent text-(--ink-2) hover:bg-(--control-fill) hover:text-(--ink)')}
       >
-        <ChevronRight size={16} aria-hidden />
+        <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
       </button>
     </nav>
   )

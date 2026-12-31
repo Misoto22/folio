@@ -23,10 +23,8 @@ const NPM = 'https://www.npmjs.com/package/@misoto22/folio'
  * a short page left a reader staring at half a screen of nothing with no way
  * onward and no statement of what they had been reading.
  *
- * It sits INSIDE the content column rather than under the whole grid, so the
- * sidebar runs past it to the bottom of the viewport — the rail is the page's
- * furniture and the footer is the document's end, and stacking the rail on top
- * of the footer would say the opposite.
+ * It runs under the rail as well as the content, on the same frame as the
+ * masthead, so the page ends on the edges it began with.
  *
  * Everything in it is a fact the repository already holds: the four sections,
  * the four foundations, the release on the front of the changelog, the licence
@@ -44,13 +42,9 @@ export function DocsFooter() {
   }
 
   return (
-    <footer className="mt-auto border-t border-(--rule-2) bg-(--paper-2)">
-      {/* The measure, and the gutter around it, in the same order `main` puts
-          them: padding outside, `max-w-5xl` inside. Nested the other way the
-          footer sat a gutter's width inside the page's own left edge, which
-          is visible the moment a heading is above it. */}
-      <div className="px-5 pb-8 pt-10 sm:px-8 lg:px-12">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-8 gap-y-9 lg:grid-cols-[1.5fr_repeat(3,1fr)] lg:gap-x-10">
+    <footer className="border-t border-(--rule)">
+      <div className="folio-frame pt-12 pb-10">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[2fr_repeat(3,1fr)] lg:gap-x-(--frame-gap)">
           {/* The link columns pair up under `lg`; the brand keeps the full width
               above them. Four groups stacked one per row turned a phone footer
               into three screens of scrolling. */}
@@ -59,14 +53,14 @@ export function DocsFooter() {
               href={localePath(locale, '/')}
               className="flex w-fit items-center gap-2.5 text-(--ink) transition-opacity duration-(--duration-fast) hover:opacity-70"
             >
-              <BrandMark size={24} ground="var(--paper-2)" className="shrink-0" />
-              <span className="font-heading text-[length:var(--fs-item)] leading-tight">{BRAND_NAME[locale]}</span>
+              <BrandMark size={22} className="shrink-0" />
+              <span className="text-body leading-none font-semibold tracking-tight">{BRAND_NAME}</span>
             </Link>
-            <p className="max-w-[38ch] text-meta leading-relaxed text-(--ink-2)">{t.footer.blurb}</p>
+            <p className="m-0 max-w-[38ch] text-meta leading-relaxed text-(--ink-2)">{t.footer.blurb}</p>
             {/* The site is published twice — once for people, once for a reader
                 that does not render CSS. The second one is only discoverable if
                 something says so out loud. */}
-            <p className="mono-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-(--ink-3-aa)">
+            <p className="m-0 text-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-(--ink-3-aa)">
               <span>{t.footer.forAgents}</span>
               <a href="/llms.txt" className="underline underline-offset-2 hover:text-(--ink)">
                 llms.txt
@@ -107,8 +101,8 @@ export function DocsFooter() {
         </div>
       </div>
 
-      <div className="px-5 sm:px-8 lg:px-12">
-        <div className="mono-meta mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--rule) py-4 pb-6 text-(--ink-3-aa)">
+      <div className="folio-frame">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--rule) py-6 text-meta text-(--ink-3-aa)">
           <span>© {new Date().getFullYear()} Henry Chen · MIT</span>
           <Link
             href={localePath(locale, '/changelog/')}
@@ -125,7 +119,7 @@ export function DocsFooter() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <h2 className="eyebrow text-(--ink-3-aa)">{title}</h2>
+      <h2 className="m-0 pb-1 text-meta font-semibold text-(--ink)">{title}</h2>
       {children}
     </div>
   )

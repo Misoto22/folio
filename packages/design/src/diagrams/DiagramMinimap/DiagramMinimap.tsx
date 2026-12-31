@@ -114,6 +114,9 @@ export function DiagramMinimap({
       {measured && (
         <div
           aria-hidden="true"
+          // And unreachable: a figure whose nodes are buttons would otherwise
+          // put a second, unlabelled set of them in the tab order.
+          inert
           className="pointer-events-none absolute start-0 top-0 origin-top-left"
           style={{ width: content.width, transform: `scale(${scale})` }}
         >

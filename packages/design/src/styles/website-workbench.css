@@ -38,7 +38,7 @@
   .folio-wb-hero-copy { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 1.75rem; }
   .folio-wb-hero-statement { font-size: clamp(1.5rem, 2.2vw, 1.75rem); line-height: 1.3; }
   .folio-wb-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .folio-wb-hero-stats { grid-column: 10 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wb-gap); margin: 0; align-self: end; }
+  .folio-wb-hero-stats { grid-column: 10 / -1; display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin: 0; align-self: end; }
   .folio-wb-hero-stats > div { display: flex; flex-direction: column-reverse; gap: .125rem; }
   .folio-wb-hero-stats dd { margin: 0; font-size: 1.25rem; color: var(--ink); font-variant-numeric: tabular-nums; }
   .folio-wb-hero-stats dt { font-size: .8125rem; color: var(--ink-3-aa); }
@@ -121,7 +121,7 @@
   .folio-wb-chronology-org { color: var(--ink-3-aa); }
   .folio-wb-chronology-now { color: var(--accent-on-muted); }
   .folio-wb-chronology-bar { display: block; margin-inline-start: var(--start); block-size: .5rem; inline-size: calc(var(--end) - var(--start)); min-inline-size: .75rem; border-radius: var(--radius-pill); }
-  .folio-wb-chronology li[data-kind='role'] .folio-wb-chronology-bar { background: var(--stone); }
+  .folio-wb-chronology li[data-kind='role'] .folio-wb-chronology-bar { background: var(--control-edge); }
   .folio-wb-chronology li[data-kind='study'] .folio-wb-chronology-bar { box-shadow: inset 0 0 0 1px var(--rule-2); }
   .folio-wb-chronology li[data-current] .folio-wb-chronology-bar { background: linear-gradient(90deg, var(--ink) calc(100% - .5rem), var(--accent) 0); }
   .folio-wb-chronology-axis { display: flex; overflow: hidden; margin-block-start: 1.5rem; border-block-start: 1px solid var(--rule-2); }

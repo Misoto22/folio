@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { Pagination, paginationRange } from './Pagination'
 
 describe('paginationRange', () => {
@@ -92,5 +93,29 @@ describe('Pagination in a language other than English', () => {
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
+  })
+})
+
+describe('Pagination before hydration', () => {
+  it('fills the current page itself, because no pill has been measured', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(<Pagination page={2} pageCount={5} onPageChange={() => {}} />)
+    expect(host.querySelector('[aria-current="page"]')).toHaveClass('bg-(--action)')
+  })
+})
+
+describe('compact Pagination', () => {
+  it('says where you are in one line, with no numbers to press', () => {
+    render(<Pagination page={3} pageCount={12} onPageChange={() => {}} compact />)
+    expect(screen.getByText('Page 3 of 12')).toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+  })
+
+  it('swaps on a phone only once the numbers stop fitting', () => {
+    const { rerender } = render(<Pagination page={1} pageCount={5} onPageChange={() => {}} />)
+    expect(screen.queryByText('Page 1 of 5')).not.toBeInTheDocument()
+    rerender(<Pagination page={1} pageCount={6} onPageChange={() => {}} />)
+    expect(screen.getByText('Page 1 of 6')).toHaveClass('sm:hidden')
+    expect(screen.getByRole('list')).toHaveClass('max-sm:hidden')
   })
 })

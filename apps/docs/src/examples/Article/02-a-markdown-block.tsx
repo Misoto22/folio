@@ -1,39 +1,34 @@
 import { Article, Markdown } from '@misoto22/folio'
 
-const REPLY = `## Why the tokens ship as CSS
+const GUIDE = `## Washing it
 
-Because a consumer that already compiles Tailwind should not have to run our
-build to get \`--ink\`. The three portable layers — tokens, semantic, keyframes —
-are importable on their own:
+The glaze is food safe and does not mind a dishwasher. The cork does.
 
-\`\`\`ts
-import '@misoto22/folio/tokens.css'
-\`\`\`
+1. Take the cork out and rinse it by hand
+2. Wash the carafe on the top shelf
+3. Leave both to dry before you close it
 
-- The compiled bundle is for an app with no build of its own
-- The layers are for one that has
+## If it stains
+
+Tea leaves a ring. Fill the carafe with warm water and a spoon of baking soda,
+wait an hour, and it wipes away. **Never use bleach**: it dulls the glaze for good.
 `
 
 /**
- * Prose this side wrote, then a string it did not, in one column. Markdown
- * renders a FRAGMENT rather than a wrapper, which is exactly what makes this
- * work: Article's rhythm is a direct-child combinator, so anything between the
- * two would cost every block its spacing. It is also the safe half of the pair
- * — Markdown parses to components with no dangerouslySetInnerHTML in the path,
- * where Article's html prop sets innerHTML and is for trusted markup only.
- * headingLevelStart is 2 because the column already opens on a heading; left at
- * its default the comment's own # would be a second first-level heading.
+ * Prose written here, then a string that came from somewhere else, in one
+ * column. Markdown renders a fragment rather than a wrapper, which is what
+ * makes this work: anything between the two would cost every block its spacing.
+ * It is also the safe half of the pair. Markdown parses to components, where
+ * Article’s html prop sets innerHTML and is for trusted markup only.
+ * headingLevelStart is 2, so its own ## falls one under the column's heading.
  */
 export function Example() {
   return (
     <Article>
-      <h2>Notes from the review</h2>
-      <p>
-        One question came back on the packaging, and the answer is worth keeping
-        with the code rather than in the thread it was asked in.
-      </p>
-      <Markdown headingLevelStart={2} idPrefix="reply">
-        {REPLY}
+      <h2>Looking after your carafe</h2>
+      <p className="lead">Stoneware is tougher than it looks. The cork is not.</p>
+      <Markdown headingLevelStart={2} idPrefix="care">
+        {GUIDE}
       </Markdown>
     </Article>
   )

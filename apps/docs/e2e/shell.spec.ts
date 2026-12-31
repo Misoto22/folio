@@ -1,10 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { ready } from './settle'
 
 /** The site's own chrome hydrates before its shortcuts work; wait for that. */
-async function ready(page: Page) {
-  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
-}
-
 test.describe('command palette', () => {
   test('opens on ⌘K from anywhere and navigates', async ({ page }) => {
     await page.goto('/components/badge/')
@@ -106,9 +103,6 @@ test.describe('theme', () => {
     // Presets open first; the axes and the accent are one click away, named in
     // the tab strip rather than found by scrolling past four presets.
     await page.getByRole('tab', { name: 'Customise' }).click()
-    // The site opens with the primary action in ink, which an accent does not
-    // move by design. Hand the action to the accent first, then move the accent.
-    await page.getByRole('radiogroup', { name: 'Primary action' }).getByRole('radio', { name: 'Accent' }).click()
     await page.getByRole('button', { name: 'Cobalt', exact: true }).click()
 
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'cobalt')
@@ -164,7 +158,7 @@ test.describe('theme', () => {
     await ready(page)
     await page.getByRole('button', { name: 'Theme', exact: true }).click()
     await page.getByRole('tab', { name: 'Customise' }).click()
-    await page.getByRole('button', { name: 'Forest', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Forest', exact: true }).click()
     await page.getByRole('radiogroup', { name: 'Surface' }).getByRole('radio', { name: 'Warm' }).click()
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'forest')
 
@@ -186,14 +180,14 @@ test.describe('theme', () => {
     // eight preset cards side by side; it is the rail's now, because eight
     // things can only be compared at the size the rail draws them and the page
     // is for judging one at full size.
-    const thumbs = page.locator('nav[aria-label] button > span[data-surface]')
+    const thumbs = page.locator('nav[aria-label] button span[data-surface]:has([class*="bg-(--action)"]):has-text("Aa")')
     const look = () =>
       thumbs.evaluateAll((els) =>
         els.map((el) => {
           // The mark, not the frame: the frame's corner belongs to the button
           // around the preview, which is the SITE's chrome and correctly moves
           // with it. What has to differ between previews is inside them.
-          const mark = el.querySelector('[class*="bg-(--accent)"]')!
+          const mark = el.querySelector('[class*="bg-(--action)"]')!
           const paint = getComputedStyle(mark)
           return `${paint.borderTopLeftRadius}|${getComputedStyle(el).backgroundColor}|${paint.backgroundColor}`
         }),
@@ -241,7 +235,7 @@ test.describe('templates', () => {
 
     // Scoped to the preview: the page also prints the template's source below,
     // so an unscoped text match finds the same words twice.
-    const preview = page.getByRole('region', { name: 'Dashboard preview' })
+    const preview = page.getByRole('region', { name: 'Dashboard, preview' })
     await expect(preview.getByRole('table', { name: /Recent deploys/ })).toBeVisible()
     await expect(preview.getByRole('tablist')).toBeVisible()
     await expect(preview.getByText('99.98%')).toBeVisible()
@@ -251,10 +245,10 @@ test.describe('templates', () => {
     await page.goto('/templates/landing/')
     await ready(page)
 
-    const frame = page.getByRole('region', { name: 'Landing page preview' })
+    const frame = page.getByRole('region', { name: 'Landing page, preview' })
     const wide = (await frame.boundingBox())?.width ?? 0
 
-    await page.getByRole('radio', { name: 'Mobile' }).click()
+    await page.getByRole('radio', { name: 'Phone' }).click()
     await expect.poll(async () => (await frame.boundingBox())?.width ?? 0).toBeLessThan(wide)
   })
 
@@ -262,7 +256,7 @@ test.describe('templates', () => {
     await page.goto('/templates/dashboard/')
     await ready(page)
 
-    const frame = page.getByRole('region', { name: 'Dashboard preview' })
+    const frame = page.getByRole('region', { name: 'Dashboard, preview' })
     // By its accessible name, not by tag: the template's rail is the package's
     // Sidebar now, and that renders a <nav>. A tag selector for a landmark is a
     // guess about markup; the name is the contract.
@@ -271,7 +265,7 @@ test.describe('templates', () => {
 
     await expect(sidebar).toBeVisible()
 
-    await page.getByRole('radio', { name: 'Mobile' }).click()
+    await page.getByRole('radio', { name: 'Phone' }).click()
     // The templates and the fluid ramp read the FRAME's width, not the window's.
     // With viewport breakpoints this sidebar stayed open and the type stayed at
     // its desktop size while the frame shrank to 390px around them.

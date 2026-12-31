@@ -16,19 +16,19 @@ export function Example() {
 
   return (
     <form
-      className="flex max-w-sm flex-col gap-3"
+      className="flex max-w-sm flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
         const keys = [...new FormData(event.currentTarget).keys()]
         setSent(keys.length > 0 ? keys.join(', ') : 'nothing at all')
       }}
     >
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-(--ink-2)">
-        <Checkbox name="backups" value="nightly" defaultChecked /> Nightly backups
-      </label>
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm text-(--ink-2)">
-        <Checkbox name="telemetry" value="anonymous" /> Share anonymous usage data
-      </label>
+      <Checkbox name="backups" value="nightly" defaultChecked>
+        Nightly backups
+      </Checkbox>
+      <Checkbox name="telemetry" value="anonymous">
+        Share anonymous usage data
+      </Checkbox>
       <Button type="submit" variant="secondary" className="self-start">
         Save
       </Button>

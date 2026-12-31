@@ -6,7 +6,7 @@ import { ArchitectureFigure, DiagramExportMenu } from '@misoto22/folio/diagrams'
 import { RiDownloadLine } from '@remixicon/react'
 
 const SPEC = {
-  meta: { title: 'Request path' },
+  meta: { title: 'Request path, your pipeline' },
   components: [
     { id: 'edge', type: 'cloud' as const, label: 'CloudFront', sublabel: 'CDN', row: 0, col: 0 },
     { id: 'api', type: 'backend' as const, label: 'API', sublabel: 'FastAPI', row: 0, col: 1 },

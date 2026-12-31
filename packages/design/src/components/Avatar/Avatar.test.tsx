@@ -41,3 +41,11 @@ describe('Avatar', () => {
     expect(hidden?.textContent).toBe('HC')
   })
 })
+
+describe('Avatar fallback', () => {
+  it('takes an icon, for an account with no person behind it', () => {
+    render(<Avatar alt="Deploy bot" size="xl" fallback={<svg data-testid="glyph" />} />)
+    expect(screen.getByTestId('glyph')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Deploy bot' })).toHaveClass('size-16')
+  })
+})

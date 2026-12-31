@@ -1,60 +1,41 @@
 /*
  * The theming axes.
  *
- * Seven of them, each an attribute, each re-pointing tokens that already
- * exist. No component is touched by any of it, and nothing here introduces a
- * token — a theme that needed a new token would be a second design system
- * wearing the first one's name.
+ * Each is an attribute, each re-points tokens that already exist. No component
+ * is touched by any of it, and nothing here introduces a token: a theme that
+ * needed a new token would be a second design system wearing the first one's
+ * name.
  *
  * The axes are independent on purpose. A named preset is a combination, not a
  * block of its own, so "warm surface with sharp corners" is reachable even
  * though nobody shipped it as a preset.
  *
- * Every axis has an unset default: the White Reset is what you get by writing
- * no attribute at all.
+ * Every axis has an unset default, and the defaults together are Soft Light.
+ * The White Reset, which was the default until 0.24, is `data-surface="paper"
+ * data-accent="ink" data-depth="flat" data-radius="soft"
+ * data-type="editorial" data-voice="display"`.
  */
 
 /* ─── Accent ───────────────────────────────────────────────────────────────
-   The one token every other axis was written to prove could move.
+   The one hue a page is allowed beside status, and one token moves it: every
+   component reads `--accent`, which points at `--red`, which points at
+   `--clay`.
 
-   Law 7 says the accent IS ink, and this does not walk that back — `ink` is
-   the default and it is the system as it ships. What this axis demonstrates is
-   the thing underneath the law: every component reads `--accent`, which points
-   at `--red`, which points at `--clay`. ONE token. A consumer whose brand is
-   not monochrome re-points it and the whole system follows without a component
-   being touched.
+   Two values per accent, not one. `--clay` is the MARK (a fill, a rule, a
+   pill) and `--clay-ink` is the same colour set as TEXT, which has to clear AA
+   against the ground and therefore cannot always be the same hex. AA is 4.5:1
+   for text and 3:1 for a mark; `control-contrast.test.ts` measures every
+   accent here on both grounds. */
 
-   This lived in the documentation site's own stylesheet for four releases,
-   which meant the site could show it and no consumer could have it — and the
-   package meanwhile said in three places that no such attribute existed. It
-   does now, and it is derived from these selectors like every other axis.
+/* The default, NAMED. Inside an element that already carries an accent, an
+   unset accent is not the default, it is whatever the ancestor said. */
+[data-accent='blue'] {
+  --clay: #2f56f5;
+  --clay-ink: #2746c9;
+  --red-soft: rgba(47, 86, 245, 0.1);
+}
 
-   Two values per accent, not one. `--clay` is the MARK — a fill, a rule, a
-   pill — and `--clay-ink` is the same colour set as TEXT, which has to clear
-   AA against paper and therefore cannot always be the same hex. That
-   distinction already existed in the token layer for exactly this reason;
-   these are the first accents to need it.
-
-   Measured with the WCAG 2.x relative-luminance formula, against the White
-   Reset's own grounds (`--paper` #ffffff light, #0d0d0d dark). AA is 4.5:1 for
-   text and 3:1 for a UI mark; the third column is `--clay-ink` over the 10% /
-   14% wash `--accent-on-muted` is printed on.
-
-       accent    light: mark / ink / on wash     dark: mark / ink / on wash
-       ink       19.03   19.03   15.39           17.65   17.65   12.51
-       clay       7.45    8.77    7.51            7.41    9.13    7.51
-       forest     7.59    8.66    7.44            8.91   10.52    8.42
-       cobalt     8.05    9.21    7.86            8.41   10.23    8.27
-       plum       8.49    9.55    8.12            8.74   10.43    8.41
-       moss       5.80    8.30    7.24            8.76   11.32    9.06
-       ember      5.46    6.34    5.47            7.81    8.86    7.31
-
-   `--accent-foreground` resolves to `--paper`, so paper printed ON the accent
-   fill is the mark column read the other way up. */
-
-/* The default, NAMED. "Ink" used to be spelled "write no attribute", which
-   works exactly once, at the root: inside an element that already carries an
-   accent, an unset accent is not ink, it is whatever the ancestor said. */
+/* No hue at all: the mark is the text colour. */
 [data-accent='ink'] {
   --clay: var(--ink);
   --clay-ink: var(--ink);
@@ -119,10 +100,11 @@
    surface rather than against the document's. */
 [data-accent] {
   --red: var(--clay);
-  --red-ink: var(--clay);
+  --red-ink: var(--clay-ink);
   --on-red: var(--paper);
   --accent: var(--red);
-  --accent-hover: var(--red-ink);
+  --accent-hover: color-mix(in oklab, var(--red) 92%, #fff);
+  --accent-press: color-mix(in oklab, var(--red) 90%, #000);
   --accent-muted: var(--red-soft);
   --accent-wash: var(--red-soft);
   --accent-foreground: var(--on-red);
@@ -130,11 +112,33 @@
   --accent-on-muted: var(--red-ink);
   --action: var(--red);
   --action-foreground: var(--on-red);
+  --action-hover: color-mix(in oklab, var(--red) 92%, #fff);
+  --action-press: color-mix(in oklab, var(--red) 90%, #000);
+  --focus: var(--red);
+  --ring: var(--red);
+  --info: var(--red-ink);
+  --info-wash: var(--red-soft);
+  --field-edge-focus: var(--clay);
+}
+
+/* The blue is dark enough on both grounds to carry white type, where every
+   other accent takes the ground's own colour. */
+[data-accent='blue'] {
+  --on-red: #ffffff;
+  --accent-foreground: #ffffff;
+  --action-foreground: #ffffff;
 }
 
 /* On the dark ground the same hues have to come UP to clear AA, not down. An
    accent with only a light value fails contrast the moment someone switches
    mode — which is why the token layer swaps by value rather than by block. */
+
+[data-mode='dark'][data-accent='blue'],
+[data-mode='dark'] [data-accent='blue'] {
+  --clay: #4468f7;
+  --clay-ink: #a5b7ff;
+  --red-soft: rgba(98, 130, 255, 0.2);
+}
 
 [data-mode='dark'][data-accent='ink'],
 [data-mode='dark'] [data-accent='ink'] {
@@ -193,10 +197,14 @@
 [data-action='accent'] {
   --action: var(--accent);
   --action-foreground: var(--accent-foreground);
+  --action-hover: color-mix(in oklab, var(--accent) 92%, #fff);
+  --action-press: color-mix(in oklab, var(--accent) 90%, #000);
 }
 [data-action='ink'] {
   --action: var(--ink);
   --action-foreground: var(--paper);
+  --action-hover: color-mix(in oklab, var(--ink) 88%, var(--paper));
+  --action-press: var(--ink);
 }
 
 /* ─── Surface ──────────────────────────────────────────────────────────────
@@ -237,6 +245,52 @@
    draws these two into an SVG or a `color-mix()`, which is the gap the accent
    block exists to close. */
 
+/* The White Reset: paper white, near-black ink, rules in a warm grey, and a
+   hard ink divider under a section heading. */
+/* Only glass has a card of its own; every other surface hands the choice back. */
+[data-surface] {
+  --card-fill: initial;
+}
+[data-surface='paper'] {
+  --paper: #ffffff;
+  --paper-2: #f7f7f5;
+  --stone: #f2f1ee;
+  --ink: #101010;
+  --ink-2: #4a4a4a;
+  --ink-3: rgba(16, 16, 16, 0.55);
+  --ink-3-aa: #5c5c5c;
+  --forest: #3a3a3a;
+  --rule: #edebe6;
+  --rule-2: #dbdbd6;
+  --rule-divider: var(--ink);
+  --raised: #ffffff;
+  --segment: #ffffff;
+  --control-edge: rgba(16, 16, 16, 0.5);
+  --control-fill: rgba(16, 16, 16, 0.07);
+  --control-fill-hover: rgba(16, 16, 16, 0.12);
+  --feature-surface: #262626;
+}
+[data-mode='dark'][data-surface='paper'],
+[data-mode='dark'] [data-surface='paper'] {
+  --paper: #0d0d0d;
+  --paper-2: #161616;
+  --stone: #1f1f1f;
+  --ink: #f4f4f2;
+  --ink-2: #b4b4b0;
+  --ink-3: rgba(244, 244, 242, 0.55);
+  --ink-3-aa: #9a9a96;
+  --forest: #c9c9c5;
+  --rule: rgba(244, 244, 242, 0.14);
+  --rule-2: rgba(244, 244, 242, 0.26);
+  --rule-divider: var(--ink);
+  --raised: #161616;
+  --segment: rgba(244, 244, 242, 0.2);
+  --control-edge: rgba(244, 244, 242, 0.42);
+  --control-fill: rgba(244, 244, 242, 0.12);
+  --control-fill-hover: rgba(244, 244, 242, 0.18);
+  --feature-surface: #1a1a1a;
+}
+
 [data-surface='warm'] {
   --paper: #fdfcf9;
   --paper-2: #f6f4ee;
@@ -249,6 +303,7 @@
   --paper: #12110f;
   --paper-2: #1a1814;
   --stone: #221f1a;
+  --raised: #1a1814;
   /* #f4f4f2 at L 0.967, hue 84.6°, C 0.0143 — warm's own hue at the chroma its
      light `--rule` carries. */
   --rule: rgba(248, 243, 233, 0.14);
@@ -267,6 +322,7 @@
   --paper: #0c0e11;
   --paper-2: #14171b;
   --stone: #1c2026;
+  --raised: #14171b;
   /* The same construction on cool's hue, 258.4°, at C 0.0091. */
   --rule: rgba(240, 244, 250, 0.14);
   --rule-2: rgba(240, 244, 250, 0.26);
@@ -292,6 +348,10 @@
   --ink-2: #4d4b44;
   --ink-3: rgba(38, 37, 30, 0.55);
   --ink-3-aa: #5f5d55;
+  /* A lighter ink needs more of itself to hold an edge at 3:1. */
+  --control-edge: rgba(38, 37, 30, 0.56);
+  --control-fill: rgba(38, 37, 30, 0.08);
+  --control-fill-hover: rgba(38, 37, 30, 0.13);
 }
 [data-mode='dark'][data-surface='linen'],
 [data-mode='dark'] [data-surface='linen'] {
@@ -304,6 +364,10 @@
   --ink-2: #bdbbb3;
   --ink-3: rgba(236, 235, 230, 0.55);
   --ink-3-aa: #a3a199;
+  --raised: #1c1b17;
+  --control-edge: rgba(236, 235, 230, 0.42);
+  --control-fill: rgba(236, 235, 230, 0.12);
+  --control-fill-hover: rgba(236, 235, 230, 0.18);
 }
 
 /* Glass, and the one place this system allows a blur.
@@ -313,9 +377,7 @@
  * which is a different claim. A shadow says "this is raised above the page"; a
  * frosted panel says "the page is still there, and you are looking through
  * something at it". The first is a fiction about light the White Reset has no
- * source for. The second is a material, and it is honest about what it costs:
- * only surfaces that actually float get it, because a card on the page ground
- * has nothing behind it and would be blurring its own background.
+ * source for. The second is a material.
  *
  * The panel's own edge is brighter than the page's rules on purpose. Glass has
  * a specular edge — it is the one cue that says the surface is a sheet rather
@@ -329,6 +391,9 @@
   --rule: #e2e5ec;
   --rule-2: #ced3dd;
 
+  /* A card is a thinner sheet of the same: clear enough to take the colour of
+     the ground, with no blur, since a page's ground has nothing in it to blur. */
+  --card-fill: color-mix(in srgb, #ffffff 52%, transparent);
   --panel-bg: color-mix(in srgb, #ffffff 62%, transparent);
   --panel-border: color-mix(in srgb, #ffffff 85%, transparent);
   /* Saturation as well as blur. A blur alone greys whatever is behind it,
@@ -341,9 +406,11 @@
   --paper: #0e1013;
   --paper-2: #16191e;
   --stone: #1d2127;
+  --raised: #16191e;
   --rule: rgba(244, 244, 242, 0.12);
   --rule-2: rgba(244, 244, 242, 0.22);
 
+  --card-fill: color-mix(in srgb, #2a303a 46%, transparent);
   --panel-bg: color-mix(in srgb, #1b1f26 62%, transparent);
   --panel-border: color-mix(in srgb, #ffffff 16%, transparent);
   --panel-filter: blur(20px) saturate(160%);
@@ -362,19 +429,79 @@
 [data-radius='sharp'] {
   --radius-factor: 0;
 }
+[data-radius='soft'] {
+  --radius-factor: 1;
+  --radius-lg-step: 12px;
+}
 [data-radius='round'] {
   --radius-factor: 2;
+  --radius-lg-step: 12px;
 }
 
 /* ─── Controls ─────────────────────────────────────────────────────────────
    The shape of a pressable control, separate from the radius ladder so a
-   preset can draw its buttons as capsules while its fields, cards and code
+   preset can draw its buttons and fields as capsules while its cards and code
    keep their corners. `pill` still rides the ladder through `--radius-pill`,
    so a `sharp` radius theme squares a pill control too. Declared on the
    element that carries the attribute, like the ladder itself, so a subtree
    can opt in on its own. */
+[data-controls='fitted'] {
+  --radius-control: var(--radius);
+  --radius-input: var(--radius);
+  --radius-segment: max(0px, calc(var(--radius) - 0.25rem));
+  --radius-chip: var(--radius-inner);
+}
 [data-controls='pill'] {
   --radius-control: var(--radius-pill);
+  --radius-segment: var(--radius-pill);
+  --radius-input: min(var(--radius-pill), calc(var(--control-h-md) / 2));
+  --radius-chip: var(--radius-pill);
+}
+
+/* ─── Depth ────────────────────────────────────────────────────────────────
+   `soft` is the default and lives in `tokens.css`. `flat` is the White Reset's
+   answer: a surface is outlined, a floating panel stands on a hard two-step
+   offset, and nothing is blurred. */
+[data-depth='flat'] {
+  --card-edge: var(--rule-2);
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --panel-edge: var(--rule-2);
+  --panel-border: var(--rule-2);
+  --panel-bg: var(--raised);
+  --panel-bg-thick: var(--raised);
+  --panel-filter: none;
+  --panel-lift: 0 2px 0 0 var(--rule-2), 0 5px 0 -1px var(--rule);
+  --thumb-shadow: 0 0 0 1px var(--rule-2);
+  --track-shade: none;
+  --control-sheen: none;
+  --control-sheen-quiet: none;
+  --quiet-fill: var(--control-fill);
+  --quiet-fill-hover: var(--control-fill-hover);
+  --quiet-edge: transparent;
+  --field-fill: var(--raised);
+  --field-fill-hover: var(--raised);
+  --field-fill-focus: var(--raised);
+  --field-edge: var(--control-edge);
+  --field-edge-hover: var(--rule-hard);
+  --field-edge-focus: var(--ink);
+}
+[data-mode='dark'][data-depth='flat'],
+[data-mode='dark'] [data-depth='flat'] {
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --panel-bg: var(--raised);
+  --panel-bg-thick: var(--raised);
+  --panel-border: var(--rule-2);
+  --panel-filter: none;
+  --panel-lift: 0 2px 0 0 var(--rule-2), 0 5px 0 -1px var(--rule);
+  --thumb-shadow: 0 0 0 1px var(--rule-2);
+  --track-shade: none;
+  --control-sheen: none;
+  --control-sheen-quiet: none;
+  --quiet-fill: var(--control-fill);
+  --quiet-fill-hover: var(--control-fill-hover);
+  --quiet-edge: transparent;
 }
 
 /* ─── Rules ────────────────────────────────────────────────────────────────
@@ -385,6 +512,7 @@
 [data-rules='firm'] {
   --rule: #cfccc4;
   --rule-2: #a8a49a;
+  --rule-divider: var(--ink);
 }
 [data-mode='dark'][data-rules='firm'],
 [data-mode='dark'] [data-rules='firm'] {
@@ -393,8 +521,11 @@
 }
 
 [data-rules='quiet'] {
-  --rule: #f4f2ee;
-  --rule-2: #e8e5df;
+  /* Ink at an alpha, not a fixed hex. The two hexes here were chosen on white
+     paper and are LIGHTER than linen, warm and cool themselves, so on any
+     tinted surface quiet rules were not quiet, they were absent. */
+  --rule: rgba(38, 37, 30, 0.08);
+  --rule-2: rgba(38, 37, 30, 0.14);
   /* Quiet leans on space and the surface steps, so the heavy ink divider
      between sections goes entirely rather than dimming to a hairline. */
   --rule-divider: transparent;
@@ -410,18 +541,25 @@
    hierarchy, and a theme that re-sized them would be re-deciding the
    hierarchy rather than re-dressing it. */
 
-/* The default, named. It restates the two role tokens rather than any face:
-   `index.css` decides what `--sans` and `--serif` are, and this only says which
-   role each one plays — so there is no list of families to drift. */
+/* The default, named: Onest for everything. */
+[data-type='modern'] {
+  --sans: var(--sans-onest);
+  --font-sans: var(--sans);
+  --font-heading: var(--sans);
+}
+/* The three that shipped before it are set in Hanken Grotesk. */
 [data-type='editorial'] {
+  --sans: var(--sans-hanken);
   --font-sans: var(--sans);
   --font-heading: var(--serif);
 }
-
 [data-type='grotesk'] {
+  --sans: var(--sans-hanken);
+  --font-sans: var(--sans);
   --font-heading: var(--sans);
 }
 [data-type='bookish'] {
+  --sans: var(--sans-hanken);
   --font-sans: var(--serif);
   --font-heading: var(--serif);
 }
@@ -430,12 +568,24 @@
    How loud the page speaks, which the type axis does not decide: that axis
    picks a FACE and leaves the ramp alone. `quiet` is the Workbench setting —
    page titles at roughly two-thirds of the ramp, display type at a regular
-   weight rather than a light one, and labels set as sentence-case sans in
-   place of tracked mono capitals. Body, record and item steps do not move, so
+   weight, and labels set as sentence-case sans in place of tracked mono
+   capitals. `clear` is the default: semibold headings, plain labels. Body, record and item steps do not move, so
    a quiet page keeps its hierarchy; only its top two steps come down. */
+[data-voice='clear'] {
+  --display-scale: 0.85;
+  --display-weight: 600;
+  --heading-weight: 600;
+  --heading-tracking: -0.02em;
+  --label-font: var(--font-sans);
+  --label-case: none;
+  --label-tracking-scale: 0;
+  --body-weight: 400;
+}
 [data-voice='display'] {
   --display-scale: 1;
   --display-weight: 300;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
   --label-font: var(--font-mono);
   --label-case: uppercase;
   --label-tracking-scale: 1;
@@ -444,6 +594,8 @@
 [data-voice='quiet'] {
   --display-scale: 0.62;
   --display-weight: 400;
+  --heading-weight: 400;
+  --heading-tracking: -0.01em;
   --label-font: var(--font-sans);
   --label-case: none;
   --label-tracking-scale: 0;
@@ -455,14 +607,21 @@
    reader's stated need is not one of five looks. This axis is taste. */
 
 [data-motion='snappy'] {
+  --press: 60ms;
   --fast: 90ms;
-  --mid: 140ms;
-  --slow: 220ms;
+  --exit: 90ms;
+  --mid: 160ms;
+  --slow: 260ms;
+  --settle: 320ms;
 }
 [data-motion='still'] {
+  --press: 1ms;
   --fast: 1ms;
+  --exit: 1ms;
   --mid: 1ms;
   --slow: 1ms;
+  --settle: 1ms;
+  --press-scale: 1;
 }
 
 /* ─── Chart palette ────────────────────────────────────────────────────────

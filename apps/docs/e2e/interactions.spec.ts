@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { ready } from './settle'
 
 /**
  * The behaviours a screenshot cannot confirm.
@@ -8,11 +9,6 @@ import { expect, test, type Page } from '@playwright/test'
  * nothing to say about a value that never updates, a pill that never moves, or
  * a checkbox frozen by its own props.
  */
-
-/** The examples hydrate before their controls do anything; wait for that. */
-async function ready(page: Page) {
-  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
-}
 
 test('checkbox: the select-all row is operable, and reports "some"', async ({ page }) => {
   await page.goto('/components/checkbox/')
@@ -94,13 +90,13 @@ test('pagination: the current pill moves rather than blinking', async ({ page })
   await ready(page)
 
   const nav = page.getByRole('navigation', { name: 'Pagination' })
-  await expect(page.getByText('page 1 of 20')).toBeVisible()
+  await expect(page.getByText('page 1 of 20', { exact: true })).toBeVisible()
 
   const pill = nav.locator('span[aria-hidden]').first()
   const start = await pill.evaluate((element) => element.style.transform)
 
   await nav.getByRole('button', { name: 'Page 20' }).click()
-  await expect(page.getByText('page 20 of 20')).toBeVisible()
+  await expect(page.getByText('page 20 of 20', { exact: true })).toBeVisible()
   await expect.poll(() => pill.evaluate((element) => element.style.transform)).not.toBe(start)
 })
 
@@ -195,6 +191,8 @@ test('date picker: the caption opens a month picker in place of the grid', async
 })
 
 test('date picker: a range keeps the panel open until both ends are set', async ({ page }) => {
+  // The pair needs the room, and the card the panel stays in is as wide as the page allows.
+  await page.setViewportSize({ width: 1680, height: 900 })
   await page.goto('/components/date-picker/')
   await ready(page)
 
@@ -240,41 +238,45 @@ test('table: only the column that opted in can sort, and it says which way', asy
   await page.goto('/components/table/')
   await ready(page)
 
-  const table = page.getByRole('table', { name: 'Recent deploys' }).first()
-  // Three of the four headers carry no sort affordance at all. A table where
-  // every header is a button invites sorting a column the data cannot order by.
-  await expect(table.getByRole('columnheader').filter({ hasText: /Commit|Branch|State/ })).toHaveCount(3)
-  await expect(table.getByRole('columnheader').getByRole('button')).toHaveCount(1)
+  const table = page.getByRole('table', { name: 'Best sellers in March' })
+  // A table where every header is a button invites sorting a column the data
+  // cannot order by, so the first says nothing about sorting at all.
+  await expect(table.getByRole('columnheader')).toHaveCount(3)
+  await expect(table.getByRole('columnheader').getByRole('button')).toHaveCount(2)
+  await expect(table.getByRole('columnheader', { name: 'Product' })).not.toHaveAttribute('aria-sort')
 
-  const duration = table.getByRole('columnheader', { name: 'Duration' })
-  await expect(duration).toHaveAttribute('aria-sort', 'none')
+  const sold = table.getByRole('columnheader', { name: 'Sold in March' })
+  const february = table.getByRole('columnheader', { name: 'Against February' })
+  await expect(sold).toHaveAttribute('aria-sort', 'descending')
+  await expect(february).toHaveAttribute('aria-sort', 'none')
 
-  const seconds = () => table.locator('tbody tr td:nth-child(3)').allInnerTexts()
-  expect(await seconds()).toEqual(['2m 14s', '2m 41s', '1m 02s', '2m 20s'])
+  const figures = (column: number) => table.locator(`tbody tr td:nth-child(${column})`).allInnerTexts()
+  expect(await figures(2)).toEqual(['212', '131', '84'])
 
-  await duration.getByRole('button').click()
-  await expect(duration).toHaveAttribute('aria-sort', 'ascending')
-  expect(await seconds()).toEqual(['1m 02s', '2m 14s', '2m 20s', '2m 41s'])
+  await sold.getByRole('button').click()
+  await expect(sold).toHaveAttribute('aria-sort', 'ascending')
+  expect(await figures(2)).toEqual(['84', '131', '212'])
 
-  await duration.getByRole('button').click()
-  await expect(duration).toHaveAttribute('aria-sort', 'descending')
-  expect(await seconds()).toEqual(['2m 41s', '2m 20s', '2m 14s', '1m 02s'])
+  await february.getByRole('button').click()
+  await expect(february).toHaveAttribute('aria-sort', 'descending')
+  await expect(sold).toHaveAttribute('aria-sort', 'none')
+  expect(await figures(3)).toEqual(['+31%', '+12%', '−4%'])
 })
 
 test('table: alignment and borders are settings, not per-cell classes', async ({ page }) => {
   await page.goto('/components/table/')
   await ready(page)
 
-  const table = page.getByRole('table', { name: 'Recent deploys' }).first()
+  const table = page.getByRole('table', { name: 'Best sellers in March' })
+  await expect(table.locator('tbody tr').first().locator('td').nth(1)).toHaveCSS('text-align', 'start')
   await expect(table.locator('tbody tr').first().locator('td').nth(2)).toHaveCSS('text-align', 'end')
-  await expect(table.locator('tbody tr').first().locator('td').nth(3)).toHaveCSS('text-align', 'center')
 
   // `grid` rules between columns; `rows` does not. Both are drawn from the
   // wrapper, so a cell never has to be told what its table decided.
-  const grid = page.getByRole('table', { name: 'grid example' })
-  await expect(grid.locator('tbody tr').first().locator('td').first()).toHaveCSS('border-right-width', '1px')
-  const rows = page.getByRole('table', { name: 'rows example' })
-  await expect(rows.locator('tbody tr').first().locator('td').first()).toHaveCSS('border-right-width', '0px')
+  const cell = page.getByRole('table', { name: 'March by region' }).locator('tbody tr').first().locator('td').first()
+  await expect(cell).toHaveCSS('border-right-width', '0px')
+  await page.getByRole('radio', { name: 'Grid', exact: true }).click()
+  await expect(cell).toHaveCSS('border-right-width', '1px')
 })
 
 test('searchable menu: the filter narrows nine actions to one', async ({ page }) => {
@@ -374,5 +376,7 @@ test('toggle group: the sliding pill lands on its segment, scaled or not', async
   // scaled or zoomed container the pill landed short by the scale factor while
   // looking perfectly fine everywhere else.
   await page.goto('/components/')
+  // They mount as they come near the window.
+  await page.locator('main a[href$="/components/toggle-group/"]').scrollIntoViewIfNeeded()
   await landsOnTarget('[inert] [role="radiogroup"]')
 })

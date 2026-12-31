@@ -13,15 +13,15 @@ import { packageVersion } from '@/lib/docs'
 export const metadata: Metadata = {
   metadataBase: new URL('https://ui.misoto22.com'),
   title: {
-    default: `${BRAND_NAME.en} — ${getMessages('en').tagline}`,
-    template: `%s · ${BRAND_NAME.en}`,
+    default: `${BRAND_NAME} — ${getMessages('en').tagline}`,
+    template: `%s · ${BRAND_NAME}`,
   },
   // Counted, not typed: it said 34 while the package shipped 52, and a number
   // in a meta description is the kind nobody re-reads.
-  description: `A pure-white monochrome design system for software, writing and photography: portable tokens and ${COMPONENTS.length} accessible React primitives.`,
+  description: `A design system for software, writing and photography, on a pale ground with white cards and one accent: portable tokens and ${COMPONENTS.length} accessible React primitives.`,
   openGraph: {
     type: 'website',
-    siteName: BRAND_NAME.en,
+    siteName: BRAND_NAME,
     url: 'https://ui.misoto22.com',
   },
   alternates: {

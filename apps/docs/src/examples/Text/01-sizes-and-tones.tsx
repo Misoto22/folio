@@ -11,7 +11,7 @@ export function Example() {
   return (
     <div className="flex max-w-prose flex-col gap-4">
       <Text size="lead" tone="strong">
-        A monochrome system for software and writing.
+        Components for software and writing.
       </Text>
       <Text>
         Body copy at the base step, on the second rung of the ink ladder. Use{' '}

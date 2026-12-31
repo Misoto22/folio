@@ -8,10 +8,8 @@ import { useState } from 'react'
  * it rather than lowering it: below 2 × siblings + 5 pages every page is
  * printed anyway, so the prop does nothing on a short list and is the only
  * lever you have on a long one. Both pagers here share one page, so a click on
- * either moves both. A wider window is more targets at the same small size and
- * not a better one — the pills are --control-h-sm, 36px comfortable and 30px
- * under compact density, which is well under the 44px WCAG 2.5.5 asks of a
- * pointer target.
+ * either moves both. A wider window is more targets and not better ones, so on a
+ * touch-heavy page raise size before you raise this.
  */
 export function Example() {
   const [page, setPage] = useState(12)

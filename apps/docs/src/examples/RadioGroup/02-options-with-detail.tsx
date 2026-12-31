@@ -1,34 +1,23 @@
-import { RadioGroup, RadioGroupItem, Text } from '@misoto22/folio'
-
-const PLANS = [
-  { value: 'solo', name: 'Solo', detail: 'One seat, 5 GB of originals.' },
-  { value: 'studio', name: 'Studio', detail: 'Ten seats, shared collections, 1 TB.' },
-  { value: 'agency', name: 'Agency', detail: 'Unlimited seats, client review links, 10 TB.' },
-]
+import { RadioGroup, RadioGroupItem } from '@misoto22/folio'
 
 /**
  * A second line inside the option, where the price or the limit is what decides
- * the choice. RadioGroupItem's own label wraps whatever it is given, so the
- * detail is inside the click target and inside the accessible name — keep it to
- * the one fact that settles it, because it is read out with the option every
- * time. The rows are aligned to their first line, since a circle centred
- * against two lines drifts away from the name it belongs to.
+ * the choice. It is part of the click target and not part of the name, so the
+ * arrows read out “Studio” and then the detail. The circle stays on the first
+ * line, since one centred against two drifts away from the name it belongs to.
  */
 export function Example() {
   return (
     <RadioGroup defaultValue="studio" aria-label="Plan" className="max-w-sm">
-      {PLANS.map((plan) => (
-        <RadioGroupItem key={plan.value} value={plan.value} className="items-start">
-          <span className="flex flex-col gap-0.5">
-            <Text as="span" size="sm" tone="strong">
-              {plan.name}
-            </Text>
-            <Text as="span" size="xs" tone="muted">
-              {plan.detail}
-            </Text>
-          </span>
-        </RadioGroupItem>
-      ))}
+      <RadioGroupItem value="solo" description="One seat, 5 GB of originals.">
+        Solo
+      </RadioGroupItem>
+      <RadioGroupItem value="studio" description="Ten seats, shared collections, 1 TB.">
+        Studio
+      </RadioGroupItem>
+      <RadioGroupItem value="agency" description="Unlimited seats, client review links, 10 TB.">
+        Agency
+      </RadioGroupItem>
     </RadioGroup>
   )
 }

@@ -25,7 +25,7 @@ import { RiDashboardLine, RiGitBranchLine, RiStackLine } from '@remixicon/react'
  */
 export function Example() {
   return (
-    <div className="h-96 w-full overflow-hidden rounded-(--radius) border border-(--rule) [&_[class*=min-h-svh]]:min-h-0">
+    <div className="h-96 w-full overflow-hidden rounded-(--radius-lg) border border-(--rule) contain-layout [clip-path:inset(0_round_var(--radius-lg))] [&_[class*=min-h-svh]]:h-full [&_[class*=min-h-svh]]:min-h-0">
       <AppShell
         contentAs="div"
         sidebarLabel="Project sidebar"

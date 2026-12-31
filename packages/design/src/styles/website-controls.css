@@ -23,12 +23,14 @@
 .folio-collection-filter:hover { color: var(--ink); }
 .folio-collection-filter:hover:not([aria-pressed='true'])::before { background: var(--paper-2); }
 .folio-collection-filter[aria-pressed='true'] { color: var(--action-foreground); }
+/* Until the travelling marker is measured, the pressed filter fills itself. */
+.folio-collection-filters:not(:has(.folio-collection-marker)) .folio-collection-filter[aria-pressed='true']::before { background: var(--action); }
 .folio-collection-count { font-family: var(--sans); font-size: .75rem; font-variant-numeric: tabular-nums; letter-spacing: normal; color: var(--ink-3-aa); transition: color var(--fast) var(--ease); }
 .folio-collection-filter[aria-pressed='true'] .folio-collection-count { color: color-mix(in srgb, var(--action-foreground) 72%, transparent); }
 .folio-collection-tools { display: flex; flex: none; align-items: center; gap: .5rem; transition: opacity var(--fast) var(--ease); }
 
 /* A facet: a pill beside search that opens a popover, or a sheet on a phone. */
-.folio-collection-facet { display: inline-flex; align-items: center; gap: .5rem; block-size: 2.5rem; padding-inline: .875rem; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); background: none; color: var(--ink-2); font-family: var(--sans); font-size: .875rem; cursor: pointer; transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.folio-collection-facet { display: inline-flex; align-items: center; gap: .5rem; block-size: 2.5rem; padding-inline: .875rem; border: 1px solid var(--control-edge); border-radius: var(--radius-pill); background: none; color: var(--ink-2); font-family: var(--sans); font-size: .875rem; cursor: pointer; transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
 .folio-collection-facet:hover, .folio-collection-facet[aria-expanded='true'] { border-color: var(--ink-3-aa); color: var(--ink); }
 .folio-collection-facet[data-active] { background: var(--action); border-color: var(--action); color: var(--action-foreground); }
 .folio-collection-facet__chevron { transition: transform var(--mid) var(--ease); }
@@ -37,20 +39,21 @@
 .folio-collection-facet__options { display: flex; flex-direction: column; max-block-size: 18.75rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .folio-collection-facet__option { display: flex; align-items: center; gap: .625rem; inline-size: 100%; min-block-size: 2.5rem; padding-inline: .625rem; border: 0; border-radius: var(--radius); background: none; color: var(--ink-2); font-family: var(--sans); font-size: .90625rem; text-align: start; text-decoration: none; cursor: pointer; }
 .folio-collection-facet__option:hover { background: var(--paper-2); color: var(--ink); }
+.folio-collection-facet__option:focus-visible { outline-offset: calc(var(--focus-w) * -1); } /* inside: the list scrolls, and would cut a ring drawn round the row */
 .folio-collection-facet__option .folio-collection-count { margin-inline-start: auto; }
 .folio-collection-facet__check { opacity: 0; color: var(--ink); }
 .folio-collection-facet__option[data-current] { color: var(--ink); }
 .folio-collection-facet__option[data-current] .folio-collection-facet__check { opacity: 1; }
 .folio-collection-facet__sheet { padding: .625rem 1.125rem calc(1.5rem + env(safe-area-inset-bottom)); border-start-start-radius: var(--radius-frame); border-start-end-radius: var(--radius-frame); }
 .folio-collection-facet__sheet .folio-collection-facet__options { flex-direction: row; flex-wrap: wrap; gap: .5rem; max-block-size: none; padding-block-start: .25rem; }
-.folio-collection-facet__sheet .folio-collection-facet__option { inline-size: auto; min-block-size: 44px; padding-inline: .875rem; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); }
+.folio-collection-facet__sheet .folio-collection-facet__option { inline-size: auto; min-block-size: 44px; padding-inline: .875rem; border: 1px solid var(--control-edge); border-radius: var(--radius-pill); }
 .folio-collection-facet__sheet .folio-collection-facet__check { display: none; }
 .folio-collection-facet__sheet .folio-collection-facet__option .folio-collection-count { margin-inline-start: 0; }
 .folio-collection-facet__sheet .folio-collection-facet__option[data-current] { background: var(--action); border-color: var(--action); color: var(--action-foreground); }
 .folio-collection-facet__sheet .folio-collection-facet__option[data-current] .folio-collection-count { color: color-mix(in srgb, var(--action-foreground) 72%, transparent); }
 
 /* Search: a pill at the end of the row that grows while in use. */
-.folio-collection-search { display: flex; flex: none; align-items: center; gap: .5rem; inline-size: 14.5rem; block-size: 2.5rem; padding-inline: .875rem .375rem; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink-3-aa); transition: inline-size var(--mid) var(--ease), border-color var(--fast) var(--ease); }
+.folio-collection-search { display: flex; flex: none; align-items: center; gap: .5rem; inline-size: 14.5rem; block-size: 2.5rem; padding-inline: .875rem .375rem; border: 1px solid var(--control-edge); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink-3-aa); transition: inline-size var(--mid) var(--ease), border-color var(--fast) var(--ease); }
 .folio-collection-search:focus-within { inline-size: 18.75rem; border-color: var(--ink); color: var(--ink); }
 .folio-collection-search__glyph { flex: none; }
 .folio-collection-search input { flex: 1; min-inline-size: 0; block-size: 100%; min-block-size: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font-size: .90625rem; }

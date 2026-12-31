@@ -22,7 +22,7 @@ export function Example() {
         action={<Button>New invoice</Button>}
       />
       <ErrorState
-        className="min-h-0 pt-0"
+        className="min-h-0 py-12"
         level={2}
         code="503"
         heading="Invoices could not be loaded"

@@ -54,30 +54,29 @@ describe('the pre-paint theme script', () => {
   it('opens a first visit in the site preset, writing only what differs from the package', () => {
     run()
 
-    expect(html().dataset.surface).toBe('linen')
-    expect(html().dataset.voice).toBe('quiet')
-    expect(html().dataset.controls).toBe('pill')
-    expect(html().dataset.accent).toBe('ink')
-    // `soft` and `calm` are the package's own defaults, so they stay unwritten.
-    expect(html().dataset.radius).toBeUndefined()
-    expect(html().dataset.motion).toBeUndefined()
+    expect(html().dataset.accent).toBe('blue')
+    expect(html().dataset.chartPalette).toBe('accent')
+    // The rest of the site's look is the package's own defaults, so it stays unwritten.
+    for (const axis of ['surface', 'depth', 'radius', 'type', 'motion', 'voice', 'controls']) {
+      expect(html().dataset[axis], axis).toBeUndefined()
+    }
   })
 
   it('keeps a returning reader on the look they chose, not the site preset', () => {
-    store.set(STORAGE_KEYS.theme, JSON.stringify({ surface: 'paper', rules: 'hairline' }))
+    store.set(STORAGE_KEYS.theme, JSON.stringify({ surface: 'paper', rules: 'hairline', chartPalette: 'mono' }))
     store.set(STORAGE_KEYS.accent, 'ink')
 
     run()
 
-    expect(html().dataset.surface).toBeUndefined()
-    expect(html().dataset.voice).toBeUndefined()
+    expect(html().dataset.surface).toBe('paper')
+    expect(html().dataset.chartPalette).toBeUndefined()
     expect(html().dataset.accent).toBe('ink')
   })
 
   it('applies a returning reader\'s legacy preferences and copies them to the new keys', () => {
     store.set(LEGACY_MODE, 'dark')
     store.set(LEGACY_ACCENT, 'cobalt')
-    store.set(LEGACY_THEME, JSON.stringify({ radius: 'sharp', surface: 'paper', chartPalette: 'chroma' }))
+    store.set(LEGACY_THEME, JSON.stringify({ radius: 'sharp', surface: 'soft', chartPalette: 'chroma' }))
     store.set(LEGACY_SIDEBAR, 'closed')
 
     run()
@@ -129,7 +128,7 @@ describe('the pre-paint theme script', () => {
 
     expect(html().dataset.mode).toBe('dark')
     // The site preset's accent, applied without being written to storage.
-    expect(html().dataset.accent).toBe('ink')
+    expect(html().dataset.accent).toBe('blue')
     expect(store.size).toBe(0)
   })
 

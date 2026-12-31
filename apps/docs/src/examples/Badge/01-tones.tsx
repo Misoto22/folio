@@ -1,4 +1,5 @@
 import { Badge } from '@misoto22/folio'
+import { RiAlertLine, RiCheckLine, RiCloseLine } from '@remixicon/react'
 
 /**
  * Every tone the badge has, with the neutral default first. Leave it at neutral
@@ -11,9 +12,9 @@ export function Example() {
     <div className="flex flex-wrap items-center gap-2">
       <Badge>12</Badge>
       <Badge tone="outline">Draft</Badge>
-      <Badge tone="success">Deployed</Badge>
-      <Badge tone="warning">Degraded</Badge>
-      <Badge tone="danger">Failed</Badge>
+      <Badge tone="success" icon={RiCheckLine}>Deployed</Badge>
+      <Badge tone="warning" icon={RiAlertLine}>Degraded</Badge>
+      <Badge tone="danger" icon={RiCloseLine}>Failed</Badge>
     </div>
   )
 }

@@ -38,11 +38,11 @@ export interface NavigationSearchTriggerProps {
  * A visible search entry with its keyboard shortcut, compact on small screens.
  *
  * The shortcut is named only where a pointer can hover — a reader on a touch
- * screen has no ⌘ key to press, so "(⌘ K)" there is noise read aloud.
+ * screen has no ⌘ key to press, so "⌘ K" there is noise read aloud.
  */
 export function NavigationSearchTrigger({ label, onClick, shortcut = '⌘ K' }: NavigationSearchTriggerProps) {
   const hover = useSyncExternalStore(subscribeHover, readHover, readHoverOnServer)
-  return <Button variant="ghost" className="folio-navigation-search" aria-label={hover ? `${label} (${shortcut})` : label} onClick={onClick}><Search size={17} aria-hidden /><span className="folio-navigation-search-label">{label}</span><Kbd>{shortcut}</Kbd></Button>
+  return <Button variant="ghost" className="folio-navigation-search" aria-label={hover ? `${label} ${shortcut}` : label} onClick={onClick}><Search size={17} aria-hidden /><span className="folio-navigation-search-label">{label}</span><Kbd>{shortcut}</Kbd></Button>
 }
 
 export interface PreferenceMenuProps {

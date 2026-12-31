@@ -196,13 +196,27 @@ describe('a nearly straight line', () => {
     expect(end[1]).toBeLessThanOrEqual(22)
   })
 
-  it('leaves a spread face alone, because spreading is what keeps arrowheads apart', () => {
-    const straightened = routeEdge({
+  it('leaves a spread end where it is, and brings the other one to meet it', () => {
+    const request = {
       from: { x: 0, y: 0, w: 100, h: 60 },
       to: { x: 200, y: 4, w: 100, h: 60 },
       toOffset: 0.3,
+    }
+    expect(routeEdge(request).points).toEqual([
+      [100, 22],
+      [200, 22],
+    ])
+    // With both ends spread, neither may move, so the line has to turn.
+    expect(routeEdge({ ...request, fromOffset: 0.7 }).points.length).toBeGreaterThan(2)
+  })
+
+  it('meets a diamond on its slope rather than on the box around it', () => {
+    const { points } = routeEdge({
+      from: { x: 0, y: 0, w: 100, h: 60, shape: 'diamond' },
+      to: { x: 0, y: 200, w: 100, h: 60 },
+      fromOffset: 0.25,
     })
-    expect(straightened.points.length).toBeGreaterThan(2)
+    expect(points[0]).toEqual([25, 45])
   })
 
   it('keeps the elbow on a corner turn, which is a real turn', () => {

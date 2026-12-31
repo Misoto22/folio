@@ -18,6 +18,9 @@ export type LinkArrowProps = HTMLAttributes<HTMLSpanElement>
  * against. Sized in `em`, so it tracks whatever type it sits beside; coloured
  * against paper, so a call site on a reversed plate passes its own colour.
  *
+ * It lifts two pixels while the link is hovered, so an outbound link answers
+ * before it is pressed.
+ *
  * @example
  * <a href="https://example.com">Read the paper<LinkArrow /></a>
  */
@@ -26,7 +29,7 @@ export function LinkArrow({ className, ...rest }: LinkArrowProps) {
     <span
       aria-hidden="true"
       className={cn(
-        'ms-(--space-arrow) inline-block align-[0.28em] font-mono text-[0.68em] leading-none text-(--ink-3-aa)',
+        'ms-(--space-arrow) inline-block align-[0.18em] font-mono text-[0.8em] leading-none text-(--ink-3-aa) transition-transform duration-(--duration-fast) ease-(--ease-out-expo) [a:hover_&]:-translate-y-0.5 motion-reduce:transform-none',
         className,
       )}
       {...rest}

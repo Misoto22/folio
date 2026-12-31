@@ -6,8 +6,10 @@ import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
 import { CommandBlock } from '@/components/CommandBlock'
 import { IconSpecimen } from '@/components/IconSpecimen'
-import { PageIntro, SectionHeading } from '@/components/PageIntro'
-import { Prose } from '@/components/Prose'
+import { MotionLab } from '@/components/MotionLab'
+import { Chapter, PageIntro } from '@/components/PageIntro'
+import { FoundationStage } from '@/components/stages/FoundationStage'
+import { Prose, RichText } from '@/components/Prose'
 import { TocRail } from '@/components/TocRail'
 import { TokenTable } from '@/components/TokenTable'
 import type { FoundationSection } from '@/content/foundations'
@@ -18,31 +20,39 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
   const page = FOUNDATION_BY_SLUG.get(slug)
   if (!page) notFound()
   const zh = foundationCopy(locale, slug)
+  const t = getMessages(locale)
 
   return (
-    // No `items-start`: a sticky block travels only as far as its own column
-    // reaches, so a column sized to its content drops the rail part-way down
-    // the page. ComponentPage carries the whole of it.
-    <div className="mx-auto flex w-full max-w-4xl gap-10 xl:max-w-[70rem]">
-      <div className="flex min-w-0 flex-1 flex-col gap-12">
-        <PageIntro
-          eyebrow={getMessages(locale).nav.foundations}
-          title={zh.title ?? page.title}
-          summary={zh.summary ?? page.summary}
-          crumbs={[{ label: getMessages(locale).nav.foundations }, { label: zh.title ?? page.title }]}
-        />
+    <div className="w-full">
+      <div className="flex min-w-0 flex-col gap-24 sm:gap-32">
+        <div className="flex flex-col gap-16">
+          <div>
+            <PageIntro
+              title={zh.title ?? page.title}
+              summary={zh.summary ?? page.summary}
+              crumbs={[{ label: t.nav.foundations }, { label: zh.title ?? page.title }]}
+            />
+            <FoundationStage slug={slug} locale={locale} />
+          </div>
 
-        <div className="flex max-w-(--w-reading) flex-col gap-4">
-          {(zh.intro ?? page.intro).map((paragraph) => (
-            <p key={paragraph} className="m-0 text-body leading-relaxed text-(--ink-2)">
-              {paragraph}
-            </p>
-          ))}
-          {page.related && <RelatedPages locale={locale} slugs={page.related} />}
+          {/* The first paragraph is the page's argument and is set as one. */}
+          <div className="folio-opening">
+            {(zh.intro ?? page.intro).map((paragraph) => (
+              <p key={paragraph} className="m-0 text-pretty">
+                <RichText text={paragraph} />
+              </p>
+            ))}
+            {page.related && <RelatedPages locale={locale} slugs={page.related} />}
+          </div>
         </div>
 
         {slug === 'typography' && <TypeSpecimen />}
         {slug === 'icons' && <IconSpecimen locale={locale} />}
+        {slug === 'motion' && (
+          <Chapter id="see-it-move" title={t.motionLab.title}>
+            <MotionLab />
+          </Chapter>
+        )}
 
         {/* Prose sections come BEFORE the token tables, on the two pages that have
             both. A page whose subject is a set of tokens leads with them; a page
@@ -68,7 +78,7 @@ export async function FoundationPage({ locale, slug }: { locale: Locale; slug: s
         })}
       </div>
 
-      <TocRail label={getMessages(locale).section.onThisPage} className="hidden w-56 shrink-0 xl:block" />
+      <TocRail label={t.section.onThisPage} className="hidden xl:block" />
     </div>
   )
 }
@@ -91,12 +101,11 @@ type SectionCopy = NonNullable<FoundationCopy['sections']>[string]
  */
 function ProseSection({ section, copy }: { section: FoundationSection; copy?: SectionCopy }) {
   return (
-    <section className="flex flex-col gap-5">
-      <SectionHeading id={section.id}>{copy?.title ?? section.title}</SectionHeading>
+    <Chapter id={section.id} title={copy?.title ?? section.title}>
       <Prose text={(copy?.body ?? section.body).join('\n\n')} />
 
       {section.rows && (
-        <dl className="m-0 flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
+        <dl data-reveal="" className="m-0 flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
           {section.rows.map((row) => (
             // A description list rather than a Table: these are a term and its
             // gloss, not a grid, and a table would promise columns that are not
@@ -104,18 +113,22 @@ function ProseSection({ section, copy }: { section: FoundationSection; copy?: Se
             <div key={row.term} className="grid gap-1 py-3.5 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-5">
               <dt className="m-0 font-mono text-xs text-(--ink)">{row.term}</dt>
               <dd className="m-0 max-w-(--measure-record) text-meta leading-relaxed text-(--ink-2)">
-                {copy?.rows?.[row.term] ?? row.detail}
+                <RichText text={copy?.rows?.[row.term] ?? row.detail} />
               </dd>
             </div>
           ))}
         </dl>
       )}
 
-      {section.snippets?.map((id) => <CodeBlock key={id} {...snippet(id)} label={id} />)}
+      {section.snippets?.map((id) => (
+        <div key={id} data-reveal="">
+          <CodeBlock {...snippet(id)} label={id} />
+        </div>
+      ))}
       {section.commands?.map((command) => (
         <CommandBlock key={command.source} source={command.source} label={command.label} />
       ))}
-    </section>
+    </Chapter>
   )
 }
 
@@ -149,7 +162,7 @@ function RelatedPages({ locale, slugs }: { locale: Locale; slugs: string[] }) {
 /** The heading ladder, set at the sizes it actually resolves to. */
 function TypeSpecimen() {
   const STEPS = [
-    { token: '--fs-title', label: 'Page title', sample: 'The White Reset' },
+    { token: '--fs-title', label: 'Page title', sample: 'Soft Light' },
     { token: '--fs-lead', label: 'Band heading', sample: 'A row of counted facts' },
     { token: '--fs-heading', label: 'Record title', sample: 'Depth is a hairline' },
     { token: '--fs-sub', label: 'Card sub-head', sample: 'Bound to state, never to brand' },
@@ -159,7 +172,7 @@ function TypeSpecimen() {
   return (
     <section className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
       {STEPS.map((step) => (
-        <div key={step.token} className="flex flex-col gap-1.5 py-6">
+        <div key={step.token} data-reveal="" className="flex flex-col gap-1.5 py-6">
           <p className="m-0 mono-meta text-(--ink-3-aa)">
             {step.label} · <code>{step.token}</code>
           </p>

@@ -2,7 +2,7 @@
   "name": "@misoto22/folio",
   "version": "0.24.0",
   "private": false,
-  "description": "Monochrome design system — CSS tokens and accessible React primitives",
+  "description": "Soft Light design system: CSS tokens and accessible React components",
   "license": "MIT",
   "author": "Henry Chen",
   "type": "module",
@@ -57,6 +57,7 @@
       "import": "./dist/tokens.js"
     },
     "./themes.css": "./dist/themes.css",
+    "./heroui.css": "./dist/heroui.css",
     "./article.css": "./dist/article.css",
     "./brand": {
       "types": "./dist/tokens/brand.d.ts",
@@ -67,10 +68,11 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build:fonts": "node scripts/vendor-fonts.mjs",
-    "build:js": "NODE_OPTIONS=--max-old-space-size=12288 tsup",
+    "build:js": "tsup",
+    "build:types": "node scripts/emit-types.mjs",
     "build:css": "tailwindcss -i ./src/styles/index.css -o ./dist/styles.css --minify && node scripts/copy-portable-css.mjs && node scripts/emit-tokens.mjs",
     "build:agent": "node scripts/emit-agent.mjs",
-    "build": "pnpm run build:fonts && pnpm run build:js && pnpm run build:css && pnpm run build:agent",
+    "build": "pnpm run build:fonts && pnpm run build:js && pnpm run build:types && pnpm run build:css && pnpm run build:agent",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts agent bin",
@@ -81,7 +83,7 @@
     "check:publish": "node scripts/check-publish.mjs"
   },
   "peerDependencies": {
-    "motion": "^12.23.26 || ^14.0.0",
+    "motion": "^12.23.26 || ^14.0.0 || ^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.8.0"
@@ -118,6 +120,7 @@
     "@fontsource/hanken-grotesk": "^5.2.5",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/newsreader": "^5.2.5",
+    "@fontsource/onest": "^5.3.2",
     "@tailwindcss/cli": "4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",

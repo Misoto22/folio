@@ -130,7 +130,7 @@ export function BarList({
                       empty <div> beside the name would be one more thing in the
                       accessibility tree saying nothing. */}
                   <span
-                    className="flex h-8 items-center gap-2 rounded-(--radius-sm) px-2 text-(--ink)"
+                    className="flex h-8 items-center gap-2 rounded-(--radius-inner) px-2 text-(--ink)"
                     style={{
                       background: `linear-gradient(to right, color-mix(in srgb, var(--series-1) calc(var(--chart-fill) * 100%), transparent) ${share * 100}%, transparent ${share * 100}%)`,
                     }}

@@ -5,6 +5,7 @@ import tokensJson from '@/generated/tokens.json'
 import templatesJson from '@/generated/templates.json'
 import typesJson from '@/generated/types.json'
 import catalog from '@/generated/catalog'
+import type { Locale } from '@/i18n/locales'
 
 /**
  * The development warnings the package can emit, as the package reports them.
@@ -79,6 +80,8 @@ export interface ExampleData {
   html: string
   /** What the block is written in, printed on the block itself. */
   lang: string
+  /** The same example with its copy in Chinese, where that has been written. */
+  zh?: { snippet: string; html: string }
 }
 
 /** One token, as `@misoto22/folio` emits it. */
@@ -102,7 +105,10 @@ const PROPS = propsJson as unknown as Record<string, ComponentSource>
 const EXAMPLES = examplesJson as unknown as Record<string, ExampleData[]>
 const SNIPPETS = snippetsJson as unknown as Record<string, HighlightedCode>
 const TYPES = typesJson as unknown as Record<string, HighlightedCode>
-const TEMPLATES_SOURCE = templatesJson as unknown as Record<string, HighlightedCode>
+const TEMPLATES_SOURCE = templatesJson as unknown as Record<
+  string,
+  HighlightedCode & { zh?: Partial<HighlightedCode> }
+>
 const TOKENS = tokensJson as unknown as Record<string, TokenRecord>
 
 export function componentSource(dir: string): ComponentSource {
@@ -125,9 +131,12 @@ export function componentTypes(dir: string): HighlightedCode | undefined {
   return TYPES[dir]
 }
 
-/** A template's own source, highlighted at build time. */
-export function templateSource(id: string): HighlightedCode | undefined {
-  return TEMPLATES_SOURCE[id]
+/** A template's own source in the reader's language, highlighted at build time. */
+export function templateSource(id: string, locale: Locale): HighlightedCode | undefined {
+  const entry = TEMPLATES_SOURCE[id]
+  if (!entry) return undefined
+  const { zh, ...english } = entry
+  return locale === 'zh' ? { ...english, ...zh } : english
 }
 
 /**

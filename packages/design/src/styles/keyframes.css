@@ -5,22 +5,30 @@
    animates reaches for one of these rather than declaring its own, so the
    whole system arrives and leaves on the same curve.
 
-   Durations are NOT baked in here — a keyframe says what moves, a call site
-   says how fast, using --fast / --mid / --slow. Reduced motion is honoured in
-   one place, at the bottom.
+   Durations and curves are NOT baked in here: a keyframe says what moves, a
+   call site says how, with the tokens in `tokens.css`. Reduced motion is
+   honoured in one place, near the bottom.
    ========================================================================== */
 
 .folio-tabs-list { position: relative; isolation: isolate; }
 .folio-tabs-list[data-swipe] { touch-action: pan-y; user-select: none; }
 .folio-tabs-list[data-dragging] { cursor: grabbing; }
-.folio-tabs-list[data-orientation=horizontal][data-measured]::before { content: ''; position: absolute; z-index: 0; pointer-events: none; left: 0; top: calc(var(--tab-y) + var(--tab-height) - 2px); width: var(--tab-width); height: 2px; background: var(--accent); transform: translateX(calc(var(--tab-x) + var(--tab-drag-x, 0px))); transition: transform var(--duration-base) var(--ease-out-expo), width var(--duration-base) var(--ease-out-expo); }
+.folio-tabs-list[data-orientation=horizontal][data-measured]::before { content: ''; position: absolute; z-index: 0; pointer-events: none; left: 0; top: calc(var(--tab-y) + var(--tab-height) - 2px); width: var(--tab-width); height: 2px; background: var(--accent); transform: translateX(calc(var(--tab-x) + var(--tab-drag-x, 0px))); transition: transform var(--settle) var(--spring), width var(--settle) var(--spring); }
 .folio-tabs-list [role=tab] { position: relative; z-index: 1; }
 /* Keep the focus treatment inside the scrolling strip so no outline is clipped. */
 .folio-tabs-list [role=tab]:focus { outline: none; }
-.folio-tabs-list [role=tab]:focus-visible { outline: none; background-color: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule-2); border-radius: 4px; }
+.folio-tabs-list [role=tab]:focus-visible { outline: none; background-color: var(--paper-2); box-shadow: inset 0 0 0 var(--focus-w) var(--focus); border-radius: var(--radius-inner); }
 .folio-tabs-list[data-orientation=horizontal][data-measured] [role=tab][data-state=active] { border-bottom-color: transparent; }
+/* The segmented strip: the same measured marker, drawn as a raised plate behind
+   the label instead of a rule under it. The track takes the control's corner and
+   the plate one 4px tighter, so the two stay concentric on every radius. */
+.folio-tabs-list[data-variant=segmented] { border-radius: var(--radius-control); }
+.folio-tabs-list[data-variant=segmented] [role=tab] { min-height: var(--control-h-sm); margin-bottom: 0; border-bottom-width: 0; border-radius: var(--radius-segment); }
+.folio-tabs-list[data-variant=segmented] [role=tab][data-state=active] { color: var(--ink); }
+.folio-tabs-list[data-variant=segmented]:not([data-measured]) [role=tab][data-state=active] { background-color: var(--segment); }
+.folio-tabs-list[data-variant=segmented][data-orientation=horizontal][data-measured]::before { top: var(--tab-y); height: var(--tab-height); border-radius: var(--radius-segment); background: var(--segment); box-shadow: var(--thumb-shadow); }
 .folio-tabs-list[data-dragging]::before { transition-duration: 0ms; }
-.folio-tabs-panel[data-state=active] { animation: folio-tab-in var(--duration-base) var(--ease-out-expo); }
+.folio-tabs-panel[data-state=active] { animation: folio-tab-in var(--duration-base) var(--ease-enter); }
 .folio-tabs-panel[hidden] { display: none; }
 @keyframes folio-tab-in { from { opacity: 0; transform: translateX(var(--tab-enter-x, 0px)); } to { opacity: 1; transform: translateX(0); } }
 /* Recharts clears the browser's SVG outline. Keep a chart's keyboard cursor as
@@ -39,10 +47,15 @@
 .folio-sheet[data-side=end] { --sheet-x: 100%; }
 .folio-sheet[data-side=start]:dir(rtl) { --sheet-x: 100%; }
 .folio-sheet[data-side=end]:dir(rtl) { --sheet-x: -100%; }
-.folio-sheet[data-state=open] { animation: folio-sheet-in var(--duration-base) var(--ease-out-expo); }
-.folio-sheet[data-state=closed] { animation: folio-sheet-out var(--duration-fast) var(--ease); }
+.folio-sheet[data-state=open] { animation: folio-sheet-in var(--duration-settle) var(--ease); }
+.folio-sheet[data-state=closed] { animation: folio-sheet-out var(--duration-base) var(--ease) forwards; }
+/* A panel being pulled by its handle, and one let go too soon to close. The
+   closing keyframe starts from the same offset, so a panel dropped halfway
+   leaves from there. */
+.folio-sheet[data-dragging] { transform: translate(var(--sheet-drag-x, 0px), var(--sheet-drag-y, 0px)); user-select: none; }
+.folio-sheet[data-settling] { transform: translate(0, 0); transition: transform var(--duration-settle) var(--spring); }
 @keyframes folio-sheet-in { from { transform: translate(var(--sheet-x), var(--sheet-y)); } to { transform: translate(0, 0); } }
-@keyframes folio-sheet-out { from { transform: translate(0, 0); } to { transform: translate(var(--sheet-x), var(--sheet-y)); } }
+@keyframes folio-sheet-out { from { transform: translate(var(--sheet-drag-x, 0px), var(--sheet-drag-y, 0px)); } to { transform: translate(var(--sheet-x), var(--sheet-y)); } }
 
 /* A surface arriving in place — a panel, a menu, a tab's contents. Short and
    small: the page did not change, only part of it. */
@@ -57,17 +70,18 @@
   }
 }
 
-/* An ANCHORED panel arriving, growing from wherever its trigger is.
-   Radix puts that point on the wrapper as --radix-popper-transform-origin; the
-   call site passes it down. Origin is what makes this read as an animation
-   rather than as a flicker: two pixels over 130ms was technically motion and
-   perceptually nothing, which is what "the menu has no animation" turned out
-   to mean. It opens over a mid step from 4px and a .96 scale; it still closes
-   over a fast one, because closing should never feel like waiting. */
+/* An ANCHORED panel arriving, growing from wherever its trigger is. Radix puts
+   that point on the wrapper as --radix-popper-transform-origin and the call
+   site passes it down. No slide on top: with the origin on the trigger, the
+   scale already moves the panel away from it on whichever side it opened. */
 @keyframes folio-pop-in {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(-4px);
+    transform: scale(0.92);
+  }
+  /* Readable well before it has come to rest. */
+  45% {
+    opacity: 1;
   }
   to {
     opacity: 1;
@@ -75,8 +89,7 @@
   }
 }
 
-/* And leaving. A panel that vanishes on the frame the pointer lands elsewhere
-   reads as a bug in the page rather than as a thing that closed. */
+/* And leaving, over half the time and a third of the distance. */
 @keyframes folio-pop-out {
   from {
     opacity: 1;
@@ -84,7 +97,45 @@
   }
   to {
     opacity: 0;
-    transform: scale(0.97) translateY(-2px);
+    transform: scale(0.97);
+  }
+}
+
+/* A tooltip: the same idea for something the size of a word. */
+@keyframes folio-tip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A dialog has no trigger to grow from, so it rises to the reader. Written on
+   `transform`, because its centring is on `translate`. */
+@keyframes folio-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes folio-dialog-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
   }
 }
 
@@ -132,8 +183,8 @@
   }
 }
 
-/* The system's "working" pulse — a dimming, not a shimmer. A skeleton that
-   shimmers implies a light source the White Reset does not have. */
+/* The system's "working" pulse — a dimming, not a shimmer. A page of
+   skeletons that shimmer is a dozen highlights moving at once. */
 @keyframes folio-pulse {
   0% {
     opacity: 0.6;
@@ -162,6 +213,17 @@
 @keyframes folio-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* A light crossing one line of a figure, once. The path declares its length as
+   100, so one distance serves a short line and a long one. */
+@keyframes folio-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
   }
 }
 
@@ -194,6 +256,80 @@
   }
 }
 
+/* A tick being drawn: uncovered along the stroke, the way a hand writes one,
+   rather than faded in. Not mirrored in a right-to-left page — a tick is not. */
+@keyframes folio-tick-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A small mark arriving in a box that was already there: a radio's dot, a
+   typed digit, the tick a copy button swaps in. It grows from its own centre,
+   because nothing travelled. */
+@keyframes folio-glyph-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* One glyph taking another's place in the same box: copy becoming a tick, a sun
+   becoming a moon. Out of focus as well as small, so the eye reads one thing
+   changing rather than two things overlapping. */
+@keyframes folio-swap-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--blur-swap));
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* A typed digit dropping into its box. */
+@keyframes folio-digit-in {
+  from {
+    opacity: 0;
+    transform: translateY(35%) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A measured bar filling to its reading the first time it is drawn. Later
+   changes are a transition on its width. */
+@keyframes folio-fill-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
 /* A disclosure panel opening and closing. Radix measures the panel and
    publishes its height as --radix-accordion-content-height, so the panel
    animates to its REAL height rather than to a guessed max-height — which is
@@ -202,9 +338,11 @@
 @keyframes folio-accordion-down {
   from {
     height: 0;
+    opacity: 0;
   }
   to {
     height: var(--radix-accordion-content-height);
+    opacity: 1;
   }
 }
 
@@ -214,6 +352,7 @@
   }
   to {
     height: 0;
+    opacity: 0;
   }
 }
 
@@ -222,9 +361,11 @@
 @keyframes folio-collapsible-down {
   from {
     height: 0;
+    opacity: 0;
   }
   to {
     height: var(--radix-collapsible-content-height);
+    opacity: 1;
   }
 }
 
@@ -234,6 +375,7 @@
   }
   to {
     height: 0;
+    opacity: 0;
   }
 }
 

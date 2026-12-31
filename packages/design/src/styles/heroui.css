@@ -1,0 +1,59 @@
+/*
+ * @misoto22/folio inside an app that already runs on HeroUI.
+ *
+ * One line, before everything else in the app's stylesheet:
+ *
+ *   @import '@misoto22/folio/heroui.css';
+ *   @import 'tailwindcss';
+ *   …the app's own HeroUI imports and tokens, unchanged
+ *
+ * It must come first so that its cascade layer is the lowest one, and nothing
+ * in it can win over the app. The components take the app's colours, its
+ * corner on fields and its dark mode. Nothing of the app's changes.
+ */
+@import './utilities.css';
+
+/* The app's Tailwind compiles the classes the components use. */
+@source './**/*.js';
+
+/* Headings stay in whatever face surrounds them. A utility rather than a
+   `@theme`: Tailwind writes the whole of an app's theme where it meets the
+   first `@theme`, which from here is outside the layer the app expects. */
+@utility font-heading {
+  font-family: inherit;
+}
+
+/* @tokens */
+:root,
+[data-mode='light'],
+[data-mode='dark'] {
+  --paper: var(--background);
+  --paper-2: var(--surface-secondary);
+  --raised: var(--surface);
+  --stone: var(--surface-tertiary);
+
+  --ink: var(--foreground);
+  --ink-2: color-mix(in oklab, var(--foreground) 86%, var(--background));
+  --ink-3: color-mix(in oklab, var(--foreground) 55%, transparent);
+  --ink-3-aa: var(--muted);
+
+  --clay: var(--accent);
+  --clay-ink: color-mix(in oklab, var(--accent) 72%, var(--foreground));
+  --red-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --on-red: var(--accent-foreground);
+  /* HeroUI's status colours are fills. As words and icons they are pulled
+     towards the ink until they clear AA on the page. */
+  --ok: color-mix(in oklab, var(--success) 58%, var(--foreground));
+  --warn: color-mix(in oklab, var(--warning) 52%, var(--foreground));
+  --danger-ink: color-mix(in oklab, var(--danger) 74%, var(--foreground));
+
+  --rule: var(--border);
+  --rule-2: color-mix(in oklab, var(--border) 88%, var(--foreground));
+  --control-edge: color-mix(in oklab, var(--foreground) 55%, transparent);
+  --control-fill: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --control-fill-hover: color-mix(in oklab, var(--foreground) 10%, transparent);
+
+  --radius-input: var(--field-radius, var(--radius));
+
+  --sans: ui-sans-serif, system-ui, sans-serif;
+}

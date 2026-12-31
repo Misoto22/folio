@@ -35,15 +35,6 @@ export interface TocRailProps {
    */
   label: string
   /**
-   * Number the outline — 1, 2, 3 for sections and 1.1, 1.2 beneath.
-   *
-   * On by default. Turn it off where the headings already carry their own
-   * sequence, or where the outline is a set of places rather than an order:
-   * two numbering systems disagreeing about the same heading is worse than
-   * neither, and it happens in the one place whose job is saying where you are.
-   */
-  numbered?: boolean
-  /**
    * Show a section's sub-headings only while it is the section being read.
    *
    * On by default, and it is what keeps the rail shorter than the screen. A
@@ -54,31 +45,13 @@ export interface TocRailProps {
    */
   collapsible?: boolean
   /**
-   * Draw each heading's glyph from `HEADING_ICON` in place of its number.
+   * Draw each heading's glyph from `HEADING_ICON` before its name.
    *
-   * For a page whose `SectionHeading`s carry those glyphs, so the rail and the
-   * heading show one mark. A boolean rather than the map itself: the pages that
-   * want it are server components, and a component cannot cross into this
-   * client one as a prop. A heading with no glyph keeps its number.
+   * A boolean rather than the map itself: the pages that want it are server
+   * components, and a component cannot cross into this client one as a prop.
    */
   glyphs?: boolean
   className?: string
-}
-
-/** "1", "2", … for sections; "1.1", "1.2", … for the level beneath. */
-export function numberToc(items: TocItem[]): string[] {
-  const top = items.length > 0 ? Math.min(...items.map((item) => item.level)) : 0
-  let major = 0
-  let minor = 0
-  return items.map((item) => {
-    if (item.level <= top) {
-      major += 1
-      minor = 0
-      return String(major)
-    }
-    minor += 1
-    return `${major}.${minor}`
-  })
 }
 
 /** Whether two outlines say the same thing, so an idle mutation costs nothing. */
@@ -98,24 +71,21 @@ function sameOutline(a: TocItem[], b: TocItem[]): boolean {
  * gap this fills, and it is why it is on every long page rather than on the
  * ones that happen to have asked.
  *
- * It is a real grid or flex COLUMN with a `sticky` block inside it, never a
- * floating overlay, so it can never cover the prose. The sticky offset is
- * `--scroll-offset`, the same token every heading's `scroll-margin-top` uses,
- * so the rail and the heading it points at come to rest against the same line.
- *
- * The active entry is set in ink at medium weight, and there is no sliding bar
- * beside it — the mark was louder than the text it pointed at.
+ * It stands in the page's margin as a column of ticks, so the page keeps its
+ * width, and opens over the margin into the full outline. Every link is in the
+ * document either way, so a screen reader and the keyboard get the outline
+ * without the pointer.
  */
 export function TocRail({
   scope = '#content',
   label,
-  numbered = true,
-  collapsible = true,
   glyphs = false,
+  collapsible = true,
   className = '',
 }: TocRailProps) {
   const [items, setItems] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [hasRead, setHasRead] = useState(false)
 
   useEffect(() => {
     const root = document.querySelector(scope)
@@ -137,6 +107,7 @@ export function TocRail({
     }
 
     read()
+    setHasRead(true)
     // A tab swaps one panel for another without unmounting the page, and an
     // example canvas fills in after hydration. Neither is a navigation, so
     // nothing else here would notice.
@@ -204,34 +175,37 @@ export function TocRail({
     }
   }, [items])
 
-  if (items.length === 0) return null
+  // The outline is only known once the page is in the DOM.
+  if (items.length === 0) return hasRead ? null : <div className={className} />
 
-  const numbers = numberToc(items)
   const top = Math.min(...items.map((item) => item.level))
 
   // Each section with the sub-entries under it. Anything before the first
   // section keeps a group of its own so it cannot vanish.
-  const groups: { head: TocItem; headIndex: number; subs: { item: TocItem; index: number }[] }[] = []
-  items.forEach((item, index) => {
+  const groups: { head: TocItem; subs: TocItem[] }[] = []
+  items.forEach((item) => {
     const last = groups[groups.length - 1]
-    if (item.level <= top || !last) groups.push({ head: item, headIndex: index, subs: [] })
-    else last.subs.push({ item, index })
+    if (item.level <= top || !last) groups.push({ head: item, subs: [] })
+    else last.subs.push(item)
   })
 
-  const row = 'flex items-baseline gap-2.5 pe-2 leading-snug transition-colors duration-(--duration-fast)'
+  const row = 'folio-toc-row flex min-h-7 items-center gap-2.5 leading-snug transition-colors duration-(--duration-fast)'
 
   return (
-    <nav aria-label={label} className={`print:hidden ${className}`}>
-      <div className="sticky top-(--scroll-offset) flex max-h-[calc(100svh-var(--scroll-offset)-2rem)] flex-col overflow-y-auto scroll-slim">
-        <p className="m-0 mb-3 text-meta font-medium text-(--ink-3-aa)">{label}</p>
-
-        <ul className="m-0 flex list-none flex-col border-s border-(--rule) p-0">
+    <nav aria-label={label} className={`folio-toc print:hidden ${className}`}>
+      {/* A column of ticks, one to a heading, which opens into the outline when
+          it is pointed at or tabbed into. The outline printed in full took a
+          fifth of the page to say something read once. */}
+      <div className="folio-toc-sheet">
+        <p className="folio-toc-name m-0 mb-2 text-meta font-medium text-(--ink-3-aa)">{label}</p>
+        <ul className="m-0 flex list-none flex-col p-0">
           {groups.map((group) => {
             const open =
               !collapsible ||
               group.head.id === activeId ||
-              group.subs.some(({ item }) => item.id === activeId)
+              group.subs.some((item) => item.id === activeId)
             const active = group.head.id === activeId
+            const Icon = glyphs ? HEADING_ICON[group.head.id] : undefined
 
             return (
               <li key={group.head.id}>
@@ -240,36 +214,18 @@ export function TocRail({
                   onClick={() => pin(group.head.id)}
                   aria-current={active ? 'true' : undefined}
                   aria-expanded={collapsible && group.subs.length > 0 ? open : undefined}
-                  className={`${row} py-2 ps-4 text-sm ${
-                    active ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
-                  }`}
+                  className={`${row} text-sm ${active ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'}`}
                 >
-                  {/* The heading's own glyph where the site has one — the same
-                      mark the heading draws — and the outline number where it
-                      does not. Two markers on one row would be noise. */}
-                  {glyphs && HEADING_ICON[group.head.id] ? (
-                    (() => {
-                      const Icon = HEADING_ICON[group.head.id]!
-                      return <Icon size={15} aria-hidden className="shrink-0 self-center" />
-                    })()
-                  ) : (
-                    numbered && (
-                      <span
-                        aria-hidden="true"
-                        className={`mono-meta shrink-0 text-micro tabular-nums ${
-                          active ? 'text-(--ink)' : 'text-(--ink-3-aa)'
-                        }`}
-                      >
-                        {numbers[group.headIndex]}
-                      </span>
-                    )
-                  )}
-                  <span>{group.head.label}</span>
+                  <span aria-hidden className="folio-toc-tick" />
+                  <span className="folio-toc-label flex items-center gap-2">
+                    {Icon && <Icon size={15} aria-hidden className="shrink-0" />}
+                    {group.head.label}
+                  </span>
                 </a>
 
                 {group.subs.length > 0 && open && (
                   <ul className="m-0 flex list-none flex-col p-0">
-                    {group.subs.map(({ item, index }) => {
+                    {group.subs.map((item) => {
                       const on = item.id === activeId
                       return (
                         <li key={item.id}>
@@ -277,21 +233,10 @@ export function TocRail({
                             href={`#${item.id}`}
                             onClick={() => pin(item.id)}
                             aria-current={on ? 'true' : undefined}
-                            className={`${row} py-1.5 ps-8 text-meta ${
-                              on ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'
-                            }`}
+                            className={`${row} text-meta ${on ? 'font-medium text-(--ink)' : 'text-(--ink-3-aa) hover:text-(--ink)'}`}
                           >
-                            {numbered && (
-                              <span
-                                aria-hidden="true"
-                                className={`mono-meta shrink-0 text-micro tabular-nums ${
-                                  on ? 'text-(--ink)' : 'text-(--ink-3-aa)'
-                                }`}
-                              >
-                                {numbers[index]}
-                              </span>
-                            )}
-                            <span>{item.label}</span>
+                            <span aria-hidden className="folio-toc-tick" data-minor="" />
+                            <span className="folio-toc-label ps-4 first-letter:uppercase">{item.label}</span>
                           </a>
                         </li>
                       )

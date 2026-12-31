@@ -13,13 +13,13 @@ const ROWS = ['a1b2c3d', '9f8e7d6', '4c5b6a7', '77aa2b1', 'e3d4c5b', '0099aab', 
  */
 export function Example() {
   return (
-    <div className="flex h-56 w-full flex-col overflow-y-auto rounded-(--radius) border border-(--rule-2)">
+    <div className="flex h-56 w-full flex-col overflow-y-auto scroll-slim bg-(--paper) rounded-(--radius) border border-(--rule-2)">
       <Toolbar label="List filters" position="top" align="between">
         <NativeSelect defaultValue="all" aria-label="Branch">
           <option value="all">All branches</option>
           <option value="main">main</option>
         </NativeSelect>
-        <Button size="sm" variant="secondary">
+        <Button variant="secondary">
           Export CSV
         </Button>
       </Toolbar>

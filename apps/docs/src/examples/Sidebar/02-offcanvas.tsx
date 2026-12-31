@@ -23,7 +23,7 @@ import { RiFileTextLine, RiHomeLine } from '@remixicon/react'
 export function Example() {
   return (
     <SidebarProvider breakpoint={null} collapsible="offcanvas" shortcut={null}>
-      <div className="flex h-72 w-full overflow-hidden rounded-(--radius-lg) border border-(--rule)">
+      <div className="flex h-72 w-full max-sm:[--sidebar-w:10rem] overflow-hidden rounded-(--radius-lg) border border-(--rule)">
         <Sidebar label="Handbook">
           <SidebarHeader>
             <span className="truncate font-heading text-[15px] text-(--ink)">Handbook</span>
@@ -51,7 +51,7 @@ export function Example() {
         {/* Gone means gone: the rail takes no width at all, so the page beside
             it gets the whole window rather than a strip of icons it cannot
             read. Something has to bring it back — here, the page does. */}
-        <div className="flex flex-1 items-start gap-3 p-6 text-sm text-(--ink-3-aa)">
+        <div className="flex min-w-0 flex-1 items-start gap-3 p-6 text-sm text-(--ink-3-aa)">
           <SidebarTrigger className="shrink-0" />
           The page, with the rail away.
         </div>

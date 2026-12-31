@@ -260,7 +260,7 @@ function NodeFrame({
               <span
                 className={cn(
                   'mt-1 block mono-meta',
-                  node.accent ? 'text-(--accent-foreground) opacity-70' : 'text-(--ink-3-aa)',
+                  node.accent ? 'text-(--accent-foreground)' : 'text-(--ink-3-aa)',
                 )}
               >
                 {node.note}

@@ -1,0 +1,18 @@
+{
+  "One screen, three states": "一个界面，三种状态",
+  "The same list of client projects while it is loading, when there is nothing in it, and when the request behind it failed. Built once each and then never compared — which is exactly why they are drawn together here.": "同一份客户项目列表：加载中、还没有内容、请求失败。这三种通常各做一次就再也不放在一起看，所以这里把它们画在一起。",
+  "Loading": "加载中",
+  "Skeleton": "骨架屏",
+  "Loading client projects": "正在加载客户项目",
+  "Empty": "空",
+  "No client projects yet": "还没有客户项目",
+  "Everything you take on shows up here, with its brief, its files and whatever it was invoiced against. Start with the one already on your desk.": "接下的每个项目都会出现在这里，带着需求、文件和对应的账单。先从手头那个开始。",
+  "New project": "新建项目",
+  "Failed": "出错",
+  "Projects could not be loaded": "项目加载失败",
+  "The project service did not answer in time. Nothing was lost and nothing was changed — this view is read-only until it comes back.": "项目服务没有及时响应。没有丢东西，也没有改动，恢复之前这里只能看。",
+  "Try again": "重试",
+  "The skeleton is a": "骨架屏是一个",
+  "with one sentence saying what is loading, and its bars are hidden. The empty state and the error state are headings with real text under them. A reader who cannot see the panel still gets three different answers, which is the entire point of their being three components.": "，里面有一句话说明在加载什么，灰条对读屏隐藏。空状态和出错状态都是标题加真实的文字。看不见画面的人也能得到三种不同的答案，这正是它们做成三个组件的原因。",
+  "All three are announced, not just drawn": "三种状态都会读出来，不只是画出来"
+}

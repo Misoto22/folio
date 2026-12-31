@@ -93,7 +93,7 @@ export function BigNumber({
   // so `{ value: 0, intent: 'up-is-good' }` used to be announced as "no
   // change, worse" — a judgement nothing on screen was making.
   const good = flat || intent === 'neutral' ? null : intent === 'up-is-good' ? rising : !rising
-  const tone = good === null ? 'text-(--ink-2)' : good ? 'text-(--ok)' : 'text-(--danger)'
+  const tone = good === null ? 'text-(--ink-2)' : good ? 'text-(--ok)' : 'text-(--danger-ink)'
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>

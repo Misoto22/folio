@@ -1,10 +1,20 @@
 'use client'
 
-import { ArrowLeftRight } from '../../icons'
-import { useId, useRef, useState, type InputHTMLAttributes, type PointerEvent, type Ref } from 'react'
+import { ArrowLeftRight, Minus, Plus } from '../../icons'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { cn } from '../../lib/cn'
 import { CONTROL_BASE, CONTROL_BORDER, isInvalid } from '../../lib/control'
 import { clampToRange, parseNumber, snapToStep } from '../../lib/numeric'
+import { useFieldControl } from '../Field/field-control'
 
 /**
  * Pixels of travel per step while scrubbing.
@@ -15,8 +25,12 @@ import { clampToRange, parseNumber, snapToStep } from '../../lib/numeric'
  */
 const PX_PER_STEP = 4
 
-/** How much Shift multiplies a scrub by. Ten, as in every drawing tool. */
+/** How much Shift multiplies a scrub by, and what Page Up is worth. Ten, as in every drawing tool. */
 const COARSE = 10
+
+/** How long a stepper is held before it starts repeating, and how fast it then goes. */
+const REPEAT_AFTER_MS = 400
+const REPEAT_EVERY_MS = 60
 
 export interface NumberFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'type'> {
@@ -40,10 +54,13 @@ export interface NumberFieldProps
   /**
    * A grip at the start of the field that changes the value as it is dragged.
    *
-   * On by default, and the reason to reach for this over `<Input type="number">`:
-   * a value that is being TUNED — a duration, a weight, an offset — is found by
-   * sweeping through neighbouring values, not by typing candidates one at a
-   * time. Shift multiplies the travel by ten.
+   * The reason to reach for this over `<Input type="number">`: a value that is
+   * being TUNED — a duration, a weight, an offset — is found by sweeping through
+   * neighbouring values, not by typing candidates one at a time. Shift
+   * multiplies the travel by ten.
+   *
+   * On unless `steppers` is, since the two are different answers to the same
+   * hand.
    *
    * Pointer only, and `aria-hidden` for that reason: the same journey on a
    * keyboard is the arrow keys on the field itself, which the platform already
@@ -51,6 +68,18 @@ export interface NumberFieldProps
    * — a line item's quantity is chosen, not swept to.
    */
   scrub?: boolean
+  /**
+   * A minus and a plus button at the end of the field.
+   *
+   * For a number that is CHOSEN and stays small: seats, guests, copies. One
+   * press is one step, and holding repeats. They are also the way through for a
+   * finger, which has no arrow keys and finds the grip hard to stop on a value.
+   */
+  steppers?: boolean
+  /** Names the minus button. The field's own label is announced after it. */
+  decrementLabel?: string
+  /** Names the plus button. The field's own label is announced after it. */
+  incrementLabel?: string
   /** Paints the resting border with `--danger` and reflects `aria-invalid`. */
   invalid?: boolean
   ref?: Ref<HTMLInputElement>
@@ -76,12 +105,15 @@ export interface NumberFieldProps
  *
  * The native spinner buttons are hidden — they are three different controls in
  * three browsers, and none of them is this system's. The grip replaces them for
- * a pointer; the arrow keys were always the keyboard's answer.
+ * a value that is tuned, `steppers` for one that is counted, and the arrow keys
+ * were always the keyboard's answer.
  *
  * @example
  * <Field label="Line height"><NumberField defaultValue={1.5} min={1} max={3} step={0.1} /></Field>
  * @example
  * <Field label="Timeout"><NumberField defaultValue={30} min={0} max={600} unit="s" /></Field>
+ * @example
+ * <Field label="Seats"><NumberField defaultValue={2} min={1} max={20} steppers /></Field>
  */
 export function NumberField({
   value,
@@ -91,7 +123,10 @@ export function NumberField({
   max = Number.POSITIVE_INFINITY,
   step = 1,
   unit,
-  scrub = true,
+  steppers = false,
+  scrub = !steppers,
+  decrementLabel = 'Decrease',
+  incrementLabel = 'Increase',
   invalid,
   disabled,
   className,
@@ -163,6 +198,12 @@ export function NumberField({
     settle(state.startValue + notches * step * (event.shiftKey ? COARSE : 1))
   }
 
+  /** Moves by whole steps from the value as it is now, whatever has been typed. */
+  const stepBy = (steps: number) => {
+    settle(current + steps * step)
+    setDraftText(null)
+  }
+
   const endScrub = (event: PointerEvent<HTMLSpanElement>) => {
     if (drag.current?.pointerId !== event.pointerId) return
     event.currentTarget.releasePointerCapture(event.pointerId)
@@ -207,6 +248,11 @@ export function NumberField({
             if (parsed !== null) settle(parsed)
             setDraftText(null)
           }
+          if ((event.key === 'PageUp' || event.key === 'PageDown') && !event.currentTarget.readOnly) {
+            // The page would scroll out from under the field otherwise.
+            event.preventDefault()
+            stepBy(event.key === 'PageUp' ? COARSE : -COARSE)
+          }
           if (event.key === 'Escape') {
             emit(entry.current)
             setDraftText(null)
@@ -220,7 +266,9 @@ export function NumberField({
           'tabular-nums',
           // Full literal strings: Tailwind only emits what it can read here.
           scrub && 'ps-9',
-          unit && 'pe-12',
+          unit && !steppers && 'pe-12',
+          steppers && !unit && 'pe-[calc(var(--control-h-md)*2)]',
+          steppers && unit && 'pe-[calc(var(--control-h-md)*3)]',
           // Three browsers, three spinners, none of them this system's.
           '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
         )}
@@ -238,7 +286,7 @@ export function NumberField({
           onPointerUp={endScrub}
           onPointerCancel={endScrub}
           className={cn(
-            'absolute inset-y-0 start-0 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
+            'absolute inset-y-0 start-0 z-1 flex touch-none select-none items-center ps-2.5 text-(--ink-3-aa) transition-colors duration-(--duration-fast)',
             disabled ? 'pointer-events-none' : 'cursor-ew-resize hover:text-(--ink)',
           )}
         >
@@ -248,12 +296,123 @@ export function NumberField({
       {unit && (
         <span
           id={unitId}
-          className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-sm text-(--ink-3-aa)"
+          className={cn(
+            'pointer-events-none absolute inset-y-0 z-1 flex items-center text-sm text-(--ink-3-aa)',
+            steppers ? 'end-[calc(var(--control-h-md)*2)] pe-2' : 'end-0 pe-3',
+          )}
         >
           {unit}
         </span>
       )}
+      {steppers && (
+        <span className="absolute inset-y-0 end-0 flex items-center">
+          <Stepper
+            label={decrementLabel}
+            disabled={disabled || rest.readOnly || current <= min}
+            onStep={() => stepBy(-1)}
+          >
+            <Minus size={16} aria-hidden />
+          </Stepper>
+          <Stepper
+            label={incrementLabel}
+            disabled={disabled || rest.readOnly || current >= max}
+            onStep={() => stepBy(1)}
+          >
+            <Plus size={16} aria-hidden />
+          </Stepper>
+        </span>
+      )}
     </div>
+  )
+}
+
+/**
+ * One end of the pair. Repeats while it is held.
+ *
+ * Out of the tab order, as the ARIA spinbutton pattern asks: the arrow keys on
+ * the field do the same thing, and two more stops per number is a slow form.
+ */
+function Stepper({
+  label,
+  disabled,
+  onStep,
+  children,
+}: {
+  label: string
+  disabled?: boolean
+  onStep: () => void
+  children: ReactNode
+}) {
+  const id = useId()
+  const field = useFieldControl()
+  // What a repeat reads each time round, so it steps from the value as it now
+  // is and stops at the end of the range.
+  const latest = useRef({ onStep, disabled })
+  useEffect(() => {
+    latest.current = { onStep, disabled }
+  })
+
+  // A press that already stepped still ends in a click, which must not step
+  // again. A click with no press before it is a screen reader's.
+  const pressed = useRef(false)
+  const stopRepeat = useRef<(() => void) | null>(null)
+  useEffect(() => () => stopRepeat.current?.(), [])
+
+  const startRepeat = () => {
+    stopRepeat.current?.()
+    let every: ReturnType<typeof setInterval> | undefined
+    const after = setTimeout(() => {
+      every = setInterval(() => {
+        if (latest.current.disabled) stop()
+        else latest.current.onStep()
+      }, REPEAT_EVERY_MS)
+    }, REPEAT_AFTER_MS)
+    // On the window, because the button that reaches the end of the range is
+    // disabled under the finger and never hears it lift.
+    const stop = () => {
+      clearTimeout(after)
+      clearInterval(every)
+      window.removeEventListener('pointerup', stop)
+      window.removeEventListener('pointercancel', stop)
+      stopRepeat.current = null
+      // After the click that this same release is about to send.
+      setTimeout(() => {
+        pressed.current = false
+      })
+    }
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
+    stopRepeat.current = stop
+  }
+
+  return (
+    <button
+      type="button"
+      id={id}
+      tabIndex={-1}
+      disabled={disabled}
+      aria-label={label}
+      aria-labelledby={field?.labelId ? `${id} ${field.labelId}` : undefined}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        // Keeps focus where it is, so a phone does not raise its keyboard.
+        event.preventDefault()
+        pressed.current = true
+        startRepeat()
+        onStep()
+      }}
+      onPointerLeave={() => stopRepeat.current?.()}
+      onClick={() => {
+        if (!pressed.current) onStep()
+      }}
+      // A long press opens a menu on a phone, in the middle of the repeat.
+      onContextMenu={(event) => event.preventDefault()}
+      className="group grid h-full w-(--control-h-md) touch-manipulation select-none place-items-center text-(--ink-2) disabled:pointer-events-none disabled:text-(--ink-3-aa) disabled:opacity-(--disabled-opacity)"
+    >
+      <span className="grid size-[calc(var(--control-h-sm)-0.25rem)] place-items-center rounded-(--radius-control) transition-colors duration-(--duration-fast) group-hover:bg-(--control-fill) group-active:bg-(--control-fill-hover)">
+        {children}
+      </span>
+    </button>
   )
 }
 

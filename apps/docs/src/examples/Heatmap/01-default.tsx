@@ -31,7 +31,7 @@ export function Example() {
     <Heatmap
       title="Commits by weekday and hour"
       showTitle
-      description="Darker is busier"
+      description="A stronger blue is a busier hour"
       columns={HOURS}
       rows={DAYS}
       cells={cells}

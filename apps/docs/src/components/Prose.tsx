@@ -1,5 +1,30 @@
 import { cn } from '@misoto22/folio'
 
+/**
+ * What reads as code: anything in backticks, and the names this site's prose
+ * drops bare. A token, a theme attribute and an import path are the same words
+ * wherever they appear, so nobody has to remember to quote them.
+ */
+const PIECES = /(`[^`]+`|\*\*[^*]+\*\*|--[a-z][\w-]*\w|data-[a-z][a-z-]*[a-z](?:="[\w-]+")?|@misoto22\/folio(?:\/[\w./-]*\w)?)/
+
+/** One run of prose, with its code and its bold drawn. */
+export function RichText({ text }: { text: string }) {
+  return text.split(PIECES).map((part, index) => {
+    if (index % 2 === 0) return part.replace(/\n/g, ' ')
+    if (part.startsWith('**'))
+      return (
+        <strong key={index} className="font-medium text-(--ink)">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    return (
+      <code key={index} className="rounded-(--radius-xs) bg-(--control-fill) px-1 py-0.5 font-mono text-[0.875em] text-(--ink) [box-decoration-break:clone]">
+        {part.replace(/^`|`$/g, '')}
+      </code>
+    )
+  })
+}
+
 export interface ProseProps {
   /** Plain text with blank-line paragraphs, `backticks` and **bold**. */
   text: string
@@ -29,26 +54,7 @@ export function Prose({ text, small = false, className }: ProseProps) {
     >
       {text.split(/\n\s*\n/).map((paragraph, index) => (
         <p key={index} className="m-0 leading-relaxed text-(--ink-2)">
-          {paragraph.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, partIndex) => {
-            if (part.startsWith('`') && part.endsWith('`')) {
-              return (
-                <code
-                  key={partIndex}
-                  className="rounded-(--radius-sm) bg-(--stone) px-1.5 py-0.5 font-mono text-xs text-(--ink)"
-                >
-                  {part.slice(1, -1)}
-                </code>
-              )
-            }
-            if (part.startsWith('**') && part.endsWith('**')) {
-              return (
-                <strong key={partIndex} className="font-medium text-(--ink)">
-                  {part.slice(2, -2)}
-                </strong>
-              )
-            }
-            return <span key={partIndex}>{part.replace(/\n/g, ' ')}</span>
-          })}
+          <RichText text={paragraph} />
         </p>
       ))}
     </div>

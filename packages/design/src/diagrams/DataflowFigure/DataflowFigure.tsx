@@ -2,10 +2,11 @@
 
 import { useId, useMemo } from 'react'
 import { liveEdges, useSpecIdentity, warnStageOutOfRange } from '../lib/dev'
+import { cellWidth, columnStarts, crossings } from '../lib/columns'
 import { DiagramFrame, type FigureBand, type FigureChrome, type FigureModel } from '../lib/frame'
 import { inflate, round, TYPE, union, wrapText, type Box } from '../lib/geometry'
 import { kindLegend, resolveLegend } from '../lib/legend'
-import { NodePlate, PLATE, plateHeight } from '../lib/marks'
+import { FIGURE_CAPTION, NodePlate, plateHeight, plateRoom } from '../lib/marks'
 import { renderWires, wiresFor } from '../lib/wires'
 import type { DataflowSpec, NodeKind } from '../spec'
 
@@ -19,7 +20,7 @@ const KINDS: NodeKind[] = [
   'external',
 ]
 
-const GRID = { originX: 40, originY: 92, colW: 184, gapX: 78, rowH: 52, nodeH: 74 }
+const GRID = { originX: 40, originY: 92, gapX: 72, rowH: 52, nodeH: 74 }
 
 export interface DataflowFigureProps extends FigureChrome {
   spec: DataflowSpec
@@ -33,7 +34,7 @@ export interface DataflowFigureProps extends FigureChrome {
  * question, which is why it is a separate renderer rather than a preset. An
  * architecture diagram is read for "what talks to what". A data-flow diagram is
  * read for "what is IN this arrow" — and that question is why `classification`
- * gets its own mono chip under the label rather than being folded into the
+ * gets its own chip under the label rather than being folded into the
  * wording. `clickstream / PII touch` and `clickstream` are two different facts,
  * and a governance reviewer is looking for the second one.
  *
@@ -66,6 +67,7 @@ export function DataflowFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -79,11 +81,19 @@ function buildModel(
   activeIds: string[] | undefined,
   onSelectNode: ((id: string) => void) | undefined,
 ): FigureModel {
+  const colW = cellWidth(spec.nodes)
+  const starts = columnStarts(
+    Math.max(spec.stages.length, ...spec.nodes.map((node) => node.stage + 1)),
+    { origin: GRID.originX, width: colW, gap: GRID.gapX },
+    crossings(spec.flows ?? [], new Map(spec.nodes.map((node) => [node.id, { row: node.row, col: node.stage }]))),
+  )
+  const stageX = (stage: number) => starts[stage] ?? GRID.originX + stage * (colW + GRID.gapX)
+
   const boxes = new Map<string, Box>()
   const placed = spec.nodes.map((node) => {
-    const w = node.width ?? GRID.colW
-    const lines = wrapText(node.label, TYPE.label, w - PLATE.padX * 2, 2)
-    const h = plateHeight(lines.length, Boolean(node.sublabel), true, node.height ?? 0)
+    const w = node.width ?? colW
+    const lines = wrapText(node.label, TYPE.label, plateRoom(w, Boolean(node.type)), 2)
+    const h = plateHeight(lines.length, Boolean(node.sublabel), node.height ?? 0)
 
     // The stage is an INDEX into the headings, and the x is arithmetic on it
     // rather than a lookup — so a stage nothing declares is drawn a full column
@@ -92,7 +102,7 @@ function buildModel(
       warnStageOutOfRange('DataflowFigure', node.id, node.stage, spec.stages.length)
     }
 
-    const x = GRID.originX + node.stage * (GRID.colW + GRID.gapX)
+    const x = stageX(node.stage)
     const y = GRID.originY + node.row * (GRID.rowH + GRID.nodeH) + (node.yOffset ?? 0)
 
     const box: Box = { x, y, w, h }
@@ -105,9 +115,9 @@ function buildModel(
   // row, so there is never a case where honouring them would be correct.
   const flows = liveEdges('DataflowFigure', spec.flows, (id) => boxes.has(id))
   const wires = wiresFor(flows, boxes)
-  const { paths, labels } = renderWires(wires, uid)
+  const { paths, labels, reach } = renderWires(wires, uid, { plates: [...boxes.values()] })
 
-  const extent = inflate(union([...boxes.values()]) ?? { x: 0, y: 0, w: 500, h: 240 }, 30)
+  const extent = inflate(union(reach ? [...boxes.values(), reach] : [...boxes.values()]) ?? { x: 0, y: 0, w: 500, h: 240 }, 30)
   const headerY = Math.min(GRID.originY - 30, extent.y + 28)
   const active = activeIds && activeIds.length > 0 ? new Set(activeIds) : null
 
@@ -122,9 +132,9 @@ function buildModel(
       {spec.stages.map((stage, index) => (
         <text
           key={`${stage.label}-${index}`}
-          x={round(GRID.originX + index * (GRID.colW + GRID.gapX))}
+          x={round(stageX(index))}
           y={round(headerY)}
-          className="fill-(--diagram-ink-3) font-mono [font-size:10.5px] [letter-spacing:0.08em] uppercase"
+          className={FIGURE_CAPTION}
           aria-hidden="true"
         >
           {stage.label}

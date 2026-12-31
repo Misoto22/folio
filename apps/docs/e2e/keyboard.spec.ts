@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { ready } from './settle'
 
 /**
  * The interaction chains jsdom cannot complete.
@@ -37,7 +38,7 @@ test('radiogroup: the whole group is one tab stop', async ({ page }) => {
 
 test('dialog: traps focus and restores it to the trigger', async ({ page }) => {
   await page.goto('/components/dialog/')
-  const trigger = page.getByRole('button', { name: 'Delete frame' })
+  const trigger = page.getByRole('button', { name: 'Rename frame' })
   await trigger.click()
 
   const dialog = page.getByRole('dialog')
@@ -79,6 +80,7 @@ test('the skip link is the first thing a keyboard reaches', async ({ page }) => 
 
 test('the theme toggle is reachable and flips the document', async ({ page }) => {
   await page.goto('/')
+  await ready(page)
   const toggle = page.getByRole('button', { name: /Switch to the (light|dark) theme/ })
   const before = await page.locator('html').getAttribute('data-mode')
   await toggle.click()
@@ -109,7 +111,8 @@ test('the row for the current page is marked inside its group', async ({ page })
 })
 
 test('the sidebar can be put away, and stays away', async ({ page }) => {
-  await page.goto('/')
+  // Not the home page, which has no sidebar to put away.
+  await page.goto('/foundations/getting-started/')
   await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
 
   const nav = page.getByRole('navigation', { name: 'Documentation' })
@@ -185,7 +188,7 @@ test('the palette reaches beyond titles, into props and keyboard keys', async ({
 test('the changelog page reads the repository CHANGELOG', async ({ page }) => {
   await page.goto('/changelog/')
   await expect(page.getByRole('heading', { name: 'Changelog', level: 1 })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '0.1.0', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '0.1.0', level: 3 })).toBeVisible()
 })
 
 test('the playground resolves a name to the component, not to the icon', async ({ page }) => {

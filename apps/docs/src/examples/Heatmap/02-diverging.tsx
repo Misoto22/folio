@@ -31,7 +31,7 @@ export function Example() {
     <Heatmap
       title="Weekly delta against target"
       showTitle
-      description="Zero is the page; darker is further from target in either direction"
+      description="Zero is the page; stronger is further from target in either direction"
       columns={WEEKS}
       rows={TEAMS}
       cells={cells}

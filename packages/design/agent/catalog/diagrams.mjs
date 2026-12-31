@@ -25,7 +25,7 @@ export const DIAGRAMS = [
         element: 'Figure shell',
         required: true,
         description:
-          'The frame all five figures sit in — a serif title, the scrolling paper surface, the role="img" svg. What a map hands it is the relationship list: every connection published as "CloudFront → API: HTTPS", which is the sentence this diagram type exists to make.',
+          'The frame all five figures sit in — a title, the scrolling paper surface, the role="img" svg. What a map hands it is the relationship list: every connection published as "CloudFront → API: HTTPS", which is the sentence this diagram type exists to make.',
       },
       {
         element: 'Grid',
@@ -37,7 +37,7 @@ export const DIAGRAMS = [
         element: 'Component plate',
         required: true,
         description:
-          'One box per component: a sigil and an eyebrow on the top line, the name at reading size, the sublabel in mono under it. The eyebrow prints the component’s own tag when it has one and the kind word otherwise, and the box grows past a declared height rather than printing through its own bottom rule.',
+          'One box per component: a sigil beside the name, the sublabel under it, and the component’s own tag on the top edge when it has one. The kind is a mark here and a word in the key. The box grows past a declared height rather than printing through its own bottom edge.',
       },
       {
         element: 'Boundary frame',
@@ -98,24 +98,24 @@ export const DIAGRAMS = [
         element: 'Figure shell',
         required: true,
         description:
-          'The same frame every figure sits in. What a process hands it is a key of LINE variants rather than of node kinds — Call, Primary path, Crosses a trust boundary, Asynchronous — because a runbook is read for its arrows and not for its boxes.',
+          'The same frame every figure sits in. What a process hands it is a key of LINE variants rather than of node kinds — Next step, Primary path, If it fails — because a runbook is read for its arrows and not for its boxes.',
       },
       {
         element: 'Lane',
         required: true,
         description:
-          'A 92-unit band per lane with its name set in the 118-unit gutter to its left. The band spans only what the lane actually holds, and a lane marked exception is washed rather than ruled — the one wash in the package’s diagrams, because nothing routes across it.',
+          'One row across the whole figure, its name at the near edge. A lane marked exception has a wash of its own, which stays neutral in a run that has not failed.',
       },
       {
         element: 'Column',
         required: true,
         description:
-          'What col indexes: a 168-unit column with a 58-unit gutter, the same across every lane. A node sits centred in its lane’s depth, moved off that centre line only by yOffset.',
+          'What col indexes. A column is as wide as its widest step needs, and the space after it opens until the wording on a line across it fits inside that line. A step sits centred in its lane’s depth, moved off that centre line only by yOffset.',
       },
       {
         element: 'Phase header',
         description:
-          'A mono caption at the x of its fromCol, over a rule drawn across the columns from fromCol to toCol — so a phase’s extent is something a reader can see rather than a field only its author knows. variant dashes that rule for security and thickens it for emphasis. A phase is an axis label, so it is set like one rather than framed.',
+          'A caption at the start of its fromCol, over a rule drawn across the columns from fromCol to toCol, so a phase’s extent is something a reader can see. variant dashes that rule for security and thickens it for emphasis.',
       },
       {
         element: 'Group frame',
@@ -125,7 +125,7 @@ export const DIAGRAMS = [
       {
         element: 'Main path',
         description:
-          'mainPath, drawn as weight rather than as a mark of its own: every edge between two consecutive ids on it goes heavier whatever its own variant says.',
+          'mainPath, drawn heavier and in the accent: every edge between two consecutive ids on it, unless that edge says otherwise with a variant or a role.',
       },
     ],
     practices: [
@@ -136,6 +136,10 @@ export const DIAGRAMS = [
       {
         kind: 'do',
         text: 'Write mainPath as the path in order. The heavier weight is applied to CONSECUTIVE pairs, so [intake, review, ship] emphasises intake→review and review→ship and nothing else; an id whose neighbour on the list is not the far end of a real edge changes nothing at all.',
+      },
+      {
+        kind: 'do',
+        text: 'Put a status on every step or on none. A line shows the run only where both its ends say where they stand, so one step left out is a gap the light cannot cross.',
       },
       {
         kind: 'do',
@@ -152,7 +156,7 @@ export const DIAGRAMS = [
     ],
     accessibility: [
       'Same contract as every figure: a named picture, with its nodes and relationships published as text beside it.',
-      'The exception lane is the one washed band in the system\u2019s diagrams, and it is still labelled \u2014 the wash is not carrying the meaning on its own.',
+      'The exception lane is the one washed band in the system’s diagrams, and it is still named, so the wash does not carry the meaning on its own.',
     ],
     related: ['lifecycle-figure', 'sequence-figure', 'steps'],
   },
@@ -194,7 +198,7 @@ export const DIAGRAMS = [
       {
         element: 'Segment band',
         description:
-          'A dashed rule across the whole figure with a mono caption on a masked patch — request, fallback, response. A caption rather than a tinted panel, because a second ground inside the figure would sit under every message label’s mask.',
+          'A dotted rule across the whole figure with a caption at its near end — request, fallback, response. A caption rather than a tinted panel, because a second ground inside the figure would sit under every message label’s mask.',
       },
     ],
     practices: [
@@ -241,7 +245,7 @@ export const DIAGRAMS = [
         element: 'Stage heading',
         required: true,
         description:
-          'One mono caption per stage on a rule across the top. It is the axis: a node’s stage is how far along the pipeline it sits, so "has this been aggregated yet" is answered by looking up rather than by tracing arrows.',
+          'One caption per stage on a rule across the top. It is the axis: a node’s stage is how far along the pipeline it sits, so "has this been aggregated yet" is answered by looking up rather than by tracing arrows.',
       },
       {
         element: 'Node plate',
@@ -257,7 +261,7 @@ export const DIAGRAMS = [
       {
         element: 'Classification chip',
         description:
-          'classification, printed in mono under the wording rather than inside it. "clickstream" and "clickstream / PII touch" are two different facts, and only one of them is what a governance review came for.',
+          'classification, a small chip under the wording rather than a part of it. "clickstream" and "clickstream / PII touch" are two different facts, and only one of them is what a governance review came for.',
       },
     ],
     practices: [
@@ -318,7 +322,7 @@ export const DIAGRAMS = [
       {
         element: 'Lane',
         description:
-          'A rule with a mono caption above it, drawn only as far as that lane’s own states reach. A lane past the first has its columns shifted along the main rail, which is what keeps a drop out of the spine vertical rather than a dogleg.',
+          'A rule with a caption above it, drawn only as far as that lane’s own states reach. A lane past the first has its columns shifted along the main rail, which is what keeps a drop out of the spine vertical rather than a dogleg.',
       },
     ],
     practices: [
@@ -712,12 +716,7 @@ export const DIAGRAMS = [
         element: 'Row',
         required: true,
         description:
-          'A wrapping, baseline-aligned row over a top rule. Inside a figure it sits between the picture and the conclusion cards, which is where a reader looks after failing to recognise a mark.',
-      },
-      {
-        element: 'Kicker',
-        description:
-          'The word Key before the row. title={null} drops it for a bare row, and the list keeps that word as its own accessible name either way.',
+          'A wrapping row of pairs with no box round it. Inside a figure it sits between the picture and the conclusion cards, which is where a reader looks after failing to recognise a mark.',
       },
       {
         element: 'List',
@@ -735,7 +734,7 @@ export const DIAGRAMS = [
         element: 'Label',
         required: true,
         description:
-          'The word beside the mark, in the meta voice. The standard builders take it from the same table the plate’s eyebrow prints, so a plate reading SERVICE is never explained by a key reading Datastore.',
+          'The word beside the mark. A plate prints the mark without it, so this is where a reader learns that three stacked discs are a data store.',
       },
     ],
     practices: [
@@ -749,7 +748,7 @@ export const DIAGRAMS = [
       },
       {
         kind: 'do',
-        text: 'Pass title={null} when the key sits under a caption that already says what it is. The list keeps Key as its accessible name, so the kicker can go without the row losing its name.',
+        text: 'Pass title when a screen reader needs more than “Key”, as it does with two figures on one page. It names the list and prints nothing: the marks already say it is a key.',
       },
       {
         kind: 'dont',
@@ -757,7 +756,7 @@ export const DIAGRAMS = [
       },
       {
         kind: 'dont',
-        text: 'legend="hidden" is not free on a figure of tagged plates. A plate prints its tag OR the kind word in the same eyebrow slot and the tag wins, so on a tagged plate the kind is carried by the sigil alone — hiding the key takes the only thing that teaches that sigil off the page.',
+        text: 'legend="hidden" is not free on a figure drawn in kinds. A plate carries its kind as a mark and never as a word, so hiding the key takes the only thing that teaches that mark off the page.',
       },
     ],
     accessibility: [

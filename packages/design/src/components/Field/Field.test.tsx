@@ -120,4 +120,17 @@ describe('Field', () => {
     expect(screen.getByRole('textbox', { name: 'Search' })).toBeInTheDocument()
     expect(container.querySelector('label')).toBeNull()
   })
+
+  it('reads false and an empty string as no error at all', () => {
+    // `error={touched && 'Required'}` hands over false until there is one.
+    const { rerender } = render(
+      <Field label="Email" hint="Work address" error={false}><Input /></Field>,
+    )
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Work address')
+
+    rerender(<Field label="Email" hint="Work address" error=""><Input /></Field>)
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Work address')
+  })
 })

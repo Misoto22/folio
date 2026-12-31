@@ -1,8 +1,8 @@
 # @misoto22/folio
 
-A monochrome design system for software, writing and photography: portable CSS
-tokens and accessible React 19 primitives. Paper ground, near-black mark, and
-status is the only chroma in the file.
+A design system for software, writing and photography: portable CSS tokens and
+accessible React 19 primitives. A pale ground, white cards with soft corners,
+and one accent you can swap.
 
 Components ship compiled — you import them, you do not copy them into your
 project.
@@ -27,7 +27,7 @@ layers instead:
 ```tsx
 import '@misoto22/folio/tokens.css'    // primitives, plus data-mode and data-density
 import '@misoto22/folio/semantic.css'  // roles
-import '@misoto22/folio/themes.css'    // the other six theming axes
+import '@misoto22/folio/themes.css'    // every other theming axis
 import '@misoto22/folio/keyframes.css' // motion
 ```
 
@@ -48,6 +48,19 @@ compile. Without it those classes reach the page with no rule behind them.
 @import '@misoto22/folio/utilities.css';
 ```
 
+An app that already runs on HeroUI takes one stylesheet instead of all of these,
+before everything else in its own:
+
+```css
+@import '@misoto22/folio/heroui.css';
+@import 'tailwindcss';
+```
+
+Both systems declare `--background`, `--accent` and fourteen more names. This
+file leaves every one of them to the app, so the components take its colours and
+its dark mode (`.dark` or `data-theme`) and nothing of the app's changes. Cards
+read `--radius-lg`, which stays the app's to set.
+
 Diagrams ship from their own specifier, so a page that renders a `Badge` does
 not pay for a routing engine:
 
@@ -63,19 +76,24 @@ authored for that tool renders here with no translation step.
 
 ## Theming
 
-Eight independent axes, each an attribute, each working on **any** element
+Thirteen independent axes, each an attribute, each working on **any** element
 rather than only on the root. An unset axis is the default.
 
 | Attribute | Values |
 | --- | --- |
 | `data-mode` | `light` `dark` |
-| `data-surface` | `warm` `cool` `glass` |
-| `data-radius` | `sharp` `round` |
-| `data-rules` | `quiet` `firm` |
-| `data-type` | `grotesk` `bookish` |
+| `data-accent` | `blue` (default) `ink` `clay` `cobalt` `ember` `forest` `moss` `plum` |
+| `data-action` | `accent` (default) `ink` |
+| `data-surface` | `soft` (default) `paper` `warm` `cool` `glass` `linen` |
+| `data-depth` | `soft` (default) `flat` |
+| `data-radius` | `sharp` `soft` `round` |
+| `data-controls` | `fitted` (default) `pill` |
+| `data-rules` | `hairline` (default) `quiet` `firm` |
+| `data-type` | `modern` (default) `editorial` `grotesk` `bookish` |
+| `data-voice` | `clear` (default) `display` `quiet` |
 | `data-motion` | `still` `snappy` |
-| `data-density` | `compact` |
-| `data-chart-palette` | `chroma` |
+| `data-density` | `comfortable` (default) `compact` |
+| `data-chart-palette` | `accent` `chroma` |
 
 ```tsx
 <section data-surface="warm" data-radius="sharp">…</section>

@@ -11,14 +11,14 @@ const openPicker = async (user: ReturnType<typeof userEvent.setup>) => {
 }
 
 describe('Calendar month picker', () => {
-  it('keeps Tab inside the panel, which is opaque and covers the grid', async () => {
+  it('keeps Tab inside the panel, which stands in for the grid', async () => {
     const user = userEvent.setup()
     render(<Calendar mode="single" defaultMonth={JANUARY_2026} />)
     const panel = await openPicker(user)
 
-    // The day grid is still mounted underneath an opaque --paper panel. Tab
-    // used to walk straight into it, leaving the reader on a control they can
-    // neither see nor — once focus is out of the caption — dismiss.
+    // The day grid is still mounted underneath the panel. Tab used to walk
+    // straight into it, leaving the reader on a control they can neither see
+    // nor — once focus is out of the caption — dismiss.
     within(panel).getByRole('button', { name: 'Dec' }).focus()
     await user.tab()
 
@@ -151,5 +151,65 @@ describe('Calendar day buttons', () => {
 
     expect(screen.getByRole('button', { name: 'Day 2' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Forward' })).toBeInTheDocument()
+  })
+})
+
+describe('Calendar picker keys', () => {
+  it('crosses the months with the arrows, by row as well as by column', async () => {
+    const user = userEvent.setup()
+    render(<Calendar mode="single" defaultMonth={JANUARY_2026} />)
+    const panel = await openPicker(user)
+
+    await user.keyboard('{ArrowDown}{ArrowRight}')
+    expect(within(panel).getByRole('button', { name: 'May' })).toHaveFocus()
+    // Off the edge is nowhere, not back to the top.
+    await user.keyboard('{ArrowUp}{ArrowUp}')
+    expect(within(panel).getByRole('button', { name: 'Feb' })).toHaveFocus()
+  })
+})
+
+describe('Calendar picker focus', () => {
+  it('goes back to the caption once a month is chosen', async () => {
+    const user = userEvent.setup()
+    render(<Calendar mode="single" defaultMonth={JANUARY_2026} />)
+    await openPicker(user)
+    await user.click(screen.getByRole('button', { name: 'Mar' }))
+    expect(screen.getByRole('button', { name: 'March 2026' })).toHaveFocus()
+  })
+})
+
+describe('Calendar span', () => {
+  it('reaches the month it was asked to open on, however long ago', () => {
+    render(<Calendar mode="single" defaultMonth={new Date(1968, 4, 1)} />)
+    expect(screen.getByRole('button', { name: 'May 1968' })).toBeInTheDocument()
+  })
+
+  it('announces the month when it is stepped', () => {
+    render(<Calendar mode="single" defaultMonth={JANUARY_2026} />)
+    expect(screen.getByText('January 2026')).toHaveAttribute('aria-live', 'polite')
+  })
+})
+
+describe('Calendar marks', () => {
+  it('says what a dot means, on the days that have one', () => {
+    render(
+      <Calendar
+        mode="single"
+        defaultMonth={JANUARY_2026}
+        marked={[new Date(2026, 0, 14)]}
+        markedLabel="has a deadline"
+      />,
+    )
+    expect(screen.getByRole('button', { name: /^14, .*, has a deadline$/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^15, .*deadline/ })).toBeNull()
+  })
+
+  it('fills the one end of half a range, which the library leaves bare', () => {
+    render(
+      <Calendar mode="range" defaultMonth={JANUARY_2026} selected={{ from: new Date(2026, 0, 14) }} />,
+    )
+    expect(screen.getByRole('button', { name: /^14, / }).closest('td')).toHaveClass(
+      '[&>button]:bg-(--accent)',
+    )
   })
 })

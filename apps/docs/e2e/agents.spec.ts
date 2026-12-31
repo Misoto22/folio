@@ -32,10 +32,10 @@ test('llms.txt lists every component the site publishes', async ({ request }) =>
   expect(response.status()).toBe(200)
   const body = await response.text()
 
-  expect(body).toMatch(new RegExp(`^# ${BRAND_NAME.en}$`, 'm'))
+  expect(body).toMatch(new RegExp(`^# ${BRAND_NAME}$`, 'm'))
   // The laws, the theme axes and the install line: the three things an agent
   // has to know before it writes a single line against this package.
-  expect(body).toContain('The accent is ink')
+  expect(body).toContain('One accent, and it means')
   expect(body).toContain('data-surface')
   expect(body).toContain("npm install @misoto22/folio")
 
@@ -88,12 +88,14 @@ test('llms-full.txt carries every component inline', async ({ request }) => {
   const response = await request.get('/llms-full.txt')
   expect(response.status()).toBe(200)
   const body = await response.text()
+  const headings = new Set([...body.matchAll(/^# (.+)$/gm)].map(([, name]) => name!.toLowerCase()))
 
   for (const slug of SLUGS) {
     // The heading is the component's name; the slug is that name in kebab-case,
     // which is the one identity the package guarantees (see catalog.test.ts).
-    const name = slug.replace(/(^|-)([a-z])/g, (_, dash, letter) => letter.toUpperCase())
-    expect(body, `${name} missing from llms-full.txt`).toContain(`# ${name}\n`)
+    // Case is not recoverable from it — `input-otp` is InputOTP.
+    const name = slug.replaceAll('-', '')
+    expect(headings.has(name), `${slug} missing from llms-full.txt`).toBe(true)
   }
 })
 

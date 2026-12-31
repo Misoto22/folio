@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { STORAGE_KEYS } from '../src/lib/storage-keys'
 import { ROUTES } from './routes'
+import { settle } from './settle'
 
 /**
  * axe, in a real browser, on every page — in both themes.
@@ -47,49 +48,6 @@ async function setTheme(page: Page, theme: (typeof THEMES)[number]) {
   )
 }
 
-/**
- * Resolves once nothing on the page is still moving.
- *
- * axe reads COMPUTED colour, and `folio-panel-in` opens at `opacity: 0`
- * (`packages/design/src/styles/keyframes.css`). A sweep that starts the instant
- * the tab is clicked therefore measures the panel's text part-way through its
- * fade: `--ink-3-aa` is `#5c5c5c`, axe read `#8f8f8f`, and the contrast failure
- * it reported belongs to a colour that exists for a tenth of a second and is
- * gone by the time anybody reads the page.
- *
- * Waiting on the animations rather than on a duration. A fixed sleep is a
- * slower suite that still flakes the first time a curve gets longer, and it
- * would be waiting for a number rather than for the thing the number describes.
- *
- * Two ways this could hang, and neither does. Animations that never end —
- * Spinner, the indeterminate Progress bar, the StatusDot halo, all declared
- * `infinite` — have a `finished` that never settles, so an infinite iteration
- * count is left out. And an element with nothing running resolves an empty
- * `Promise.all` immediately, which is also the reduced-motion case: the media
- * query at the foot of `keyframes.css` sets `animation: none` on
- * `[data-folio-animated]`, so there is no animation to find and no wait to serve.
- */
-async function settle(page: Page) {
-  await page.evaluate(async () => {
-    // One frame first, or this asks the wrong question. A CSS animation does
-    // not exist until the style recalculation that follows the commit that
-    // mounted it, so `getAnimations()` called in the same turn as the click
-    // returns an empty list and resolves instantly — leaving axe measuring the
-    // very fade this is here to wait out. It only bites under load, which is
-    // the worst way to find it: three different pages failed once each across
-    // four full-suite runs and passed alone every time.
-    await new Promise(requestAnimationFrame)
-
-    const running = document
-      .getAnimations()
-      .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-
-    // A cancelled animation REJECTS `finished`. Torn down mid-flight is still
-    // "no longer painting a transient colour", which is the whole question here.
-    await Promise.all(running.map((animation) => animation.finished.catch(() => {})))
-  })
-}
-
 /** One axe pass over whatever is currently rendered, named so a failure says where. */
 async function sweep(page: Page, where: string) {
   const results = await new AxeBuilder({ page })
@@ -117,6 +75,10 @@ for (const theme of THEMES) {
     for (const route of ROUTES) {
       test(`${route} has no axe violations`, async ({ page }) => {
         await setTheme(page, theme)
+        // Blocks below the fold wait at `opacity: 0` until they are scrolled to,
+        // and axe skips what it cannot see. Under reduced motion none of them
+        // wait, so the whole page is measured.
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.goto(route)
         await expect(page.locator('main')).toBeVisible()
         // The inline theme script runs before paint; assert it actually did,

@@ -197,7 +197,12 @@ export function TableFilter() {
           }
         />
       ) : (
-        <Table caption="Invoices" density="compact">
+        <Table
+          caption="Invoices"
+          density="compact"
+          // The frame's own margin, so the ticks start on the title's line.
+          className="[&_:is(th,td):first-child]:ps-5 [&_:is(th,td):last-child]:pe-5 [&_td]:whitespace-nowrap"
+        >
           <THead>
             <TR>
               <TH className="w-10">

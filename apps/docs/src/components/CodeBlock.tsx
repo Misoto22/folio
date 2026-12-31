@@ -1,8 +1,9 @@
 'use client'
 
-import { Button, cn } from '@misoto22/folio'
+import { Button, SURFACE_CARD, cn } from '@misoto22/folio'
 import { RiCheckLine, RiFileCopyLine } from '@remixicon/react'
 import { useEffect, useState } from 'react'
+import { IconSwap } from './IconSwap'
 
 /**
  * What a language id is called on the block.
@@ -95,11 +96,9 @@ export function CodeBlock({ html, source, lang, title, label = 'Code', className
           'absolute end-2 top-2 z-1 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100',
       )}
     >
-      {copied ? (
-        <RiCheckLine size={14} aria-hidden />
-      ) : (
-        <RiFileCopyLine size={14} aria-hidden />
-      )}
+      <IconSwap name={copied ? 'done' : 'copy'}>
+        {copied ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}
+      </IconSwap>
     </Button>
   )
 
@@ -110,7 +109,8 @@ export function CodeBlock({ html, source, lang, title, label = 'Code', className
         // flex item defaults to `min-width: auto`, so without it the block grew
         // to the min-content width of its longest line — an unbroken install
         // command — and pushed the whole page sideways on a phone.
-        'group relative flex min-w-0 flex-col overflow-hidden rounded-(--radius-lg) border border-(--rule) bg-(--paper-2)',
+        'group relative flex min-w-0 flex-col overflow-hidden rounded-(--radius-lg)',
+        SURFACE_CARD,
         className,
       )}
     >

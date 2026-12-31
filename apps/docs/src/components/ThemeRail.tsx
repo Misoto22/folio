@@ -1,8 +1,11 @@
 'use client'
 
-import { Button, Separator, cn } from '@misoto22/folio'
-import { RiCheckLine, RiResetLeftLine } from '@remixicon/react'
+import { Button, cn } from '@misoto22/folio'
+import { RiResetLeftLine } from '@remixicon/react'
+import type { CSSProperties } from 'react'
 import { useMessages } from '@/i18n/useLocale'
+import { ACCENTS, SWATCH } from './AccentProvider'
+import { ThemeDials } from './ThemeDials'
 import {
   attribute,
   DEFAULTS,
@@ -13,218 +16,123 @@ import {
   type ThemePreset,
 } from './ThemeProvider'
 
-const ORDER = LOOK_AXES
-
 /**
  * EVERY axis, including the ones this preset leaves at the default.
  *
- * It used to write only the axes a preset moves, on the reasoning that the rest
- * are the White Reset. They are not: an unset axis is not "the default", it is
- * whatever the ancestor said — and this rail's ancestor is a document carrying
- * whichever theme the reader applied to the site. So every thumb showed the
- * reader's own corners, rules and face for five of its six axes, and eight
- * previews of eight different themes came out looking like eight previews of
- * the one already on screen. Named defaults are what make opting OUT possible;
- * this is the call site that needs them.
+ * An unset axis is not "the default", it is whatever the ancestor said, and
+ * this rail's ancestor is a document wearing whichever theme the reader picked.
+ * Naming the defaults is what makes opting OUT possible.
  */
 function attributes(preset: ThemePreset) {
-  return Object.fromEntries(
-    // `attribute()` rather than `data-${axis}`: `chartPalette` is the one axis
-    // whose attribute hyphenates, and `data-chartPalette` is not a typo a
-    // browser reports — it is an attribute nothing selects.
-    ORDER.map((axis) => [attribute(axis), preset.values[axis] ?? DEFAULTS[axis]]),
-  )
+  return {
+    ...Object.fromEntries(LOOK_AXES.map((axis) => [attribute(axis), preset.values[axis] ?? DEFAULTS[axis]])),
+    'data-accent': preset.values.accent,
+  }
 }
 
+/** How tall each bar of the drawn chart stands. */
+const BARS = [45, 75, 100]
+
 /**
- * A theme's preview: a miniature interface, drawn by the theme itself.
+ * One theme, as a corner of itself.
  *
- * Not a colour chip, and not a picture. A chip shows a ground and an accent,
- * which are the two things a reader could have guessed from the name — it says
- * nothing about the corner, the rule weight, the face, or the row height, and
- * those are four of the six axes. A picture would show all of them and go stale
- * the first time a token moved, silently, in a file nobody would think to open.
- *
- * So it is real furniture at a small size: a title in whichever face the theme
- * carries headings in, a filled mark, two ruled rows, and a control. Every one
- * of those reads a token, so the preview cannot disagree with the theme it is
- * previewing. That is the same argument the themes page makes at full size,
- * made again in eighty pixels.
- *
- * The theme's NAME is set into it, large, in the face that theme carries
- * headings in — which is the one thing a specimen this size can say loudly. The
- * caption underneath was doing that job in the site's own face, so eight
- * previews of eight typographic decisions were all announced in the same
- * lettering, and the axis a reader notices first was the axis the list never
- * showed. It sits over the furniture rather than beside it because at eighty
- * pixels there is only one place to look.
+ * Its ground, two letters in the face it sets headings in, and a card running
+ * off the edge with a chart and a button on it. Every part is drawn by the
+ * token it stands for, so the picture cannot disagree with the theme.
  */
-function ThemeThumb({ preset, name }: { preset: ThemePreset; name: string }) {
+function ThemeCard({ preset, isActive, onPick }: { preset: ThemePreset; isActive: boolean; onPick: () => void }) {
+  const t = useMessages()
+  const name = t.themes.presets[preset.id]?.name ?? preset.name
   return (
-    <span
-      {...attributes(preset)}
-      data-accent={preset.values.accent}
-      aria-hidden
-      className="relative flex h-[5.25rem] w-full flex-col gap-1.5 overflow-hidden border-b border-(--rule) bg-(--paper) p-2.5"
-    >
-      {/* Over the furniture, and over a wash of the theme's own ground so the
-          letters keep their contrast whatever is drawn under them. */}
-      <span className="pointer-events-none absolute inset-0 z-2 flex items-center justify-center bg-(--paper)/55">
-        <span className="font-heading text-[length:var(--fs-item)] leading-none tracking-tight text-(--ink)">
-          {name}
+    <button type="button" aria-pressed={isActive} onClick={onPick} className="group flex cursor-pointer flex-col gap-1.5 text-start pressable">
+      <span
+        aria-hidden
+        className="block rounded-(--radius) outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-(--duration-fast) group-hover:outline-(--rule-2) group-aria-pressed:outline-(--accent)"
+      >
+        <span
+          {...attributes(preset)}
+          className={cn(
+            'relative block h-18 overflow-hidden rounded-[inherit] border border-(--rule-2) bg-(--paper)',
+            preset.values.surface === 'glass' && 'folio-glass-light',
+          )}
+        >
+          <span className="absolute start-2.5 top-2 font-heading text-lg leading-none font-(--heading-weight) text-(--ink)">Aa</span>
+          <span className="absolute start-11 top-3 -end-px -bottom-px flex flex-col justify-end gap-2 rounded-ss-(--radius-lg) border border-(--card-edge) bg-(--card-fill,var(--raised)) p-2.5 shadow-(--card-shadow)">
+            <span className="flex min-h-0 flex-1 items-end gap-1">
+              {BARS.map((height, index) => (
+                <span
+                  key={height}
+                  className="w-2 rounded-t-(--radius-sm) bg-(--bar)"
+                  style={{ height: `${height}%`, '--bar': `var(--series-${index + 1})` } as CSSProperties}
+                />
+              ))}
+            </span>
+            <span className="block h-3 w-full shrink-0 rounded-(--radius-control) bg-(--action)" />
+          </span>
         </span>
       </span>
-      {/* The same argument as the full-size specimen, at a quarter of the size:
-          one theme is about what is behind a floating panel, so the preview has
-          to float one. */}
-      <span className="absolute end-2 top-7 z-1 flex w-14 flex-col gap-0.5 rounded-(--radius) border border-(--panel-border) bg-(--panel-bg) p-1 panel-blur">
-        <span className="h-1 w-full rounded-(--radius-pill) bg-(--ink-3-aa) opacity-40" />
-        <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-25" />
-      </span>
-      <span className="flex items-center justify-between gap-2">
-        <span className="font-heading text-micro leading-none text-(--ink)">Deploys</span>
-        {/* A status wash, not the accent. The accent is already on the button
-            below, and spending it twice in eighty pixels makes the preview look
-            like a theme about one colour — which is the reading this whole page
-            exists to correct. */}
-        <span className="rounded-(--radius-pill) bg-(--success-wash) px-1.5 py-0.5 text-thumb leading-none text-(--success)">
-          passing
-        </span>
-      </span>
-      <span className="flex flex-col gap-1 border-t border-(--rule) pt-1.5">
-        <span className="flex items-center gap-1.5">
-          <span className="h-1 w-8 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-50" />
-          <span className="ms-auto h-1 w-4 rounded-(--radius-pill) bg-(--rule-2)" />
-        </span>
-        <span className="flex items-center gap-1.5 border-t border-(--rule) pt-1.5">
-          <span className="h-1 w-10 rounded-(--radius-pill) bg-(--ink-3-aa) opacity-50" />
-          <span className="ms-auto h-1 w-3 rounded-(--radius-pill) bg-(--rule-2)" />
-        </span>
-      </span>
-      <span className="mt-auto flex items-center gap-1.5">
-        <span className="rounded-(--radius) bg-(--accent) px-2 py-1 text-thumb leading-none text-(--accent-foreground)">
-          Deploy
-        </span>
-        <span className="rounded-(--radius) border border-(--rule-2) px-2 py-1 text-thumb leading-none text-(--ink-2)">
-          History
-        </span>
-      </span>
-    </span>
+      <span className="text-meta text-(--ink-2) group-hover:text-(--ink) group-aria-pressed:font-medium group-aria-pressed:text-(--ink)">{name}</span>
+    </button>
   )
 }
 
 /**
- * The themes section's index, which is a picker rather than a list of links.
+ * The themes section's rail: the looks, then the dials a look is made of.
  *
- * Every other section indexes pages, so its sidebar is a nav. This one has ONE
- * page, and a column holding a single row is furniture — which is why it used
- * to have no sidebar at all. But the thing a reader wants on this page is not
- * navigation, it is the switch: seven looks, applied to the site they are
- * standing in. So the rail carries the switch, and the page beside it carries
- * the argument for why the switch is possible.
- *
- * The current theme is a `RiCheckLine`, not a highlight. A preset applies to the
- * whole document, so "which one am I in" is a fact about the site rather than
- * about this list, and it has to survive the list being scrolled past.
+ * All ten looks are in view at once, small, which is the only size ten things
+ * can be compared at. Under them every dial is a control, so a look nobody
+ * shipped is one choice away.
  */
 export function ThemeRail() {
-  const { apply, matching, theme } = useTheme()
+  const { apply, matching, theme, set } = useTheme()
   const t = useMessages()
 
   return (
-    // No `<nav>` of its own. The shell's rail IS the navigation landmark and it
-    // is already named "Themes" here; a second one inside it with the same name
-    // is two landmarks a reader has to tell apart by nothing.
-    <div className="flex h-full flex-col gap-4 pb-6">
-      <div className="flex flex-col gap-2">
-        <p className="m-0 px-1 pb-1 font-mono text-caption tracking-[0.06em] text-(--ink-3-aa)">
-          {t.themes.title}
-        </p>
-        {PRESETS.map((preset) => {
-          const active = matching?.id === preset.id
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              aria-current={active ? 'true' : undefined}
-              onClick={() => apply(preset)}
-              className={cn(
-                'flex flex-col overflow-hidden rounded-(--radius) border text-start transition-colors duration-(--duration-fast)',
-                active
-                  ? 'border-(--ink)'
-                  : 'border-(--rule) hover:border-(--rule-hard)',
-              )}
-            >
-              <ThemeThumb preset={preset} name={t.themes.presets[preset.id]?.name ?? preset.name} />
-              {/* The name is in the picture now, in the theme's own face. What
-                  is left down here is the row's accessible name and the three
-                  axes that place it — and those are the site's own type, so
-                  they stay comparable between rows while the names do not. */}
-              <span className="flex items-center gap-2 px-2.5 py-2">
-                <span className="sr-only">
-                  {t.themes.presets[preset.id]?.name ?? preset.name}
-                </span>
-                <span className="truncate mono-meta text-(--ink-3-aa)">
-                  {t.themes.values[preset.values.surface ?? DEFAULTS.surface]} ·{' '}
-                  {t.themes.values[preset.values.radius ?? DEFAULTS.radius]} ·{' '}
-                  {t.themes.values[preset.values.type ?? DEFAULTS.type]}
-                </span>
-                {active && (
-                  <RiCheckLine size={14} aria-hidden className="ms-auto shrink-0 text-(--ink)" />
-                )}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="px-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="w-full justify-start gap-2"
-          onClick={() => apply(RESET_PRESET)}
-          disabled={matching?.id === 'reset'}
-        >
-          <RiResetLeftLine size={13} aria-hidden />
-          {t.appearance.reset}
-        </Button>
-      </div>
-
-      <Separator />
-
-      {/* What the site is set to right now, axis by axis. The picker above says
-          which BUNDLE is on; this says what that bundle actually did, which is
-          the question a reader who then opens the theme menu is asking.
-
-          The heading is a <p> OUTSIDE the list. A `<dl>` may contain only
-          dt/dd pairs and the divs that group them — a heading dropped in among
-          them is a term with no definition, and axe says so. */}
-      <div className="flex flex-col gap-1.5 px-3">
-        <p className="m-0 pb-1 eyebrow text-(--ink-3-aa)">{t.themes.axesTitle}</p>
-        <dl className="m-0 flex flex-col gap-1.5">
-          {ORDER.map((axis) => (
-            <div key={axis} className="flex items-baseline justify-between gap-3">
-              <dt className="mono-meta text-(--ink-3-aa)">{t.themes.axes[axis]}</dt>
-              <dd className="m-0 text-meta text-(--ink-2)">
-                {t.themes.values[theme[axis]] ?? theme[axis]}
-              </dd>
-            </div>
+    // No `<nav>` of its own: the shell's rail is the landmark, already named.
+    <>
+      <div className="flex flex-col gap-3 px-2.5">
+        <p className="m-0 text-meta font-semibold text-(--ink)">{t.themes.looksTitle}</p>
+        <div role="group" aria-label={t.themes.looksTitle} className="grid grid-cols-2 gap-x-3 gap-y-4">
+          {PRESETS.map((preset) => (
+            <ThemeCard key={preset.id} preset={preset} isActive={matching?.id === preset.id} onPick={() => apply(preset)} />
           ))}
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="mono-meta text-(--ink-3-aa)">{t.appearance.accentTitle}</dt>
-            <dd className="m-0 flex items-center gap-1.5 text-meta text-(--ink-2)">
-              <span
-                aria-hidden
-                className="size-2.5 rounded-full border border-(--rule-2) bg-(--accent)"
-              />
-              {theme.accent}
-            </dd>
-          </div>
-        </dl>
+        </div>
       </div>
 
-      <p className="m-0 px-3 text-caption leading-relaxed text-(--ink-3-aa)">{t.themes.railNote}</p>
-    </div>
+      <div className="flex flex-col gap-3 px-2.5 pt-4">
+        <div className="flex min-h-7 items-center justify-between">
+          <p className="m-0 text-meta font-semibold text-(--ink)">{t.themes.axesTitle}</p>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="-me-2"
+            startIcon={<RiResetLeftLine />}
+            onClick={() => apply(RESET_PRESET)}
+            disabled={matching?.id === RESET_PRESET.id}
+          >
+            {t.appearance.reset}
+          </Button>
+        </div>
+        <div role="group" aria-label={t.appearance.accentTitle} className="-mx-1 flex flex-wrap justify-between">
+          {ACCENTS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              data-accent={option.id}
+              aria-label={option.name}
+              aria-pressed={theme.accent === option.id}
+              onClick={() => set('accent', option.id)}
+              className="group/swatch grid size-6 cursor-pointer place-items-center rounded-(--radius-pill) pointer-coarse:size-11"
+            >
+              <span
+                style={{ background: SWATCH }}
+                className="size-4 rounded-(--radius-pill) outline-2 outline-offset-2 outline-transparent group-aria-pressed/swatch:outline-(--accent)"
+              />
+            </button>
+          ))}
+        </div>
+        <ThemeDials />
+      </div>
+    </>
   )
 }

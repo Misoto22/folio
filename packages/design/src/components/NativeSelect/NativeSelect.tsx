@@ -56,7 +56,7 @@ export function NativeSelect({
       </select>
       <ChevronDown
         size={16}
-        className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-(--ink-3-aa)"
+        className="pointer-events-none absolute end-3 top-1/2 z-1 -translate-y-1/2 text-(--ink-3-aa)"
         aria-hidden
       />
     </div>

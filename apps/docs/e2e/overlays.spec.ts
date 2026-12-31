@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { settle } from './settle'
 
 /**
  * An open panel has to stay inside the card that shows it.
@@ -40,12 +41,21 @@ for (const slug of ANCHORED) {
       // right that a card hanging half off-screen opens its panel upwards —
       // the claim under test is about a card the reader is actually looking at.
       await frame.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+      // And once it has finished arriving: it rises into place as it is scrolled to.
+      await expect
+        .poll(() => frame.evaluate((el) => el.closest<HTMLElement>('[data-reveal]')?.dataset.reveal))
+        .not.toBe('wait')
+      await settle(page)
       const triggers = frame.locator('[aria-haspopup], [aria-expanded]')
 
       for (let i = 0; i < Math.min(await triggers.count(), 2); i++) {
         const trigger = triggers.nth(i)
         if (!(await trigger.isVisible())) continue
-        await trigger.click()
+        // At its arrow. A field that holds chips has their remove buttons
+        // along the middle, and those are not what opens the panel.
+        const size = await trigger.boundingBox()
+        if (!size) continue
+        await trigger.click({ position: { x: size.width - 10, y: size.height / 2 } })
 
         // Panels are portalled into the frame, so they are found through it.
         const panel = frame.locator('[data-radix-popper-content-wrapper]').first()

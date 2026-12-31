@@ -63,3 +63,18 @@ describe('Progress under reduced motion', () => {
     expect(bar?.className).not.toContain('motion-reduce:opacity-40')
   })
 })
+
+describe('Progress in words', () => {
+  it('prints and announces the reading you format', () => {
+    render(<Progress value={3} max={12} label="Uploading" showValue formatValue={(v, max) => `${v} of ${max} files`} />)
+    expect(screen.getByText('3 of 12 files')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3 of 12 files')
+  })
+
+  it('keeps the label on screen while the end is unknown, without a number', () => {
+    render(<Progress label="Indexing" showValue />)
+    expect(screen.getByText('Indexing')).toBeInTheDocument()
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuetext')
+  })
+})

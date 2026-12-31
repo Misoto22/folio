@@ -15,7 +15,7 @@ test('the brand is on screen in every state of the sidebar', async ({ page }) =>
   await page.goto('/components/button/')
   // Anchored, because a role name is matched as a substring and "Folio" is
   // inside "Portfolio". The rail's link also carries the tagline after it.
-  const brand = page.getByRole('link', { name: new RegExp(`^${BRAND_NAME.en}`) })
+  const brand = page.getByRole('link', { name: new RegExp(`^${BRAND_NAME}`) })
 
   // Docked: the rail's own head carries it.
   await expect(brand.first()).toBeVisible()
@@ -24,7 +24,7 @@ test('the brand is on screen in every state of the sidebar', async ({ page }) =>
   // Collapsed: the aside goes `lg:hidden`, and the wordmark used to go with it.
   await page.getByRole('button', { name: 'Collapse the sidebar' }).click()
   await expect(page.getByRole('button', { name: 'Show the sidebar' })).toBeVisible()
-  const inHeader = page.locator('header').getByRole('link', { name: BRAND_NAME.en, exact: true })
+  const inHeader = page.locator('header').getByRole('link', { name: BRAND_NAME, exact: true })
   await expect(inHeader).toBeVisible()
 
   // And it is a mark, not only type — an <svg> inside the link.
@@ -38,10 +38,14 @@ test('the current section is marked by more than a step of grey', async ({ page 
   })
 
   await expect(current).toHaveAttribute('aria-current', 'page')
-  // The underline sits on the masthead's own bottom rule. Colour alone was
-  // carrying this, and one step of grey is not a state anyone can see.
-  const width = await current.evaluate((el) => getComputedStyle(el).borderBottomWidth)
-  expect(parseFloat(width)).toBeGreaterThan(0)
+  // Ink and weight both. The label's colour alone was carrying this, and one
+  // step of grey is not a state anyone can see.
+  const other = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Themes' })
+  const styleOf = (link: typeof current) =>
+    link.evaluate((el) => [getComputedStyle(el).color, Number(getComputedStyle(el).fontWeight)] as const)
+  const [[ink, weight], [quietInk, quietWeight]] = [await styleOf(current), await styleOf(other)]
+  expect(ink).not.toBe(quietInk)
+  expect(weight).toBeGreaterThan(quietWeight)
 })
 
 /**
@@ -64,8 +68,18 @@ for (const path of ['/components/', '/zh/components/', '/components/site-navigat
       has: page.getByRole('button', { name: /Switch to the (light|dark) theme|切换到(暗|亮)色主题/ }),
     })
     await expect(masthead).toBeVisible()
-    // Thumbnails mount after hydration; without the example on the page this
-    // would pass by measuring nothing.
+    // Thumbnails mount as they come near the window, so the index is scrolled to
+    // the one that matters; without it on the page this would pass by measuring
+    // nothing.
+    if (!path.includes('site-navigation')) {
+      // More than once: the thumbnails above it grow as they mount, and carry
+      // the one that matters back down out of reach.
+      const card = page.locator('main a[href$="/components/site-navigation/"]')
+      await expect(async () => {
+        await card.scrollIntoViewIfNeeded()
+        await expect(page.locator('.folio-site-navigation').first()).toBeAttached({ timeout: 500 })
+      }).toPass()
+    }
     await expect(page.locator('.folio-site-navigation').first()).toBeAttached()
 
     const cover = await masthead.evaluate((header) => {
@@ -136,3 +150,32 @@ test('every page ends in a footer rather than in whitespace', async ({ page }) =
   const viewport = page.viewportSize()!
   expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height - 1)
 })
+
+for (const width of [1024, 1280, 1440]) {
+  test(`at ${width}px the page's words stand clear of what is beside them`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/templates/')
+    const box = (selector: string) =>
+      page.locator(selector).first().evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const { left, right, top } = range.getBoundingClientRect()
+        return { left, right, top }
+      })
+
+    const search = (await page.getByRole('button', { name: /Search/ }).first().boundingBox())!
+    expect((await box('header nav[aria-label="Sections"]')).right).toBeLessThan(search.x)
+
+    // The wall of screens is drawn from 80rem up, in white under white words.
+    const screens = await page.locator('.folio-wall-screen').evaluateAll((all) =>
+      all.map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0).map(({ left, bottom }) => ({ left, bottom })),
+    )
+    expect(screens).toHaveLength(width >= 1280 ? 3 : 0)
+    const words = Math.max((await box('.folio-intro h1')).right, (await box('.folio-intro p')).right)
+    const strip = (await page.locator('.folio-strip').boundingBox())!.y
+    for (const screen of screens) {
+      expect(screen.left).toBeGreaterThan(words)
+      expect(screen.bottom).toBeLessThan(strip)
+    }
+  })
+}

@@ -109,4 +109,38 @@ describe('ColorPicker', () => {
 
     expect(screen.getByRole('slider', { name: 'Hue' })).toHaveValue('240')
   })
+
+  it('writes a preset in the notation the panel is set to, and marks it', async () => {
+    const seen = vi.fn()
+    render(
+      <ColorPicker
+        label="Brand colour"
+        defaultValue="#a78bfa"
+        onValueChange={seen}
+        swatches={[{ value: 'rgb(255 0 0)', label: 'Signal' }, '#a78bfa']}
+      />,
+    )
+    const user = await open()
+    const signal = screen.getByRole('button', { name: 'Signal' })
+    expect(screen.getByRole('button', { name: '#a78bfa' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(signal)
+    expect(seen).toHaveBeenLastCalledWith('#ff0000')
+    expect(signal).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('leaves out a preset it cannot parse', async () => {
+    render(<ColorPicker label="Brand colour" swatches={['rebeccapurple', '#ffffff']} />)
+    await open()
+    const presets = screen.getByRole('group', { name: 'Brand colour presets' })
+    expect(presets.querySelectorAll('button')).toHaveLength(1)
+  })
+
+  it('prints the strip names it is given', async () => {
+    render(<ColorPicker label="品牌色" hueLabel="色相" opacityLabel="不透明度" />)
+    await open(/品牌色/)
+    expect(screen.getByText('色相')).toBeInTheDocument()
+    expect(screen.getByText('不透明度')).toBeInTheDocument()
+    expect(screen.queryByText('Hue')).toBeNull()
+  })
 })

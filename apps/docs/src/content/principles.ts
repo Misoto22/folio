@@ -33,33 +33,33 @@ export interface Law {
 export const LAWS: Law[] = [
   {
     n: '01',
-    title: 'The ground is paper.',
-    body: 'White, not off-white, and the same white on every surface. There is no card colour, no elevated panel tint, and no "subtle background" that quietly becomes a second ground.',
-    rules_out: 'A card that separates itself from the page by being a different shade of white.',
+    title: 'The ground is pale and the cards are white.',
+    body: 'One grey page and one white surface on it. The step between them is what says where a card begins, so there is no third tint to choose and no panel that is nearly a card.',
+    rules_out: 'Three greys that differ by two percent, picked per component.',
   },
   {
     n: '02',
-    title: 'A shadow is never blurred.',
-    body: 'The system has no light source, so it has no elevation ramp. Depth is a hairline, a change of ground, or a hard ink offset with no blur radius.',
-    rules_out: 'box-shadow: 0 2px 8px rgba(0,0,0,.08) — and the whole scale it belongs to.',
+    title: 'A shadow is felt, not seen.',
+    body: 'A card carries one faint ring and one short shadow, a floating panel a longer one, and nothing else casts any. Both are tokens, so a theme can take every shadow away at once.',
+    rules_out: 'box-shadow: 0 10px 40px rgba(0,0,0,.3), typed into a component.',
   },
   {
     n: '03',
-    title: 'The rule does the work colour would.',
-    body: 'Three weights, and each is chosen by what it separates: hairline between rows, edge between blocks, hard under a masthead. A monochrome page has nothing else to divide with.',
-    rules_out: 'Five hand-tuned greys, picked per component, that nobody can tell apart.',
+    title: 'Space separates first, a line second.',
+    body: 'Parts of a card stand apart by room. A line is for rows that would run together without one, and it comes in three weights: hairline between rows, edge between blocks, hard under a masthead.',
+    rules_out: 'A card cut into three boxes by a rule under its header and another over its footer.',
   },
   {
     n: '04',
     title: 'There are two text steps and nothing lighter.',
-    body: 'The floor clears AA on white at 6.7:1. Every step above it is darker. A third, lighter grey is not a design decision available here.',
+    body: 'The floor clears AA on the page and on a card. Every step above it is darker. A third, lighter grey is not a design decision available here.',
     rules_out: '#999 on white, for "secondary" text that half the readers cannot see.',
   },
   {
     n: '05',
-    title: 'Chroma is bound to state.',
+    title: 'Every other colour is bound to state.',
     body: 'Green, amber and red mean succeeded, needs attention, and failed. They are never decorative, and the meaning is always doubled — by an icon, by the words, or by both.',
-    rules_out: 'A blue badge because the row needed some colour.',
+    rules_out: 'A green badge because the row needed some colour.',
   },
   {
     n: '06',
@@ -69,9 +69,9 @@ export const LAWS: Law[] = [
   },
   {
     n: '07',
-    title: 'The accent is ink.',
-    body: 'In a monochrome system the single editorial pointer collapses onto the mark. What used to be carried by hue is carried by weight, by an underline, by a filled pill, or by reversal.',
-    rules_out: 'A brand hue reintroduced through a link colour or a hover state.',
+    title: 'One accent, and it means "this one".',
+    body: 'The accent fills the primary button, the chosen item and the switch that is on. It is one token, so a brand replaces it in one line and every component follows.',
+    rules_out: 'A second brand colour, or an accent spent on something nobody can press or choose.',
   },
   {
     n: '08',

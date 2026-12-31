@@ -27,7 +27,7 @@ export function Example() {
         <Button variant="secondary">Set the reporting range</Button>
       </SheetTrigger>
       <SheetContent side="bottom" title="Reporting range" description="Applied to every chart on the page.">
-        <div className="mt-4 grid gap-4 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-4">
           <Field label="From">
             <Input type="date" defaultValue="2026-07-01" />
           </Field>

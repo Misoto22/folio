@@ -3,14 +3,19 @@
 import { PAGE_ZH, templateCopy } from '@/i18n/content'
 import { localePath, type Locale } from '@/i18n/locales'
 import { getMessages } from '@/i18n/messages'
-import { Badge, Card, CardBody, CardTitle, Tag, ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
+import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
 import Link from 'next/link'
 import { useState } from 'react'
+import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { PageIntro } from '@/components/PageIntro'
+import { TemplateWall } from '@/components/TemplateWall'
 import { TEMPLATES, TEMPLATE_CATEGORIES } from '@/content/templates'
 
 /** The strip's "no filter" value. Not a category, so it cannot collide with one. */
 const ALL = '__all__'
+
+/** One screen across the page, then two beside each other, and again. */
+const LEAD_EVERY = 3
 
 /**
  * The template index, filtered by category.
@@ -37,72 +42,65 @@ export function TemplatesIndex({ locale }: { locale: Locale }) {
     category === ALL ? TEMPLATES : TEMPLATES.filter((template) => template.category === category)
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
-      <PageIntro
-        eyebrow={t.nav.start}
-        title={copy?.title ?? t.nav.templates}
-        summary={
-          copy?.summary ??
-          'A gallery answers what a Table looks like. These answer the question after it — which components a real screen needs together, and how they space against each other once there are twelve of them rather than one.'
-        }
-        crumbs={[{ label: copy?.title ?? t.nav.templates }]}
-      />
-
-      <div className="flex flex-col gap-4">
-        <ToggleGroup
-          type="single"
-          value={category}
-          onValueChange={(next) => setCategory(next || ALL)}
-          aria-label={t.nav.sections}
-          className="flex-wrap"
-        >
-          <ToggleGroupItem value={ALL} className="text-meta">
-            {t.nav.allTemplates}
-          </ToggleGroupItem>
-          {groups.map((name) => (
-            <ToggleGroupItem key={name} value={name} className="text-meta">
-              {name}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {shown.map((template) => (
-            <Link
-              key={template.slug}
-              href={localePath(locale, `/templates/${template.slug}/`)}
-              className="group block h-full"
-            >
-              <Card className="h-full transition-colors duration-(--duration-fast) group-hover:border-(--rule-hard)">
-                <CardBody className="flex h-full flex-col gap-4">
-                  <p className="m-0 eyebrow text-(--ink-3-aa)">{template.category}</p>
-                  <div className="flex items-center gap-3">
-                    {/* h2: these sit directly under the page title, with no section
-                        heading between. */}
-                    <CardTitle as="h2">
-                      {templateCopy(locale, template.slug).name ?? template.name}
-                    </CardTitle>
-                    <Badge tone="outline">
-                      {template.uses.length} {t.section.components.toLowerCase()}
-                    </Badge>
-                  </div>
-                  <p className="m-0 text-meta leading-relaxed text-(--ink-3-aa)">
-                    {templateCopy(locale, template.slug).summary ?? template.summary}
-                  </p>
-                  <p className="m-0 border-s border-(--rule-2) ps-3 text-meta leading-relaxed text-(--ink-2)">
-                    {templateCopy(locale, template.slug).tests ?? template.tests}
-                  </p>
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                    {template.uses.slice(0, 6).map((name) => (
-                      <Tag key={name}>{name}</Tag>
-                    ))}
-                    {template.uses.length > 6 && <Tag>+{template.uses.length - 6}</Tag>}
-                  </div>
-                </CardBody>
-              </Card>
-            </Link>
-          ))}
+    <div className="w-full">
+      {/* The wall is beside the light's own words, not among them: its screens
+          are pages with ink of their own. */}
+      <div className="relative isolate">
+        <TemplateWall />
+        <div className="folio-over-light folio-on-light flex flex-col pb-10">
+          <PageIntro
+            title={copy?.title ?? t.nav.templates}
+            summary={
+              copy?.summary ??
+              'Whole screens, put together from the package and nothing else. Open one, change its width, take its source.'
+            }
+          />
+          <ToggleGroup
+            type="single"
+            value={category}
+            onValueChange={(next) => setCategory(next || ALL)}
+            aria-label={t.nav.sections}
+            className="folio-strip max-w-full flex-wrap self-start"
+          >
+            <ToggleGroupItem value={ALL}>{t.nav.allTemplates}</ToggleGroupItem>
+            {groups.map((name) => (
+              <ToggleGroupItem key={name} value={name}>
+                {t.templateGroups[name]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
+      </div>
+
+      <div className="folio-screens">
+        {shown.map((template, index) => {
+          const zh = templateCopy(locale, template.slug)
+          return (
+            // The card is not the link: it holds a live screen, and that screen
+            // holds anchors of its own.
+            <article key={template.slug} data-reveal="" data-lead={index % LEAD_EVERY === 0 || undefined} className="folio-screen group">
+              <div className="folio-screen-picture">
+                <LazyTemplateThumb templateId={template.id} className="bg-transparent" />
+              </div>
+              <div className="flex flex-col gap-2 pt-5 sm:px-2">
+                <p className="m-0 flex items-center gap-3 text-meta text-(--ink-3-aa)">
+                  <span>{t.templateGroups[template.category]}</span>
+                  <span>
+                    {template.uses.length} {t.section.components.toLowerCase()}
+                  </span>
+                </p>
+                {/* h2: these sit directly under the page title, with no section
+                    heading between. */}
+                <h2 className="folio-screen-name m-0 font-heading font-semibold text-(--ink)">
+                  <Link href={localePath(locale, `/templates/${template.slug}/`)} className="after:absolute after:inset-0 after:z-1 after:content-['']">
+                    {zh.name ?? template.name}
+                  </Link>
+                </h2>
+                <p className="m-0 max-w-(--w-reading) text-body text-pretty text-(--ink-2)">{zh.summary ?? template.summary}</p>
+              </div>
+            </article>
+          )
+        })}
       </div>
     </div>
   )

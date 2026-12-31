@@ -1,10 +1,19 @@
 'use client'
 
 import * as SliderPrimitive from '@radix-ui/react-slider'
-import { Fragment, useRef, useState, type ComponentProps } from 'react'
+import { Fragment, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { clampToRange, parseNumber, snapToStep } from '../../lib/numeric'
 import { warnBlankName } from '../../lib/warn'
+import { useFieldsetDisabled } from '../Fieldset/fieldset-context'
+
+/** One tick on a slider's track. */
+export interface SliderMark {
+  /** Where it sits, in the slider's own units. */
+  value: number
+  /** Printed beside the tick. Leave it off for a tick alone. */
+  label?: ReactNode
+}
 
 export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root> {
   /**
@@ -27,7 +36,7 @@ export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root>
    * `showValue`.
    *
    * A slider is a control for a NEIGHBOURHOOD; someone who needs 1,150 rather
-   * than roughly 1,200 is dragging a 16px thumb across a hundred steps to get
+   * than roughly 1,200 is dragging a 20px thumb across a hundred steps to get
    * it. This is the way out, in the place the value already is, rather than a
    * second field beside the track that has to be kept in step by hand.
    *
@@ -44,12 +53,39 @@ export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root>
    * bare number. Left off, the platform announces the value itself.
    */
   format?: (value: number) => string
+  /**
+   * Ticks on the track, at the values worth finding again. A bare number is a
+   * tick; `{ value, label }` prints a label with it, and pressing the label
+   * moves the thumb there.
+   *
+   * They mark, and do not snap: the thumb still stops at every `step`. Mark
+   * every step only when there are few enough to count.
+   */
+  marks?: readonly (number | SliderMark)[]
+  /**
+   * `vertical` stands the track up, for a level read by its height. It fills the
+   * height it is given and is never shorter than 10rem.
+   */
+  orientation?: 'horizontal' | 'vertical'
 }
 
 /** Which box is being typed into, and what is in it. Only one can have focus. */
 interface Draft {
   index: number
   text: string
+}
+
+/**
+ * Where a mark goes, as the primitive would place a thumb there.
+ *
+ * Radix keeps a thumb inside the ends of the track by shifting it up to half its
+ * own 1.25rem, so a mark at a plain percentage sits beside the thumb at the ends
+ * and only meets it in the middle.
+ */
+function markPosition(value: number, min: number, max: number, isReversed: boolean): string {
+  const share = max > min ? clampToRange((value - min) / (max - min), 0, 1) : 0
+  const along = isReversed ? 1 - share : share
+  return `calc(${along * 100}% + ${(1 - along * 2) * 0.625}rem)`
 }
 
 /**
@@ -68,6 +104,8 @@ interface Draft {
  * whenever the exact figure is the point — a budget, a timeout, a price — and
  * leave it off when the value is genuinely approximate, because a box invites
  * precision the setting may not have.
+ *
+ * `marks` puts ticks on the track, and `orientation="vertical"` stands it up.
  *
  * Inside a `Field`, the hint, the error and the requirement land on the THUMB,
  * which is the element carrying `role="slider"` — on the root they would sit on
@@ -92,11 +130,16 @@ export function Slider({
   min = 0,
   max = 100,
   step = 1,
+  marks = [],
+  orientation = 'horizontal',
+  disabled: ownDisabled = false,
   'aria-describedby': describedBy,
   'aria-required': ariaRequired,
   'aria-invalid': ariaInvalid,
   ...props
 }: SliderProps) {
+  const disabled = useFieldsetDisabled() || ownDisabled
+  const isVertical = orientation === 'vertical'
   const names = Array.isArray(label) ? label : [label]
 
   // The other five guarded naming props are plain strings; this one is a
@@ -161,20 +204,42 @@ export function Slider({
 
   const readout = showValue || editable
 
+  // Radix fills from the inline start only when it is TOLD the direction, so the
+  // marks read the same prop rather than the page.
+  const isReversed = (!isVertical && props.dir === 'rtl') !== (props.inverted === true)
+  const ticks = marks.map((mark) => (typeof mark === 'number' ? { value: mark } : mark))
+  const labelled = ticks.filter((tick): tick is SliderMark => tick.label != null)
+  const lowest = current.length > 1 ? Math.min(...current) : min
+  const highest = Math.max(...current)
+  const isFilled = (value: number) => value >= lowest && value <= highest
+  const place = (value: number) => {
+    const at = markPosition(value, min, max, isReversed)
+    return isVertical ? { bottom: at } : { left: at }
+  }
+
   return (
     <div
       className={cn(
-        'flex w-full flex-col gap-3',
+        'flex flex-col gap-3',
+        isVertical ? 'h-full min-h-40 w-fit' : 'w-full',
+        // Labels stand on one side of the track, so centring over the pair would
+        // put the heading over neither.
+        isVertical && (labelled.length > 0 ? 'items-start' : 'items-center'),
         // On the wrapper, and driven by the prop: the thumb is a <span>, so a
         // `disabled:` variant compiles to `&:disabled` and matches nothing —
         // the control was drawn exactly like a live one while refusing to move.
         // The wrapper is also what dims the readout above the track.
-        props.disabled && 'opacity-(--disabled-opacity) pointer-events-none',
+        disabled && 'opacity-(--disabled-opacity) pointer-events-none',
         className,
       )}
     >
       {readout && (
-        <div className="flex items-baseline justify-between gap-4 mono-meta text-(--ink-3-aa)">
+        <div
+          className={cn(
+            'flex mono-meta text-(--ink-3-aa)',
+            isVertical ? cn('flex-col gap-1', labelled.length === 0 && 'items-center') : 'items-baseline justify-between gap-4',
+          )}
+        >
           <span>{heading}</span>
           {editable ? (
             <span className="flex items-baseline gap-1.5">
@@ -194,7 +259,7 @@ export function Slider({
                       // `disabled` on the wrapper is `pointer-events-none`,
                       // which a keyboard walks straight past. Without this, the
                       // one editable part of a disabled slider stays editable.
-                      disabled={props.disabled}
+                      disabled={disabled}
                       value={text}
                       // The name has to differ from the thumb's: both carry the
                       // same value, and two controls announcing "Quality" is a
@@ -222,7 +287,7 @@ export function Slider({
                           event.currentTarget.blur()
                         }
                       }}
-                      className="w-20 rounded-(--radius-sm) border border-(--rule-2) bg-(--paper) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--rule-hard) focus:border-(--ink) aria-invalid:border-(--danger)"
+                      className="w-20 rounded-(--radius-inner) border border-(--field-edge) bg-(--field-fill) px-1.5 py-0.5 text-end tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:border-(--field-edge-hover) focus:border-(--field-edge-focus) aria-invalid:border-(--danger)"
                     />
                   </Fragment>
                 )
@@ -243,38 +308,96 @@ export function Slider({
           `step` are passed on rather than spread for the same reason — the
           typed value is reconciled against them here. */}
       <SliderPrimitive.Root
-        className="group relative flex w-full touch-none select-none items-center py-3"
+        className={cn(
+          'group relative flex touch-none select-none',
+          isVertical ? 'min-h-0 w-fit flex-1 flex-row px-3' : 'w-full flex-col py-3',
+        )}
         value={current}
         min={min}
         max={max}
         step={step}
+        orientation={orientation}
+        disabled={disabled}
         onValueChange={handleChange}
         {...props}
       >
-        <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-(--radius-pill) bg-(--stone) transition-[height] duration-(--duration-fast) group-hover:h-1.5">
-          <SliderPrimitive.Range className="absolute h-full bg-(--accent)" />
-        </SliderPrimitive.Track>
-        {current.map((value, index) => (
-          <SliderPrimitive.Thumb
-            key={index}
-            aria-label={names[index] ?? names[0]}
-            // The thumb is what carries role="slider", so this is where a
-            // Field's description and requirement have to land — on the root
-            // they sit on a <span> with no role, which announces nothing.
-            aria-describedby={describedBy}
-            aria-required={ariaRequired}
-            aria-invalid={ariaInvalid}
-            // Only when a format was given: setting it otherwise would replace
-            // the platform's own reading of the value with the same digits.
-            aria-valuetext={format ? format(value) : undefined}
-            // The visible thumb is 16px; the `before` pseudo-element widens the
-            // hit area to 44px without changing what is drawn.
-            // `transition-transform` and not `all`: the thumb's own position is
-            // set by Radix as a `left` percentage, and transitioning that would
-            // make it lag the pointer. Only the grow-on-grab is animated.
-            className="relative block size-4 rounded-(--radius-pill) border border-(--accent) bg-(--paper) transition-[transform,background-color] duration-(--duration-fast) ease-(--ease-out-expo) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:scale-110 hover:bg-(--stone) active:scale-125 data-[state=active]:scale-125 motion-reduce:transition-none"
-          />
-        ))}
+        {/* The rail holds the track and the thumbs, and nothing else, so a thumb
+            is centred on the track whether or not labels follow it. */}
+        <span
+          className={cn('relative flex items-center', isVertical ? 'flex-col' : 'w-full')}
+        >
+          <SliderPrimitive.Track
+            className={cn(
+              'relative grow overflow-hidden rounded-(--radius-pill) bg-(--control-fill-hover) shadow-(--track-shade)',
+              isVertical ? 'w-5' : 'h-5',
+            )}
+          >
+            <SliderPrimitive.Range
+              className={cn('absolute bg-(--accent)', isVertical ? 'w-full' : 'h-full')}
+            />
+          </SliderPrimitive.Track>
+          {ticks.map((tick) => (
+            <span
+              key={tick.value}
+              aria-hidden="true"
+              className={cn(
+                'absolute size-1 rounded-(--radius-pill)',
+                isVertical ? 'translate-y-1/2' : '-translate-x-1/2',
+                isFilled(tick.value) ? 'bg-(--accent-foreground)' : 'bg-(--ink-3-aa)',
+              )}
+              style={place(tick.value)}
+            />
+          ))}
+          {current.map((value, index) => (
+            <SliderPrimitive.Thumb
+              key={index}
+              aria-label={names[index] ?? names[0]}
+              // The thumb is what carries role="slider", so this is where a
+              // Field's description and requirement have to land — on the root
+              // they sit on a <span> with no role, which announces nothing.
+              aria-describedby={describedBy}
+              aria-required={ariaRequired}
+              aria-invalid={ariaInvalid}
+              // Only when a format was given: setting it otherwise would replace
+              // the platform's own reading of the value with the same digits.
+              aria-valuetext={format ? format(value) : undefined}
+              // The visible thumb is 28 by 20px, as thick as the track; the `before` pseudo-element widens the
+              // hit area to 44px without changing what is drawn.
+              // `scale` and not `all`: the thumb's own position is
+              // set by Radix as a `left` percentage, and transitioning that would
+              // make it lag the pointer. Only the grow-on-grab is animated.
+              className={cn(
+                'relative block rounded-(--radius-pill) border-2 border-(--accent) bg-(--accent-foreground) shadow-(--thumb-shadow) transition-[scale,border-width,background-color] duration-(--duration-settle) ease-(--spring) before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[""] active:scale-115 active:bg-(--accent-foreground)/60 aria-invalid:border-(--danger) motion-reduce:transition-none',
+                isVertical ? 'h-7 w-5' : 'h-5 w-7',
+              )}
+            />
+          ))}
+        </span>
+        {labelled.length > 0 && (
+          // The labels share one grid cell, so the row is as tall, or the column
+          // as wide, as the largest of them. Absolute ones would reserve nothing
+          // and land on whatever comes next.
+          <span
+            className={cn(
+              'grid text-xs text-(--ink-3-aa) tabular-nums',
+              isVertical ? 'ms-3' : 'mt-3 w-full',
+            )}
+          >
+            {labelled.map((tick) => (
+              <span
+                key={tick.value}
+                className={cn(
+                  'relative col-start-1 row-start-1 w-max cursor-pointer',
+                  isVertical ? 'translate-y-1/2 self-end' : '-translate-x-1/2 justify-self-start',
+                  isFilled(tick.value) && 'text-(--ink)',
+                )}
+                style={place(tick.value)}
+              >
+                {tick.label}
+              </span>
+            ))}
+          </span>
+        )}
       </SliderPrimitive.Root>
     </div>
   )

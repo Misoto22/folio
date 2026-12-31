@@ -1,7 +1,8 @@
 'use client'
 
-import { Badge, Button, Input, Select, SelectItem, Switch, TBody, TD, TH, THead, TR, Table, cn } from '@misoto22/folio'
+import { Badge, Button, Checkbox, Input, ListBoxItem, SURFACE_CARD, Select, SelectItem, Switch, TBody, TD, TH, THead, TR, Table, cn } from '@misoto22/folio'
 import { RiAddLine, RiArrowUpLine, RiCheckLine, RiFileCopyLine, RiResetLeftLine, RiSubtractLine } from '@remixicon/react'
+import { IconSwap } from './IconSwap'
 import { Component, createElement, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { COMPONENTS } from '@/generated/component-registry'
 import type { Locale } from '@/i18n/locales'
@@ -63,7 +64,7 @@ export interface PropsPlaygroundProps {
  * `complementary` landmarks that nesting makes. Every AppShell example on the
  * site already passes both. The panel was the one call site that did not.
  *
- * The six `aria-label`s below document no props at all — `Checkbox` is
+ * The `aria-label`s below document no props at all — `Checkbox` is
  * `ComponentProps<typeof CheckboxPrimitive.Root>` and nothing more — so there
  * is no row to seed and no control to offer. Their accessible name comes from
  * the call site, and here the panel IS the call site: a preview of a naked,
@@ -93,6 +94,11 @@ export interface PropsPlaygroundProps {
  * `label-content-name-mismatch`. A pinned `children` retires the count control,
  * because a count of a fixed glyph is not a choice the reader has.
  *
+ * `ListBox.children` is the same case with a harder edge: a `role="listbox"`
+ * around bare text has no options in it, which is not a listbox at all, and axe
+ * says so. `CheckboxGroup` renders without complaint and shows nothing worth
+ * looking at, so both get two of the parts they exist to hold.
+ *
  * Nothing keeps this list current except the sweep that made it necessary:
  * `apps/docs/e2e/a11y.spec.ts` runs axe over this panel on every component
  * page, so a new form control with no name fails `button-name` the day it
@@ -102,7 +108,26 @@ const PINNED: Record<string, Record<string, unknown>> = {
   AppShell: { contentAs: 'div', sidebarLabel: 'Preview sidebar' },
   RecoveryState: { code: '404', heading: 'Page unavailable', message: 'Choose another destination.', level: 2 },
   Checkbox: { 'aria-label': 'Checkbox' },
+  CheckboxGroup: {
+    children: (
+      <>
+        <Checkbox value="one">One</Checkbox>
+        <Checkbox value="two">Two</Checkbox>
+      </>
+    ),
+  },
   Input: { 'aria-label': 'Input' },
+  InputGroup: { 'aria-label': 'InputGroup' },
+  InputOTP: { 'aria-label': 'InputOTP' },
+  SearchField: { 'aria-label': 'SearchField' },
+  ListBox: {
+    children: (
+      <>
+        <ListBoxItem value="one">One</ListBoxItem>
+        <ListBoxItem value="two">Two</ListBoxItem>
+      </>
+    ),
+  },
   NativeSelect: { 'aria-label': 'NativeSelect' },
   NumberField: { 'aria-label': 'NumberField' },
   Slider: { label: 'Slider' },
@@ -250,16 +275,14 @@ export function PropsPlayground({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="overflow-hidden rounded-(--radius-lg) border border-(--rule)">
+      <div className={cn('overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--rule) bg-(--paper-2) px-2 py-1.5">
           <span className="ps-2 mono-meta text-(--ink-3-aa)">{t.playground.title}</span>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={copy} className="gap-2">
-              {copied ? (
-                <RiCheckLine size={14} aria-hidden />
-              ) : (
-                <RiFileCopyLine size={14} aria-hidden />
-              )}
+              <IconSwap name={copied ? 'done' : 'copy'}>
+                {copied ? <RiCheckLine size={14} /> : <RiFileCopyLine size={14} />}
+              </IconSwap>
               {copied ? t.playground.copied : t.playground.copy}
             </Button>
             <Button size="sm" variant="ghost" onClick={reset} className="gap-2">

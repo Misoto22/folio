@@ -2,22 +2,25 @@ import { apiCopy } from '@/i18n/api'
 import { componentCopy, componentName, groupName } from '@/i18n/content'
 import { exampleCopy, exampleTitle } from '@/i18n/examples'
 import { localePath, type Locale } from '@/i18n/locales'
-import { fill, getMessages } from '@/i18n/messages'
-import { Alert, Badge, Kbd, Separator, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
-import { RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
-import { IconTile } from '@/components/IconTile'
-import { GROUP_ICON, HEADING_ICON } from '@/content/icons'
+import { getMessages } from '@/i18n/messages'
+import { Alert, Badge, Kbd, SURFACE_CARD, SURFACE_CARD_LIFT, TBody, TD, TH, THead, TR, Table } from '@misoto22/folio'
+import { RiArrowLeftLine, RiArrowRightLine, RiCheckboxCircleLine, RiCloseCircleLine } from '@remixicon/react'
+import { HEADING_ICON } from '@/content/icons'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CodeBlock } from '@/components/CodeBlock'
+import { ComponentCard } from '@/components/ComponentGallery'
 import { ExampleCanvas } from '@/components/ExampleCanvas'
-import { PageIntro, SectionHeading } from '@/components/PageIntro'
+import { Chapter, Figure, PageIntro } from '@/components/PageIntro'
 import { PageTabs } from '@/components/PageTabs'
-import { Prose } from '@/components/Prose'
+import { Prose, RichText } from '@/components/Prose'
 import { PropsPlayground } from '@/components/PropsPlayground'
+import { LazySpecimen } from '@/components/LazyThumbs'
 import { PropsTable } from '@/components/PropsTable'
 import { TocRail } from '@/components/TocRail'
-import { BY_SLUG, COMPONENTS } from '@/content/registry'
+import { hasSpecimen } from '@/content/specimens'
+import { BY_SLUG, COMPONENTS, groupedComponents } from '@/content/registry'
+import { galleryEntry } from '@/lib/gallery'
 import { componentExamples, componentSource, componentTypes } from '@/lib/docs'
 
 /**
@@ -89,40 +92,46 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
     text: zh.practices?.[index] ?? practice.text,
   }))
 
+  // What only exists once it is opened leads with itself, open.
+  const isOpened = hasSpecimen(entry.slug)
+
   const examplesBlock = (
     <>
       {examples.length > 0 && (
-        <section className="flex flex-col gap-6">
-          <SectionHeading id="examples">{t.section.examples}</SectionHeading>
-          {examples.map((example) => (
-            <div key={example.id} className="flex flex-col gap-3">
-              {/* The kicker and its sentence are one unit and sit closer to
-                  each other than either does to the canvas — otherwise the
-                  description reads as a caption for the preview below it
-                  rather than as the answer to the heading above it. */}
-              <div className="flex flex-col gap-2">
+        <section className="flex flex-col gap-16 sm:gap-24">
+          {/* The first example IS the masthead's second half, so the heading over
+              it is there for the outline and for a screen reader. */}
+          <h2 id="examples" className="sr-only">{t.section.examples}</h2>
+          {isOpened && (
+            <div className={`folio-specimen ${SURFACE_CARD}`}>
+              <LazySpecimen slug={entry.slug} className="h-full" />
+            </div>
+          )}
+          {examples.map((example, index) => (
+            <Figure key={example.id} isLead={index === 0 && !isOpened}>
+              <div className="folio-figure-words flex flex-col gap-3">
                 {/* An <h3>, not a styled <p>. It was the one part of the page a
                     reader three screens down could not navigate to, and half of
                     what is worth reading on a component page is under it. */}
                 <h3
                   id={`example-${example.id}`}
-                  className="m-0 scroll-mt-(--scroll-offset) text-body font-medium text-(--ink)"
+                  className="folio-figure-title m-0 scroll-mt-(--scroll-offset) font-heading font-semibold text-balance text-(--ink) first-letter:uppercase"
                 >
                   {exampleTitle(locale, `${entry.dir}/${example.id}`, example.title)}
                 </h3>
                 {example.description && (
-                  <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-                    {exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)}
+                  <p className="m-0 max-w-(--w-reading) text-sm leading-relaxed text-pretty text-(--ink-3-aa)">
+                    <RichText text={exampleCopy(locale, `${entry.dir}/${example.id}`, example.description)} />
                   </p>
                 )}
               </div>
               <ExampleCanvas
                 exampleKey={`${entry.dir}/${example.id}`}
-                html={example.html}
-                snippet={example.snippet}
+                html={(locale === 'zh' && example.zh?.html) || example.html}
+                snippet={(locale === 'zh' && example.zh?.snippet) || example.snippet}
                 previewHeight={entry.previewHeight}
               />
-            </div>
+            </Figure>
           ))}
         </section>
       )}
@@ -132,28 +141,10 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
 
   const overview = (
     <>
-      {/* The component first, then the writing about it. The examples used to
-          be the fifth section, under a callout, the import line, the notes,
-          the anatomy and the practices — a reader came to see a Button and
-          met four screens of prose about one. */}
-      <Glance
-        title={t.section.glance}
-        keyboardLabel={t.section.keyboard}
-        keyboard={(entry.keyboard ?? []).slice(0, 2).map((row, index) => ({
-          keys: row.keys,
-          does: zh.keyboard?.[index] ?? row.does,
-        }))}
-        propsLabel={t.section.props}
-        props={propRows.map((row) => row.name)}
-        more={(count) => fill(t.section.more, { count })}
-        promiseLabel={t.section.accessibility}
-        promise={(zh.accessibility ?? entry.accessibility ?? [])[0]}
-      />
-
+      {/* The component first, then the writing about it. */}
       {examplesBlock}
 
-      <section className="flex flex-col gap-4">
-        <SectionHeading id="usage">{t.section.usage}</SectionHeading>
+      <Chapter id="usage" title={t.section.usage}>
         {(zh.when ?? entry.when) && (
           <Alert title={t.section.whenToReach} hideIcon>
             {zh.when ?? entry.when}
@@ -177,18 +168,16 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           lang="tsx"
           label={`${subject} import`}
         />
-      </section>
+      </Chapter>
 
       {primary?.description && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="notes">{t.section.notes}</SectionHeading>
+        <Chapter id="notes" title={t.section.notes}>
           <Prose text={apiCopy(locale, `${entry.dir}.${primary.name}`, primary.description)} />
-        </section>
+        </Chapter>
       )}
 
       {anatomy.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="anatomy">{t.section.anatomy}</SectionHeading>
+        <Chapter id="anatomy" title={t.section.anatomy}>
           <Table caption={`${entry.name} anatomy`}>
             <THead>
               <TR>
@@ -202,7 +191,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                   <TD className="align-top">
                     {/* Numbered, so "the second part" is something a reader
                         can say, and point back to, in a review. */}
-                    <span className="me-2.5 inline-flex size-5.5 items-center justify-center rounded-(--radius-pill) bg-(--ink) align-middle text-micro font-medium text-(--paper) tabular-nums">
+                    <span className="me-2.5 inline-flex size-5.5 items-center justify-center rounded-(--radius-pill) bg-(--accent-muted) align-middle text-micro font-medium text-(--accent-on-muted)">
                       {index + 1}
                     </span>
                     <span className="text-sm text-(--ink)">{part.element}</span>
@@ -213,31 +202,30 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                     )}
                   </TD>
                   <TD className="max-w-(--measure-record) align-top text-meta leading-relaxed">
-                    {part.description}
+                    <RichText text={part.description} />
                   </TD>
                 </TR>
               ))}
             </TBody>
           </Table>
-        </section>
+        </Chapter>
       )}
 
       {practices.length > 0 && (
-        <section className="flex flex-col gap-5">
-          <SectionHeading id="best-practices">{t.section.practices}</SectionHeading>
-          {/* Two cards, and the half a reader is in is said by an icon, a word
-              AND the card's top edge in the state colour. A green tick beside a
+        <Chapter id="best-practices" title={t.section.practices}>
+          {/* Two cards, and the half a reader is in is said by an icon and a word. A green tick beside a
               red cross is one distinction spent twice; either alone would leave
               the page unreadable to the eight percent of men who cannot tell
               them apart, which is why the word stays. */}
           <div className="grid gap-4 sm:grid-cols-2">
-            {PRACTICE_HALVES.map(({ kind, icon: Icon, tone, edge }) => {
+            {PRACTICE_HALVES.map(({ kind, icon: Icon, tone }) => {
               const half = practices.filter((practice) => practice.kind === kind)
               if (half.length === 0) return null
               return (
                 <div
                   key={kind}
-                  className={`flex flex-col gap-3 rounded-(--radius-lg) border border-(--rule-2) border-t-4 bg-(--paper-2) p-5 ${edge}`}
+                  data-reveal=""
+                  className={`flex flex-col gap-3 rounded-(--radius-lg) p-5 ${SURFACE_CARD}`}
                 >
                   <h3 className={`m-0 flex items-center gap-2 text-body font-medium ${tone}`}>
                     <Icon size={18} aria-hidden />
@@ -246,7 +234,7 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                   <ul className="m-0 flex list-none flex-col gap-3 p-0">
                     {half.map((practice) => (
                       <li key={practice.text} className="text-body text-(--ink-2)">
-                        {practice.text}
+                        <RichText text={practice.text} />
                       </li>
                     ))}
                   </ul>
@@ -254,12 +242,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               )
             })}
           </div>
-        </section>
+        </Chapter>
       )}
 
       {parts.length > 0 && (
-        <section className="flex flex-col gap-6">
-          <SectionHeading id="parts">{t.section.parts}</SectionHeading>
+        <Chapter id="parts" title={t.section.parts}>
           <p className="m-0 max-w-(--w-reading) text-body text-(--ink-3-aa)">
             {t.section.partsNote}
           </p>
@@ -280,12 +267,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               />
             </div>
           ))}
-        </section>
+        </Chapter>
       )}
 
       {reexports.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="reexports">{t.section.reexports}</SectionHeading>
+        <Chapter id="reexports" title={t.section.reexports}>
           <div className="flex flex-col gap-3">
             {reexports.map((item) => (
               <div key={item.name} className="flex flex-col gap-1">
@@ -298,19 +284,17 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               </div>
             ))}
           </div>
-        </section>
+        </Chapter>
       )}
 
       {types && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="types">{t.section.types}</SectionHeading>
+        <Chapter id="types" title={t.section.types}>
           <CodeBlock {...types} />
-        </section>
+        </Chapter>
       )}
 
       {entry.keyboard && entry.keyboard.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="keyboard">{t.section.keyboard}</SectionHeading>
+        <Chapter id="keyboard" title={t.section.keyboard}>
           <Table caption={`${entry.name} keyboard interactions`}>
             <THead>
               <TR>
@@ -329,52 +313,46 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
                     </span>
                   </TD>
                   <TD className="max-w-(--measure-record) align-top text-meta leading-relaxed">
-                    {zh.keyboard?.[index] ?? row.does}
+                    <RichText text={zh.keyboard?.[index] ?? row.does} />
                   </TD>
                 </TR>
               ))}
             </TBody>
           </Table>
-        </section>
+        </Chapter>
       )}
 
       {entry.accessibility && entry.accessibility.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <SectionHeading id="accessibility">{t.section.accessibility}</SectionHeading>
+        <Chapter id="accessibility" title={t.section.accessibility}>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {(zh.accessibility ?? entry.accessibility).map((note) => (
               <li
                 key={note}
                 className="max-w-(--w-reading) border-s border-(--rule-2) ps-4 text-body text-(--ink-2)"
               >
-                {note}
+                <RichText text={note} />
               </li>
             ))}
           </ul>
-        </section>
+        </Chapter>
       )}
 
       {related.length > 0 && (
         <>
-          <Separator />
-          <section className="flex flex-col gap-4">
-            <SectionHeading id="related">{t.section.related}</SectionHeading>
-            <div className="flex flex-wrap gap-2">
+          <Chapter id="related" title={t.section.related}>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {related.map((item) => (
-                <Link key={item!.slug} href={localePath(locale, `/components/${item!.slug}/`)}>
-                  <Badge tone="outline">{item!.name}</Badge>
-                </Link>
+                <ComponentCard key={item!.slug} entry={galleryEntry(locale, item!)} />
               ))}
             </div>
-          </section>
+          </Chapter>
         </>
       )}
     </>
   )
 
   const properties = (
-    <section className="flex flex-col gap-5">
-      <SectionHeading id="props">{t.section.props}</SectionHeading>
+    <Chapter id="props" title={t.section.props}>
       <PropsPlayground
         name={subject}
         rows={propRows}
@@ -392,61 +370,11 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
           />
         }
       />
-    </section>
+    </Chapter>
   )
 
   return (
-    // Two real columns, not a centred one with something floated beside it:
-    // the rail is a column, so it can never sit over the prose. It appears
-    // from `xl` up, where there is room for it without taking width off the
-    // reading column.
-    //
-    // NO `items-start`. The rail is a `sticky` block INSIDE its column, and a
-    // sticky element travels only as far as its containing block reaches — so
-    // a column sized to its own content gives it a few hundred pixels and
-    // then lets it scroll away with the page, which is the exact bug the rail
-    // was built to fix. Stretched, the column is as tall as the article and
-    // the rail holds its place the whole way down.
-    <div className="mx-auto flex w-full max-w-4xl gap-10 xl:max-w-[70rem]">
-      <article className="flex min-w-0 flex-1 flex-col gap-8">
-        <PageIntro
-          eyebrow={groupName(locale, entry.group)}
-          title={componentName(locale, entry.slug, entry.name)}
-          summary={zh.summary ?? entry.summary}
-          icon={GROUP_ICON[entry.group]}
-          crumbs={[
-            { label: t.section.components, href: localePath(locale, '/components/') },
-            { label: groupName(locale, entry.group) },
-          ]}
-        >
-          {/* What the page holds, counted, each a jump to its section. A reader
-              deciding whether this page answers their question gets the answer
-              before the first scroll. */}
-          <nav aria-label={t.section.glance} className="flex flex-wrap gap-2">
-            {[
-              { id: 'examples', label: t.section.examples, count: examples.length },
-              { id: 'props', label: t.section.props, count: propRows.length },
-              { id: 'keyboard', label: t.section.keyboard, count: entry.keyboard?.length ?? 0 },
-              { id: 'accessibility', label: t.section.accessibility, count: entry.accessibility?.length ?? 0 },
-            ]
-              .filter((fact) => fact.count > 0)
-              .map((fact) => {
-                const Icon = HEADING_ICON[fact.id]!
-                return (
-                  <a
-                    key={fact.id}
-                    href={`#${fact.id}`}
-                    className="inline-flex h-8 items-center gap-2 rounded-(--radius-pill) bg-(--paper-2) px-3 text-meta text-(--ink-2) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink)"
-                  >
-                    <Icon size={14} aria-hidden />
-                    {fact.label}
-                    <span className="font-medium text-(--ink) tabular-nums">{fact.count}</span>
-                  </a>
-                )
-              })}
-          </nav>
-        </PageIntro>
-
+    <article className="flex w-full min-w-0 flex-col gap-8">
         <PageTabs
           label={componentName(locale, entry.slug, entry.name)}
           tabs={[
@@ -463,18 +391,91 @@ export async function ComponentPage({ locale, slug }: { locale: Locale; slug: st
               panel: properties,
             },
           ]}
-        />
-      </article>
+        >
+        <PageIntro
+          eyebrow={groupName(locale, entry.group)}
+          title={componentName(locale, entry.slug, entry.name)}
+          summary={zh.summary ?? entry.summary}
+          crumbs={[
+            { label: t.section.components, href: localePath(locale, '/components/') },
+            { label: groupName(locale, entry.group) },
+          ]}
+        >
+          {/* What the page holds, counted, each a jump to its section. A reader
+              deciding whether this page answers their question gets the answer
+              before the first scroll. */}
+          <nav aria-label={t.section.glance} className="flex flex-wrap gap-x-5 gap-y-1">
+            {[
+              { id: 'examples', label: t.section.examples, count: examples.length },
+              { id: 'props', label: t.section.props, count: propRows.length },
+              { id: 'keyboard', label: t.section.keyboard, count: entry.keyboard?.length ?? 0 },
+              { id: 'accessibility', label: t.section.accessibility, count: entry.accessibility?.length ?? 0 },
+            ]
+              .filter((fact) => fact.count > 0)
+              .map((fact) => {
+                const Icon = HEADING_ICON[fact.id]!
+                return (
+                  <a
+                    key={fact.id}
+                    href={`#${fact.id}`}
+                    className="inline-flex h-8 items-center gap-1.5 text-sm text-(--ink-2) no-underline transition-colors duration-(--duration-fast) hover:text-(--ink) pointer-coarse:min-h-11"
+                  >
+                    <Icon size={15} aria-hidden />
+                    <span className="font-medium text-(--ink)">{fact.count}</span>
+                    {fact.label}
+                  </a>
+                )
+              })}
+          </nav>
+        </PageIntro>
+        </PageTabs>
+        <Pager locale={locale} slug={entry.slug} />
+      <TocRail label={t.section.onThisPage} glyphs className="hidden xl:block" />
+    </article>
+  )
+}
 
-      <TocRail label={t.section.onThisPage} glyphs className="hidden w-56 shrink-0 xl:block" />
-    </div>
+/** The catalogue's order, which is the rail's, so the pager steps where the eye would. */
+const ORDER = groupedComponents().flatMap((section) => section.entries)
+
+/** The component before this one and the one after it, at the foot of the page. */
+function Pager({ locale, slug }: { locale: Locale; slug: string }) {
+  const t = getMessages(locale)
+  const at = ORDER.findIndex((entry) => entry.slug === slug)
+  const previous = ORDER[at - 1]
+  const next = ORDER[at + 1]
+  const box =
+    `group flex min-h-16 items-center gap-3 rounded-(--radius-lg) px-5 py-3 ${SURFACE_CARD} ${SURFACE_CARD_LIFT}`
+  const glyph = 'shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-base) ease-(--ease-out-expo) rtl:-scale-x-100 motion-reduce:transition-none'
+
+  return (
+    <nav aria-label={t.pager.label} className="grid gap-3 pt-8 sm:grid-cols-2">
+      {previous && (
+        <Link rel="prev" href={localePath(locale, `/components/${previous.slug}/`)} className={box}>
+          <RiArrowLeftLine size={18} aria-hidden className={`${glyph} group-hover:-translate-x-1 rtl:group-hover:translate-x-1`} />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-meta text-(--ink-3-aa)">{t.pager.previous}</span>
+            <span className="truncate font-medium text-(--ink)">{componentName(locale, previous.slug, previous.name)}</span>
+          </span>
+        </Link>
+      )}
+      {next && (
+        <Link rel="next" href={localePath(locale, `/components/${next.slug}/`)} className={`${box} justify-end text-end sm:col-start-2`}>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-meta text-(--ink-3-aa)">{t.pager.next}</span>
+            <span className="truncate font-medium text-(--ink)">{componentName(locale, next.slug, next.name)}</span>
+          </span>
+          <RiArrowRightLine size={18} aria-hidden className={`${glyph} group-hover:translate-x-1 rtl:group-hover:-translate-x-1`} />
+        </Link>
+      )}
+    </nav>
   )
 }
 
 /** The two halves of "best practices", and the second signal each one carries. */
 const PRACTICE_HALVES = [
-  { kind: 'do' as const, icon: RiCheckboxCircleLine, tone: 'text-(--ok)', edge: 'border-t-(--ok)' },
-  { kind: 'dont' as const, icon: RiCloseCircleLine, tone: 'text-(--danger)', edge: 'border-t-(--danger)' },
+  { kind: 'do' as const, icon: RiCheckboxCircleLine, tone: 'text-(--ok)' },
+  { kind: 'dont' as const, icon: RiCloseCircleLine, tone: 'text-(--danger)' },
 ]
 
 /**
@@ -497,104 +498,3 @@ const OVERVIEW_ANCHORS = [
   'accessibility',
   'related',
 ]
-
-/**
- * The page's "at a glance" row: what a reader checks before reading.
- *
- * Three cards drawn from data every entry already carries — the first keys of
- * its keyboard contract as keycaps, its props as names, its first accessibility
- * promise — so a skim answers "does it do Escape?", "is there a size prop?"
- * and "is it announced?" without a scroll. A card with nothing to show is left
- * out rather than drawn empty.
- */
-function Glance({
-  title,
-  keyboardLabel,
-  keyboard,
-  propsLabel,
-  props,
-  more,
-  promiseLabel,
-  promise,
-}: {
-  title: string
-  keyboardLabel: string
-  keyboard: { keys: string[]; does: string }[]
-  propsLabel: string
-  props: string[]
-  more: (count: number) => string
-  promiseLabel: string
-  promise?: string
-}) {
-  const SHOWN = 6
-  const cards = [
-    keyboard.length > 0 && (
-      <GlanceCard key="keyboard" icon={HEADING_ICON.keyboard!} label={keyboardLabel} href="#keyboard">
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {keyboard.map((row) => (
-            <li key={row.keys.join('+')} className="flex items-center gap-1.5 text-meta text-(--ink-2)">
-              {row.keys.map((key) => (
-                <Kbd key={key} className="shrink-0">{key}</Kbd>
-              ))}
-              <span className="min-w-0 truncate">{row.does}</span>
-            </li>
-          ))}
-        </ul>
-      </GlanceCard>
-    ),
-    props.length > 0 && (
-      <GlanceCard key="props" icon={HEADING_ICON.props!} label={propsLabel} href="#props">
-        <p className="m-0 flex flex-wrap gap-1.5">
-          {props.slice(0, SHOWN).map((name) => (
-            <code key={name} className="rounded-(--radius-sm) bg-(--paper) px-1.5 py-0.5 font-mono text-caption text-(--ink)">
-              {name}
-            </code>
-          ))}
-          {props.length > SHOWN && (
-            <span className="px-1 text-meta text-(--ink-3-aa)">{more(props.length - SHOWN)}</span>
-          )}
-        </p>
-      </GlanceCard>
-    ),
-    promise && (
-      <GlanceCard key="a11y" icon={HEADING_ICON.accessibility!} label={promiseLabel} href="#accessibility">
-        <p className="m-0 line-clamp-3 text-meta text-(--ink-2)">{promise}</p>
-      </GlanceCard>
-    ),
-  ].filter(Boolean)
-
-  if (cards.length === 0) return null
-  return (
-    // `minmax(0, 1fr)`, not the default `auto` minimum: a keyboard line is
-    // truncated, and a track sized to its content would take the line's FULL
-    // width first — on a phone, 624px of card in a 390px page.
-    <section
-      aria-label={title}
-      className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(3,minmax(0,1fr))]"
-    >
-      {cards}
-    </section>
-  )
-}
-
-function GlanceCard({
-  icon,
-  label,
-  href,
-  children,
-}: {
-  icon: Parameters<typeof IconTile>[0]['icon']
-  label: string
-  href: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-(--radius-lg) bg-(--paper-2) p-4">
-      <a href={href} className="flex items-center gap-2 text-meta font-medium text-(--ink) no-underline">
-        <IconTile icon={icon} size="sm" className="bg-(--paper)" />
-        {label}
-      </a>
-      {children}
-    </div>
-  )
-}

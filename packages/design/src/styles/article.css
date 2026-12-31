@@ -50,7 +50,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--font-heading, var(--serif));
-  font-weight: 400;
+  font-weight: var(--heading-weight, 600);
   line-height: 1.25;
   /* An anchored heading has to clear the masthead it scrolls under. */
   scroll-margin-top: var(--scroll-offset);
@@ -69,12 +69,10 @@
   font-size: var(--fs-item);
 }
 [data-folio-article] :is(h5, h6) {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3-aa);
+  font-size: 1rem;
+}
+[data-folio-article] h6 {
+  color: var(--ink-2);
 }
 
 /* ─── Rhythm ───────────────────────────────────────────────────────────────
@@ -227,11 +225,11 @@
 
 [data-folio-article] blockquote {
   padding-inline-start: var(--space-quote);
-  border-inline-start: 2px solid var(--rule-hard);
+  border-inline-start: 3px solid var(--accent);
   color: var(--ink);
   font-family: var(--serif);
-  font-size: var(--fs-item);
-  line-height: 1.55;
+  font-size: var(--fs-sub);
+  line-height: 1.45;
 }
 [data-folio-article] blockquote p + p {
   margin-block-start: var(--space-list-block);
@@ -240,10 +238,9 @@
   display: block;
   margin-block-start: 0.75em;
   color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 0.875rem;
   font-style: normal;
-  letter-spacing: 0.08em;
 }
 
 /* ─── Code ─────────────────────────────────────────────────────────────────
@@ -252,13 +249,14 @@
 
 [data-folio-article] code {
   background: var(--stone);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   padding: var(--space-code-y) var(--space-chip-x);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.85em;
 }
-[data-folio-article] pre {
+/* Not the one inside a `CodeBlock`, which brings its own frame. */
+[data-folio-article] pre:where(:not([data-folio-code] *)) {
   padding: 1rem 1.125rem;
   overflow-x: auto;
   background: var(--paper-2);
@@ -266,8 +264,6 @@
   border-radius: var(--radius-lg);
   font-size: 13px;
   line-height: 1.7;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 [data-folio-article] pre code {
   background: none;
@@ -288,7 +284,9 @@
   margin-block-start: 2em;
 }
 [data-folio-article] :is(img, video) {
-  display: block;
+  /* Not `display: block`, which would undo a class that hides one: a picture
+     drawn for the light page and one for the dark sit side by side in a figure. */
+  vertical-align: top;
   max-width: 100%;
   height: auto;
   border-radius: var(--radius);
@@ -296,16 +294,12 @@
 [data-folio-article] figcaption {
   margin-block-start: 0.75em;
   color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 [data-folio-article] .folio-table-scroll {
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 [data-folio-article] table {
   border-collapse: collapse;
@@ -314,15 +308,16 @@
 }
 [data-folio-article] th {
   padding: 0.65em 1.25em 0.65em 0;
-  border-block-end: 1px solid var(--rule-hard);
-  color: var(--ink-3-aa);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  border-block-end: 1px solid var(--rule-2);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-align: start;
   white-space: nowrap;
+}
+/* A row's own name is ruled as its row is. */
+[data-folio-article] tbody th {
+  border-block-end-color: var(--rule);
 }
 [data-folio-article] td {
   padding: 0.65em 1.25em 0.65em 0;
@@ -344,7 +339,7 @@
 
 [data-folio-article] kbd {
   border: 1px solid var(--rule-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inner);
   padding: var(--space-kbd-y) var(--space-chip-x);
   color: var(--ink-2);
   font-family: var(--mono);
@@ -367,8 +362,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding-block: 0.35em;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
 }
 /* A block-level `math` is not affected by the container's `text-align`, so it
    is centred the way any block is: by its own margins. */
@@ -390,11 +383,7 @@
   font-size: 0.875rem;
 }
 [data-folio-article] .footnotes h2 {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-3-aa);
+  font-size: 1rem;
 }
 /* The reference and its back-arrow keep the underline every other link in the
    article has. Stripping it was a WCAG 1.4.1 failure and axe says so: a link
@@ -404,4 +393,29 @@
 [data-folio-article] .footnote-backref {
   /* The glyph is the affordance; a name is not. */
   font-size: 0.9em;
+}
+
+/* The scrollbar `scroll-slim` draws, written out again: this sheet is read by
+   pages that compile no Tailwind, where the utility does not exist. */
+@supports not selector(::-webkit-scrollbar) {
+  [data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+  }
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math)::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent padding-box;
+}
+[data-folio-article] :is(pre:where(:not([data-folio-code] *)), .folio-table-scroll, .folio-math):is(:hover, :focus-visible, :focus-within)::-webkit-scrollbar-thumb {
+  background-color: var(--rule-2);
 }

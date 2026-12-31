@@ -44,7 +44,7 @@ describe('font stacks', () => {
    * surface fell back to the platform's system font. Inside misoto22-site,
    * where next/font defines those names, it looked perfect.
    */
-  it.each(['sans', 'serif', 'mono', 'cjk-sans', 'cjk-serif'])(
+  it.each(['sans', 'sans-onest', 'sans-hanken', 'serif', 'mono', 'cjk-sans', 'cjk-serif'])(
     '--%s only reads a bare var() that this file itself declares',
     (token) => {
       const declared = new Set(declarations(TOKENS).map(([name]) => name))
@@ -65,7 +65,7 @@ describe('font stacks', () => {
     const declared = new Set(
       [...FONTS.matchAll(/font-family:\s*'([^']+)'/g)].map((match) => match[1]),
     )
-    for (const token of ['sans', 'serif', 'mono']) {
+    for (const token of ['sans-onest', 'sans-hanken', 'serif', 'mono']) {
       const value = declarations(TOKENS).find(([name]) => name === token)![1]
       const fallback = value.match(/var\(--font-[\w-]+,\s*'([^']+)'\)/)?.[1]
       expect(declared).toContain(fallback)
@@ -136,7 +136,8 @@ describe('lengths inside calc()', () => {
   it('reads no token that is declared as a bare zero', () => {
     const declared = new Map(declarations(TOKENS))
     const offenders = calcExpressions().flatMap(([file, expression]) =>
-      [...expression.matchAll(VAR)]
+      // A factor may be a bare zero: `0.2em * 0` is a length. A term may not.
+      [...expression.replace(/\*\s*var\([^()]*\)/g, '').matchAll(VAR)]
         .map((match) => match[1]!.slice(2))
         .filter((name) => UNITLESS_ZERO.test(declared.get(name) ?? ''))
         .map((name) => `${file}: ${expression} reads --${name}: ${declared.get(name)}`),

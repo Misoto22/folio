@@ -44,3 +44,11 @@ describe('EmptyState', () => {
     }
   })
 })
+
+describe('EmptyState size', () => {
+  it('shrinks to fit a panel without touching the heading level', () => {
+    const { container } = render(<EmptyState size="sm" level={3} title="No invoices yet" />)
+    expect(container.firstElementChild).toHaveClass('py-10')
+    expect(screen.getByRole('heading', { level: 3 })).toHaveClass('text-[length:var(--fs-item)]')
+  })
+})

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { Button } from '../Button/Button'
+import { ButtonGroup } from '../ButtonGroup/ButtonGroup'
 import { Toolbar } from './Toolbar'
 
 describe('Toolbar', () => {
@@ -71,5 +73,19 @@ describe('Toolbar', () => {
     // `classList`, not a substring: `z-(--z-sticky)` contains the word.
     expect(bar.classList.contains('sticky')).toBe(false)
     expect(bar.className).toContain('border-t')
+  })
+
+  it('hugs its controls and touches no edge when inline', () => {
+    render(
+      <Toolbar label="Formatting" position="inline">
+        <ButtonGroup label="History">
+          <Button>Undo</Button>
+        </ButtonGroup>
+      </Toolbar>,
+    )
+    const bar = screen.getByRole('group', { name: 'Formatting' })
+    expect(bar).toHaveClass('w-fit', 'rounded-(--radius-lg)')
+    expect(bar.classList.contains('sticky')).toBe(false)
+    expect(bar).toContainElement(screen.getByRole('group', { name: 'History' }))
   })
 })

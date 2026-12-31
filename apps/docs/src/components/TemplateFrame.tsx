@@ -3,12 +3,13 @@
 import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio'
 import { RiComputerLine, RiSmartphoneLine, RiTabletLine } from '@remixicon/react'
 import { useState } from 'react'
-import { TEMPLATE_COMPONENTS } from '@/generated/template-registry'
+import { useLocale, useMessages } from '@/i18n/useLocale'
+import { templateFor } from '@/generated/template-registry'
 
 const WIDTHS = {
-  mobile: { label: 'Mobile', width: 390, icon: RiSmartphoneLine },
-  tablet: { label: 'Tablet', width: 768, icon: RiTabletLine },
-  desktop: { label: 'Desktop', width: 0, icon: RiComputerLine },
+  mobile: { width: 390, icon: RiSmartphoneLine },
+  tablet: { width: 768, icon: RiTabletLine },
+  desktop: { width: 0, icon: RiComputerLine },
 } as const
 
 type Size = keyof typeof WIDTHS
@@ -35,8 +36,10 @@ export interface TemplateFrameProps {
  * "Mobile" on a desktop left a two-column dashboard crushed into 390px.
  */
 export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
+  const t = useMessages().screen
   const [size, setSize] = useState<Size>('desktop')
-  const Template = TEMPLATE_COMPONENTS[templateId]
+  const locale = useLocale()
+  const Template = templateFor(templateId, locale)
 
   if (!Template) {
     return (
@@ -49,43 +52,43 @@ export function TemplateFrame({ templateId, name }: TemplateFrameProps) {
   return (
     // A whole page rendered inside a frame: its headings belong to the template
     // being shown, not to the documentation page showing it.
-    <div data-toc-skip="" className="overflow-hidden rounded-(--radius-frame) border border-(--rule)">
+    <div data-toc-skip="" className="folio-stage-glass">
       {/* The system's own segmented control rather than three ghost buttons.
           They collapse to icons on a phone, where "which one is on" was a
           change of ink colour between three near-identical glyphs; the strip
           moves a filled pill instead. */}
-      <div className="flex justify-end border-b border-(--rule) bg-(--paper-2) px-2 py-1.5">
+      <div className="folio-over-light folio-on-light flex justify-center p-3">
         <ToggleGroup
           type="single"
           value={size}
-          aria-label={`${name} width`}
+          aria-label={`${name}, ${t.width}`}
           onValueChange={(next) => setSize((next as Size) || 'desktop')}
         >
           {(Object.keys(WIDTHS) as Size[]).map((key) => {
             const option = WIDTHS[key]
             const Icon = option.icon
             return (
-              <ToggleGroupItem key={key} value={key} aria-label={option.label} className="gap-2">
+              <ToggleGroupItem key={key} value={key} aria-label={t[key]} className="gap-2">
                 <Icon size={14} aria-hidden />
-                <span className="max-sm:sr-only">{option.label}</span>
+                <span className="max-sm:sr-only">{t[key]}</span>
               </ToggleGroupItem>
             )
           })}
         </ToggleGroup>
       </div>
 
-      <div className="bg-(--paper-2) p-4">
+      <div className="px-2 pb-2 [--inset:--spacing(2)] sm:px-3 sm:pb-3 sm:[--inset:--spacing(3)]">
         <div
           // A named region, so the preview is one thing a reader can skip past
           // rather than an unannounced pile of controls in the middle of a
           // documentation page.
           role="region"
-          aria-label={`${name} preview`}
+          aria-label={`${name}, ${t.preview}`}
           // `contain-layout` so anything `fixed` in a template pins to this
           // frame rather than to the window and the masthead above it. Being a
           // query container does not do that: `container-type` applies size and
           // style containment, not layout.
-          className="@container mx-auto overflow-hidden contain-layout rounded-(--radius-lg) border border-(--rule) bg-(--paper) transition-[max-width] duration-(--duration-slow) ease-(--ease-out-expo)"
+          className="@container mx-auto overflow-hidden contain-layout folio-inset bg-(--paper) transition-[max-width] duration-(--duration-slow) ease-(--ease-out-expo)"
           style={{ maxWidth: WIDTHS[size].width || undefined }}
         >
           {/* Inside the container, not on it: a container query unit resolves

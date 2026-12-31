@@ -9,17 +9,12 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  ToggleGroup,
-  ToggleGroupItem,
 } from '@misoto22/folio'
 import { RiCheckLine, RiPaletteLine, RiResetLeftLine } from '@remixicon/react'
 import { useMessages } from '@/i18n/useLocale'
 import { ACCENTS, SWATCH } from './AccentProvider'
-import { AXES, DEFAULTS, LOOK_AXES, PRESETS, RESET_PRESET, useTheme } from './ThemeProvider'
-
-/** The order the axes are offered in — ground first, then shape, then feel. */
-/** The panel shows every axis a preset sets, so the two cannot drift apart. */
-const ORDER = LOOK_AXES
+import { ThemeDials } from './ThemeDials'
+import { PRESETS, RESET_PRESET, useTheme } from './ThemeProvider'
 
 /**
  * The theme panel.
@@ -65,7 +60,7 @@ export function ThemeMenu() {
             variant="ghost"
             className="gap-1.5"
             onClick={() => apply(RESET_PRESET)}
-            disabled={matching?.id === 'reset'}
+            disabled={matching?.id === RESET_PRESET.id}
           >
             <RiResetLeftLine size={13} aria-hidden />
             {t.appearance.reset}
@@ -124,30 +119,9 @@ export function ThemeMenu() {
             value="custom"
             className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pt-4 scroll-slim"
           >
-            {ORDER.map((axis) => (
-              <div key={axis} className="flex flex-col gap-1.5">
-                <span className="eyebrow text-(--ink-3-aa)">{t.themes.axes[axis]}</span>
-                <ToggleGroup
-                  type="single"
-                  value={theme[axis]}
-                  aria-label={t.themes.axes[axis]}
-                  // A strip cannot be emptied: unpicking the ground leaves the
-                  // page with no ground, so an empty value falls back.
-                  onValueChange={(next) => set(axis, next || DEFAULTS[axis])}
-                  className="w-full"
-                >
-                  {AXES[axis].map((option) => (
-                    <ToggleGroupItem key={option} value={option} className="flex-1 text-meta">
-                      {t.themes.values[option] ?? option}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </div>
-            ))}
-
             <div className="flex flex-col gap-1.5">
-              <span className="eyebrow text-(--ink-3-aa)">{t.appearance.accentTitle}</span>
-              <div className="flex flex-wrap gap-1.5">
+              <span className="text-meta text-(--ink-2)">{t.appearance.accentTitle}</span>
+              <div className="grid grid-cols-8 justify-items-center">
                 {ACCENTS.map((option) => (
                   <button
                     key={option.id}
@@ -168,6 +142,8 @@ export function ThemeMenu() {
                 ))}
               </div>
             </div>
+
+            <ThemeDials />
 
             <p className="m-0 text-caption leading-relaxed text-(--ink-3-aa)">
               {t.appearance.axesNote}

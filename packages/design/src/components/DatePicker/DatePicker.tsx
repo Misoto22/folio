@@ -1,12 +1,16 @@
 'use client'
 
-import { Calendar as CalendarIcon } from '../../icons'
-import { useId, useRef, useState, type ComponentProps } from 'react'
+import { useMemo, useState } from 'react'
 import { dateMatchModifiers, type DateRange } from 'react-day-picker'
-import { cn } from '../../lib/cn'
-import { Calendar } from '../Calendar/Calendar'
+import { isInvalid } from '../../lib/control'
+import { SegmentGroup } from '../../lib/segment-group'
+import { dateSegments, isoDate } from '../../lib/segments'
+import { useHeldValue } from '../../lib/use-held-value'
+import { useLocale } from '../../lib/use-locale'
+import { Calendar, type CalendarLabels, type CalendarProps } from '../Calendar/Calendar'
+import { DATE_CODEC, isOutside } from '../DateField/date-codec'
 import { useFieldControl } from '../Field/field-control'
-import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover'
+import { PickerShell, useRoomForPair } from './internal/picker-shell'
 
 export type { DateRange }
 
@@ -94,35 +98,43 @@ export const DATE_PRESETS: DatePreset<Date>[] = [
  * a value the control itself calls invalid. `blocked` is asked at render, so the
  * button is visibly unavailable rather than silently inert, and again on click,
  * because the value is computed then — "today" has to mean today.
+ *
+ * The one that matches what is chosen says so. "Last 30 days" and the two dates
+ * it stands for are the same answer, and the name is the half worth reading.
  */
 function PresetRail<T>({
   presets,
   onPick,
   label,
   blocked,
+  chosen,
 }: {
   presets: DatePreset<T>[]
   onPick: (value: T) => void
   label: string
-  blocked?: (value: T) => boolean
+  blocked: (value: T) => boolean
+  chosen: (value: T) => boolean
 }) {
   return (
+    // No width of its own when it is stacked: the month below decides how wide
+    // the panel is, and the shortcuts wrap inside that.
     <div
       role="group"
       aria-label={label}
-      className="flex shrink-0 flex-col gap-0.5 border-b border-(--rule) p-2 sm:border-b-0 sm:border-e max-sm:flex-row max-sm:flex-wrap"
+      className="flex shrink-0 flex-col gap-0.5 border-b border-(--rule) p-2 sm:border-b-0 sm:border-e max-sm:w-0 max-sm:min-w-full max-sm:flex-row max-sm:flex-wrap"
     >
       {presets.map((preset) => (
         <button
           key={preset.label}
           type="button"
-          disabled={blocked?.(preset.value()) ?? false}
+          aria-pressed={chosen(preset.value())}
+          disabled={blocked(preset.value())}
           onClick={() => {
             const next = preset.value()
-            if (blocked?.(next)) return
+            if (blocked(next)) return
             onPick(next)
           }}
-          className="rounded-(--radius-sm) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none"
+          className="rounded-(--radius-inner) px-2.5 py-1.5 text-start text-[13px] text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) aria-pressed:bg-(--accent-muted) aria-pressed:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none pointer-coarse:min-h-11"
         >
           {preset.label}
         </button>
@@ -131,21 +143,59 @@ function PresetRail<T>({
   )
 }
 
-const TRIGGER =
-  'flex w-full items-center justify-between gap-2 rounded-(--radius) border border-(--rule-2) bg-(--paper) px-(--field-px) py-(--field-py) text-start text-sm transition-colors duration-(--duration-fast) hover:border-(--rule-hard) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+/** What the two pickers share. The one difference between them is the value. */
+interface PickerProps {
+  placeholder?: string
+  disabled?: boolean
+  /** How the chosen date is printed on the trigger. Left off, the locale's own medium form. */
+  format?: (date: Date) => string
+  /**
+   * Lets the date be typed as well as picked.
+   *
+   * The control becomes a `DateField` with the calendar behind a button at its
+   * end, so a reader who knows the date types eight digits and one who does not
+   * opens the month. `format` and `placeholder` have no part in it: the field
+   * prints the locale's own numeric form and its own placeholders.
+   */
+  editable?: boolean
+  /** A button that empties the control, there only while it holds something. */
+  clearable?: boolean
+  /** Names the clear button, which is an icon. */
+  clearLabel?: string
+  /** Names the button that opens the calendar when the control is `editable`. */
+  openLabel?: string
+  /** The earliest day that can be chosen. The calendar stops there as well. */
+  min?: Date
+  /** The latest day that can be chosen. */
+  max?: Date
+  /**
+   * The month the calendar opens on while nothing is chosen — a likely year for
+   * a birthday, the start of next term for a booking. A chosen date wins.
+   */
+  defaultMonth?: Date
+  /**
+   * The language of the whole control: the printed date, the order of the typed
+   * parts, the month names and the first day of the week. A locale object from
+   * `react-day-picker/locale`. Left off, dates follow the reader's own locale
+   * and the calendar is English.
+   */
+  locale?: CalendarProps['locale']
+  /** The words of the calendar's month and year picker, which `locale` cannot supply. */
+  calendarLabels?: CalendarLabels
+  className?: string
+  /** The TRIGGER's id — the element a label points at. A `Field` sets it. */
+  id?: string
+  /** Ids of the copy describing the control. A `Field` sets it from hint, error and description. */
+  'aria-describedby'?: string
+  /** Announced on the trigger. A `Field` sets it from `error`. */
+  'aria-invalid'?: boolean | 'true' | 'false'
+  /** Announced when `editable`, on each part. The closed trigger is a button, a role with nowhere to put it. */
+  'aria-required'?: boolean | 'true' | 'false'
+}
 
-/**
- * The visitor's own locale, not a fixed `dd/mm/yyyy`.
- *
- * `03/04` is March the fourth in one country and the third of April in the
- * next, and there is no format that is unambiguous to everyone. `Intl` already
- * knows which one this reader expects.
- */
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date)
-
-export interface DatePickerProps {
-  value?: Date
+export interface DatePickerProps extends PickerProps {
+  /** The date, when the caller holds it. `null` is held and empty. */
+  value?: Date | null
   defaultValue?: Date
   onValueChange?: (value: Date | undefined) => void
   /**
@@ -156,30 +206,56 @@ export interface DatePickerProps {
    * with a label, that label names the trigger and this one is not repeated.
    */
   label: string
-  placeholder?: string
-  disabled?: boolean
   /**
    * Days the reader may not choose.
    *
    * Reaches the calendar AND the shortcut rail: a preset landing on a blocked
    * day is drawn unavailable and refuses the click, rather than committing a
-   * value the grid beside it would not accept.
+   * value the grid beside it would not accept. A blocked day that is TYPED is
+   * reported and marked invalid.
    */
-  disabledDates?: ComponentProps<typeof Calendar>['disabled']
-  /** How the chosen date is printed on the trigger. */
-  format?: (date: Date) => string
+  disabledDates?: CalendarProps['disabled']
   /**
    * Shortcuts shown beside the grid. Pass `true` for the built-in set, an array
    * for your own, or leave it off for none.
    */
   presets?: boolean | DatePreset<Date>[]
-  className?: string
-  /** The TRIGGER's id — the element a label points at. A `Field` sets it. */
-  id?: string
-  /** Ids of the copy describing the control. A `Field` sets it from hint, error and description. */
-  'aria-describedby'?: string
-  /** Announced on the trigger. A `Field` sets it from `error`. */
-  'aria-invalid'?: boolean | 'true' | 'false'
+  /** Submits the date in a form as `yyyy-mm-dd`. */
+  name?: string
+}
+
+/** One list of refusals out of the three props that make them. */
+function refusals(
+  disabledDates: CalendarProps['disabled'],
+  min: Date | undefined,
+  max: Date | undefined,
+) {
+  const own = Array.isArray(disabledDates) ? disabledDates : [disabledDates]
+  return [
+    ...own.filter((matcher) => matcher !== undefined),
+    ...(min ? [{ before: min }] : []),
+    ...(max ? [{ after: max }] : []),
+  ]
+}
+
+/** The locale's name for the reader's eye, and the parts for the reader's hands. */
+function usePickerLocale(
+  locale: CalendarProps['locale'],
+  min: Date | undefined,
+  max: Date | undefined,
+) {
+  const tag = useLocale(locale?.code)
+  const minYear = min?.getFullYear()
+  const maxYear = max?.getFullYear()
+  return useMemo(
+    () => ({
+      // The visitor's own locale, not a fixed `dd/mm/yyyy`: `03/04` is March the
+      // fourth in one country and the third of April in the next.
+      print: (date: Date) => new Intl.DateTimeFormat(tag, { dateStyle: 'medium' }).format(date),
+      segments: dateSegments(tag, minYear, maxYear),
+    }),
+    [tag, minYear, maxYear],
+  )
 }
 
 /**
@@ -189,14 +265,20 @@ export interface DatePickerProps {
  * the composition people otherwise assemble slightly differently on every
  * screen.
  *
- * It is deliberately NOT a text input with a calendar attached. A typed date
- * needs parsing, and parsing needs a format, and a format is a locale argument
- * nobody wins. When typing genuinely matters — a birth date, a long way back —
- * the calendar's month and year are dropdowns, which is the same journey
- * without the ambiguity.
+ * The control is a button by default, because most dates are chosen rather than
+ * known. Add `editable` where the reader may already have the date in hand: the
+ * button becomes a `DateField`, whose parts are in the reader's own order, so
+ * typing needs no format and nothing has to be parsed.
+ *
+ * The calendar opens on the chosen date, or on `defaultMonth` while there is
+ * none.
  *
  * @example
  * <Field label="Publish on"><DatePicker label="Publish on" /></Field>
+ * @example
+ * <Field label="Date of birth">
+ *   <DatePicker label="Date of birth" editable max={new Date()} defaultMonth={new Date(1990, 0)} />
+ * </Field>
  */
 export function DatePicker({
   value,
@@ -206,87 +288,123 @@ export function DatePicker({
   placeholder = 'Pick a date',
   disabled = false,
   disabledDates,
-  format = formatDate,
+  format,
   presets,
+  editable = false,
+  clearable = false,
+  clearLabel = 'Clear date',
+  openLabel = 'Open calendar',
+  min,
+  max,
+  defaultMonth,
+  locale,
+  calendarLabels,
+  name,
   className,
   id,
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
 }: DatePickerProps) {
   const rail = presets === true ? DATE_PRESETS : presets || undefined
   const [open, setOpen] = useState(false)
-  const [uncontrolled, setUncontrolled] = useState<Date | undefined>(defaultValue)
-  const current = value ?? uncontrolled
-
+  const [current, hold] = useHeldValue(value, defaultValue, isoDate)
+  const { print, segments } = usePickerLocale(locale, min, max)
   const field = useFieldControl()
-  const generated = useId()
-  const triggerId = id ?? generated
-  const valueId = `${triggerId}-value`
-  const nameId = field?.labelId ?? `${triggerId}-name`
 
-  const choose = (next: Date | undefined) => {
-    if (value === undefined) setUncontrolled(next)
+  const change = (next: Date | undefined) => {
+    hold(next)
     onValueChange?.(next)
+  }
+  const choose = (next: Date | undefined) => {
+    change(next)
     if (next) setOpen(false)
   }
 
-  const refuses = (date: Date) =>
-    disabledDates !== undefined && dateMatchModifiers(date, disabledDates)
+  const blocked = refusals(disabledDates, min, max)
+  const refuses = (date: Date) => dateMatchModifiers(date, blocked)
+  // Only a typed date can be one the grid would have refused, but a value the
+  // caller passes in can be too, and says nothing on a trigger that looks fine.
+  const invalid = isInvalid(undefined, ariaInvalid) || (editable && !!current && refuses(current))
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        id={triggerId}
-        // The label and the printed date, in that order. `aria-label` outranked
-        // the trigger's own text, so `format` reached the screen and nothing
-        // else — the chosen date was invisible to a screen reader.
-        aria-labelledby={`${nameId} ${valueId}`}
-        aria-describedby={describedBy}
-        aria-invalid={ariaInvalid || undefined}
-        disabled={disabled}
-        className={cn(TRIGGER, current ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
-      >
-        {field?.labelId == null && (
-          <span id={nameId} className="sr-only">
-            {label}
-          </span>
-        )}
-        <span id={valueId} className="truncate">
-          {current ? format(current) : placeholder}
-        </span>
-        <CalendarIcon size={14} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
-      </PopoverTrigger>
-      <PopoverContent label={label} align="start" className="w-auto overflow-hidden p-0">
-        <div className="flex flex-col sm:flex-row">
-          {rail && (
-            <PresetRail
-              presets={rail}
-              onPick={choose}
-              label={`${label} shortcuts`}
-              blocked={refuses}
-            />
-          )}
-          <Calendar
-            mode="single"
-            selected={current}
-            onSelect={choose}
-            disabled={disabledDates}
-            autoFocus
+    <PickerShell
+      open={open}
+      onOpenChange={setOpen}
+      id={id}
+      label={label}
+      describedBy={describedBy}
+      invalid={invalid}
+      disabled={disabled}
+      className={className}
+      printed={current ? (format ?? print)(current) : undefined}
+      placeholder={placeholder}
+      clearLabel={clearLabel}
+      openLabel={openLabel}
+      clearable={clearable}
+      onClear={clearable && current ? () => change(undefined) : undefined}
+      typed={
+        editable
+          ? (firstId) => (
+              <SegmentGroup
+                segments={segments}
+                codec={DATE_CODEC}
+                value={current}
+                onValueChange={change}
+                id={firstId}
+                label={label}
+                labelledBy={field?.labelId}
+                describedBy={describedBy}
+                required={isInvalid(undefined, ariaRequired)}
+                invalid={invalid}
+                disabled={disabled}
+              />
+            )
+          : undefined
+      }
+      hidden={
+        name !== undefined && (
+          <input
+            type="hidden"
+            name={name}
+            disabled={disabled}
+            value={current ? isoDate(current) : ''}
           />
-        </div>
-      </PopoverContent>
-    </Popover>
+        )
+      }
+    >
+      {rail && (
+        <PresetRail
+          presets={rail}
+          onPick={choose}
+          label={`${label} shortcuts`}
+          blocked={refuses}
+          chosen={(date) => current !== undefined && isoDate(date) === isoDate(current)}
+        />
+      )}
+      <Calendar
+        {...calendarLabels}
+        mode="single"
+        selected={current}
+        onSelect={choose}
+        disabled={blocked}
+        defaultMonth={current ?? defaultMonth}
+        startMonth={min}
+        endMonth={max}
+        locale={locale}
+        autoFocus
+      />
+    </PickerShell>
   )
 }
 
-export interface DateRangePickerProps {
-  value?: DateRange
+export interface DateRangePickerProps extends PickerProps {
+  /** The range, when the caller holds it. `null` is held and empty. */
+  value?: DateRange | null
   defaultValue?: DateRange
   onValueChange?: (value: DateRange | undefined) => void
   /** Names the control. Announced together with the printed range, not instead of it. */
   label: string
-  placeholder?: string
-  disabled?: boolean
   /**
    * Days the reader may not choose.
    *
@@ -294,10 +412,9 @@ export interface DateRangePickerProps {
    * range — a shortcut whose interior straddles a blocked day is still offered,
    * the way the grid still lets a reader drag a range across one.
    */
-  disabledDates?: ComponentProps<typeof Calendar>['disabled']
+  disabledDates?: CalendarProps['disabled']
   /** How many months are shown side by side. Falls back to one under `sm`. */
   months?: number
-  format?: (date: Date) => string
   /**
    * Shortcuts shown beside the grid — Last 30 days and its neighbours. `true`
    * for the built-in set, an array for your own.
@@ -307,26 +424,35 @@ export interface DateRangePickerProps {
    * usually a specific one.
    */
   presets?: boolean | DatePreset<DateRange>[]
-  className?: string
-  /** The TRIGGER's id — the element a label points at. A `Field` sets it. */
-  id?: string
-  /** Ids of the copy describing the control. A `Field` sets it from hint, error and description. */
-  'aria-describedby'?: string
-  /** Announced on the trigger. A `Field` sets it from `error`. */
-  'aria-invalid'?: boolean | 'true' | 'false'
+  /** Submits the first day in a form as `yyyy-mm-dd`. */
+  startName?: string
+  /** Submits the last day in a form as `yyyy-mm-dd`. */
+  endName?: string
+  /** Names the first half when `editable`. */
+  startLabel?: string
+  /** Names the second half when `editable`. */
+  endLabel?: string
 }
+
+const rangeText = ({ from, to }: DateRange) =>
+  from || to ? `${from ? isoDate(from) : ''}/${to ? isoDate(to) : ''}` : ''
 
 /**
  * A span of dates — a stay, a reporting period, a filter.
  *
  * Two months side by side, because a range that crosses a month boundary is the
  * common case, and paging back and forth to see both ends is what makes a range
- * picker tiring. They stack under `sm`, where two would not fit — the calendar's
- * own `months` class already carries that, so there is nothing to override.
+ * picker tiring. Under `sm` there is one, since two stacked months are taller
+ * than the phone showing them.
  *
  * The panel stays open until both ends are chosen: a range is not a value until
  * it has a second date, and closing on the first one would mean re-opening to
  * finish.
+ *
+ * With `editable`, the two ends are two `DateField`s in one box. An end before
+ * the start is reported and marked invalid rather than swapped, because
+ * swapping two dates under a reader who is halfway through typing the second
+ * would rewrite the first.
  *
  * @example
  * <DateRangePicker label="Reporting period" />
@@ -340,27 +466,40 @@ export function DateRangePicker({
   disabled = false,
   disabledDates,
   months = 2,
-  format = formatDate,
+  format,
   presets = true,
+  editable = false,
+  clearable = false,
+  clearLabel = 'Clear dates',
+  openLabel = 'Open calendar',
+  min,
+  max,
+  defaultMonth,
+  locale,
+  calendarLabels,
+  startName,
+  endName,
+  startLabel = 'Start date',
+  endLabel = 'End date',
   className,
   id,
   'aria-describedby': describedBy,
   'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
 }: DateRangePickerProps) {
   const rail = presets === true ? RANGE_PRESETS : presets || undefined
   const [open, setOpen] = useState(false)
-  const [uncontrolled, setUncontrolled] = useState<DateRange | undefined>(defaultValue)
-  const current = value ?? uncontrolled
+  const [held, hold] = useHeldValue(value, defaultValue, rangeText)
+  const current = held && (held.from || held.to) ? held : undefined
+  const { print, segments } = usePickerLocale(locale, min, max)
+  const wide = useRoomForPair()
 
-  const field = useFieldControl()
-  const generated = useId()
-  const triggerId = id ?? generated
-  const valueId = `${triggerId}-value`
-  const nameId = field?.labelId ?? `${triggerId}-name`
-
+  const blocked = refusals(disabledDates, min, max)
   const refuses = (range: DateRange) =>
-    disabledDates !== undefined &&
-    [range.from, range.to].some((date) => date != null && dateMatchModifiers(date, disabledDates))
+    [range.from, range.to].some((date) => date != null && dateMatchModifiers(date, blocked))
+  const backwards = isOutside(current?.to, current?.from)
+  const invalid =
+    isInvalid(undefined, ariaInvalid) || (editable && !!current && (backwards || refuses(current)))
 
   /**
    * How many days have been clicked since the panel opened.
@@ -369,78 +508,144 @@ export function DateRangePicker({
    * first click returns `{ from: day, to: day }` — a complete range by any
    * reading of the value. Closing on that meant every attempt at a range
    * produced a one-day one and shut the panel, which is the opposite of what a
-   * range picker is for.
+   * range picker is for. It is also the only thing that tells a half-made range
+   * from a range of one day, which the trigger has to print differently.
    */
-  const clicks = useRef(0)
+  const [clicks, setClicks] = useState(0)
+
+  const change = (next: DateRange | undefined) => {
+    hold(next)
+    onValueChange?.(next)
+  }
 
   const choose = (next: DateRange | undefined) => {
-    clicks.current += 1
-    if (value === undefined) setUncontrolled(next)
-    onValueChange?.(next)
-    if (clicks.current >= 2 && next?.from && next.to) setOpen(false)
+    setClicks(clicks + 1)
+    change(next)
+    if (clicks >= 1 && next?.from && next.to) setOpen(false)
+  }
+
+  /** A whole range in one gesture: a shortcut, a typed end, or nothing at all. */
+  const replace = (next: DateRange | undefined) => {
+    setClicks(0)
+    change(next)
+  }
+
+  const type = (end: 'from' | 'to') => (date: Date | undefined) => {
+    const next = { from: current?.from, to: current?.to, [end]: date }
+    replace(next.from || next.to ? next : undefined)
   }
 
   const setPanel = (next: boolean) => {
-    if (next) clicks.current = 0
+    if (next) setClicks(0)
     setOpen(next)
   }
 
-  const complete = current?.from && current.to && current.from.getTime() !== current.to.getTime()
-  const printed = current?.from
-    ? complete
-      ? `${format(current.from)} – ${format(current.to!)}`
-      : `${format(current.from)} – …`
-    : placeholder
+  const show = format ?? print
+  const oneDay = current?.from && current.to && isoDate(current.from) === isoDate(current.to)
+  const printed = !current?.from
+    ? undefined
+    : !current.to || (oneDay && clicks === 1)
+      ? `${show(current.from)} – …`
+      : oneDay
+        ? show(current.from)
+        : `${show(current.from)} – ${show(current.to)}`
+
+  const half = (end: 'from' | 'to', firstId?: string) => (
+    <SegmentGroup
+      segments={segments}
+      codec={DATE_CODEC}
+      value={current?.[end]}
+      onValueChange={type(end)}
+      id={firstId}
+      label={end === 'from' ? startLabel : endLabel}
+      describedBy={describedBy}
+      required={isInvalid(undefined, ariaRequired)}
+      invalid={invalid}
+      disabled={disabled}
+    />
+  )
 
   return (
-    <Popover open={open} onOpenChange={setPanel}>
-      <PopoverTrigger
-        id={triggerId}
-        // The label and the printed range together — see DatePicker above.
-        aria-labelledby={`${nameId} ${valueId}`}
-        aria-describedby={describedBy}
-        aria-invalid={ariaInvalid || undefined}
-        disabled={disabled}
-        className={cn(TRIGGER, current?.from ? 'text-(--ink)' : 'text-(--ink-3-aa)', className)}
-      >
-        {field?.labelId == null && (
-          <span id={nameId} className="sr-only">
-            {label}
-          </span>
-        )}
-        <span id={valueId} className="truncate">
-          {printed}
-        </span>
-        <CalendarIcon size={14} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
-      </PopoverTrigger>
-      <PopoverContent label={label} align="start" className="w-auto overflow-hidden p-0">
-        <div className="flex flex-col sm:flex-row">
-          {rail && (
-            <PresetRail
-              presets={rail}
-              onPick={(next) => {
-                // A preset is a complete range in one gesture, so the panel
-                // closes — unlike a first click on the grid, which is half an
-                // answer.
-                if (value === undefined) setUncontrolled(next)
-                onValueChange?.(next)
-                setOpen(false)
-              }}
-              label={`${label} shortcuts`}
-              blocked={refuses}
+    <PickerShell
+      open={open}
+      onOpenChange={setPanel}
+      id={id}
+      label={label}
+      describedBy={describedBy}
+      invalid={invalid}
+      disabled={disabled}
+      className={className}
+      printed={printed}
+      placeholder={placeholder}
+      clearLabel={clearLabel}
+      openLabel={openLabel}
+      clearable={clearable}
+      onClear={clearable && current ? () => replace(undefined) : undefined}
+      pair
+      typed={
+        editable
+          ? (firstId) => (
+              <>
+                {half('from', firstId)}
+                <span aria-hidden="true" className="text-(--ink-3-aa)">
+                  –
+                </span>
+                {half('to')}
+              </>
+            )
+          : undefined
+      }
+      hidden={
+        <>
+          {startName !== undefined && (
+            <input
+              type="hidden"
+              name={startName}
+              disabled={disabled}
+              value={current?.from ? isoDate(current.from) : ''}
             />
           )}
-          <Calendar
-            mode="range"
-            selected={current}
-            onSelect={choose}
-            disabled={disabledDates}
-            numberOfMonths={months}
-            autoFocus
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
+          {endName !== undefined && (
+            <input
+              type="hidden"
+              name={endName}
+              disabled={disabled}
+              value={current?.to ? isoDate(current.to) : ''}
+            />
+          )}
+        </>
+      }
+    >
+      {rail && (
+        <PresetRail
+          presets={rail}
+          onPick={(next) => {
+            // A preset is a complete range in one gesture, so the panel closes —
+            // unlike a first click on the grid, which is half an answer.
+            replace(next)
+            setOpen(false)
+          }}
+          label={`${label} shortcuts`}
+          blocked={refuses}
+          chosen={(range) => current !== undefined && rangeText(range) === rangeText(current)}
+        />
+      )}
+      <Calendar
+        {...calendarLabels}
+        mode="range"
+        // Backwards is a state only typing reaches, and the grid has no way to
+        // draw it; it starts again from nothing.
+        selected={backwards ? undefined : current}
+        onSelect={choose}
+        disabled={blocked}
+        defaultMonth={current?.from ?? current?.to ?? defaultMonth}
+        startMonth={min}
+        endMonth={max}
+        locale={locale}
+        numberOfMonths={wide ? months : 1}
+        autoFocus
+      />
+    </PickerShell>
   )
 }
 

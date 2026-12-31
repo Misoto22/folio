@@ -5,7 +5,7 @@ import { BRAND_NAME } from '@/lib/brand'
 
 export const metadata: Metadata = {
   // Absolute, so the layout's template does not append the site name twice.
-  title: { absolute: `${BRAND_NAME.zh} — ${getMessages('zh').tagline}` },
+  title: { absolute: `${BRAND_NAME} — ${getMessages('zh').tagline}` },
 }
 
 export default function Page() {

@@ -27,6 +27,15 @@ const BUDGET = {
   /**
    * The compiled stylesheet, without the vendored font files.
    *
+   * 150 → 170 for the glass and the motion of the same month (164.5 kB
+   * measured): a material on every floating surface, held and pressed states on
+   * the switch and the slider, and three sizes of Select.
+   *
+   * 115 → 150 for the December 2026 pass against HeroUI: seventeen new
+   * components and new states on thirty-odd existing ones (145.9 kB measured, up
+   * from 112.9). Tailwind emits a rule once per distinct utility, so this follows
+   * how many states the package can draw rather than how often it draws them.
+   *
    * 210 → 115 when the website compositions moved out to `website.css` and
    * `website-base.css` (103.6 kB measured). The sheet still carries the
    * utilities those compositions use, because Tailwind scans all of `src`, but
@@ -34,9 +43,14 @@ const BUDGET = {
    * families (206.4 kB measured). Website compositions have their own JS entry
    * and tree-shaking checks below.
    */
-  styles: 115,
+  styles: 170,
   /**
    * Everything, bundled and minified — the worst case a consumer can hit.
+   *
+   * 460 → 555 for the same pass (540.2 kB measured, up from 453.9). All of it is
+   * this package's own code; no dependency was added. The single-component
+   * budget is unchanged, which is what says the growth stays with the
+   * components that caused it.
    *
    * 445 → 460 for the Radix minor releases of November 2026 (454.2 kB
    * measured, up from 444.0). The growth is spread across Radix's own
@@ -56,7 +70,7 @@ const BUDGET = {
    * like the whole set arriving in the bundle rather than three kilobytes.
    * (`diagrams` went the other way, 172.8 → 171.0, for the same reason.)
    */
-  everything: 460,
+  everything: 555,
   /**
    * One leaf component, bundled and minified. If this ever approaches
    * `everything`, tree shaking has stopped working and every consumer is
@@ -119,8 +133,11 @@ const BUDGET = {
    * Loose, like the others, and for the same reason — it exists to catch a step
    * change rather than a kilobyte. Most of it is the chrome: the export menu
    * pulls in the dropdown, which pulls in Radix.
+   *
+   * Raised from 190 when the menu's words became replaceable: 189.9 to 190.6,
+   * a list of labels rather than a dependency.
    */
-  diagrams: 190,
+  diagrams: 195,
   /**
    * ONE figure, bundled alone.
    *
@@ -147,8 +164,11 @@ const BUDGET = {
    * 269.3), and then for the ask dock's single pill-and-panel shell, the
    * composer's Stop and countdown states, the palette's answer view, the
    * lightbox's frame-to-stage growth and the staggered section reveal.
+   *
+   * 305 → 325 because Button, the overlays and the menus the compositions are
+   * built from grew in the December 2026 pass (315.2 kB measured).
    */
-  website: 305,
+  website: 325,
   /** A navigation link must not pull in conversations, galleries or charts. */
   singleWebsiteComponent: 40,
 }

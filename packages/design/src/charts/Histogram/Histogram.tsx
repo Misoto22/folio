@@ -23,7 +23,7 @@ import { ChartBackground, type ChartBackgroundVariant } from '../lib/background'
 import { ChartTooltip } from '../lib/tooltip'
 import { BarHatchedFill, SeriesGradient } from '../lib/paint'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick, formatNumber } from '../lib/format'
 import { cn } from '../../lib/cn'
 import type { ChartXAxisProps, ChartYAxisProps } from '../BarChart/BarChart'
@@ -599,10 +599,9 @@ function XAxis({
       tickMargin={tickMargin}
       minTickGap={minTickGap}
       tickFormatter={tickFormatter ?? formatValue}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -626,9 +625,8 @@ function YAxis({
       width={width}
       tickFormatter={tickFormatter ?? (mode === 'density' ? densityTick : defaultTick)}
       {...rest}
-    >
-      {axisLabel(label ?? (mode === 'density' ? 'Density' : undefined), 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label ?? (mode === 'density' ? 'Density' : undefined), { tickMargin, ...rest })}
+    />
   )
 }
 
@@ -669,7 +667,7 @@ function Tooltip({ variant = 'solid', roundness = 'lg', defaultIndex }: ChartToo
           <div
             className={cn(
               'grid min-w-40 gap-1.5 border border-(--rule-2) px-2.5 py-1.5 text-xs',
-              roundness === 'sm' && 'rounded-(--radius-sm)',
+              roundness === 'sm' && 'rounded-(--radius-inner)',
               roundness === 'md' && 'rounded-(--radius)',
               roundness === 'lg' && 'rounded-(--radius-lg)',
               variant === 'frosted'

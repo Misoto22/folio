@@ -7,7 +7,7 @@
  * never reads that entry, so every utility declared there reached it as a bare
  * class with no rule behind it — or as a hand-kept copy that had already
  * drifted: the docs' `eyebrow` ignored the voice axis and it had no
- * `scroll-hairline` at all, and the site had no `panel-blur`, so a glass theme
+ * `scroll-slim` at all, and the site had no `panel-blur`, so a glass theme
  * there drew translucent menus with nothing blurred behind them.
  *
  * Import it after `tailwindcss`:  @import '@misoto22/folio/utilities.css';
@@ -36,42 +36,52 @@
 }
 
 /* ─── Scroll surfaces ───
-   scroll-slim → a hairline scrollbar tinted with the rule token. Standard
-                 properties only: defining any ::-webkit-scrollbar rule opts
-                 Chrome and Safari out of overlay scrollbars and permanently
-                 reserves a classic gutter, which is the look this replaces.
+   scroll-slim → a four-pixel thumb that shows while the pointer or the focus is
+                 in the box, and is not there otherwise. It keeps clear of the
+                 box's rounded ends.
    scroll-fade → dissolves the first and last rows at the container edge so
                  content meets a border by fading rather than being sliced
                  mid-glyph. The scroll-padding matches the fade so a
                  keyboard-driven scrollIntoView parks the active row just
-                 inside the opaque area. */
-@utility scroll-slim {
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
-  scrollbar-gutter: stable;
-}
-/* A scrollbar for a bounded panel, where `scroll-slim`'s eleven pixels are the
-   widest thing on screen.
+                 inside the opaque area.
 
-   This DOES define ::-webkit-scrollbar, which opts Chrome and Safari out of
-   overlay scrollbars for this element — the reason `scroll-slim` refuses to. It
-   is the right trade here and nowhere else: a palette is already a fixed box
-   with a permanent list, so there is no overlay behaviour left to lose, and six
-   pixels of hairline reads as an edge rather than as furniture. */
-@utility scroll-hairline {
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule-2) transparent;
+   A reader with a mouse has scrollbars that take up room, and the platform's
+   thin one is eleven pixels of grey. It is drawn here instead. The standard
+   properties go only to a browser without the pseudo-elements: where both are
+   set the standard ones win, and the drawing below is ignored. No stable
+   gutter: a box that does not scroll must not sit eleven pixels off centre. */
+@utility scroll-slim {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+  }
   &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   &::-webkit-scrollbar-track {
     background: transparent;
+    margin: var(--scroll-inset, 6px);
   }
   &::-webkit-scrollbar-thumb {
-    background: var(--rule-2);
-    border-radius: var(--radius-pill);
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background: transparent padding-box;
   }
+  &:is(:hover, :focus-visible, :focus-within)::-webkit-scrollbar-thumb {
+    background-color: var(--rule-2);
+  }
+  &::-webkit-scrollbar-thumb:is(:hover, :active) {
+    background-color: var(--control-edge);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+/* The name a bounded panel's scrollbar had when the two were drawn differently.
+   Published, so it still answers. */
+@utility scroll-hairline {
+  @apply scroll-slim;
 }
 
 /* The one place a blur is allowed, and only ever behind a surface that floats.
@@ -91,4 +101,30 @@
     transparent 100%
   );
   scroll-padding-block: 14px;
+}
+
+/* ─── Pressable ───
+   What every control does under a finger, in one place. Down on a short eased
+   step so the press lands with the click, back up on the spring so the release
+   feels let go rather than played. Colour has its own short step and never
+   waits for the movement.
+
+   `scale`, not `transform`: a control may already be placed by one. A menu's
+   trigger stays still, because its panel is anchored to its box. */
+@utility pressable {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration:
+    var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--settle);
+  transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, var(--spring);
+  &:active:not(:disabled, [aria-disabled='true'], [aria-haspopup]) {
+    scale: var(--press-scale);
+    transition-duration:
+      var(--fast), var(--fast), var(--fast), var(--fast), var(--fast), var(--press);
+    transition-timing-function: ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none !important;
+    }
+  }
 }

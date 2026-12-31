@@ -60,6 +60,7 @@ describe('BRAND mirrors styles/tokens.css', () => {
     ['rule', 'light', 'rule'],
     ['rule-2', 'light', 'ruleStrong'],
     ['feature-surface', 'light', 'feature'],
+    ['clay', 'light', 'accent'],
     ['ok', 'light', 'success'],
     ['warn', 'light', 'warning'],
     ['danger', 'light', 'danger'],
@@ -86,7 +87,7 @@ describe('BRAND mirrors styles/tokens.css', () => {
     // The swap is the dark story. A colour that exists only in light is either
     // an oversight or one of the documented exceptions. The device colours are
     // the hardware's own and stay dark in both modes on purpose.
-    const EXEMPT = new Set(['ink-3-aa', 'mist', 'clay-ink', 'shadow-offset', 'device-bezel', 'device-rim', 'device-island'])
+    const EXEMPT = new Set(['ink-3-aa', 'mist', 'clay-ink', 'shadow-offset', 'device-bezel', 'device-rim', 'device-island', 'on-red', 'thumb', 'danger-fill', 'danger-ink', 'on-danger'])
     const colourish = /^(#|rgba?\(|color-mix)/
     const missing = [...LIGHT.entries()]
       .filter(([name, value]) => colourish.test(value) && !DARK.has(name) && !EXEMPT.has(name))

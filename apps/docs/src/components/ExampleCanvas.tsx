@@ -1,10 +1,10 @@
 'use client'
 
-import { Button, OverlayContainer, cn } from '@misoto22/folio'
-import { RiCodeSSlashLine, RiEyeLine, RiPencilLine } from '@remixicon/react'
-import { lazy, Suspense, useState } from 'react'
-import { EXAMPLES } from '@/generated/example-registry'
-import { useMessages } from '@/i18n/useLocale'
+import { Button, OverlayContainer, SURFACE_CARD, cn, useSelectionIndicator } from '@misoto22/folio'
+import { RiCodeSSlashLine, RiPencilLine } from '@remixicon/react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { exampleFor } from '@/generated/example-registry'
+import { useLocale, useMessages } from '@/i18n/useLocale'
 import { CodeBlock } from './CodeBlock'
 import { ExampleControlsSlot } from './ExampleControls'
 
@@ -15,6 +15,9 @@ import { ExampleControlsSlot } from './ExampleControls'
 const Playground = lazy(() =>
   import('./Playground').then((module) => ({ default: module.Playground })),
 )
+
+/** The panels a reader opened on purpose. */
+const OPENED_PANEL = '[role=dialog], [role=alertdialog], [role=menu], [role=listbox]'
 
 export interface ExampleCanvasProps {
   /**
@@ -34,7 +37,6 @@ export interface ExampleCanvasProps {
 
 type Direction = 'ltr' | 'rtl'
 type Density = 'comfortable' | 'compact'
-type View = 'preview' | 'code' | 'edit'
 
 /**
  * A live component beside the code that produced it, and the two axes that
@@ -52,13 +54,36 @@ type View = 'preview' | 'code' | 'edit'
  * it also shrank.
  */
 export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: ExampleCanvasProps) {
-  const [view, setView] = useState<View>('preview')
+  const [isCodeOpen, setIsCodeOpen] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
   const [frame, setFrame] = useState<HTMLElement | null>(null)
   const [controls, setControls] = useState<HTMLElement | null>(null)
   const [direction, setDirection] = useState<Direction>('ltr')
   const [density, setDensity] = useState<Density>('comfortable')
   const t = useMessages()
-  const Example = EXAMPLES[exampleKey]
+  const Example = exampleFor(exampleKey, useLocale())
+
+  // An example's overlays open inside its frame, so one started from a card half
+  // below the fold opened below it: a dialog out of sight, a menu squeezed to
+  // the strip that showed. Bringing the frame in answers both, and the panel
+  // follows it. A tooltip is only a hover, and a hover does not move the page.
+  useEffect(() => {
+    if (!frame) return
+    const observer = new MutationObserver((records) => {
+      const isOpening = records.some((record) =>
+        [...record.addedNodes].some(
+          (node) =>
+            node instanceof Element &&
+            (node.matches(OPENED_PANEL) || node.querySelector(OPENED_PANEL)),
+        ),
+      )
+      if (!isOpening) return
+      const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      frame.scrollIntoView({ block: 'nearest', behavior: isStill ? 'auto' : 'smooth' })
+    })
+    observer.observe(frame, { childList: true })
+    return () => observer.disconnect()
+  }, [frame])
 
   if (!Example) {
     // Generated data and registry disagreeing is a build-time mistake, not a
@@ -84,67 +109,10 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
       // contents rail lists the page's own outline interleaved with the
       // outlines of the things it is demonstrating.
       data-toc-skip=""
-      className="overflow-hidden rounded-(--radius-lg) border border-(--rule)"
+      data-reveal=""
+      className={cn('flex flex-col overflow-hidden rounded-(--radius-lg)', SURFACE_CARD)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--rule) bg-(--paper-2) px-2 py-1.5">
-        <div className="flex items-center gap-1">
-          <Toggle
-            label={t.canvas.direction}
-            options={[
-              { value: 'ltr', label: 'LTR' },
-              { value: 'rtl', label: 'RTL' },
-            ]}
-            value={direction}
-            onChange={setDirection}
-          />
-          <Toggle
-            label={t.canvas.density}
-            options={[
-              { value: 'comfortable', label: t.canvas.comfortable },
-              { value: 'compact', label: t.canvas.compact },
-            ]}
-            value={density}
-            onChange={setDensity}
-          />
-          {/* The example's own knobs land here — see `ExampleControls`. Sized
-              like the two toggles beside it rather than like the specimen
-              below, because that is what it is: a control on the preview, not
-              part of the thing being previewed. `empty:hidden` so an example
-              with no controls does not leave a rule and a gap behind. */}
-          <div
-            ref={setControls}
-            className="flex items-center gap-1 border-s border-(--rule) ps-1 empty:hidden [&_[role=radiogroup]]:p-0 [&_[role=toolbar]]:p-0 [&_[role=group]]:p-0 [&_button]:mono-meta [&_button]:min-h-[26px] [&_button]:px-2.5 [&_button]:py-1"
-          />
-        </div>
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setView(view === 'code' ? 'preview' : 'code')}
-            aria-pressed={view === 'code'}
-            className="gap-2"
-          >
-            {view === 'code' ? (
-              <RiEyeLine size={14} aria-hidden />
-            ) : (
-              <RiCodeSSlashLine size={14} aria-hidden />
-            )}
-            {view === 'code' ? t.canvas.preview : t.canvas.code}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setView(view === 'edit' ? 'preview' : 'edit')}
-            aria-pressed={view === 'edit'}
-            className="gap-2"
-          >
-            <RiPencilLine size={14} aria-hidden />
-            {view === 'edit' ? t.canvas.done : t.canvas.edit}
-          </Button>
-        </div>
-      </div>
-
-      {view === 'preview' && (
+      {!isEditing && (
         <div
           ref={setFrame}
           dir={direction}
@@ -156,7 +124,15 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           // sidebar instead. An axis attribute describes a subtree; it does not
           // name one.
           data-canvas="preview"
-          className={cn('relative flex min-h-32 items-start justify-center p-8', previewHeight)}
+          className={cn(
+            // Grows, so a card held open by a long description beside it is all
+            // canvas rather than a canvas over a blank strip.
+            'relative flex flex-1 justify-center px-5 py-12 sm:px-10',
+            // Centred, unless the page asked for a tall frame: that room is for
+            // a panel to open into, and it opens downwards. The registry centres the
+            // ones that do not.
+            previewHeight ? cn('items-start', previewHeight) : 'min-h-56 items-center',
+          )}
         >
           {/* An overlay portalled to the body is positioned against the viewport,
               so it flipped above this card whenever the card sat low on the
@@ -170,7 +146,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
                 frame: the frame is the popovers' collision boundary, and with
                 it also their containing block floating-ui shifted open panels
                 hundreds of pixels out of the card. */}
-            <div className="flex w-full max-w-full justify-center contain-layout">
+            <div className="flex w-full max-w-full justify-center contain-layout [&>*]:min-w-0">
               <ExampleControlsSlot value={controls}>
                 <Example />
               </ExampleControlsSlot>
@@ -179,13 +155,7 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
         </div>
       )}
 
-      {view === 'code' && (
-        // No language strip here: the canvas already has a toolbar directly
-        // above, and two bars stacked read as a header for a header.
-        <CodeBlock html={html} source={snippet} label={exampleKey} className="rounded-none border-0" />
-      )}
-
-      {view === 'edit' && (
+      {isEditing && (
         <div dir={direction} data-density={density} data-canvas="edit">
           <Suspense
             fallback={
@@ -198,12 +168,76 @@ export function ExampleCanvas({ exampleKey, html, snippet, previewHeight }: Exam
           </Suspense>
         </div>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-(--rule) px-2 py-1.5">
+        <div className="flex items-center">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setIsCodeOpen(!isCodeOpen)}
+            aria-expanded={isCodeOpen}
+            startIcon={<RiCodeSSlashLine />}
+          >
+            {t.canvas.code}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setIsEditing(!isEditing)}
+            aria-pressed={isEditing}
+            startIcon={<RiPencilLine />}
+          >
+            {isEditing ? t.canvas.done : t.canvas.edit}
+          </Button>
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {/* The example's own knobs land here — see `ExampleControls`. A strip
+              with more options than the row holds wraps rather than sliding
+              the rest out of sight. */}
+          <div
+            ref={setControls}
+            className="flex max-w-full min-w-0 flex-wrap items-center gap-1 empty:hidden [&_[role=radiogroup]]:p-0.5 [&_[role=toolbar]]:p-0.5 [&_[role=group]]:p-0.5 [&_button]:min-h-6.5 [&_button]:shrink-0 [&_button]:px-2.5 [&_button]:py-0.5 [&_button]:text-caption"
+          />
+          <Toggle
+            label={t.canvas.density}
+            options={[
+              { value: 'comfortable', label: t.canvas.comfortable },
+              { value: 'compact', label: t.canvas.compact },
+            ]}
+            value={density}
+            onChange={setDensity}
+          />
+          <Toggle
+            label={t.canvas.direction}
+            options={[
+              { value: 'ltr', label: 'LTR' },
+              { value: 'rtl', label: 'RTL' },
+            ]}
+            value={direction}
+            onChange={setDirection}
+          />
+        </div>
+      </div>
+
+      {isCodeOpen && (
+        // No language strip: the canvas's own bar is directly above it.
+        <CodeBlock
+          html={html}
+          source={snippet}
+          label={exampleKey}
+          className="rounded-none border-0 border-t border-(--rule) shadow-none motion-safe:animate-[folio-panel-in_var(--duration-base)_var(--ease)]"
+        />
+      )}
     </div>
   )
 }
 
 /**
  * A two-state switch, as a radiogroup rather than a pair of buttons.
+ *
+ * Quiet on purpose. It was filled with the accent, which put two ink capsules
+ * on the bar over every example, and on a page about Button the loudest thing
+ * in view was the frame.
  *
  * The two options are mutually exclusive views of one setting, which is what a
  * radiogroup means. Two independent buttons would be two tab stops and would
@@ -220,23 +254,34 @@ function Toggle<T extends string>({
   value: T
   onChange: (next: T) => void
 }) {
+  const [strip, marker] = useSelectionIndicator<HTMLDivElement>(value)
   return (
     <div
+      ref={strip}
       role="radiogroup"
       aria-label={label}
-      className="inline-flex items-center rounded-(--radius-pill) border border-(--rule)"
+      className="relative inline-flex items-center rounded-(--radius-sm) bg-(--control-fill) p-0.5"
     >
+      {marker.ready && (
+        <span
+          aria-hidden
+          className="absolute rounded-(--radius-xs) bg-(--segment) shadow-(--thumb-shadow) transition-[transform,width] duration-(--duration-settle) ease-(--spring) motion-reduce:transition-none"
+          // Physical, to match the measured offset.
+            style={{ left: 0, top: 0, width: marker.width, height: marker.height, transform: `translate(${marker.offset}px, ${marker.top}px)` }}
+        />
+      )}
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={value === option.value}
+          data-indicator-active={value === option.value ? 'true' : undefined}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-(--radius-pill) px-2.5 py-1 mono-meta transition-colors duration-(--duration-fast)',
+            'relative min-h-6 rounded-(--radius-xs) px-2 text-xs transition-colors duration-(--duration-fast)',
             value === option.value
-              ? 'bg-(--accent) text-(--accent-foreground)'
+              ? cn('text-(--ink)', !marker.ready && 'bg-(--segment) shadow-(--thumb-shadow)')
               : 'text-(--ink-3-aa) hover:text-(--ink)',
           )}
         >

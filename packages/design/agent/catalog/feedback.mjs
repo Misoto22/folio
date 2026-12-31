@@ -96,7 +96,7 @@ export const FEEDBACK = [
       {
         element: 'Fill',
         description:
-          'Skeleton itself: a --stone rectangle one line tall — h-3 — and, being a div, already full width. Height is the one dimension the element does not have on its own, so that is the one the base supplies; anything in className replaces it.',
+          'Skeleton itself: a --control-fill rectangle one line tall — h-3 — and, being a div, already full width. Height is the one dimension the element does not have on its own, so that is the one the base supplies; anything in className replaces it.',
       },
       {
         element: 'Line, Block and Circle',
@@ -150,22 +150,22 @@ export const FEEDBACK = [
         element: 'Track',
         required: true,
         description:
-          'The Radix root: 4px of --stone at the pill radius, carrying role="progressbar" and aria-label from label. It is full width by default, so it takes the measure of whatever column it is dropped into.',
+          'The Radix root: 4, 6 or 10px of --control-fill-hover at the pill radius, carrying role="progressbar" and aria-label from label. It is full width by default, so it takes the measure of whatever column it is dropped into.',
       },
       {
         element: 'Fill',
         description:
-          'The indicator, in --accent, sized by width rather than a translate so it grows from the inline start in a right-to-left document too. Present only when value is a number.',
+          'The indicator, in --accent or the hue of tone, sized by width rather than a translate so it grows from the inline start in a right-to-left document too. Present only when value is a number.',
       },
       {
         element: 'Sweep',
         description:
-          'What replaces the fill when value is null: a quarter-width --accent bar travelling the track on transform alone, mirrored under rtl so it never reads as progress running backwards. Under prefers-reduced-motion it stops where it is drawn rather than filling the track.',
+          'What replaces the fill when value is null: a quarter-width bar travelling the track on transform alone, mirrored under rtl so it never reads as progress running backwards. Under prefers-reduced-motion it stops where it is drawn rather than filling the track.',
       },
       {
         element: 'Value row',
         description:
-          'label on the left, a tabular-nums percentage on the right, above the track. It renders only when showValue is set and value is a number, which makes it the only place label is ever visible.',
+          'label against the start edge and the reading against the end, above the track. It renders under showValue, which makes it the only place label is ever visible. With no value the label stands alone.',
       },
       {
         element: 'Column',
@@ -176,7 +176,7 @@ export const FEEDBACK = [
     practices: [
       {
         kind: 'do',
-        text: 'Pass showValue on any determinate bar. It is the only thing that puts label on screen — without it the name exists solely as aria-label, and a sighted reader is left with an unlabelled 4px rule and no number.',
+        text: 'Pass showValue on any determinate bar. It is the only thing that puts label on screen — without it the name exists solely as aria-label, and a sighted reader is left with an unlabelled rule and no number.',
       },
       {
         kind: 'do',
@@ -196,7 +196,11 @@ export const FEEDBACK = [
       },
       {
         kind: 'dont',
-        text: 'className styles the column, not the track, so a height utility passed that way stretches the wrapper and leaves the 4px bar exactly where it was.',
+        text: 'className styles the column, not the track, so a height utility passed that way stretches the wrapper and leaves the bar exactly where it was. size is what changes the bar.',
+      },
+      {
+        kind: 'do',
+        text: 'Write formatValue when the reader can count the thing. “3 of 12 files” is printed and announced in place of the percentage, and it says what is left.',
       },
     ],
     accessibility: [
@@ -204,7 +208,114 @@ export const FEEDBACK = [
       'label is required — a bare bar announces nothing.',
       'The width is computed from value and max, the same pair Radix announces as aria-valuenow and aria-valuemax, so what is drawn and what is said cannot disagree.',
     ],
-    related: ['spinner'],
+    related: ['progress-circle', 'meter', 'spinner'],
+  },
+  {
+    name: 'ProgressCircle',
+    group: 'Feedback',
+    summary: 'Progress as a ring, for a place a bar has no width in.',
+    when: 'A tile, a table cell, an upload thumbnail. With a column to fill, use Progress. With no number ever coming, use Spinner.',
+    anatomy: [
+      {
+        element: 'Box',
+        required: true,
+        description:
+          'The Radix root: role="progressbar", named by label, at 20, 40, 64 or 96px.',
+      },
+      {
+        element: 'Track',
+        required: true,
+        description:
+          'A full circle in --control-fill-hover.',
+      },
+      {
+        element: 'Arc',
+        description:
+          'The part that is done, clockwise from the top. With no value it is a quarter turn that spins, and at zero it is left out, because a round cap on nothing still paints a dot.',
+      },
+      {
+        element: 'Centre',
+        description:
+          'The percentage from showValue, or your own children in its place. aria-hidden, and never drawn at sm, which has no room for it.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Set max to the real total and put the count in the centre. “3/5” is a fact, and “60%” is a sum the reader has to undo.',
+      },
+      {
+        kind: 'do',
+        text: 'Say the state in words beside it when you set tone. The ring is announced without its colour.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not swap it in for a Spinner that has no number behind it. A ring that fills at a made-up rate is a promise about time nobody can keep.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use the ring for a level such as disk space. It is announced as something in progress, and that is what Meter is for.',
+      },
+    ],
+    accessibility: [
+      'Omitting value drops aria-valuenow, so a screen reader hears that the end is unknown rather than a guess.',
+      'The same value rules as Progress, from the same function, so a bar and a ring for one operation cannot disagree.',
+      'Under prefers-reduced-motion the arc rests at a quarter, which still reads as unfinished.',
+    ],
+    related: ['progress', 'spinner', 'meter'],
+  },
+  {
+    name: 'Meter',
+    group: 'Feedback',
+    summary: 'A level inside a known range: disk used, seats taken, battery left.',
+    when: 'A measurement that stands there and never finishes. An operation on its way to done is Progress, where a full bar is good news.',
+    anatomy: [
+      {
+        element: 'Reading row',
+        description:
+          'The label against the start edge, and the band’s words and the value against the end. aria-hidden, because the meter below announces all three, and dropped by hideLabel.',
+      },
+      {
+        element: 'Track',
+        required: true,
+        description:
+          'The element with role="meter", 4, 8 or 12px of --control-fill-hover.',
+      },
+      {
+        element: 'Fill',
+        required: true,
+        description:
+          'As wide as the value’s share of the range, in the tone of the band the value falls in, and in ink when it falls in none.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Give every threshold a label. The tone reaches only a reader who can see it, and “Almost full” reaches everyone.',
+      },
+      {
+        kind: 'do',
+        text: 'Write formatValue in units. “82 GB of 100 GB” tells the reader what to do next, and “82%” leaves them to work it out.',
+      },
+      {
+        kind: 'do',
+        text: 'Place the bands from the end that is bad. A disk warns as it fills and a battery as it empties, so the same component needs from: 80 in one and from: 0 in the other.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use it for an upload or a build. It is announced as a level, so nobody is told that anything is happening.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not cut the range into five colours. Three states are what the system has a hue for, and a bar that changes colour every few points is saying nothing with any of them.',
+      },
+    ],
+    accessibility: [
+      'role="meter" with aria-valuemin, aria-valuemax and aria-valuenow, held inside the range.',
+      'aria-valuetext is the formatted reading followed by the band’s label, so the state is heard and not only seen.',
+      'label is required and is the meter’s name even when hideLabel takes it off the screen.',
+    ],
+    related: ['progress', 'progress-circle'],
   },
   {
     name: 'Alert',
@@ -221,7 +332,7 @@ export const FEEDBACK = [
       {
         element: 'Mark',
         description:
-          'The tone’s glyph at 18px — Info, CircleCheck, TriangleAlert or CircleX from @misoto22/folio/icons — aria-hidden, so it doubles the colour for sighted readers only. hideIcon removes it.',
+          'The tone’s glyph at 18px — Info, CircleCheck, TriangleAlert or CircleX from @misoto22/folio/icons — aria-hidden, so it doubles the colour for sighted readers only. icon puts another in its place, such as a Spinner while something runs, and hideIcon removes it.',
       },
       {
         element: 'Title',
@@ -236,7 +347,12 @@ export const FEEDBACK = [
       {
         element: 'Action',
         description:
-          'action, below the body and inside the region — so its label is read out with the message rather than being something the reader has to go looking for.',
+          'action, inside the region — so its label is read out with the message rather than being something the reader has to go looking for. Below the body by default; actionPlacement="end" puts it on the message’s own line.',
+      },
+      {
+        element: 'Close',
+        description:
+          'The X that onClose draws at the end, named by closeLabel. It calls you and removes nothing: the host unmounts the alert, and decides whether it comes back.',
       },
     ],
     practices: [
@@ -281,18 +397,18 @@ export const FEEDBACK = [
         element: 'Frame',
         required: true,
         description:
-          'A centred column with 80px of padding above and below and --page-pad either side. View-scale, and carrying no role and no live region of its own.',
+          'A centred column with 80px of padding above and below and --page-pad either side, or 40px and 20px at size="sm". It has no role and no live region of its own.',
       },
       {
         element: 'Medallion',
         description:
-          'The optional icon glyph at 24px inside a 56px --stone circle, aria-hidden. Decoration that gives the column something to start from, never the message.',
+          'The optional icon glyph at 24px inside a 56px --control-fill circle, or 20px in 40px at sm, aria-hidden. Decoration that gives the column something to start from, never the message.',
       },
       {
         element: 'Title',
         required: true,
         description:
-          'title in the heading face at --fs-sub, rendered through Heading. level picks the element and defaults to 2; the size does not follow it, so the title is --fs-sub at every level.',
+          'title in the heading face at --fs-sub, rendered through Heading. level picks the element and defaults to 2; the type does not follow it, only size does.',
       },
       {
         element: 'Description',
@@ -302,7 +418,7 @@ export const FEEDBACK = [
       {
         element: 'Action',
         description:
-          'The one thing to do next, 32px below the description and the only interactive element the frame offers.',
+          'The one thing to do next, below the description. It is a wrapping row, so a second, quieter way out can sit beside it.',
       },
     ],
     practices: [
@@ -324,7 +440,7 @@ export const FEEDBACK = [
       },
       {
         kind: 'dont',
-        text: 'Do not put it inside a card or a panel. 160px of vertical padding is sized to stand in for a view, and in a bordered box it reads as a box with a hole in it.',
+        text: 'Do not put the default size inside a card, a panel or a table body. 160px of vertical padding is sized to stand in for a view, and in a bordered box it reads as a box with a hole in it. That is what size="sm" is for.',
       },
       {
         kind: 'dont',
@@ -416,7 +532,7 @@ export const FEEDBACK = [
         element: 'Token style',
         required: true,
         description:
-          'sonner’s --normal-bg, --normal-text, --normal-border and --border-radius pointed at --paper, --ink, --rule-2 and --radius, plus the sans face. The --success-* and --error-* pairs join them only when richColors is on, which is the only state sonner reads them in.',
+          'sonner’s --normal-bg, --normal-text, --normal-border and --border-radius pointed at --raised, --ink, --rule-2 and --radius, plus the sans face. Its blurred shadow, its 24px action and its hard-coded grey description are replaced through toastOptions.classNames, which merges with yours. The --success-* and --error-* pairs join them only when richColors is on, which is the only state sonner reads them in.',
       },
       {
         element: 'Notification region',
@@ -428,6 +544,16 @@ export const FEEDBACK = [
         element: 'Toast',
         description:
           'One entry, pushed by toast() or one of its typed variants and removed from the DOM after sonner’s default four seconds, which this wrapper does not change. Three are visible at once; the rest queue.',
+      },
+      {
+        element: 'Glyph',
+        description:
+          'The tone, as this system’s icon in the status colour: toast.success, .error, .warning and .info. toast.loading and toast.promise show a spinner until there is an outcome. The ground stays the same for all of them.',
+      },
+      {
+        element: 'Action',
+        description:
+          'action and cancel, a label and an onClick each, drawn as small buttons at the end of the entry. Pressing either closes the toast.',
       },
       {
         element: 'Close button',
@@ -446,6 +572,10 @@ export const FEEDBACK = [
       },
       {
         kind: 'do',
+        text: 'Use toast.promise for work that takes a while. It is one entry that turns from a spinner into its outcome, where a “Saving” toast followed by a “Saved” one is two messages and the first is wrong by the time it is read.',
+      },
+      {
+        kind: 'do',
         text: 'Keep the message to what happened. Three toasts are visible at a time and the rest wait their turn, so a loop that toasts per item shows the last three and delivers the others after the reader has moved on.',
       },
       {
@@ -454,7 +584,7 @@ export const FEEDBACK = [
       },
       {
         kind: 'dont',
-        text: 'Nothing a reader must act on belongs here. Four seconds is a deadline they were never told about, and the button is in a portal at the end of body that a keyboard reaches last — an Undo in a toast is an offer most people cannot take.',
+        text: 'Nothing a reader must act on belongs here. Four seconds is a deadline they were never told about, and the button is in a portal at the end of body that a keyboard reaches last. An Undo is fine as a shortcut to something the page also offers, with a longer duration; an Undo that exists only in the toast is an offer most people cannot take.',
       },
       {
         kind: 'dont',

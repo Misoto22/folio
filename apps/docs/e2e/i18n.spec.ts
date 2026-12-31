@@ -17,7 +17,7 @@ test.describe('locales', () => {
     await page.goto('/components/button/')
     await expect(page.getByRole('heading', { name: 'Button', level: 1 })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-    await expect(page).toHaveTitle(`Button · ${BRAND_NAME.en}`)
+    await expect(page).toHaveTitle(`Button · ${BRAND_NAME}`)
   })
 
   test('Chinese renders the editorial layer in Chinese', async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe('locales', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
     // The Chinese name in the tab too, and only once: the zh layout's template
     // replaces the root one rather than stacking on it.
-    await expect(page).toHaveTitle(`Button · ${BRAND_NAME.zh}`)
+    await expect(page).toHaveTitle(`Button · ${BRAND_NAME}`)
     // The summary, the "when to reach for it" note and the section headings.
     await expect(page.getByText('这套系统的动作')).toBeVisible()
     await expect(page.getByRole('heading', { name: '示例' })).toBeVisible()
@@ -48,16 +48,11 @@ test.describe('locales', () => {
     await expect(table).toContainText('ButtonVariant')
   })
 
-  test('Chinese names the site in Chinese', async ({ page }) => {
+  test('the name is the same in Chinese, and the tagline is not', async ({ page }) => {
     await page.goto('/zh/')
     await ready(page)
-    // 册页 is the site's Chinese name rather than a gloss on Folio, so the
-    // wordmark, the footer and the title all carry it, and none carries Folio.
-    // Anchored: the rail's link reads the tagline straight after the name.
-    await expect(page.getByRole('link', { name: new RegExp(`^${BRAND_NAME.zh}`) }).first()).toBeVisible()
-    await expect(page.locator('footer').getByRole('link', { name: BRAND_NAME.zh, exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: new RegExp(`^${BRAND_NAME.en}`) })).toHaveCount(0)
-    await expect(page).toHaveTitle(`${BRAND_NAME.zh} — 归白`)
+    await expect(page.locator('footer').getByRole('link', { name: BRAND_NAME, exact: true })).toBeVisible()
+    await expect(page).toHaveTitle(`${BRAND_NAME} — 柔光`)
   })
 
   test('the switcher goes to the same page, not the home page', async ({ page }) => {
@@ -75,7 +70,7 @@ test.describe('locales', () => {
   })
 
   test('navigation inside Chinese stays inside Chinese', async ({ page }) => {
-    await page.goto('/zh/')
+    await page.goto('/zh/foundations/getting-started/')
     await ready(page)
     await page.getByRole('navigation', { name: '文档导航' }).getByRole('link', { name: '设计原则' }).click()
     await expect(page).toHaveURL(/\/zh\/principles\//)

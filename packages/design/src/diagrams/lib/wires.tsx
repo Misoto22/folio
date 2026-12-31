@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { EdgeBase, Side, Variant } from '../spec'
+import { cn } from '../../lib/cn'
 import type { Box } from './geometry'
+import { layoutLabel, pickSpot, reachOf, spotsAlong } from './labels'
 import { edgeClasses, EdgeLabel, edgeMarker, edgeStroke } from './marks'
 import { resolveSides, routeEdge, spreadPorts, type PortUse } from './route'
 
@@ -11,6 +13,12 @@ export interface Wire {
   to: Box
   /** Overrides the variant's own stroke weight — a main path drawn heavier. */
   weight?: number
+  /** A run is crossing this line now: a light travels along it. */
+  running?: boolean
+  /** A run has not come this way, and the line waits in the quiet colour. */
+  ahead?: boolean
+  /** Keeps the middle of both faces, whatever else lands on them: a spine. */
+  isCentred?: boolean
   /** An open arrowhead rather than a filled one. */
   open?: boolean
   /**
@@ -47,11 +55,15 @@ export interface Wire {
  * label's plate has to be painted over every line in the figure, not merely
  * over its own. Interleaving them puts the third line on top of the first
  * line's label.
+ *
+ * `reach` is everything the lines and their wording cover, for the frame: a
+ * line sent around the outside of the plates is outside their extent too.
  */
 export function renderWires(
   wires: Wire[],
   uid: string,
-): { paths: ReactNode; labels: ReactNode } {
+  { plates, rules = [] }: { plates: Box[]; rules?: [number, number][][] },
+): { paths: ReactNode; labels: ReactNode; reach: Box | null } {
   const uses: PortUse[] = []
 
   wires.forEach((wire, index) => {
@@ -72,15 +84,30 @@ export function renderWires(
       edge.fromSide as Side | undefined,
       edge.toSide as Side | undefined,
     )
-    uses.push({ face: `${edge.from}:${fromSide}`, ref: `${index}:from` })
-    uses.push({ face: `${edge.to}:${toSide}`, ref: `${index}:to` })
+    const { isCentred } = wire
+    uses.push({
+      face: `${edge.from}:${fromSide}`,
+      ref: `${index}:from`,
+      toward: along(wire.to, fromSide),
+      isCentred,
+    })
+    uses.push({
+      face: `${edge.to}:${toSide}`,
+      ref: `${index}:to`,
+      toward: along(wire.from, toSide),
+      isCentred,
+    })
   })
 
   const offsets = spreadPorts(uses)
 
+  const stagger = staggerDrops(wires)
+
   const routed = wires.map((wire, index) => {
     const { edge } = wire
     const keep = wire.keepWaypoints === true
+    const fromOffset = offsets.get(`${index}:from`)
+    const toOffset = offsets.get(`${index}:to`)
     return {
       wire,
       index,
@@ -91,34 +118,66 @@ export function renderWires(
         toSide: edge.toSide as Side | undefined,
         mode: edge.route,
         via: keep ? edge.via : undefined,
-        channelX: keep ? edge.channelX : undefined,
-        channelY: keep ? edge.channelY : undefined,
-        fromOffset: offsets.get(`${index}:from`),
-        toOffset: offsets.get(`${index}:to`),
+        channelX: keep ? edge.channelX : fanChannel(wire, fromOffset, toOffset),
+        channelY: keep ? edge.channelY : stagger.get(index),
+        fromOffset,
+        toOffset,
       }),
     }
   })
 
+  const solid = [...plates]
+  const spots = routed.map(({ wire, index, route }) => {
+    const { label, classification: chip, note } = wire.edge
+    if (!label) return null
+    const words = { text: label, chip, note }
+    const others = routed.filter((entry) => entry.index !== index).map((entry) => entry.route.points)
+    const spot = pickSpot(spotsAlong(route.points, words), words, { solid, lines: [...others, ...rules] })
+    solid.push(layoutLabel(spot, words).box)
+    return spot
+  })
+
   return {
+    reach: reachOf(
+      routed.map((entry) => entry.route.points),
+      solid.slice(plates.length),
+    ),
     paths: (
       <g data-diagram-wires="">
         {routed.map(({ wire, index, route }) => (
-          <path
+          <g
             key={wire.edge.id ?? index}
-            d={route.d}
-            fill="none"
-            data-edge={wire.edge.id}
-            markerEnd={`url(#${uid}-${wire.open ? 'arrow-open' : edgeMarker(wire.edge.variant)})`}
-            className={edgeClasses(wire.edge.variant)}
-            {...edgeStroke(wire.edge.variant, wire.weight)}
-          />
+            className={cn('transition-opacity duration-(--duration-settle)', wire.ahead && 'opacity-35')}
+          >
+            <path
+              d={route.d}
+              fill="none"
+              data-edge={wire.edge.id}
+              markerEnd={`url(#${uid}-${wire.open ? 'arrow-open' : edgeMarker(wire.edge.variant)})`}
+              className={edgeClasses(wire.edge.variant)}
+              {...edgeStroke(wire.edge.variant, wire.weight)}
+            />
+            {wire.running && (
+              <path
+                d={route.d}
+                fill="none"
+                pathLength={100}
+                strokeWidth={5}
+                strokeLinecap="round"
+                strokeDasharray="0.1 99.9"
+                data-running=""
+                className="stroke-(--diagram-line-strong) motion-safe:animate-[folio-flow_1.1s_var(--ease)_infinite] motion-reduce:hidden"
+              />
+            )}
+          </g>
         ))}
       </g>
     ),
     labels: (
       <g data-diagram-wire-labels="">
-        {routed.map(({ wire, index, route }) =>
-          wire.edge.label ? (
+        {routed.map(({ wire, index }) => {
+          const spot = spots[index]
+          return wire.edge.label && spot ? (
             /* `labelDx` / `labelDy` / `labelAt` are deliberately NOT applied.
                They are collision repairs authored against archify's router,
                measured in the positions THAT router produced — and this one
@@ -129,18 +188,74 @@ export function renderWires(
                specification carrying it still typechecks. */
             <EdgeLabel
               key={wire.edge.id ?? index}
-              x={route.label.x}
-              y={route.label.y}
-              axis={route.label.axis}
+              x={spot.x}
+              y={spot.y}
+              axis={spot.axis}
+              room={spot.length}
               text={wire.edge.label}
               chip={wire.edge.classification}
               note={wire.edge.note}
             />
-          ) : null,
-        )}
+          ) : null
+        })}
       </g>
     ),
   }
+}
+
+/** Where a box sits along a face: across it for a top or bottom, down it for a side. */
+const along = (box: Box, side: Side): number =>
+  side === 'left' || side === 'right' ? box.y + box.h / 2 : box.x + box.w / 2
+
+/** How far from a shared face its lines turn. */
+const FAN = 26
+
+/**
+ * Where a line turns when one of its ends shares a face with others.
+ *
+ * Beside that face, so the lines part (or meet) there and each has the rest of
+ * the gap to itself. Turning halfway puts every trunk under every label.
+ */
+function fanChannel(wire: Wire, fromOffset?: number, toOffset?: number): number | undefined {
+  const { from, to } = wire
+  if ((fromOffset === undefined) === (toOffset === undefined)) return undefined
+  const isForward = to.x >= from.x + from.w
+  if (!isForward || to.x - (from.x + from.w) < FAN * 4) return undefined
+  return fromOffset !== undefined ? from.x + from.w + FAN : to.x - FAN
+}
+
+/** The band of a gap that lines leaving one face turn in, as shares of it. */
+const DROP_FROM = 0.36
+const DROP_TO = 0.68
+
+/**
+ * At which height each line turns, where several leave one box downwards and
+ * head the same way.
+ *
+ * On one height they are one line as far as a reader can tell. The furthest
+ * target turns first, so that no line passes through another's drop.
+ */
+function staggerDrops(wires: Wire[]): Map<number, number> {
+  const fans = new Map<string, { index: number; reach: number }[]>()
+  wires.forEach(({ edge, from, to }, index) => {
+    const [fromSide, toSide] = resolveSides(from, to, edge.fromSide as Side | undefined, edge.toSide as Side | undefined)
+    const reach = to.x + to.w / 2 - (from.x + from.w / 2)
+    if (fromSide !== 'bottom' || toSide !== 'top' || to.y <= from.y + from.h || Math.abs(reach) < FAN) return
+    const key = `${edge.from}:${Math.sign(reach)}`
+    fans.set(key, [...(fans.get(key) ?? []), { index, reach: Math.abs(reach) }])
+  })
+
+  const heights = new Map<number, number>()
+  for (const fan of fans.values()) {
+    if (fan.length < 2) continue
+    const ordered = [...fan].sort((a, b) => b.reach - a.reach)
+    ordered.forEach(({ index }, position) => {
+      const { from, to } = wires[index]!
+      const share = DROP_FROM + ((DROP_TO - DROP_FROM) * position) / (ordered.length - 1)
+      heights.set(index, from.y + from.h + (to.y - from.y - from.h) * share)
+    })
+  }
+  return heights
 }
 
 /** Resolves an edge's endpoints against a box index, dropping any that dangle. */

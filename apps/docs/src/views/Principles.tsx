@@ -1,6 +1,8 @@
 import { lawCopy, PAGE_ZH } from '@/i18n/content'
 import type { Locale } from '@/i18n/locales'
+import { RiForbid2Line } from '@remixicon/react'
 import { PageIntro } from '@/components/PageIntro'
+import { RichText } from '@/components/Prose'
 import { LAWS } from '@/content/principles'
 import { LawDemo } from '@/components/LawDemo'
 
@@ -14,39 +16,39 @@ import { LawDemo } from '@/components/LawDemo'
 export function Principles({ locale }: { locale: Locale }) {
   const copy = locale === 'zh' ? PAGE_ZH.principles : undefined
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 xl:max-w-[70rem]">
+    <div className="w-full">
       <PageIntro
-        eyebrow={locale === 'zh' ? '开始' : 'Start'}
         title={copy?.title ?? 'Principles'}
         summary={
           copy?.summary ??
-          'Eight rules, each written so that a specific piece of work can be shown to break it. A principle that only says what to aim for settles no argument.'
+          'Eight rules. Each one can be switched to its broken self, so you can see what it is for.'
         }
-        crumbs={[{ label: copy?.title ?? 'Principles' }]}
       />
 
-      <div className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
+      <div className="folio-laws">
         {LAWS.map((law, index) => {
           const translated = lawCopy(locale, index)
+          const title = translated?.title ?? law.title
           return (
-            <article key={law.n} className="grid gap-4 py-8 md:grid-cols-[3rem_minmax(0,1fr)]">
-              <p className="m-0 mono-meta text-(--ink-3-aa)">{law.n}</p>
-              <div className="flex flex-col gap-3">
-                <h2 className="m-0 font-heading text-[length:var(--fs-item)] font-normal text-(--ink)">
-                  {translated?.title ?? law.title}
+            <article key={law.n} className="folio-law">
+              <div data-reveal="" className="flex flex-col gap-5">
+                <span aria-hidden className="folio-law-number font-heading">{Number(law.n)}</span>
+                <h2 id={`law-${law.n}`} className="folio-loud m-0 scroll-mt-(--scroll-offset) font-heading font-semibold text-balance text-(--ink)">
+                  {title}
                 </h2>
-                <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-                  {translated?.body ?? law.body}
+                <p className="m-0 max-w-(--w-reading) text-body text-pretty text-(--ink-2)">
+                  <RichText text={translated?.body ?? law.body} />
                 </p>
-                <p className="m-0 max-w-(--w-reading) border-s border-(--rule-2) ps-4 text-meta leading-relaxed text-(--ink-3-aa)">
-                  <span className="eyebrow">{copy?.rulesOut ?? 'Rules out'}</span>
-                  <br />
-                  {translated?.rules_out ?? law.rules_out}
+                <p className="m-0 flex max-w-(--w-reading) items-start gap-2.5 text-body text-(--ink)">
+                  <RiForbid2Line size={18} aria-hidden className="mt-0.5 shrink-0 text-(--danger)" />
+                  <span>
+                    <span className="sr-only">{copy?.rulesOut ?? 'Rules out'}: </span>
+                    {translated?.rules_out ?? law.rules_out}
+                  </span>
                 </p>
-                {/* Built only from the primitives the laws were written
-                    against. A rule illustrated with a component added later to
-                    satisfy it argues in a circle. */}
-                <LawDemo n={law.n} />
+              </div>
+              <div data-reveal="" className="min-w-0">
+                <LawDemo n={law.n} title={title} />
               </div>
             </article>
           )

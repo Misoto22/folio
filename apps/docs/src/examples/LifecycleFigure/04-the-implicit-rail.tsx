@@ -6,9 +6,9 @@ import { LifecycleFigure } from '@misoto22/folio/diagrams'
  * label — so the way to name a step is to write that transition, not to hope
  * the rail carries it. A secondary lane's column N sits under the main lane's
  * column N + 2, which is why Withdrawn at column 0 lands beneath Accept rather
- * than beneath In review. And yOffset is accepted on a state and deliberately
- * ignored: the nudge is measured in archify's lane depth, not this one, so
- * honouring it would drop a plate onto the lane below.
+ * than beneath In review. And yOffset moves a state off its row by this figure's own
+ * units, so a nudge written for another renderer's lanes can land a plate on
+ * the row below.
  */
 export function Example() {
   return (
@@ -30,7 +30,7 @@ export function Example() {
         transitions: [
           { id: 'a', from: 'review', to: 'pulled', label: 'author pulled it', variant: 'dashed' },
           { id: 'b', from: 'decide', to: 'held', label: 'legal question', note: 'blocks publication' },
-          { id: 'c', from: 'held', to: 'decide', label: 'cleared', variant: 'emphasis' },
+          { id: 'c', from: 'held', to: 'live', label: 'cleared', variant: 'emphasis' },
         ],
       }}
     />

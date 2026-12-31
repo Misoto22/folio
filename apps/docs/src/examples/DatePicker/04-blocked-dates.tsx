@@ -5,12 +5,11 @@ const TODAY = new Date(new Date().setHours(0, 0, 0, 0))
 
 /**
  * disabledDates goes straight through to the calendar: past days and weekends
- * are refused here, and the grid will not commit one. Note there is no preset
- * rail beside it — the shortcuts call their value straight into the same setter
- * the grid uses and are never tested against disabledDates, so a rail next to
- * these rules would happily commit a Sunday the grid itself refuses. If you
- * want both, check each preset by hand. Reach for disabledDates rather than
- * disabled, too: disabled takes the trigger out of the tab order and blocks its
+ * are refused here, and the grid will not commit one. A preset rail beside it
+ * would ask the same rules, so a shortcut landing on a Sunday is unavailable
+ * rather than a way round them. For a plain earliest or latest day, min and max
+ * say it more shortly and stop the calendar there as well. Reach for
+ * disabledDates rather than disabled, too: disabled takes the trigger out of the tab order and blocks its
  * pointer events, and the trigger is the only place the chosen date is printed.
  */
 export function Example() {

@@ -30,7 +30,7 @@ export function CollapsibleContent({
     <CollapsiblePrimitive.Content
       data-folio-animated
       className={cn(
-        'overflow-hidden data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-base)_var(--ease)]',
+        'overflow-hidden data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-slow)_var(--ease)]',
         className,
       )}
       {...props}
@@ -70,17 +70,17 @@ export function CollapsibleSection({
 }: CollapsibleSectionProps) {
   return (
     <CollapsiblePrimitive.Root className={cn('w-full', className)} {...props}>
-      <CollapsiblePrimitive.Trigger className="group flex w-full items-center justify-between gap-4 py-3 text-start text-sm text-(--ink) transition-colors duration-(--duration-fast) hover:text-(--ink-2)">
+      <CollapsiblePrimitive.Trigger className="group flex w-full items-center justify-between gap-4 py-3 text-start text-sm text-(--ink) transition-colors duration-(--duration-fast) hover:text-(--ink-2) disabled:pointer-events-none disabled:opacity-(--disabled-opacity)">
         {title}
         <ChevronDown
           size={16}
           aria-hidden
-          className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-base) ease-(--ease-out-expo) group-data-[state=open]:rotate-180"
+          className="shrink-0 text-(--ink-3-aa) transition-transform duration-(--duration-settle) ease-(--spring) group-data-[state=open]:rotate-180"
         />
       </CollapsiblePrimitive.Trigger>
       <CollapsiblePrimitive.Content
         data-folio-animated
-        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-base)_var(--ease)]"
+        className="overflow-hidden text-sm leading-relaxed text-(--ink-2) data-[state=closed]:animate-[folio-collapsible-up_var(--duration-base)_var(--ease)] data-[state=open]:animate-[folio-collapsible-down_var(--duration-slow)_var(--ease)]"
       >
         <div className="pb-3">{children}</div>
       </CollapsiblePrimitive.Content>

@@ -4,12 +4,15 @@ import { cn } from '../../lib/cn'
 export type SkeletonProps = HTMLAttributes<HTMLDivElement>
 
 /**
- * The fill every skeleton part is drawn from: `--stone`, at the height of one
- * line until something says otherwise.
+ * The fill every skeleton part is drawn from: `--control-fill`, at the height of
+ * one line until something says otherwise.
+ *
+ * Translucent ink rather than a surface colour, so the shape shows on paper, in
+ * a card and on a filled panel alike. Drawn in `--stone` it vanished on stone.
  *
  * Deliberately NOT a shimmer. A shimmer sweeps a highlight across the shape,
- * which implies a light source; the White Reset has none, so the sweep reads as
- * a bug rather than as loading. The whole page breathes together instead —
+ * and a page of them sweeps in a dozen places at once, which draws the eye to
+ * the parts that have nothing to say. The whole page breathes together instead —
  * see `SkeletonPage`, which owns the single pulse.
  *
  * `h-3` is a default rather than a design. A `<div>` is already full width, so
@@ -22,7 +25,7 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement>
  * <Skeleton className="h-3 w-40 rounded-(--radius-pill)" />
  */
 export function Skeleton({ className, ...rest }: SkeletonProps) {
-  return <div aria-hidden="true" className={cn('h-3 bg-(--stone)', className)} {...rest} />
+  return <div aria-hidden="true" className={cn('h-3 bg-(--control-fill)', className)} {...rest} />
 }
 
 /** A line of type. Height is the line's; width is how far it runs. */
@@ -32,7 +35,7 @@ export function SkeletonLine({ className, ...rest }: SkeletonProps) {
 
 /** A block: an image mount, a plate, a chart. */
 export function SkeletonBlock({ className, ...rest }: SkeletonProps) {
-  return <Skeleton className={cn('rounded-(--radius-sm)', className)} {...rest} />
+  return <Skeleton className={cn('rounded-(--radius-inner)', className)} {...rest} />
 }
 
 /** A circle: an avatar, a marker. */

@@ -3,6 +3,12 @@ import { cn } from '../../lib/cn'
 
 export interface KbdProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode
+  /**
+   * The key in words, for a cap that prints a symbol: "Command" for ⌘. Screen
+   * readers skip most of those glyphs or read out their Unicode names, so a
+   * shortcut written in symbols alone is an instruction nobody hears.
+   */
+  label?: string
 }
 
 /**
@@ -21,18 +27,25 @@ export interface KbdProps extends HTMLAttributes<HTMLElement> {
  * `--control-lh` is the leading a one-line box gets, and this is one.
  *
  * @example
- * Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to open the palette.
+ * Press <Kbd label="Command">⌘</Kbd> <Kbd>K</Kbd> to open the palette.
  */
-export function Kbd({ children, className, ...rest }: KbdProps) {
+export function Kbd({ children, label, className, ...rest }: KbdProps) {
   return (
     <kbd
       className={cn(
-        'inline-flex min-w-[1.6em] items-center justify-center rounded-(--radius-sm) border border-(--rule-2) px-(--space-chip-x) py-(--space-kbd-y) font-mono text-[0.8em] leading-(--control-lh) text-(--ink-2)',
+        'inline-flex min-w-[1.6em] items-center justify-center rounded-(--radius-inner) border border-(--rule-2) bg-(--control-fill) px-(--space-chip-x) py-(--space-kbd-y) font-mono text-[0.8em] leading-(--control-lh) text-(--ink)',
         className,
       )}
       {...rest}
     >
-      {children}
+      {label === undefined ? (
+        children
+      ) : (
+        <>
+          <span aria-hidden="true">{children}</span>
+          <span className="sr-only">{label}</span>
+        </>
+      )}
     </kbd>
   )
 }

@@ -10,37 +10,39 @@
  */
 export const BRAND = {
   /** = light --paper. The page ground. */
-  paper: '#ffffff',
+  paper: '#f7f7f8',
   /** = dark --paper. The dark viewport's `theme-color`. */
-  paperDark: '#0d0d0d',
+  paperDark: '#0c0c0e',
   /** = light --paper-2. One step off the ground. */
-  paperElevated: '#f7f7f5',
+  paperElevated: '#f0f0f2',
   /** = light --ink. The mark. */
-  ink: '#101010',
+  ink: '#18181b',
   /** = dark --ink. */
-  inkDark: '#f4f4f2',
+  inkDark: '#f6f6f8',
   /** = light --ink-2. Body copy that is not the mark. */
-  body: '#4a4a4a',
+  body: '#3f3f47',
   /** = light --ink-3-aa. The lightest text step that still clears AA on paper. */
-  muted: '#5c5c5c',
+  muted: '#5e5e68',
   /** = light --stone. The fill under a skeleton, a bar, a quiet plate. */
-  stone: '#f2f1ee',
+  stone: '#ebebee',
   /** = light --rule. Hairline. */
-  rule: '#edebe6',
+  rule: '#e7e7eb',
   /** = light --rule-2. Edge. */
-  ruleStrong: '#dbdbd6',
+  ruleStrong: '#d5d5db',
   /** = --feature-surface. The one reversed plate. */
-  feature: '#262626',
+  feature: '#27272a',
   /** = --on-dark. Type over a photograph — a dark ground in BOTH themes. */
   onDark: '#fbfbfa',
   /** Byline weight over a photograph. */
   onDarkMuted: 'rgba(251,251,250,0.82)',
   /** = --photo-scrim, as an "r, g, b" tuple for a gradient. */
-  scrimRgb: '16, 16, 16',
-  /** = light --ok / --warn / --danger. The only chroma in the system. */
-  success: '#3d6b34',
-  warning: '#8a5a00',
-  danger: '#a83214',
+  scrimRgb: '24, 24, 27',
+  /** = light --clay. The accent a button and a selection are filled with. */
+  accent: '#2f56f5',
+  /** = light --ok / --warn / --danger. Bound to state, never to brand. */
+  success: '#0c6a42',
+  warning: '#7a4f00',
+  danger: '#c92438',
 } as const
 
 export type BrandColor = keyof typeof BRAND

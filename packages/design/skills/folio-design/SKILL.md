@@ -1,6 +1,6 @@
 ---
 name: folio-design
-description: Builds UI with @misoto22/folio — a monochrome design system of CSS tokens and 83 accessible React primitives, charts and diagrams included. Use when a project imports '@misoto22/folio', '@misoto22/folio/charts' '@misoto22/folio/diagrams' or '@misoto22/folio/website', sets data-mode / data-surface / data-radius / data-density, or uses cn(), CONTROL_BASE, or isInvalid. Also applies when adding a component, theming, plotting data, drawing an architecture, workflow, sequence, data-flow or lifecycle diagram, or fixing a form, table, dialog, or toast in such a project.
+description: Builds UI with @misoto22/folio — a design system of CSS tokens and 83 accessible React primitives, charts and diagrams included. Use when a project imports '@misoto22/folio', '@misoto22/folio/charts' '@misoto22/folio/diagrams' or '@misoto22/folio/website', sets data-mode / data-surface / data-radius / data-density, or uses cn(), CONTROL_BASE, or isInvalid. Also applies when adding a component, theming, plotting data, drawing an architecture, workflow, sequence, data-flow or lifecycle diagram, or fixing a form, table, dialog, or toast in such a project.
 allowed-tools: Bash(npx @misoto22/folio *), Bash(pnpm exec folio-design *), Bash(bunx @misoto22/folio *)
 ---
 
@@ -123,14 +123,16 @@ you are about to do that thing, not before.
 - **Never write a `dark:` variant.** Dark mode is a value swap behind
   `data-mode="dark"`; a `dark:` override fights it and wins in only one theme.
 - **Theme with the `data-*` axes**, set on any element, not just `:root`.
-  `data-mode`, `data-accent`, `data-surface`, `data-radius`, `data-rules`,
-  `data-type`, `data-motion`, `data-density`, `data-table-density`,
-  `data-chart-palette`. `npx @misoto22/folio docs --installed` prints the
+  `data-mode`, `data-accent`, `data-surface`, `data-depth`, `data-radius`,
+  `data-controls`, `data-rules`, `data-type`, `data-voice`, `data-motion`,
+  `data-density`, `data-table-density`, `data-chart-palette`. `npx @misoto22/folio docs --installed` prints the
   current list; it is read out of the stylesheets rather than kept by hand here.
-- **Durations and radii come from tokens.** `duration-(--duration-fast)`,
-  `rounded-(--radius)` — not `duration-150`, not `rounded-lg`.
-- **No blurred shadow.** `--shadow*` resolves to `none` on purpose. Depth is a
-  hairline, a change of ground, or `--lift`.
+- **Durations, curves and radii come from tokens.** `duration-(--duration-fast)`,
+  `rounded-(--radius)` — not `duration-150`, not `rounded-lg`. Anything pressed
+  takes the `pressable` utility.
+- **Depth comes from tokens too.** `--card-shadow` for a card, `--panel-lift` for
+  a panel above the page; never `shadow-lg`. Both go to nothing under
+  `data-depth="flat"`.
 
 ### Composition → [composition.md](./rules/composition.md)
 
@@ -179,7 +181,9 @@ you are about to do that thing, not before.
   once at the app root.
 - **Styles are a separate import.** `@misoto22/folio/styles.css` for the whole
   compiled sheet, or `tokens.css` + `semantic.css` + `keyframes.css` + `utilities.css` when
-  the app compiles its own Tailwind (`utilities.css` after `@import 'tailwindcss'`). Compositions from `@misoto22/folio/website` also
+  the app compiles its own Tailwind (`utilities.css` after `@import 'tailwindcss'`). An app on HeroUI
+  imports only `@misoto22/folio/heroui.css`, before `tailwindcss`: it takes the app's own
+  colours and dark mode, where `tokens.css` would recolour the app. Compositions from `@misoto22/folio/website` also
   need `website.css`, plus `website-base.css` when the whole page is a website.
 
 ## Key patterns
@@ -225,7 +229,7 @@ Short enough to inline; everything else comes from `docs <Component>`.
 Every union is exported under the name in brackets, so a wrapper can take one
 without retyping it.
 
-- `Button` — `variant` [`ButtonVariant`]: `primary` `secondary` `ghost` `danger` · `size` [`ButtonSize`]: `sm` `md` `lg` · also `href`, `asChild`, `loading`, `iconOnly`, `keycap`
+- `Button` — `variant` [`ButtonVariant`]: `primary` `secondary` `outline` `ghost` `danger` `danger-soft` · `size` [`ButtonSize`]: `sm` `md` `lg` · also `href`, `asChild`, `loading`, `iconOnly`, `keycap`
 - `Badge` — `tone` [`BadgeTone`]: `neutral` `success` `warning` `danger` `outline`
 - `Alert` — `tone` [`AlertTone`]: `info` `success` `warning` `danger`
 - `Card` — `variant`: `outline` `plate` `flat`

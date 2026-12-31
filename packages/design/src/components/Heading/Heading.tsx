@@ -15,8 +15,8 @@ export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 export type HeadingSize = 'title' | 'lead' | 'heading' | 'sub' | 'item' | 'label'
 
 const SIZE: Record<HeadingSize, string> = {
-  title: 'text-[length:var(--fs-title)] leading-[1.1] tracking-[-0.02em]',
-  lead: 'text-[length:var(--fs-lead)] leading-[1.15] tracking-[-0.015em]',
+  title: 'text-[length:var(--fs-title)] leading-[1.1] tracking-[calc(var(--heading-tracking)*1.5)]',
+  lead: 'text-[length:var(--fs-lead)] leading-[1.15] tracking-[calc(var(--heading-tracking)*1.25)]',
   heading: 'text-[length:var(--fs-heading)] leading-[1.2]',
   sub: 'text-[length:var(--fs-sub)] leading-[1.25]',
   item: 'text-[length:var(--fs-item)] leading-[1.3]',
@@ -86,13 +86,14 @@ export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
  * the system's ladder, so writing only `level` is correct — and the moment they
  * come apart, the call site says so.
  *
- * Set in the editorial serif at weight 400, like every heading in the system.
+ * Its face, weight and tracking come from the type and voice axes, like every
+ * heading in the system.
  * It also carries `scroll-margin-top`, so a heading given an `id` and linked
  * from a table of contents comes to rest below the masthead rather than under
  * it.
  *
  * @example
- * <Heading level={1}>The White Reset</Heading>
+ * <Heading level={1}>Soft Light</Heading>
  * @example
  * // Third level in the outline, page-title sized.
  * <Heading level={3} size="title">Colour</Heading>
@@ -104,7 +105,7 @@ export function Heading({ children, level, size, className, ...rest }: HeadingPr
   return (
     <Comp
       className={cn(
-        'm-0 scroll-mt-(--scroll-offset) font-heading font-normal text-(--ink)',
+        'm-0 scroll-mt-(--scroll-offset) font-heading [font-weight:var(--heading-weight)] tracking-(--heading-tracking) text-(--ink)',
         SIZE[step],
         className,
       )}

@@ -104,12 +104,12 @@ export function DetailPage() {
               { label: 'INC-284' },
             ]}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="secondary" className="gap-2">
               <RiNotification3Line size={14} aria-hidden />
               Subscribe
             </Button>
-            <Button size="sm">Write the post-mortem</Button>
+            <Button size="sm" className="whitespace-nowrap">Write the post-mortem</Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button size="sm" variant="ghost" iconOnly aria-label="More actions for INC-284">

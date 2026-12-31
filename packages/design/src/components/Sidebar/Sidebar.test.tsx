@@ -1,3 +1,4 @@
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -226,6 +227,12 @@ describe('Sidebar at drawer width', () => {
     atDrawerWidth()
     render(rail({ defaultOpen: true }))
     expect(screen.getByRole('navigation', { name: 'Documentation' })).toHaveAttribute('inert')
+  })
+
+  it('is served shut, since the server cannot know the width', () => {
+    const served = document.createElement('div')
+    served.innerHTML = renderToString(rail({ defaultOpen: true }))
+    expect(served.querySelector('nav')!.className).toContain('max-md:-start-(--sidebar-w)')
   })
 
   it('is inert while closed, because off-screen is not closed', async () => {

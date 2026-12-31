@@ -60,7 +60,7 @@ function rendersSomething(children: ReactNode): boolean {
  * <Article html={renderedMarkdown} />
  * @example
  * <Article>
- *   <h1>The White Reset</h1>
+ *   <h1>Soft Light</h1>
  *   <p className="lead">A monochrome system for software and writing.</p>
  *   <Diagram spec={spec} />
  * </Article>

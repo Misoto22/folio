@@ -11,7 +11,8 @@ const LIMIT = 280
  * character too long in silence, so the count below is not decoration — it is
  * the only warning a reader gets before the box stops accepting what they type.
  * Enter still means newline here, and should: a textarea that submits on Enter
- * has taken the one key the control exists to accept.
+ * has taken the one key the control exists to accept. showCount does the
+ * counting for you; this is for when the sentence is your own.
  */
 export function Example() {
   const [notes, setNotes] = useState(

@@ -36,6 +36,9 @@ interface FunnelChartContextValue {
   data: Record<string, unknown>[]
 }
 
+/** Room at both sides for the widest stage's name, which starts out on its slope. */
+const CHART_MARGIN = { top: 4, right: 28, bottom: 4, left: 28 }
+
 const FunnelChartContext = createContext<FunnelChartContextValue | null>(null)
 
 function useFunnelChart(): FunnelChartContextValue {
@@ -138,7 +141,12 @@ export function FunnelChart<TData extends Record<string, unknown>>({
               OWN generated id and paints from those, so a second set under the
               root's id was markup nothing referenced — one gradient definition
               per stage, per chart, drawn and never used. */}
-          <RechartsFunnelChart id={chartId} accessibilityLayer {...chartProps}>
+          <RechartsFunnelChart
+            id={chartId}
+            accessibilityLayer
+            margin={CHART_MARGIN}
+            {...chartProps}
+          >
             {children}
           </RechartsFunnelChart>
         </ChartContainer>
@@ -236,6 +244,8 @@ function Label({ dataKey, position = 'right', labelListProps }: FunnelLabelProps
     <LabelList
       dataKey={dataKey ?? nameKey}
       position={position}
+      // Beside a slope, the default five pixels leave the first letter on it.
+      offset={position === 'right' || position === 'left' ? 18 : undefined}
       stroke="none"
       fontSize={12}
       className="fill-(--ink)"

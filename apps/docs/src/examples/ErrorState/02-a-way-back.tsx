@@ -12,7 +12,7 @@ import { ERROR_ACTION_CLASS, ErrorState } from '@misoto22/folio'
 export function Example() {
   return (
     <ErrorState
-      className="min-h-0 pt-0"
+      className="min-h-0 py-12"
       level={2}
       code="500"
       heading="Something went wrong at our end"

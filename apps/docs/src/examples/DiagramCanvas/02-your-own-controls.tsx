@@ -6,7 +6,7 @@ import { ArchitectureFigure, DiagramCanvas, type DiagramCanvasHandle } from '@mi
 import { RiAddLine, RiResetLeftLine, RiSubtractLine } from '@remixicon/react'
 
 const SPEC = {
-  meta: { title: 'Request path' },
+  meta: { title: 'Request path, your controls' },
   components: [
     { id: 'edge', type: 'cloud' as const, label: 'CloudFront', sublabel: 'CDN', row: 0, col: 0 },
     { id: 'api', type: 'backend' as const, label: 'API', sublabel: 'FastAPI', row: 0, col: 1 },

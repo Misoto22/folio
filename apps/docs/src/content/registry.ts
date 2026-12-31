@@ -111,41 +111,47 @@ export interface ComponentEntry {
 
 /** How much room each open-panel preview reserves. The site's only opinion here. */
 const PREVIEW_HEIGHTS: Record<string, string> = {
-  calendar: 'min-h-[24rem]',
+  // The modals place themselves against the card as an app's would against the
+  // window, so a short card shows a dialog with its question cut off. Nothing
+  // opens downwards from them, so what opens them sits in the middle.
+  'alert-dialog': 'min-h-[24rem] items-center',
+  dialog: 'min-h-[27rem] items-center',
+  sheet: 'min-h-[30rem] items-center',
+  calendar: 'min-h-[24rem] items-center',
   combobox: 'min-h-[29rem]',
-  command: 'min-h-[24rem]',
+  command: 'min-h-[24rem] items-center',
   'context-menu': 'min-h-[20rem]',
   'color-picker': 'min-h-[32rem]',
   'date-picker': 'min-h-[29rem]',
-  // 20rem, not 18: the overflow-button example opens a five-row panel from a
-  // trigger part-way down the frame, and 18rem cleared it by a few pixels —
-  // which a compact density or a font fallback would take back.
-  'dropdown-menu': 'min-h-[20rem]',
+  // Set by the view menu, whose two groups, described row and nested trigger are
+  // the tallest panel on the page. Shorter and it opens already scrolling.
+  'dropdown-menu': 'min-h-[30rem]',
   popover: 'min-h-[20rem]',
+  'site-navigation': 'min-h-[18rem]',
   'searchable-menu': 'min-h-[27rem]',
   select: 'min-h-[24rem]',
 
   // A plot needs room the way an open panel does: a chart squeezed into a
   // short card loses its axis labels before it loses anything else.
-  'area-chart': 'min-h-[22rem]',
-  'bar-chart': 'min-h-[22rem]',
-  'box-plot': 'min-h-[24rem]',
-  'composed-chart': 'min-h-[22rem]',
-  facet: 'min-h-[28rem]',
-  'funnel-chart': 'min-h-[24rem]',
-  histogram: 'min-h-[24rem]',
-  'line-chart': 'min-h-[22rem]',
-  'pie-chart': 'min-h-[24rem]',
-  'radar-chart': 'min-h-[24rem]',
-  'radial-chart': 'min-h-[24rem]',
-  'sankey-chart': 'min-h-[24rem]',
-  'scatter-chart': 'min-h-[22rem]',
-  'treemap-chart': 'min-h-[24rem]',
-  'waterfall-chart': 'min-h-[24rem]',
+  'area-chart': 'min-h-[22rem] items-center',
+  'bar-chart': 'min-h-[22rem] items-center',
+  'box-plot': 'min-h-[24rem] items-center',
+  'composed-chart': 'min-h-[22rem] items-center',
+  facet: 'min-h-[28rem] items-center',
+  'funnel-chart': 'min-h-[24rem] items-center',
+  histogram: 'min-h-[24rem] items-center',
+  'line-chart': 'min-h-[22rem] items-center',
+  'pie-chart': 'min-h-[24rem] items-center',
+  'radar-chart': 'min-h-[24rem] items-center',
+  'radial-chart': 'min-h-[24rem] items-center',
+  'sankey-chart': 'min-h-[24rem] items-center',
+  'scatter-chart': 'min-h-[22rem] items-center',
+  'treemap-chart': 'min-h-[24rem] items-center',
+  'waterfall-chart': 'min-h-[24rem] items-center',
 
   // A figure's chrome needs the same: an export menu and a minimap both draw
   // over the card rather than inside it.
-  'diagram-export-menu': 'min-h-[26rem]',
+  'diagram-export-menu': 'min-h-[34rem]',
   'diagram-minimap': 'min-h-[24rem]',
 }
 

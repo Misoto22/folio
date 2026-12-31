@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
@@ -17,6 +18,7 @@ import {
   labelDayButton,
   labelGridcell,
   useDayPicker,
+  type CustomComponents,
   type DayPickerProps,
   type MonthCaptionProps,
 } from 'react-day-picker'
@@ -45,7 +47,25 @@ export interface CalendarLabels {
   laterYearsLabel?: string
 }
 
-export type CalendarProps = DayPickerProps & CalendarLabels
+/** Days worth a second look, whether or not the reader may choose them. */
+export interface CalendarMarks {
+  /**
+   * Days that carry a dot — the ones with something on them.
+   *
+   * Takes the same matchers `disabled` does: a date, a list, a range, a
+   * predicate. A dot says "look here" and nothing about whether the day can be
+   * picked, so it combines with every other state.
+   */
+  marked?: DayPickerProps['disabled']
+  /**
+   * What the dot means — "has a deadline" — added to the name of each marked
+   * day. A dot is only drawn, so without this it says nothing to a reader who
+   * cannot see it.
+   */
+  markedLabel?: string
+}
+
+export type CalendarProps = DayPickerProps & CalendarLabels & CalendarMarks
 
 /** Ten years either side of now — see the note on `startMonth` below. */
 const DEFAULT_SPAN = 10
@@ -132,12 +152,29 @@ const nameDayButton: typeof labelDayButton = (date, modifiers, options, dateLib)
 const nameGridcell: typeof labelGridcell = (date, modifiers, options, dateLib) =>
   `${formatDay(date, options, dateLib)}, ${labelGridcell(date, modifiers, options, dateLib)}`
 
-/** The calendar's chrome buttons: the same corner every other control draws. */
+/** "Earlier" points at the start of the line, whichever side that is. */
+const FLIPS = 'rtl:-scale-x-100'
+
+/** The calendar's chrome buttons: the same corner every other control draws, and a finger's width under a finger. */
 const STEP =
-  'grid size-8 shrink-0 place-items-center rounded-(--radius) text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'grid size-8 shrink-0 place-items-center pointer-coarse:size-11 rounded-(--radius) text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
 
 const CELL =
-  'rounded-(--radius-row) py-2 text-sm transition-colors duration-(--duration-fast) disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+  'rounded-(--radius-row) py-2 pointer-coarse:min-h-10 text-sm pressable disabled:opacity-(--disabled-opacity) disabled:pointer-events-none'
+/**
+ * A day's box: 36px under a mouse, 44px under a finger.
+ *
+ * Seven 44px columns and their padding are wider than the narrowest phones, so
+ * there the columns share what the screen has instead of running off it. The
+ * weekday heads take the same width or the two rows come apart.
+ */
+const DAY = 'size-9 pointer-coarse:size-[min(2.75rem,calc((100vw-2.625rem)/7))]'
+const DAY_COLUMN = 'w-9 pointer-coarse:w-[min(2.75rem,calc((100vw-2.625rem)/7))]'
+
+/** The mark under a number. Drawn in the number's own colour, so it survives the fill of a chosen day. */
+const DOT =
+  '[&>button]:after:absolute [&>button]:after:inset-x-0 [&>button]:after:bottom-1 [&>button]:after:mx-auto [&>button]:after:size-1 [&>button]:after:rounded-(--radius-pill) [&>button]:after:bg-current'
+
 /** The one that is showing, marked the way a chosen day is marked. */
 const CELL_ON = 'bg-(--accent) text-(--accent-foreground)'
 const CELL_OFF = 'text-(--ink-2) hover:bg-(--stone) hover:text-(--ink)'
@@ -225,7 +262,7 @@ function MonthYearPanel({
             onClick={() => move(-1)}
             className={STEP}
           >
-            <ChevronLeft size={16} aria-hidden />
+            <ChevronLeft size={16} aria-hidden className={FLIPS} />
           </button>
           <span className="mono-meta tabular-nums text-(--ink-3-aa)">
             {years[0]} – {years.at(-1)}
@@ -237,17 +274,22 @@ function MonthYearPanel({
             onClick={() => move(1)}
             className={STEP}
           >
-            <ChevronRight size={16} aria-hidden />
+            <ChevronRight size={16} aria-hidden className={FLIPS} />
           </button>
         </div>
-        <div data-picker-grid className="grid grid-cols-4 gap-1">
+        <div
+          data-picker-grid={4}
+          // Six rows are taller than a five-week month under a finger, so the
+          // years scroll there rather than climbing over the caption.
+          className="-m-1 grid min-h-0 grid-cols-4 gap-0.5 overflow-y-auto scroll-slim p-1"
+        >
           {years.map((candidate) => (
             <button
               key={candidate}
               type="button"
               aria-current={candidate === year ? 'true' : undefined}
               onClick={() => setOpen({ index, view: 'months', year: candidate })}
-              className={cn(CELL, 'tabular-nums', candidate === year ? CELL_ON : CELL_OFF)}
+              className={cn(CELL, 'py-1 tabular-nums', candidate === year ? CELL_ON : CELL_OFF)}
             >
               {candidate}
             </button>
@@ -267,12 +309,12 @@ function MonthYearPanel({
           onClick={() => setOpen({ index, view: 'months', year: year - 1 })}
           className={STEP}
         >
-          <ChevronLeft size={16} aria-hidden />
+          <ChevronLeft size={16} aria-hidden className={FLIPS} />
         </button>
         <button
           type="button"
           onClick={() => setOpen({ index, view: 'years', anchor })}
-          className="rounded-(--radius-row) px-3 py-1 font-heading text-[length:var(--fs-item)] tabular-nums text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--stone)"
+          className="rounded-(--radius-row) px-3 py-1 font-heading text-[length:var(--fs-item)] tabular-nums text-(--ink) pressable hover:bg-(--stone)"
         >
           {year}
         </button>
@@ -283,10 +325,10 @@ function MonthYearPanel({
           onClick={() => setOpen({ index, view: 'months', year: year + 1 })}
           className={STEP}
         >
-          <ChevronRight size={16} aria-hidden />
+          <ChevronRight size={16} aria-hidden className={FLIPS} />
         </button>
       </div>
-      <div data-picker-grid className="grid grid-cols-3 gap-1">
+      <div data-picker-grid={3} className="grid grid-cols-3 gap-1">
         {Array.from({ length: 12 }, (_, monthIndex) => (
           <button
             key={monthIndex}
@@ -314,10 +356,13 @@ function MonthYearPanel({
  *
  * Focus moves in when it opens and the month showing is what receives it, so a
  * keyboard reader lands on the current value rather than at the top of a grid
- * they then have to traverse. Tab then WRAPS inside the panel: it is drawn in
- * `--paper` over a day grid that is still mounted and still focusable, so Tab
- * used to leave the reader on a day they could not see, past the caption that
- * owns the Escape handler and therefore with no way back.
+ * they then have to traverse. Tab then WRAPS inside the panel, because walking
+ * out of it goes past the caption that Escape is answered in.
+ *
+ * The day grid underneath is hidden rather than painted over. It keeps its size
+ * that way, which is what this panel is measured against, and the panel needs
+ * no ground of its own — a `--paper` one showed as a patch on a popover, whose
+ * surface is a different colour.
  *
  * `dialog` follows from that rather than decorating it. The role was `group`
  * for as long as Tab walked out — announcing a dialog nobody is held inside is
@@ -350,8 +395,32 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
   const stops = () =>
     Array.from(box.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])') ?? [])
 
+  /**
+   * The arrows cross the grid the way they cross the days underneath it.
+   *
+   * Every cell is still a Tab stop, so nothing is lost to a reader who does not
+   * think to try them; December is just three presses away rather than eleven.
+   */
+  const cross = (event: KeyboardEvent<HTMLDivElement>) => {
+    const grid = box.current?.querySelector<HTMLElement>('[data-picker-grid]')
+    if (!grid?.contains(event.target as Node)) return
+    const columns = Number(grid.dataset.pickerGrid)
+    const ahead = getComputedStyle(grid).direction === 'rtl' ? -1 : 1
+    const travel = {
+      ArrowRight: ahead,
+      ArrowLeft: -ahead,
+      ArrowDown: columns,
+      ArrowUp: -columns,
+    }[event.key]
+    if (travel === undefined) return
+    event.preventDefault()
+    const cells = [...grid.querySelectorAll<HTMLButtonElement>('button')]
+    // A disabled month refuses focus by itself, which leaves it where it was.
+    cells[cells.indexOf(event.target as HTMLButtonElement) + travel]?.focus()
+  }
+
   const wrap = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab') return
+    if (event.key !== 'Tab') return cross(event)
     const buttons = stops()
     const first = buttons[0]
     const last = buttons[buttons.length - 1]
@@ -370,7 +439,7 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
       role="dialog"
       aria-label={label}
       onKeyDown={wrap}
-      className="absolute inset-x-0 bottom-0 top-12 z-2 flex flex-col justify-center bg-(--paper)"
+      className="absolute inset-x-0 bottom-0 top-12 z-2 flex pointer-coarse:top-14 flex-col justify-center "
     >
       {children}
     </div>
@@ -390,18 +459,37 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
   const trigger = useRef<HTMLButtonElement>(null)
   const mine = open !== null && open.index === displayIndex
 
+  // Choosing a month removes the button that was pressed, and focus with it.
+  const was = useRef(mine)
+  useEffect(() => {
+    if (was.current && !mine && document.activeElement === document.body) trigger.current?.focus()
+    was.current = mine
+  }, [mine])
+
+  // Escape closes the picker and puts focus back where it came from. A panel
+  // that covers the grid and cannot be dismissed from the keyboard is a trap,
+  // however briefly.
+  //
+  // Listened for on `window`, in the capture phase, because a popover or dialog
+  // around the calendar listens on `document` in that same phase. A handler on
+  // this element ran after it, so one Escape closed the date picker as well.
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!mine) return
+    const close = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || !box.current?.contains(event.target as Node)) return
+      event.stopPropagation()
+      setOpen(null)
+      trigger.current?.focus()
+    }
+    window.addEventListener('keydown', close, true)
+    return () => window.removeEventListener('keydown', close, true)
+  }, [mine, setOpen])
+
   return (
     <div
+      ref={box}
       className={className}
-      // Escape closes the picker and puts focus back where it came from. A
-      // panel that covers the grid and cannot be dismissed from the keyboard is
-      // a trap, however briefly.
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !mine) return
-        event.stopPropagation()
-        setOpen(null)
-        trigger.current?.focus()
-      }}
       {...rest}
     >
       <button
@@ -409,9 +497,12 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
         type="button"
         aria-expanded={mine}
         onClick={() => setOpen(mine ? null : { index: displayIndex, view: 'months' })}
-        className="group flex items-center gap-1.5 rounded-(--radius-row) px-2 py-1 font-heading text-[length:var(--fs-item)] text-(--ink) transition-colors duration-(--duration-fast) hover:bg-(--stone)"
+        className="group flex items-center gap-1.5 rounded-(--radius-row) px-2 py-1 font-heading text-[length:var(--fs-item)] text-(--ink) pressable hover:bg-(--stone)"
       >
-        {labels.caption.format(calendarMonth.date)}
+        {/* The library marks its own caption `role="status"`, and this replaces
+            it — so the live region has to come along, or stepping a month
+            changes the whole grid and says nothing. */}
+        <span aria-live="polite">{labels.caption.format(calendarMonth.date)}</span>
         <ChevronDown
           size={16}
           aria-hidden
@@ -434,6 +525,19 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
   )
 }
 
+type ArrowProps = ComponentProps<NonNullable<CustomComponents['Chevron']>>
+
+/** A month arrow, flipped by the direction it is drawn in rather than by a prop. */
+function Arrow({ orientation, className }: ArrowProps) {
+  const Glyph = orientation === 'left' ? ChevronLeft : ChevronRight
+  return <Glyph size={16} aria-hidden className={cn(FLIPS, className)} />
+}
+
+/** Given `dir="rtl"` the library swaps the orientation itself; swapped back, one flip is enough. */
+function MirroredArrow({ orientation, ...rest }: ArrowProps) {
+  return <Arrow orientation={orientation === 'left' ? 'right' : 'left'} {...rest} />
+}
+
 /**
  * A month, as a grid of days.
  *
@@ -449,12 +553,18 @@ function CalendarCaption({ calendarMonth, displayIndex, className, ...rest }: Mo
  * library's OWN class is kept on each slot, because passing a class REPLACES it
  * and every `.rdp-*` selector downstream depends on those.
  *
+ * A day is 36px under a mouse and 44px under a finger, so the same calendar is
+ * dense on a desk and hittable on a phone.
+ *
  * The month names follow `locale`. The picker's own chrome — the two panels and
  * the four chevrons that browse them — follows `CalendarLabels`, because
  * `locale` cannot supply strings this package invented.
  *
  * @example
  * <Calendar mode="single" selected={date} onSelect={setDate} />
+ * @example
+ * // Days with something on them, named as well as dotted.
+ * <Calendar mode="single" marked={dueDates} markedLabel="has a deadline" />
  * @example
  * // A birth date: widen the years, since the default span is deliberately short.
  * <Calendar mode="single" startMonth={new Date(1920, 0)} endMonth={new Date()} />
@@ -469,6 +579,10 @@ export function Calendar({
   nextYearLabel,
   earlierYearsLabel,
   laterYearsLabel,
+  marked,
+  markedLabel,
+  startMonth: firstMonth,
+  endMonth: lastMonth,
   ...props
 }: CalendarProps) {
   const now = new Date()
@@ -489,8 +603,14 @@ export function Calendar({
   // a scroll, not a choice — and the case that needs one (a birth date) is rare
   // enough to ask for it explicitly. Both ends are props, so widening is one
   // line at the call site.
-  const startMonth = props.startMonth ?? new Date(now.getFullYear() - DEFAULT_SPAN, 0)
-  const endMonth = props.endMonth ?? new Date(now.getFullYear() + DEFAULT_SPAN, 11)
+  //
+  // The span is also ten years either side of the month being OPENED on. The
+  // library clamps to it, so a calendar asked to open on 1968 used to open on
+  // the earliest month it allowed and show nothing of what it was asked for.
+  const opening = (props.month ?? props.defaultMonth ?? now).getFullYear()
+  const startMonth =
+    firstMonth ?? new Date(Math.min(now.getFullYear(), opening) - DEFAULT_SPAN, 0)
+  const endMonth = lastMonth ?? new Date(Math.max(now.getFullYear(), opening) + DEFAULT_SPAN, 11)
 
   /**
    * A one-day range is marked start AND end AND middle, all three.
@@ -503,6 +623,11 @@ export function Calendar({
    * single mode it belongs to `selected`.
    */
   const isRange = props.mode === 'range'
+  // Half a range has one end and no band yet, and the library marks neither.
+  const half =
+    props.mode === 'range' && props.selected?.from && !props.selected.to
+      ? props.selected.from
+      : undefined
   const FILL =
     '[&>button]:bg-(--accent) [&>button]:text-(--accent-foreground) [&>button:hover]:bg-(--accent) [&>button:hover]:text-(--accent-foreground)'
 
@@ -517,12 +642,7 @@ export function Calendar({
         endMonth={endMonth}
         className={cn('w-fit p-3', className)}
         components={{
-          Chevron: ({ orientation, ...rest }) =>
-            orientation === 'left' ? (
-              <ChevronLeft size={16} aria-hidden {...rest} />
-            ) : (
-              <ChevronRight size={16} aria-hidden {...rest} />
-            ),
+          Chevron: props.dir === 'rtl' ? MirroredArrow : Arrow,
           MonthCaption: CalendarCaption,
           ...components,
         }}
@@ -549,7 +669,7 @@ export function Calendar({
           // with nothing in the middle of it was still eating the click on the
           // month label underneath.
           nav: cn(
-            'pointer-events-none absolute inset-x-3 top-3 z-1 flex h-9 items-center justify-between transition-opacity duration-(--duration-fast)',
+            'pointer-events-none absolute inset-x-3 top-3 z-1 flex h-9 items-center pointer-coarse:h-11 justify-between transition-opacity duration-(--duration-fast)',
             open && 'opacity-0',
           ),
           // The arrows are pointer targets, not glyphs: a 16px chevron with no
@@ -559,11 +679,14 @@ export function Calendar({
           months: 'flex flex-col gap-4 sm:flex-row',
           // Positioned, because the month picker covers this month's grid and
           // nothing else — in a two-month range picker each pane opens its own.
-          month: 'relative flex flex-col gap-3',
-          month_caption: 'flex h-9 items-center justify-center',
-          month_grid: 'w-full border-collapse',
+          month: 'group/month relative flex flex-col gap-3',
+          month_caption: 'flex h-9 items-center justify-center pointer-coarse:h-11',
+          month_grid: 'w-full border-collapse group-has-[[data-picker-grid]]/month:invisible',
           weekdays: 'flex',
-          weekday: 'w-9 mono-meta font-normal text-(--ink-3-aa)',
+          weekday: cn(DAY_COLUMN, 'mono-meta font-normal text-(--ink-3-aa)'),
+          week_number_header: DAY_COLUMN,
+          week_number:
+            'w-9 self-center text-center mono-meta font-normal text-(--ink-3-aa)',
           week: 'mt-1 flex w-full',
           // The band lives on the CELL and the mark lives on the BUTTON. Keeping
           // them apart is what lets a range be one continuous wash while both of
@@ -571,27 +694,52 @@ export function Calendar({
           // of whichever day was an end, and a one-day range is BOTH ends, so it
           // came out as a square.
           day: 'relative p-0 text-center',
-          day_button:
-            'relative z-1 inline-flex size-9 items-center justify-center rounded-(--radius-pill) text-sm text-(--ink-2) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+          day_button: cn(
+            DAY,
+            'relative z-1 inline-flex items-center justify-center rounded-(--radius-pill) text-sm text-(--ink-2) pressable hover:bg-(--stone) hover:text-(--ink)',
+          ),
           selected: isRange ? '' : FILL,
           // Today is an outline, not a fill — it is a fact about the calendar,
           // not a choice the reader made, and the two must not look alike.
-          today: '[&>button]:ring-1 [&>button]:ring-(--rule-hard) [&>button]:ring-inset',
+          // `--control-edge` rather than a rule: a theme may dim a rule to
+          // nothing, and a ring nobody can see is not a mark.
+          today:
+            '[&>button]:font-semibold [&>button]:ring-1 [&>button]:ring-(--control-edge) [&>button]:ring-inset',
           outside: '[&>button]:text-(--ink-3-aa)',
-          disabled: '[&>button]:opacity-(--disabled-opacity) [&>button]:pointer-events-none',
+          // Struck through as well as dimmed: a neighbouring month's day is dim
+          // too, and that one CAN be chosen.
+          disabled:
+            '[&>button]:line-through [&>button]:opacity-(--disabled-opacity) [&>button]:pointer-events-none',
           // The wash lives on the CELL and the mark on the BUTTON, which is what
           // lets a range read as one continuous band while both of its ends stay
           // round. A middle day gets the wash and no fill; the ends get both.
-          range_middle: 'bg-(--accent-muted) [&>button]:text-(--ink) [&>button:hover]:bg-(--stone)',
-          range_start: cn('bg-(--accent-muted) rounded-s-(--radius-pill)', FILL),
-          range_end: cn('bg-(--accent-muted) rounded-e-(--radius-pill)', FILL),
+          //
+          // The band is rounded off at each end of a week, so a range that wraps
+          // reads as one strip turning a corner rather than one cut by an edge.
+          range_middle:
+            'bg-(--accent-muted) first:rounded-s-(--radius-pill) last:rounded-e-(--radius-pill) [&>button]:text-(--ink) [&>button:hover]:bg-(--stone)',
+          range_start: cn('bg-(--accent-muted) rounded-s-(--radius-pill) last:rounded-e-(--radius-pill)', FILL),
+          range_end: cn('bg-(--accent-muted) rounded-e-(--radius-pill) first:rounded-s-(--radius-pill)', FILL),
           hidden: 'invisible',
           ...classNames,
         }}
         {...props}
+        modifiers={{
+          ...(marked !== undefined && { marked }),
+          ...(half && { half }),
+          ...props.modifiers,
+        }}
+        modifiersClassNames={{ marked: DOT, half: FILL, ...props.modifiersClassNames }}
         // After the spread, so a consumer's `labels` is merged rather than
         // dropped — and their own `labelDayButton`, if they pass one, wins.
-        labels={{ labelDayButton: nameDayButton, labelGridcell: nameGridcell, ...props.labels }}
+        labels={{
+          labelDayButton: (date, modifiers, options, dateLib) => {
+            const name = nameDayButton(date, modifiers, options, dateLib)
+            return modifiers.marked && markedLabel ? `${name}, ${markedLabel}` : name
+          },
+          labelGridcell: nameGridcell,
+          ...props.labels,
+        }}
       />
     </PickerContext>
   )

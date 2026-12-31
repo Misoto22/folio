@@ -71,7 +71,7 @@ export function IconSpecimen({ locale }: { locale: Locale }) {
               {/* Drawn the way Checkbox actually draws it: a light mark on a
                   filled ground, which is where the set this replaced thinned
                   below a hairline and needed its stroke pushed to 3. */}
-              <span className="flex size-[18px] items-center justify-center rounded-(--radius-xs) bg-(--accent) text-(--accent-foreground)">
+              <span className="flex size-[18px] items-center justify-center rounded-(--radius-tick) bg-(--accent) text-(--accent-foreground)">
                 <Mark size={12} aria-hidden />
               </span>
               <span className="mono-meta text-(--ink-3-aa)">{name}</span>

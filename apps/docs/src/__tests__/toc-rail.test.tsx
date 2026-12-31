@@ -1,7 +1,8 @@
 import './jsdom-layout'
 import { render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { TocRail, numberToc } from '@/components/TocRail'
+import { renderToString } from 'react-dom/server'
+import { TocRail } from '@/components/TocRail'
 
 /** A page with a real outline, plus one heading inside a preview frame. */
 function page() {
@@ -19,30 +20,11 @@ function page() {
   )
 }
 
-describe('numberToc', () => {
-  it('numbers sections and the level beneath them', () => {
-    expect(
-      numberToc([
-        { id: 'a', label: 'A', level: 2 },
-        { id: 'b', label: 'B', level: 3 },
-        { id: 'c', label: 'C', level: 3 },
-        { id: 'd', label: 'D', level: 2 },
-      ]),
-    ).toEqual(['1', '1.1', '1.2', '2'])
-  })
-
-  it('measures from the shallowest level present, not from h2', () => {
-    // A page whose outline starts at h3 still numbers from 1.
-    expect(
-      numberToc([
-        { id: 'a', label: 'A', level: 3 },
-        { id: 'b', label: 'B', level: 3 },
-      ]),
-    ).toEqual(['1', '2'])
-  })
-})
-
 describe('TocRail', () => {
+  it('holds its column in the static page, before it has read the outline', () => {
+    expect(renderToString(<TocRail label="On this page" className="w-56" />)).toBe('<div class="w-56"></div>')
+  })
+
   it('lists the page outline it reads out of the DOM', async () => {
     render(
       <>
@@ -68,27 +50,6 @@ describe('TocRail', () => {
     const nav = await screen.findByRole('navigation', { name: 'On this page' })
     await waitFor(() => expect(nav).toHaveTextContent('Usage'))
     expect(nav).not.toHaveTextContent('A heading being demonstrated')
-  })
-
-  it('numbers the outline, and stops when asked not to', async () => {
-    const { rerender } = render(
-      <>
-        {page()}
-        <TocRail label="On this page" />
-      </>,
-    )
-
-    const nav = await screen.findByRole('navigation', { name: 'On this page' })
-    await waitFor(() => expect(nav).toHaveTextContent('1Usage'))
-
-    rerender(
-      <>
-        {page()}
-        <TocRail label="On this page" numbered={false} />
-      </>,
-    )
-    await waitFor(() => expect(nav).not.toHaveTextContent('1Usage'))
-    expect(nav).toHaveTextContent('Usage')
   })
 
   it('shows sub-entries for every section when folding is turned off', async () => {

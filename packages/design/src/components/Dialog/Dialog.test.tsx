@@ -118,3 +118,58 @@ describe('a dialog with no title', () => {
     expect(warned).not.toHaveBeenCalled()
   })
 })
+
+describe('DialogContent footer', () => {
+  it('scrolls the content between a title and actions that hold still', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent title="Licence" footer={<button>Accept</button>}>
+          Terms
+        </DialogContent>
+      </Dialog>,
+    )
+    const body = screen.getByText('Terms').closest('[data-slot="modal-body"]')
+    expect(body).not.toBeNull()
+    expect(body).not.toContainElement(screen.getByText('Accept'))
+    expect(body).not.toContainElement(screen.getByText('Licence'))
+    expect(screen.getByRole('dialog').className).toContain('overflow-hidden')
+    // Nothing overflows here, so the body is not a tab stop of its own.
+    expect(body).not.toHaveAttribute('tabindex')
+  })
+
+  it('leaves the panel itself scrolling when there is no footer', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent title="Licence">Terms</DialogContent>
+      </Dialog>,
+    )
+    expect(screen.getByText('Terms')).toBe(screen.getByRole('dialog'))
+    expect(screen.getByRole('dialog').className).toContain('overflow-auto')
+  })
+})
+
+describe('DialogContent size and close', () => {
+  it('changes the width cap, and a className still wins over it', () => {
+    const { rerender } = render(
+      <Dialog defaultOpen>
+        <DialogContent title="Table" size="lg" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog').className).toContain('44rem')
+    rerender(
+      <Dialog defaultOpen>
+        <DialogContent title="Table" size="lg" className="w-80" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('dialog').className).not.toContain('44rem')
+  })
+
+  it('names the close control in the host language, on a 44px target', () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent title="Table" closeLabel="关闭" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('button', { name: '关闭' }).className).toContain('size-9 after:-inset-1')
+  })
+})

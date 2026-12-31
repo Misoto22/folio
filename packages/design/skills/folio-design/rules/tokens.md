@@ -1,9 +1,9 @@
 # Colour, theming and spacing
 
-The system is monochrome by construction: paper ground, near-black mark, and
-status is the only chroma. A raw colour class is not a style choice here, it is
-a hole in the theme — it survives the light/dark swap unchanged and it ignores
-every surface axis.
+The system is a pale ground, white cards, near-black text and one accent, with
+colour otherwise kept for status. A raw colour class is not a style choice here,
+it is a hole in the theme — it survives the light/dark swap unchanged and it
+ignores every surface axis.
 
 ## Never write a raw colour
 
@@ -38,8 +38,7 @@ The semantic layer is the one to read. It is shipped as its own entry point
 
 Prefer these over the primitive layer (`--paper`, `--ink`, `--rule`, `--stone`).
 Primitives are values; semantics are roles, and a role can be re-pointed without
-a component changing. `--card-background` is already an alias for a surface that
-was retired — that is the layer doing its job.
+a component changing.
 
 ## Never write a `dark:` variant
 
@@ -55,7 +54,7 @@ Dark mode is a value swap on the primitives behind `[data-mode="dark"]`. Any
 semantic token re-resolves on its own. A `dark:` class is a second, competing
 theme that will disagree with the first the moment a surface axis is set.
 
-## Theme with the seven axes
+## Theme with the axes
 
 Each is an attribute, each is independent, and each works on **any element** —
 not just `:root`. An unset axis is the default.
@@ -63,16 +62,18 @@ not just `:root`. An unset axis is the default.
 | Attribute | Values | Unset means |
 | --- | --- | --- |
 | `data-mode` | `light` `dark` | follows the app |
-| `data-accent` | `clay` `cobalt` `ember` `forest` `moss` `plum` | ink |
-| `data-action` | `ink` | accent |
-| `data-surface` | `warm` `cool` `glass` `linen` | paper |
-| `data-radius` | `sharp` `round` | the default ladder |
-| `data-rules` | `quiet` `firm` | hairline |
-| `data-type` | `grotesk` `bookish` | editorial |
+| `data-accent` | `blue` `ink` `clay` `cobalt` `ember` `forest` `moss` `plum` | blue |
+| `data-action` | `accent` `ink` | accent |
+| `data-surface` | `soft` `paper` `warm` `cool` `glass` `linen` | soft |
+| `data-depth` | `soft` `flat` | soft |
+| `data-radius` | `sharp` `soft` `round` | the default ladder |
+| `data-controls` | `pill` `fitted` | pill |
+| `data-rules` | `hairline` `quiet` `firm` | hairline |
+| `data-type` | `modern` `editorial` `grotesk` `bookish` | modern |
+| `data-voice` | `clear` `display` `quiet` | clear |
 | `data-motion` | `still` `snappy` | calm |
-| `data-voice` | `quiet` | display |
-| `data-controls` | `pill` | the control step (`--radius`) |
-| `data-density` | `compact` | comfortable |
+| `data-density` | `comfortable` `compact` | comfortable |
+| `data-chart-palette` | `accent` `chroma` | a neutral ramp |
 
 ```tsx
 // A warm, square, dense panel inside an otherwise default page.
@@ -80,12 +81,12 @@ not just `:root`. An unset axis is the default.
 ```
 
 The accent is **one token**, `--clay`, which every component reads through
-`--accent`. The attribute is the five shipped hues plus `ink`; a brand that is
+`--accent`. The attribute is the shipped hues plus `ink`; a brand that is
 none of them re-points the token itself, and the whole system follows.
 
 ```css
 /* An accent the package has never seen. Both values: the mark, and the same
-   colour set as text, which has to clear AA on paper. */
+   colour set as text, which has to clear AA on the ground. */
 [data-accent='brand'] { --clay: #1f6f5c; --clay-ink: #1a5c4c; }
 ```
 
@@ -99,25 +100,30 @@ none of them re-points the token itself, and the whole system follows.
 <div className="rounded-(--radius) duration-(--duration-fast) min-h-(--control-h-md)">
 ```
 
-`--control-h-md` is 44px comfortable / 36px compact. Hard-coding `min-h-11`
-means the control never responds to `data-density`, and `min-height` is a floor,
+`--control-h-md` is 36px comfortable / 32px compact, and 44px on a touch screen.
+Hard-coding `min-h-9` means the control never responds to `data-density`, and `min-height` is a floor,
 so it also never shrinks.
 
-Durations: `--duration-fast` `--duration-base` `--duration-slow`. Easing:
-`--ease-out-expo`.
+| What is moving | Tokens |
+| --- | --- |
+| A colour under the pointer | `--duration-fast`, `ease-out` |
+| Anything pressed | the `pressable` utility |
+| A panel arriving, leaving | `--duration-base` `--ease-enter`, then `--duration-exit` `--ease-exit` |
+| A thing changing place or size | `--duration-settle` `--spring` |
+| A small mark landing | `--duration-settle` `--spring-lively` |
 
-## No blurred shadow
+## Depth comes from tokens
 
-`--shadow`, `--shadow-sm` and `--shadow-lg` all resolve to `none` on purpose.
-The system has no elevation ramp. Depth is a hairline, a change of ground, or
-`--lift` — a hard ink offset with no blur.
+A card is `--card-edge` and `--card-shadow`, a floating panel is `--panel-edge`
+and `--panel-lift`, a field is `--field-fill` and `--field-edge`. `data-depth`
+swaps all of them together, so a raw shadow stays behind when a page goes flat.
 
 ```tsx
 // Incorrect
 <div className="shadow-lg">
 
-// Correct
-<div className="shadow-(--lift)">
+// Correct: use Card, or its tokens
+<div className="border border-(--card-edge) shadow-(--card-shadow)">
 ```
 
 ## Logical properties, always

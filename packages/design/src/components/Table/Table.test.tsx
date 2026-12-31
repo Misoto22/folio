@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { render } from '@testing-library/react'
-import { Table, TBody, TD, TH, THead, TR } from './Table'
+import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { Table, TableEmpty, TableLoading, TableSelect, TBody, TD, TH, THead, TR } from './Table'
 
 const TABLE = (
   <Table caption="Deploy history">
@@ -45,5 +46,54 @@ describe('Table', () => {
     expect(region).toHaveAttribute('aria-label', 'Deploy history')
     expect(region).toHaveAttribute('tabindex', '0')
     expect(region.className).toContain('overflow-x-auto')
+  })
+})
+
+describe('selecting rows', () => {
+  it('names each box, and marks the row the reader chose', async () => {
+    const onCheckedChange = vi.fn()
+    render(
+      <Table caption="Deploys">
+        <THead><TR><TableSelect header label="Select all deploys" checked="indeterminate" /></TR></THead>
+        <TBody>
+          <TR selected><TableSelect label="Select a1b2c3d" checked onCheckedChange={onCheckedChange} /></TR>
+        </TBody>
+      </Table>,
+    )
+    expect(screen.getByRole('checkbox', { name: 'Select all deploys' })).toHaveAttribute('aria-checked', 'mixed')
+    const box = screen.getByRole('checkbox', { name: 'Select a1b2c3d' })
+    expect(box.closest('tr')).toHaveAttribute('data-state', 'selected')
+    await userEvent.click(box)
+    expect(onCheckedChange).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('a table with no rows to show', () => {
+  it('keeps the header over the message', () => {
+    render(
+      <Table caption="Deploys">
+        <THead><TR><TH>Commit</TH><TH>Branch</TH></TR></THead>
+        <TableEmpty columns={2}>No deploys yet</TableEmpty>
+      </Table>,
+    )
+    expect(screen.getAllByRole('columnheader')).toHaveLength(2)
+    expect(screen.getByText('No deploys yet')).toHaveAttribute('colspan', '2')
+  })
+
+  it('says what is loading once, and marks the body busy', () => {
+    const { container } = render(
+      <Table caption="Deploys"><TableLoading columns={3} rows={4} label="Loading deploys" /></Table>,
+    )
+    expect(container.querySelector('tbody')).toHaveAttribute('aria-busy', 'true')
+    expect(container.querySelectorAll('tr')).toHaveLength(4)
+    expect(screen.getAllByRole('status')).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading deploys')
+  })
+})
+
+describe('maxHeight', () => {
+  it('bounds the scrolling region, which is what a sticky header sticks to', () => {
+    render(<Table caption="Deploys" stickyHeader maxHeight="20rem"><TBody /></Table>)
+    expect(screen.getByRole('region').style.maxHeight).toBe('20rem')
   })
 })

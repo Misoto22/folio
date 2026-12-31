@@ -21,7 +21,7 @@ export interface DiagramLegendEntry {
 
 export interface DiagramLegendProps {
   entries: DiagramLegendEntry[]
-  /** The kicker before the row. Pass null for a bare row. */
+  /** What a screen reader calls the list, and nothing on the page: the marks say it is a key. */
   title?: string | null
   className?: string
 }
@@ -45,27 +45,19 @@ export function DiagramLegend({ entries, title = 'Key', className }: DiagramLege
   if (entries.length === 0) return null
 
   return (
-    <div
-      className={cn(
-        'flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-(--rule) pt-3',
-        className,
-      )}
+    <ul
+      className={cn('m-0 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0', className)}
+      aria-label={title ?? 'Key'}
     >
-      {title && <span className="eyebrow text-(--ink-3-aa)">{title}</span>}
-      <ul
-        className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0"
-        aria-label={title ?? 'Key'}
-      >
-        {entries.map((entry) => (
-          <li key={entry.key} className="flex items-center gap-2">
-            <svg viewBox="0 0 14 14" className="size-4 shrink-0" aria-hidden="true">
-              {entry.sample}
-            </svg>
-            <span className="mono-meta text-(--ink-2)">{entry.label}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      {entries.map((entry) => (
+        <li key={entry.key} className="flex items-center gap-2">
+          <svg viewBox="0 0 14 14" className="size-4 shrink-0" aria-hidden="true">
+            {entry.sample}
+          </svg>
+          <span className="text-sm text-(--ink-2)">{entry.label}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

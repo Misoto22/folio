@@ -15,14 +15,14 @@ export const ACTIONS = [
   {
     name: 'Button',
     group: 'Actions',
-    summary: 'The system’s action, on the same corner as the field beside it.',
+    summary: 'The system’s action, in six variants and three sizes.',
     when: 'Anything that DOES something. If it navigates and looks like text, it is a link, not a ghost button.',
     anatomy: [
       {
         element: 'Control box',
         required: true,
         description:
-          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the same --radius corner as the field beside it.',
+          'The <button>, the <a> it becomes when given href, or whatever asChild slots in. It carries the variant, the size, and the --radius-control corner, a capsule when data-controls says pill.',
       },
       {
         element: 'Label',
@@ -32,17 +32,17 @@ export const ACTIONS = [
       {
         element: 'Icon',
         description:
-          'The same children slot on an iconOnly button: the box goes square, the padding to zero, and nothing text-shaped is left behind for a screen reader.',
+          'startIcon and endIcon, either side of the label, sized and hidden from assistive tech for you. On an iconOnly button the glyph is the children: the box goes square and nothing text-shaped is left behind for a screen reader.',
       },
       {
         element: 'Keycap',
         description:
-          'keycap, after the label — a mono glyph in a bordered box at reduced opacity. Real text, not decoration hidden from assistive tech.',
+          'keycap, after the label — a small mono glyph in a bordered box. Real text, not decoration hidden from assistive tech.',
       },
       {
         element: 'Spinner',
         description:
-          'loading, before the label — a Spinner toned to the ground it sits on and passed label={null}, so it is aria-hidden and aria-busy on the control carries the state instead.',
+          'loading, in the place of startIcon, or of the glyph on an iconOnly button — a Spinner toned to the ground it sits on and passed label={null}, so it is aria-hidden and aria-busy on the control carries the state instead.',
       },
     ],
     practices: [
@@ -56,7 +56,7 @@ export const ACTIONS = [
       },
       {
         kind: 'do',
-        text: 'Reach for loading rather than swapping the label by hand: it holds the label, sets aria-busy and disables the control in one move, so the box does not collapse under the pointer that just clicked it.',
+        text: 'Reach for loading rather than swapping the label by hand: it holds the label, sets aria-busy and disables the control in one move, so the box does not collapse under the pointer that just clicked it. Pass the icon as startIcon and the width does not move at all.',
       },
       {
         kind: 'do',
@@ -64,15 +64,15 @@ export const ACTIONS = [
       },
       {
         kind: 'dont',
-        text: 'asChild passes the styling to the child and nothing else: keycap and loading never reach it, so a loading state written that way shows no spinner and blocks no clicks.',
+        text: 'asChild passes the styling to the child and nothing else: the icon slots, keycap and loading never reach it, so a loading state written that way shows no spinner and blocks no clicks.',
       },
       {
         kind: 'dont',
-        text: 'sm is 36px at the default density, under the 44px md clears on its own — a toolbar built out of sm is a row of targets a thumb misses (WCAG 2.5.5).',
+        text: 'Do not stack sm buttons tight against each other. sm is drawn at 32px, and two rows of them with no gap between are easy to mispress.',
       },
       {
         kind: 'dont',
-        text: 'danger is a state, not emphasis. Spent on the merely important action, nothing is left that reads as destructive when one actually is.',
+        text: 'danger is a state, not emphasis, and danger-soft is the way into it. Spent on the merely important action, nothing is left that reads as destructive when one actually is.',
       },
       {
         kind: 'dont',
@@ -82,14 +82,157 @@ export const ACTIONS = [
     accessibility: [
       'A native <button> by default, so Enter and Space both fire it.',
       'loading sets aria-busy and disables the control; the label stays, so the box does not collapse under the pointer that just clicked it.',
-      'A link cannot be disabled, so href + loading sets aria-disabled and blocks pointer events instead.',
+      'A link cannot be disabled, so href with loading or aria-disabled drops the href and keeps the link role: Enter has nowhere to go, where aria-disabled alone would still have followed it.',
       'iconOnly has no text, so it requires aria-label — the single most common way a design system ships an unusable control.',
     ],
     keyboard: [
       { keys: ['Enter'], does: 'Activates the button.' },
       { keys: ['Space'], does: 'Activates the button. A native <button> answers to both; a styled <div> answers to neither.' },
     ],
-    related: ['floating-icon-button', 'spinner'],
+    related: ['button-group', 'toggle-button', 'floating-icon-button', 'spinner'],
+  },
+  {
+    name: 'ButtonGroup',
+    group: 'Actions',
+    summary: 'Several buttons joined into one shape, sharing their edges.',
+    when: 'Actions that are variations on one thing: previous and next, or a split button. If one of them stays pressed it is a ToggleGroup; if they only sit in the same row, leave them apart.',
+    anatomy: [
+      {
+        element: 'Group',
+        required: true,
+        description:
+          'A <div role="group"> named by label. It draws nothing itself: it squares the inner corners, so the ends of a row keep whatever corner the theme gave the buttons.',
+      },
+      {
+        element: 'Buttons',
+        required: true,
+        description:
+          'Button children, which take variant, size and disabled from the group unless they set their own. One inside a menu trigger or a tooltip counts as a member.',
+      },
+      {
+        element: 'Seam',
+        description:
+          'Drawn by the group and chosen by variant: a short rule between soft fills, a hair of the page between solid ones, one shared edge between outlines.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Set variant and size on the group and leave the buttons bare. The group defaults to secondary, because a row of primaries is several claims to be the one action the screen wants.',
+      },
+      {
+        kind: 'do',
+        text: 'Name the small half of a split button after what its menu holds: "Other ways to merge", not "More".',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not join Cancel to Save. A shared edge says the actions are kinds of one thing, and it puts the destructive press one pixel from the safe one.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not expect the group to reach inside a component of your own. Its Button is rendered later and out of sight, so pass variant and size to that component yourself.',
+      },
+    ],
+    accessibility: [
+      'label is required: the join is only visible, so the name is how a screen-reader user learns that the buttons belong together.',
+      'The focused button is raised above its neighbours, so its focus ring is never half covered.',
+      'Every button is its own tab stop. The group is not a toolbar and promises no arrow keys.',
+    ],
+    keyboard: [
+      { keys: ['Tab'], does: 'Reaches each button in turn.' },
+      { keys: ['Enter', 'Space'], does: 'Activates the focused button.' },
+    ],
+    related: ['button', 'toggle-group', 'toolbar', 'dropdown-menu'],
+  },
+  {
+    name: 'ToggleButton',
+    group: 'Actions',
+    summary: 'One button that stays down.',
+    when: 'A single yes or no that acts on the thing in view: pin, mute, wrap lines. A set of options under one name is a ToggleGroup; a setting in a form is a Switch.',
+    anatomy: [
+      {
+        element: 'Control box',
+        required: true,
+        description:
+          'A Button carrying aria-pressed. At rest it wears its variant; pressed, it turns to the solid fill a chosen segment also wears.',
+      },
+      {
+        element: 'Label',
+        required: true,
+        description:
+          'children, or aria-label when iconOnly. It names what is true while the button is down, and it stays the same in both states.',
+      },
+      {
+        element: 'Icon',
+        description: 'startIcon, before the label, sized and hidden from assistive tech.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Use pressed with onPressedChange when a server has to agree. The button asks for the new state and does not show it until you do.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not change the label with the state. aria-pressed already says on or off, so "Unmute, pressed" announces the opposite of what is true.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not place a pressed one beside a primary action. Both are the same solid fill, and nothing left on the screen says which is a state and which is the thing to press.',
+      },
+    ],
+    accessibility: [
+      'aria-pressed carries the state and is present in both, so it is announced as a toggle button before it is ever pressed.',
+      'iconOnly requires aria-label, and warns in development without one.',
+    ],
+    keyboard: [{ keys: ['Enter', 'Space'], does: 'Presses it, or lets it up.' }],
+    related: ['toggle-group', 'switch', 'button'],
+  },
+  {
+    name: 'CloseButton',
+    group: 'Actions',
+    summary: 'The X, drawn small and pressed at 44px.',
+    when: 'Dismissing the thing it sits in: a notice, a panel, a preview. Removing an item from a list is a Tag’s onRemove, or a Button that says Remove.',
+    anatomy: [
+      {
+        element: 'Drawn box',
+        required: true,
+        description:
+          'A real <button type="button">, 28px or 36px across. ghost has no ground until it is pointed at; soft keeps one.',
+      },
+      {
+        element: 'Target',
+        required: true,
+        description:
+          'An unpainted area that carries the pointer target to 44px at both sizes and in both densities. It takes no space in the layout.',
+      },
+      {
+        element: 'Glyph',
+        required: true,
+        description:
+          'The X, hidden from assistive tech. There are no children: a button with another glyph is a Button iconOnly.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Say what closes: "Close filters". Two open panels that both say "Close" leave a screen-reader user to guess.',
+      },
+      {
+        kind: 'do',
+        text: 'Move focus when it removes what it sits in. The button leaves the page with the focus still on it, and the next Tab starts from the top of the document. DialogClose and SheetClose do this for you.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put another control within 8px of the small one. The targets overlap there, and the later element takes a press meant for the earlier.',
+      },
+    ],
+    accessibility: [
+      'label is required and is the only name the control has.',
+      'The target is 44px whatever is drawn (WCAG 2.5.5).',
+    ],
+    keyboard: [{ keys: ['Enter', 'Space'], does: 'Closes, through the handler or the primitive it is slotted into.' }],
+    related: ['button', 'dialog', 'sheet', 'alert'],
   },
   {
     name: 'FloatingIconButton',
@@ -101,7 +244,7 @@ export const ACTIONS = [
         element: 'Control box',
         required: true,
         description:
-          'A real <button type="button">, --control-h-md square with a pill radius, position: fixed to a bottom corner at --z-drawer. There is no asChild and no href here: it cannot become a link.',
+          'A real <button type="button">, 44px square with a pill radius, position: fixed to a bottom corner at --z-drawer. There is no asChild and no href here: it cannot become a link.',
       },
       {
         element: 'Icon',
@@ -113,7 +256,7 @@ export const ACTIONS = [
         element: 'Ground',
         required: true,
         description:
-          'A 90% --paper fill over a backdrop blur, with a --rule-2 hairline. The White Reset has no elevation ramp, so the blur and the hairline are what lift it off the page — not a shadow.',
+          'A 90% --raised fill over a backdrop blur, inside a --control-edge border. The blur, the edge and the panel’s own shadow are what lift it off the page.',
       },
       {
         element: 'Name',
@@ -125,7 +268,7 @@ export const ACTIONS = [
     practices: [
       {
         kind: 'do',
-        text: 'Spell out position — it is required and has no default, and the values are start and end in reading order. The component’s own doc example says position="right", which is not one of them and does not type-check.',
+        text: 'Spell out position — it is required and has no default, and the values are start and end in reading order. left and right are not among them and do not type-check.',
       },
       {
         kind: 'do',
@@ -141,10 +284,6 @@ export const ACTIONS = [
       },
       {
         kind: 'dont',
-        text: '--control-h-md is 44px at the default density and 36px under data-density="compact", so a compact page ships the one control a thumb reaches for without looking at eight pixels under the WCAG 2.5.5 floor.',
-      },
-      {
-        kind: 'dont',
         text: 'It is position: fixed, so any ancestor with a transform, filter or backdrop-filter becomes its containing block — put one inside a DialogContent, which centres itself with a translate, and it pins to the panel’s corner instead of the screen’s.',
       },
       {
@@ -154,7 +293,7 @@ export const ACTIONS = [
     ],
     accessibility: [
       'label is the only name the control has; it is required rather than optional.',
-      '44px square, which is the pointer-target floor (WCAG 2.5.8).',
+      '44px square in every density, which is the pointer-target floor (WCAG 2.5.5).',
     ],
     related: ['button'],
   },

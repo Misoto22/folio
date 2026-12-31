@@ -117,7 +117,7 @@ export function Dashboard() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-(--rule) px-5 py-3">
           <StatusPill>All systems normal</StatusPill>
           <div className="flex items-center gap-2">
-            <Select label="Range" value={range} onValueChange={setRange} className="w-36">
+            <Select size="sm" label="Range" value={range} onValueChange={setRange} className="w-40">
               <SelectItem value="7">Last 7 days</SelectItem>
               <SelectItem value="30">Last 30 days</SelectItem>
               <SelectItem value="90">Last 90 days</SelectItem>
@@ -165,7 +165,7 @@ export function Dashboard() {
                     <TR key={deploy.sha}>
                       <TD className="font-mono text-xs">{deploy.sha}</TD>
                       <TD>{deploy.branch}</TD>
-                      <TD className="text-end tabular-nums">{deploy.duration}</TD>
+                      <TD className="text-end tabular-nums whitespace-nowrap">{deploy.duration}</TD>
                       <TD>
                         <Badge tone={deploy.state === 'passed' ? 'success' : 'danger'}>
                           {deploy.state}

@@ -47,7 +47,7 @@ export function kindLegend(
 ): LegendEntry[] {
   return kinds.map((kind) => ({
     key: kind,
-    // The key names a kind with the SAME word the plate's eyebrow prints. They
+    // The key names a kind with the SAME word everywhere. They
     // were two vocabularies for one fact — a plate reading SERVICE beside a key
     // reading "Datastore" — which is the one thing a key must never do.
     label: overrides?.[kind]?.label ?? KIND_WORD[kind],
@@ -68,19 +68,40 @@ export function variantLegend(
     key: variant,
     label: overrides?.[variant]?.label ?? VARIANT_LABEL[variant],
     sample: (
-      <path
-        d="M 0.5 7 H 13.5"
-        fill="none"
-        className={
-          variant === 'emphasis'
-            ? 'stroke-(--diagram-line-strong) [stroke-width:2.4]'
-            : variant === 'security'
-              ? 'stroke-(--diagram-line) [stroke-width:1.6] [stroke-dasharray:4_2]'
-              : variant === 'dashed' || variant === 'return'
-                ? 'stroke-(--diagram-line-soft) [stroke-width:1.6] [stroke-dasharray:3_2.5]'
-                : 'stroke-(--diagram-line) [stroke-width:1.6]'
-        }
-      />
+      <>
+        <path
+          d={variant === 'return' ? 'M 1.5 7 H 14' : 'M 0 7 H 9.5'}
+          fill="none"
+          className={
+            variant === 'emphasis'
+              ? 'stroke-(--diagram-line-strong) [stroke-width:2.4]'
+              : variant === 'security'
+                ? 'stroke-(--diagram-line) [stroke-width:1.6] [stroke-dasharray:4_1.6]'
+                : variant === 'dashed' || variant === 'return'
+                  ? 'stroke-(--diagram-line-soft) [stroke-width:1.6] [stroke-dasharray:2_1.8]'
+                  : 'stroke-(--diagram-line) [stroke-width:1.6]'
+          }
+        />
+        {/* A reply is an open head pointing back, the way the figure draws it. */}
+        {variant === 'return' ? (
+          <path
+            d="M 5 3.5 L 1 7 L 5 10.5"
+            fill="none"
+            className="stroke-(--diagram-line-soft) [stroke-width:1.4]"
+          />
+        ) : (
+          <path
+            d="M 9 3.6 L 14 7 L 9 10.4 Z"
+            className={
+              variant === 'emphasis'
+                ? 'fill-(--diagram-line-strong)'
+                : variant === 'dashed'
+                  ? 'fill-(--diagram-line-soft)'
+                  : 'fill-(--diagram-line)'
+            }
+          />
+        )}
+      </>
     ),
   }))
 }

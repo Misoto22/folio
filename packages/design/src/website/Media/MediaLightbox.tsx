@@ -95,7 +95,7 @@ export function MediaLightbox({ open, onOpenChange, title, triggerLabel, closeLa
           <div className="folio-media-lightbox-print" aria-hidden={expandedMedia != null || undefined}>{media}</div>
           {expandedMedia != null && <div ref={setLayer} className="folio-media-lightbox-full" data-loaded={loaded}>{expandedMedia}</div>}
         </div>
-        <DialogClose asChild><Button variant="secondary" iconOnly aria-label={closeLabel} className="folio-media-lightbox-close"><X size={18} aria-hidden="true" /></Button></DialogClose>
+        <DialogClose asChild><Button variant="outline" iconOnly aria-label={closeLabel} className="folio-media-lightbox-close"><X size={18} aria-hidden="true" /></Button></DialogClose>
         <p className="folio-media-lightbox-caption" aria-hidden="true">{title}</p>
       </DialogContent>
     </Dialog>

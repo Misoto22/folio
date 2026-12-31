@@ -23,7 +23,7 @@
 /* The question field: a capsule with its send control inside the end. The
    dock's is the launcher pill opened — the same height and corner. */
 .folio-question-composer__label { display: block; margin: 0 0 .375rem 1rem; color: var(--ink-3-aa); font-size: .75rem; }
-.folio-question-composer__field { --folio-composer-h: 3.25rem; display: flex; align-items: center; gap: .375rem; block-size: var(--folio-composer-h); padding-inline: 1.25rem .375rem; border: 1px solid var(--rule-2); border-radius: calc(var(--folio-composer-h) / 2); background: var(--paper); transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.folio-question-composer__field { --folio-composer-h: 3.25rem; display: flex; align-items: center; gap: .375rem; block-size: var(--folio-composer-h); padding-inline: 1.25rem .375rem; border: 1px solid var(--control-edge); border-radius: calc(var(--folio-composer-h) / 2); background: var(--paper); transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
 .folio-question-composer[data-compact] .folio-question-composer__field { --folio-composer-h: var(--control-h-lg); padding-inline-start: 1rem; }
 .folio-question-composer__field:focus-within { border-color: var(--ink-3-aa); }
 .folio-question-composer__field[data-disabled] { background: var(--paper-2); }
@@ -178,7 +178,7 @@
 .folio-conversation-dock[data-card='true'] .folio-conversation-dock__header { cursor: grab; }
 .folio-conversation-dock[data-moving] .folio-conversation-dock__header { cursor: grabbing; }
 .folio-conversation-dock[data-card='false'] .folio-conversation-dock__header { padding-inline-start: 1rem; }
-.folio-conversation-dock__log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.25rem 1.25rem; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
+.folio-conversation-dock__log { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1.25rem 1.25rem; }
 .folio-conversation-dock[data-card='false'] .folio-conversation-dock__log { padding-inline: 1rem; }
 .folio-conversation-dock__proposal { display: grid; grid-template-rows: 1fr; padding: .75rem 1.25rem 0; border-block-start: 1px solid var(--rule-2); }
 .folio-conversation-dock__proposal > * { min-block-size: 0; overflow: hidden; }

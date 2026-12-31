@@ -1,62 +1,61 @@
 import { Article } from '@misoto22/folio'
+import { ProductImage } from '@/components/ProductImage'
 
-const RELEASES = [
-  { version: '0.4.0', date: '2026-09-02', components: 58, tokens: 214, size: '38.9 kB', tag: 'v0.4.0' },
-  { version: '0.3.1', date: '2026-08-24', components: 52, tokens: 209, size: '36.1 kB', tag: 'v0.3.1' },
-  { version: '0.3.0', date: '2026-08-11', components: 49, tokens: 205, size: '35.4 kB', tag: 'v0.3.0' },
+const GLASS = [
+  { shade: 'First', glass: 'Clear', thick: '2 mm', bulb: '4 W', light: '420 lm', verdict: 'A bare bulb with a hat on' },
+  { shade: 'Fourth', glass: 'Frosted', thick: '3 mm', bulb: '6 W', light: '390 lm', verdict: 'Better, but you still see the bulb' },
+  { shade: 'Ninth', glass: 'Opal, blown', thick: '3 mm', bulb: '6 W', light: '350 lm', verdict: 'Even all the way to the edge' },
 ]
 
 /**
- * Three things are allowed out of the 46rem measure, because they are unreadable
- * inside it: a figure, a table, and anything the pipeline marks folio-wide. A
- * table has nothing of its own to scroll in, so six columns push the whole PAGE
- * sideways unless the table is wrapped in folio-table-scroll — have the pipeline
- * do that wrapping rather than hoping the content stays narrow. Drag the table
- * below sideways and the column around it stays put. Note the heading depth
- * too: h5 and h6 are set as mono eyebrows rather than as smaller headings, so a
- * document that nests six levels loses its hierarchy at exactly the depth that
- * needed one.
+ * Three things may leave the 46rem measure, because they are unreadable inside
+ * it: a figure, a table, and anything the pipeline marks folio-wide. A table
+ * has nothing of its own to scroll in, so wrap it in folio-table-scroll or six
+ * columns push the whole page sideways on a phone. The text keeps its measure
+ * between them.
  */
 export function Example() {
   return (
     <Article>
-      <h2>What each release changed</h2>
+      <h2>Three shades, measured</h2>
       <p>
-        The table is wider than the column it sits in, which is the point: it
-        scrolls inside its own wrapper instead of taking the page with it.
+        Each was lit for an hour in the same dark room, a metre from a white wall.
+        We gave up seventy lumens for light you can sit beside.
       </p>
-      <div className="folio-table-scroll">
+      <div className="folio-table-scroll" role="region" aria-label="Three shades compared" tabIndex={0}>
         <table>
-          <caption>Published releases</caption>
+          <caption className="sr-only">Three shades compared</caption>
           <thead>
             <tr>
-              <th scope="col">Version</th>
-              <th scope="col">Released</th>
-              <th scope="col">Components</th>
-              <th scope="col">Tokens</th>
-              <th scope="col">Bundle</th>
-              <th scope="col">Tag</th>
+              <th scope="col">Shade</th>
+              <th scope="col">Glass</th>
+              <th scope="col">Thickness</th>
+              <th scope="col">Bulb</th>
+              <th scope="col">Light</th>
+              <th scope="col">What we wrote down</th>
             </tr>
           </thead>
           <tbody>
-            {RELEASES.map((release) => (
-              <tr key={release.version}>
-                <th scope="row">{release.version}</th>
-                <td>{release.date}</td>
-                <td>{release.components}</td>
-                <td>{release.tokens}</td>
-                <td>{release.size}</td>
-                <td>{release.tag}</td>
+            {GLASS.map((row) => (
+              <tr key={row.shade} className="whitespace-nowrap">
+                <th scope="row">{row.shade}</th>
+                <td>{row.glass}</td>
+                <td>{row.thick}</td>
+                <td>{row.bulb}</td>
+                <td>{row.light}</td>
+                <td>{row.verdict}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <figure>
-        <div className="grid h-28 place-items-center rounded-(--radius) bg-(--stone) mono-meta text-(--ink-3-aa)">
-          a figure, out past the measure
+      <figure className="folio-wide">
+        <div className="flex h-40 items-end justify-around rounded-(--radius-lg) bg-(--control-fill) sm:h-64 sm:px-6">
+          <ProductImage id="carafe" className="size-20 sm:size-44" />
+          <ProductImage id="lamp" className="size-32 sm:size-64" />
+          <ProductImage id="speaker" className="size-24 sm:size-48" />
         </div>
-        <figcaption>A figure takes the full width too, and keeps its caption with it.</figcaption>
+        <figcaption>The ninth, among the things it has to live with.</figcaption>
       </figure>
     </Article>
   )

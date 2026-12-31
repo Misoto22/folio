@@ -25,10 +25,10 @@ import { ChartContainer, type ChartConfig } from '../lib/chart'
 import { ChartFigure } from '../lib/figure'
 import { useChartSelection } from '../lib/selection'
 import { type ChartEmptyProps } from '../lib/empty'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick } from '../lib/format'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { Values, findSlot, resolveValues, type ValuesProps } from '../lib/values'
+import { Values, findSlot, marginForValues, resolveValues, type ValuesProps } from '../lib/values'
 import {
   ChartSonifyButton,
   Sonify,
@@ -436,7 +436,7 @@ export function BarChart<
           <RechartsBarChart
             id={chartId}
             accessibilityLayer
-            margin={CHART_MARGIN}
+            margin={marginForValues(children, CHART_MARGIN)}
             // Recharts' `layout` names the axis the CATEGORIES run along, which
             // is the opposite of what a reader means by a horizontal bar chart.
             // The flip is done once, here.
@@ -829,10 +829,9 @@ function XAxis({
       tickMargin={tickMargin}
       minTickGap={minTickGap}
       type={type ?? (isHorizontal ? 'number' : 'category')}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -860,9 +859,8 @@ function YAxis({
       type={type ?? (isHorizontal ? 'category' : 'number')}
       tickFormatter={tickFormatter ?? defaultTick}
       {...rest}
-    >
-      {axisLabel(label, 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label, { tickMargin, ...rest })}
+    />
   )
 }
 

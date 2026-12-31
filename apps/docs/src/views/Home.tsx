@@ -1,273 +1,277 @@
-import { Badge, Button, FigureBand, StatusPill } from '@misoto22/folio'
-import { RiRulerLine, RiShapesLine } from '@remixicon/react'
+import { Button, Card } from '@misoto22/folio'
+import { RiArrowRightLine } from '@remixicon/react'
 import Link from 'next/link'
-import { CodeBlock } from '@/components/CodeBlock'
-import { HomeBand } from '@/components/HomeBand'
+import { FoundationFigure } from '@/components/FoundationFigure'
+import { HeadlineSwitch } from '@/components/HeadlineSwitch'
+import { HomeBoard } from '@/components/HomeBoard'
+import { HomeDials } from '@/components/HomeDials'
+import { HomeGroups } from '@/components/HomeGroups'
+import { OnLight } from '@/components/HomeLight'
+import { HomeMotion } from '@/components/HomeMotion'
+import { HomeStart } from '@/components/HomeStart'
+import { InstallButton } from '@/components/InstallButton'
+import { LazyTemplateThumb } from '@/components/LazyThumbs'
 import { SectionHeading } from '@/components/PageIntro'
+import { FOUNDATION_ICON } from '@/content/icons'
 import { FOUNDATIONS } from '@/content/foundations'
 import { COMPONENTS, groupedComponents } from '@/content/registry'
-import STACK from '@/generated/stack.json'
-import { foundationCopy, groupName, PAGE_ZH } from '@/i18n/content'
+import { TEMPLATE_BY_SLUG } from '@/content/templates'
+import { foundationCopy, groupName, PAGE_ZH, templateCopy } from '@/i18n/content'
 import { localePath, type Locale } from '@/i18n/locales'
 import { fill, getMessages } from '@/i18n/messages'
-import { BRAND_NAME } from '@/lib/brand'
-import { packageVersion, radiusSteps, snippet, tokenCount, WARNING_CODES } from '@/lib/docs'
+import { snippet } from '@/lib/docs'
 
 const EN = {
-  eyebrow: BRAND_NAME.en,
-  title: 'The White Reset',
-  summary:
-    'A pure-white monochrome design system for software, writing and photography. The ground is paper-white, the mark is near-black, and the only chroma left in the file is status — which is bound to state and never to brand.',
+  title: 'Soft Light',
+  headline: ['Pieces that', 'feel good to press.'],
+  switchLabel: 'The light',
+  summary: '{count} React components that share one shape, one motion and one accent colour.',
   browse: 'Browse components',
-  readPrinciples: 'Read the principles',
-  componentsCount: '{count} components',
-  builtOn: 'Built on',
-  figures: {
-    components: 'Components',
-    tokens: 'Tokens',
-    tokensNote: 'light and dark',
-    radius: 'Radius steps',
-    radiusNote: 'one factor moves them all',
-    shadow: 'Blurred shadows',
-    shadowNote: 'depth is a hairline',
+  board: {
+    label: 'Components at work',
+    signIn: { title: 'Sign in', note: 'Pick up where you left off.', github: 'Continue with GitHub', or: 'or', email: 'Email', remember: 'Keep me signed in', go: 'Continue' },
+    settings: { title: 'Preferences', digest: 'Weekly digest', digestNote: 'Every Monday morning', autosave: 'Autosave', autosaveNote: 'Drafts, as you type', quiet: 'Quiet hours', quietNote: '10 pm to 7 am' },
+    visits: { title: 'Visits', note: 'Press a bar to read it.', range: 'Range', week: 'Week', year: 'Year', unit: 'visits' },
+    code: { title: 'Enter your code', note: 'Two digits to go.', done: 'That is all four.', verify: 'Verify', verified: 'Verified' },
+    calendar: 'Pick a day, month navigation',
+    budget: { title: 'Monthly budget', note: 'Warn the team at this amount.', spent: 'Spent so far', left: 'Left this month', day: 'A day' },
+    team: { title: 'Team', note: 'Four people can see this project.', role: 'Role', roles: { owner: 'Owner', editor: 'Editor', viewer: 'Viewer' } },
+    release: { title: 'Release', note: 'Goes to everyone.', ready: 'Ready', running: 'Deploying', live: 'Live', start: 'Deploy', again: 'Deploy again', progress: 'Rollout', reviewers: 'Reviewers', checks: ['Tests passed', 'Notes written', 'Size within budget'] },
   },
-  installNote:
-    'Six runtime dependencies — Radix for the behaviour nobody should re-implement, cmdk for the combobox pattern, react-day-picker for the calendar, Lucide for icons, sonner for toasts, and clsx + tailwind-merge to resolve a class conflict in the caller’s favour. No router, no state library, no CSS-in-JS.',
-  tailwindNote:
-    'Take the portable token layers on their own and skip the second copy of the utilities. The mode is an attribute on <html>, so it can be written before the first paint and never flashes the wrong theme.',
-} as const
+  motion: {
+    title: 'Four movements, shared by everything.',
+    note: 'A menu and a switch borrow from the same four, so they feel like one hand made them.',
+    play: 'Play the tour',
+    pause: 'Pause the tour',
+    moves: {
+      press: { name: 'Press', note: 'It gives under the finger at once, and springs back when you let go.' },
+      slide: { name: 'Slide', note: 'One marker travels to the new choice. Nothing blinks out and in.' },
+      open: { name: 'Open', note: 'A panel grows from where it was asked for, and leaves faster than it came.' },
+      finish: { name: 'Finish', note: 'A tick draws itself, and the bar catches up a moment later.' },
+    },
+    press: { idle: 'Deploy', busy: 'Deploying', done: 'Live' },
+    slide: { label: 'Range', options: ['Day', 'Week', 'Month', 'Year'] },
+    open: [
+      { title: 'Where does it ship from?', body: 'Our own warehouse, the same day for anything ordered before two.' },
+      { title: 'Can I change the size?', body: 'Once, for free, within thirty days.' },
+      { title: 'What if it arrives broken?', body: 'Send a photo and the new one leaves that afternoon.' },
+    ],
+    finish: { label: 'Launch', tasks: ['Write the notes', 'Tag the release', 'Tell the team'] },
+  },
+  close: { title: 'Start with one button.', note: 'The rest follows when you need it.' },
+  dials: {
+    title: 'Make it yours with two dials.',
+    note: 'Both change real tokens, so everything on this page follows, the board above included.',
+    accent: 'Accent',
+    corners: 'Corners',
+    more: 'All the themes',
+  },
+  featured: 'Try them here.',
+  groups: {
+    actions: { save: 'Save', saving: 'Saving', saved: 'Saved', pin: 'Pin', star: 'Star', edit: 'Edit', copy: 'Copy', remove: 'Delete', tools: 'Edit tools' },
+    forms: { city: 'City', pick: 'Pick a city', search: 'Search cities', cities: ['Sydney', 'Shanghai', 'Lisbon', 'Kyoto', 'Oslo', 'Montréal'], guests: 'Guests', window: 'A seat by the window' },
+    navigation: { trail: ['Home', 'Travel', 'Kyoto'], label: 'Trip', tabs: [{ name: 'Stay', body: 'Two nights in a wooden house by the river.' }, { name: 'Eat', body: 'Breakfast at the market, dinner on the lane.' }, { name: 'Walk', body: 'Up through the gates before the crowds.' }], pages: 'Trips' },
+    overlays: { dialog: 'Open a dialog', dialogTitle: 'Send the invitations?', dialogNote: 'Twelve people will get an email.', sheet: 'Side sheet', sheetNote: 'It comes from the edge and leaves faster.', popover: 'Popover', popoverNote: 'It grows from the button that asked for it.', menu: 'More', items: ['Rename', 'Duplicate', 'Delete'], done: 'Email me when it is done' },
+    feedback: { title: 'Published', note: 'Everyone can see it now.', undo: 'Dismiss', again: 'Publish again', storage: 'Storage' },
+    display: { team: 'The team', tags: ['Design', 'Travel', 'Food'], remove: 'Remove', reset: 'Bring them back', live: 'Live', draft: 'Draft', search: 'Search' },
+    surfaces: { label: 'Reading list', items: [{ name: 'On light', note: '8 min' }, { name: 'Small tools', note: '12 min' }, { name: 'A quiet room', note: '5 min' }, { name: 'Paper maps', note: '9 min' }, { name: 'The long way', note: '15 min' }, { name: 'Glass', note: '7 min' }] },
+    data: { caption: 'Response times', service: 'Service', time: 'Time', state: 'State', up: 'Good', slow: 'Slow', names: ['Search', 'Checkout', 'Reports', 'Profile'] },
+    charts: { title: 'Visitors per month', months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], web: 'Desktop', phone: 'Phone' },
+    diagrams: { title: 'Releasing a new version', lanes: ['Release', 'If it goes wrong'], steps: { merge: { name: 'Merge', note: 'Gift cards, #482' }, checks: { name: 'Checks', note: '312 tests' }, some: { name: '5% of shoppers', note: 'For ten minutes' }, all: { name: 'Everyone', note: 'v2.14 is live' }, back: { name: 'Back to v2.13', note: 'In one step' }, tell: { name: 'Tell the author', note: 'With the errors' } }, pass: 'All pass', healthy: 'Healthy', errors: 'Errors rise' },
+    website: { play: 'Play', pause: 'Pause', tracks: [{ title: 'Morning light', artist: 'The Field Ensemble', seconds: 180 }, { title: 'Low tide', artist: 'Ines Roy', seconds: 224 }, { title: 'Paper boats', artist: 'Leo Park Trio', seconds: 197 }, { title: 'Last tram home', artist: 'The Field Ensemble', seconds: 251 }] },
+  },
+  start: {
+    label: 'What the project runs on',
+    more: 'Read the guide',
+    paths: {
+      usage: { label: 'React', note: 'Import the stylesheet once, then use the parts.' },
+      tailwind: { label: 'Tailwind', note: 'Take the token layers and keep your own utilities.' },
+      heroui: { label: 'HeroUI', note: 'It wears the app’s own colours and corners.' },
+      agent: { label: 'AI agents', note: 'The package explains itself, version by version.' },
+    },
+    result: { label: 'What it draws', email: 'Email', keep: 'Keep me signed in', go: 'Continue' },
+  },
+  allComponents: 'All components',
+  allTemplates: 'All templates',
+  templatesNote: 'Whole screens assembled from the package, with nothing styled specially for them.',
+}
+
+/** Each way in: the snippet it copies, and the page with the rest of it. */
+const START = [
+  { id: 'usage', page: '/foundations/getting-started/' },
+  { id: 'tailwind', page: '/foundations/getting-started/#tailwind' },
+  { id: 'heroui', page: '/foundations/getting-started/#tailwind' },
+  { id: 'agent', page: '/foundations/agents/' },
+] as const
+
+const SCREENS = ['dashboard', 'landing']
 
 export function Home({ locale }: { locale: Locale }) {
   const t = getMessages(locale)
   const copy = locale === 'zh' ? PAGE_ZH.home : EN
-  const groups = groupedComponents()
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-16">
+    <div className="flex w-full flex-col gap-28 sm:gap-36">
       {/* The landing page's own masthead rather than `PageIntro`, which every
-          other route shares. This is the one page with nothing above it and
-          nothing to navigate back to, so it takes the title step the ladder
-          reserves for a page's single largest thing, and it spends the room a
-          breadcrumb would have taken on the two links a first visit wants.
-
-          The version, the component count and the stack strip are all read from
-          the build rather than typed here. A landing page is the surface most
-          likely to be edited last and least likely to be checked, and every
-          number on this one goes stale by itself otherwise. */}
-      <header className="flex flex-col gap-8 border-b border-(--rule) pb-10">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="m-0 eyebrow text-(--ink-3-aa)">{copy.eyebrow}</p>
-            <Badge tone="outline">v{packageVersion()}</Badge>
-          </div>
-          <h1 className="m-0 font-heading text-title font-medium tracking-tight text-(--ink)">
-            {copy.title}
+          other route shares: one claim, a switch inside it that proves the
+          claim, and the board straight after. */}
+      <div className="folio-hero">
+        <OnLight className="flex flex-col items-center gap-6 pt-8 text-center sm:pt-16">
+          <h1 className="folio-arrive folio-display m-0 max-w-6xl font-heading font-semibold text-balance text-(--ink)">
+            {copy.headline[0]} <HeadlineSwitch label={copy.switchLabel} /> {copy.headline[1]}
           </h1>
-          <p className="m-0 max-w-(--w-reading) text-lede leading-relaxed text-(--ink-2)">
-            {copy.summary}
+          <p className="folio-arrive m-0 max-w-xl text-lede text-balance text-(--ink-2) [--step:1]">
+            {fill(copy.summary, { count: COMPONENTS.length })}
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* The icon goes INSIDE the slotted child. `asChild` hands the styles
-              to the router's Link and does not inject a Button's own slots into
-              it, so an icon written as a sibling would not render at all. */}
-          <Button asChild>
-            <Link href={localePath(locale, '/components/')}>
-              <RiShapesLine size={16} aria-hidden />
-              {copy.browse}
-            </Link>
-          </Button>
-          <Button asChild variant="secondary">
-            <Link href={localePath(locale, '/principles/')}>
-              <RiRulerLine size={16} aria-hidden />
-              {copy.readPrinciples}
-            </Link>
-          </Button>
-          <StatusPill>{fill(copy.componentsCount, { count: COMPONENTS.length })}</StatusPill>
-        </div>
-
-        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-          <span className="eyebrow text-(--ink-3-aa)">{copy.builtOn}</span>
-          {STACK.map((row) => (
-            <span key={row.name} className="flex items-baseline gap-1.5">
-              <span className="text-meta text-(--ink-2)">{row.name}</span>
-              {'version' in row && (
-                <span className="mono-meta text-(--ink-3-aa)">v{row.version}</span>
-              )}
-            </span>
-          ))}
-        </div>
-      </header>
-
-      <HomeBand />
-
-      <FigureBand
-        label={copy.figures.components}
-        scale="sub"
-        figures={[
-          { id: 'components', label: copy.figures.components, value: String(COMPONENTS.length) },
-          {
-            id: 'tokens',
-            label: copy.figures.tokens,
-            value: String(tokenCount()),
-            note: copy.figures.tokensNote,
-          },
-          {
-            id: 'radius',
-            label: copy.figures.radius,
-            value: String(radiusSteps()),
-            note: copy.figures.radiusNote,
-          },
-          { id: 'shadow', label: copy.figures.shadow, value: '0', note: copy.figures.shadowNote },
-        ]}
-      />
-
-      <section className="flex flex-col gap-5">
-        <SectionHeading id="install">{t.section.install}</SectionHeading>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-          <div className="flex flex-col gap-4">
-            <CodeBlock {...snippet('install')} label="install" />
-            <p className="m-0 text-body text-(--ink-3-aa)">{copy.installNote}</p>
+          <div className="folio-arrive flex flex-wrap items-center justify-center gap-3 [--step:2]">
+            {/* The icon goes INSIDE the slotted child. `asChild` hands the styles
+                to the router's Link and does not inject a Button's own slots into
+                it, so an icon written as a sibling would not render at all. */}
+            <Button asChild size="lg">
+              <Link href={localePath(locale, '/components/')}>
+                {copy.browse}
+                <RiArrowRightLine size={16} aria-hidden className="rtl:-scale-x-100" />
+              </Link>
+            </Button>
+            <InstallButton command="pnpm add @misoto22/folio" />
           </div>
-          <CodeBlock {...snippet('usage')} label="usage" />
+        </OnLight>
+        <HomeBoard copy={copy.board} />
+      </div>
+
+      <section className="folio-lazy flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <SectionHeading isLoud id="motion">{copy.motion.title}</SectionHeading>
+          <p className="m-0 max-w-(--w-reading) text-lede text-(--ink-2)">{copy.motion.note}</p>
         </div>
+        <HomeMotion copy={copy.motion} />
       </section>
 
-      <section className="flex flex-col gap-5">
-        <SectionHeading id="foundations">{t.nav.foundations}</SectionHeading>
-        {/* The hairlines are the container's ground showing through a 1px gap,
-            which means an unfilled cell is not empty — it is a rule-coloured
-            rectangle. The last card spans both columns when the count is odd,
-            so the grid stays whole however many foundations there are. It was
-            four for a long time and is nine now; the next one should not need
-            a layout change. */}
-        <div className="grid gap-px overflow-hidden rounded-(--radius-lg) border border-(--rule) bg-(--rule) sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
+      <section className="folio-lazy flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <SectionTop id="themes" title={copy.dials.title} href={localePath(locale, '/themes/')} more={copy.dials.more} />
+          <p className="m-0 max-w-(--w-reading) text-lede text-(--ink-2)">{copy.dials.note}</p>
+        </div>
+        <HomeDials accent={copy.dials.accent} corners={copy.dials.corners} />
+      </section>
+
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionTop
+          id="components"
+          title={copy.featured}
+          href={localePath(locale, '/components/')}
+          more={copy.allComponents}
+        />
+        <HomeGroups
+          copy={copy.groups}
+          groups={groupedComponents().map(({ group, entries }) => ({
+            group,
+            label: groupName(locale, group),
+            count: String(entries.length),
+            href: localePath(locale, `/components/#${group.toLowerCase()}`),
+          }))}
+        />
+      </section>
+
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionHeading isLoud id="install">{t.section.install}</SectionHeading>
+        <HomeStart
+          label={copy.start.label}
+          more={copy.start.more}
+          result={copy.start.result}
+          paths={START.map(({ id, page }) => ({
+            id,
+            ...copy.start.paths[id],
+            code: snippet(id),
+            href: localePath(locale, page),
+          }))}
+        />
+      </section>
+
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionHeading isLoud id="foundations">{t.nav.foundations}</SectionHeading>
+        {/* One sheet ruled into ten, rather than ten more cards: they are one
+            system. Each is drawn as the thing it governs. */}
+        <Card className="grid grid-cols-2 gap-px overflow-hidden bg-(--rule) md:grid-cols-5">
           {FOUNDATIONS.map((page) => {
             const zh = foundationCopy(locale, page.slug)
+            const Icon = FOUNDATION_ICON[page.slug]!
             return (
               <Link
                 key={page.slug}
                 href={localePath(locale, `/foundations/${page.slug}/`)}
-                className="group flex flex-col gap-2 bg-(--paper) p-6 transition-colors duration-(--duration-fast) hover:bg-(--paper-2)"
+                className="group flex flex-col bg-(--raised) transition-colors duration-(--duration-fast) hover:bg-(--paper-2)"
               >
-                <span className="font-heading text-[length:var(--fs-item)] text-(--ink)">
+                <FoundationFigure slug={page.slug} />
+                <span className="flex items-center gap-2 p-3 text-sm font-medium text-(--ink) sm:px-4">
+                  <Icon size={16} aria-hidden className="shrink-0 text-(--ink-3-aa)" />
                   {zh.title ?? page.title}
                 </span>
-                <span className="text-meta leading-relaxed text-(--ink-3-aa)">
-                  {zh.summary ?? page.summary}
-                </span>
               </Link>
+            )
+          })}
+        </Card>
+      </section>
+
+      <section className="folio-lazy flex flex-col gap-8">
+        <SectionTop
+          id="templates"
+          title={t.nav.templates}
+          href={localePath(locale, '/templates/')}
+          more={copy.allTemplates}
+        />
+        <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">{copy.templatesNote}</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {SCREENS.map((slug) => {
+            const template = TEMPLATE_BY_SLUG.get(slug)!
+            return (
+              <Card
+                key={slug}
+                data-reveal="" data-sheen=""
+                interactive
+                className="group relative [--radius-panel:var(--radius-lg)]"
+              >
+                <LazyTemplateThumb templateId={template.id} />
+                <h3 className="m-0 px-5 py-4 text-body font-medium text-(--ink)">
+                  <Link
+                    href={localePath(locale, `/templates/${slug}/`)}
+                    className="after:absolute after:inset-0 after:z-1 after:content-['']"
+                  >
+                    {templateCopy(locale, slug).name ?? template.name}
+                  </Link>
+                </h3>
+              </Card>
             )
           })}
         </div>
       </section>
 
-      <section className="flex flex-col gap-5">
-        <SectionHeading id="components">{t.section.components}</SectionHeading>
-        <div className="flex flex-col divide-y divide-(--rule) border-y border-(--rule)">
-          {groups.map((section) => (
-            <div key={section.group} className="grid gap-4 py-6 md:grid-cols-[10rem_minmax(0,1fr)]">
-              <p className="m-0 eyebrow text-(--ink-3-aa)">{groupName(locale, section.group)}</p>
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
-                {section.entries.map((entry) => (
-                  <Link
-                    key={entry.slug}
-                    href={localePath(locale, `/components/${entry.slug}/`)}
-                    className="text-sm text-(--ink-2) underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-fast) hover:text-(--ink) hover:decoration-(--rule-2)"
-                  >
-                    {entry.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+      <section
+        aria-labelledby="start"
+        data-reveal=""
+        className="folio-close folio-on-light flex flex-col items-center gap-5 rounded-(--radius-panel) px-6 py-16 text-center sm:py-24"
+      >
+        <h2 id="start" className="folio-display m-0 max-w-3xl scroll-mt-(--scroll-offset) font-heading font-semibold text-balance">
+          {copy.close.title}
+        </h2>
+        <p className="m-0 text-lede text-(--ink-2)">{copy.close.note}</p>
+        <InstallButton command="pnpm add @misoto22/folio" />
       </section>
+    </div>
+  )
+}
 
-      <section className="flex flex-col gap-5">
-        <SectionHeading id="tailwind">{t.section.tailwind}</SectionHeading>
-        <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-          {copy.tailwindNote}
-        </p>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
-          <CodeBlock {...snippet('tailwind')} label="tailwind" />
-          <div className="flex flex-col gap-4">
-            <CodeBlock {...snippet('theme')} label="theme" />
-            <CodeBlock {...snippet('override')} label="override" />
-          </div>
-        </div>
-      </section>
-
-      {/* Two audiences, and by now two SOURCES for the second one. The files
-          under this site answer a reader that arrived at it; the package
-          answers one working in a project that installed it, which is the
-          commoner case and the only one that is version-locked. Listing only
-          the URLs — which is all this section did until the CLI shipped —
-          pointed every agent at the copy that goes stale. */}
-      <section className="flex flex-col gap-5">
-        <SectionHeading id="agents">{t.section.agents}</SectionHeading>
-        <p className="m-0 max-w-(--w-reading) text-body text-(--ink-2)">
-          {t.agents.note}
-        </p>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-3">
-            <h3 className="m-0 font-heading text-[length:var(--fs-item)] text-(--ink)">
-              {t.agents.installedTitle}
-            </h3>
-            <CodeBlock {...snippet('agent')} label="agent" />
-            <p className="m-0 text-body text-(--ink-3-aa)">
-              {fill(t.agents.installed, { count: COMPONENTS.length })}
-            </p>
-            <p className="m-0 text-body text-(--ink-3-aa)">{t.agents.skill}</p>
-            <p className="m-0 text-body text-(--ink-3-aa)">{t.agents.skillsAdd}</p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <h3 className="m-0 font-heading text-[length:var(--fs-item)] text-(--ink)">
-              {t.agents.siteTitle}
-            </h3>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {[
-                { href: '/llms.txt', note: t.agents.index },
-                { href: '/llms-full.txt', note: t.agents.full },
-                { href: '/components/button/llms.txt', note: t.agents.perComponent },
-                { href: '/components/button.md', note: t.agents.markdown },
-              ].map((row) => (
-                <li key={row.href} className="flex flex-col gap-0.5">
-                  <a
-                    href={row.href}
-                    className="font-mono text-meta text-(--ink) underline decoration-(--rule-2) underline-offset-4 hover:decoration-(--ink)"
-                  >
-                    {row.href}
-                  </a>
-                  <span className="text-meta text-(--ink-3-aa)">{row.note}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* The codes are read from the package's own emitted catalog, not
-            listed here. A hand-kept copy of someone else's constants is how
-            this section came to be three features behind twice already. */}
-        <div className="flex flex-col gap-3 border-t border-(--rule) pt-5">
-          <h3 className="m-0 font-heading text-[length:var(--fs-item)] text-(--ink)">
-            {t.agents.warningsTitle}
-          </h3>
-          <p className="m-0 max-w-(--w-reading) text-body text-(--ink-3-aa)">
-            {t.agents.warnings}
-          </p>
-          <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
-            {WARNING_CODES.map((code) => (
-              <li key={code} className="font-mono text-meta text-(--ink-2)">
-                {code}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+/** A section's heading with the way on to all of it at the other end of the line. */
+function SectionTop({ id, title, href, more }: { id: string; title: string; href: string; more: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <SectionHeading isLoud id={id}>{title}</SectionHeading>
+      <Button asChild size="sm" variant="secondary">
+        <Link href={href}>
+          {more}
+          <RiArrowRightLine size={14} aria-hidden className="rtl:-scale-x-100" />
+        </Link>
+      </Button>
     </div>
   )
 }

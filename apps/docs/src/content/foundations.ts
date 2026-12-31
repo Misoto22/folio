@@ -90,7 +90,7 @@ export const FOUNDATIONS: FoundationPage[] = [
         body: [
           'The choice is really between two recipes. `styles.css` is the whole compiled sheet: Tailwind, the primitives, the roles, the theming axes, the article styles, the keyframes, and the vendored @font-face rules appended to the end. One import, nothing else to decide, and Tailwind arrives with it.',
           'The other recipe is for an app that already compiles Tailwind and does not want a second copy of the utilities. It is four imports — `tokens.css`, `semantic.css`, `keyframes.css`, and `utilities.css` after `@import \'tailwindcss\'`, because it declares the utilities the components name by class and only your Tailwind can compile them — and the thing worth knowing before you pick it is what those four do not carry.',
-          '`data-mode="dark"` and `data-density="compact"` are declared in `tokens.css` and survive. The other five axes — `data-surface`, `data-radius`, `data-rules`, `data-type`, `data-motion` — are declared only in `themes.css`, which is a separate export and is in neither the README recipe nor the snippet above. Write `data-radius="sharp"` without it and the attribute lands on the element and changes nothing. The faces are in `fonts.css`, also separate; the long-form article styles are in `article.css`. Add the ones you want by name.',
+          '`data-mode="dark"` and `data-density="compact"` are declared in `tokens.css` and survive. Every other axis, from `data-surface` to `data-motion`, is declared only in `themes.css`, which is a separate export and is in neither the README recipe nor the snippet above. Write `data-radius="sharp"` without it and the attribute lands on the element and changes nothing. The faces are in `fonts.css`, also separate; the long-form article styles are in `article.css`. Add the ones you want by name.',
         ],
         rows: [
           { term: '@misoto22/folio', detail: 'The components, the types, `cn`, `CONTROL_BASE`, `CONTROL_BORDER`, `isInvalid`, `BRAND`.' },
@@ -123,7 +123,7 @@ export const FOUNDATIONS: FoundationPage[] = [
           { term: '/semantic.css', detail: 'The roles a component actually reads — `--background`, `--foreground-muted`, `--border-color`.' },
           { term: '/keyframes.css', detail: 'The animations, and the one reduced-motion rule that stops them.' },
           { term: '/utilities.css', detail: 'The utilities the components name by class — `panel-blur`, `eyebrow`, `mono-meta`, the scroll idioms. Import it from your Tailwind entry; it is already inside `styles.css`.' },
-          { term: '/themes.css', detail: 'The five remaining theming axes. Not in the four-layer recipe; add it if you set any of them.' },
+          { term: '/themes.css', detail: 'The remaining theming axes. Not in the four-layer recipe; add it if you set any of them.' },
           { term: '/fonts.css', detail: 'The vendored @font-face rules. Already appended inside `styles.css`.' },
           { term: '/article.css', detail: 'Long-form prose styling, for the `Article` component.' },
           { term: '/tokens.json + /tokens', detail: 'The same tokens as data — JSON for a build script, and a typed `TOKENS` record with a `TokenName` union for TypeScript.' },
@@ -136,7 +136,7 @@ export const FOUNDATIONS: FoundationPage[] = [
           'Semantic colours are deliberately not promoted to Tailwind colour utilities. They are consumed with the arbitrary-property syntax — `text-(--ink)`, `bg-(--paper)`, `border-(--rule)` — so adding or recolouring a role is one edit in `semantic.css` and nothing anywhere else. There is no `bg-paper` class and there is not going to be one.',
           'If you compile your own Tailwind, point `@source` at the package’s `dist` so the utilities used inside a library component are generated for your build too, and declare the dark variant against the attribute rather than a class. The `data-mode` attribute goes on `<html>` on purpose: it can be written by an inline script before first paint, with no class list to reconcile and no flash of the wrong theme.',
         ],
-        snippets: ['tailwind', 'theme'],
+        snippets: ['tailwind', 'theme', 'override', 'heroui'],
       },
       {
         id: 'first-component',
@@ -152,11 +152,12 @@ export const FOUNDATIONS: FoundationPage[] = [
   {
     slug: 'colour',
     title: 'Colour',
-    summary: 'A white ground, a near-black mark, three rule weights, and status.',
+    summary: 'A pale ground, white cards, near-black text, one accent, and status.',
     related: ['elevation'],
     intro: [
-      'The system is monochrome. The ground is paper-white, the mark is near-black, and the only chroma left in the file is status — which is bound to state and never to brand. What used to be carried by hue is carried by weight, by rule, and by reversal.',
-      'There are two text steps and nothing lighter. The floor is --ink-3-aa, which clears WCAG AA on white at 6.7:1; every step above it is darker. A tint that would sit below that line is not a colour choice available to this system.',
+      'Most of a page is four colours: the grey it stands on, the white of a card, near-black text, and one accent. The accent marks the thing to press and the thing that is chosen. Green, amber and red are kept for state.',
+      'There are two text steps and nothing lighter. The floor is --ink-3-aa, which clears WCAG AA on the page and on a card; every step above it is darker. A tint that would sit below that line is not a colour choice available to this system.',
+      'The accent is one token. data-accent sets it to one of eight, and re-pointing --clay sets it to yours. Its hover, its pressed step, its wash and the focus ring are all worked out from it.',
       'Dark mode is a value swap on the same names, not a second palette. That is why a component never reads a primitive directly: it reads a semantic alias, and the alias re-resolves on its own when the mode attribute flips.',
     ],
     categories: [
@@ -164,12 +165,12 @@ export const FOUNDATIONS: FoundationPage[] = [
       {
         key: 'data',
         title: 'Data',
-        note: 'The one place the system had to answer a question monochrome would rather not be asked: how do you tell six series apart with no hue to spend? Texture answers it — every chart ships fill variants, and this ramp is the SECOND encoding rather than the first. The eight steps are interleaved, so neighbouring series sit as far apart on the lightness ramp as eight steps allow (ΔE 21, against a floor of 15) and each one clears 3:1 on its own ground. Two of the six checks a chromatic palette would pass fail here by design and are stated rather than hidden: the chroma floor (these are greys) and the lightness band (--series-1 is ink). A consumer who needs hue sets data-chart-palette="chroma" rather than hand-picking hexes, or data-chart-palette="accent" to ladder the same eight names out of --clay when the charts have to wear a brand rather than eight categories. --chart-fill and --chart-texture are the only pair in the system that is not the same number on both grounds: ink at 14% over paper is a legible band, and paper-white at 14% over near-black is nothing.',
+        note: 'A chart has more series than this system has colours, so how do you tell six of them apart? Texture answers it — every chart ships fill variants, and this ramp is the SECOND encoding rather than the first. The eight steps are interleaved, so neighbouring series sit as far apart on the lightness ramp as eight steps allow (ΔE 21, against a floor of 15) and each one clears 3:1 on its own ground. Two of the six checks a chromatic palette would pass fail here by design and are stated rather than hidden: the chroma floor (these are greys) and the lightness band (--series-1 is ink). A consumer who needs hue sets data-chart-palette="chroma" rather than hand-picking hexes, or data-chart-palette="accent" to ladder the same eight names out of --clay when the charts have to wear a brand rather than eight categories. --chart-fill and --chart-texture are the only pair in the system that is not the same number on both grounds: ink at 14% over paper is a legible band, and paper-white at 14% over near-black is nothing.',
       },
       {
         key: 'depth',
         title: 'Depth',
-        note: 'Four of these draw nothing on purpose: --shadow-sm, --shadow and --shadow-lg resolve to none, and --shadow-color to transparent. A box-shadow in this system is never blurred; --lift is the hard ink offset that replaces the elevation ramp.',
+        note: 'The edge and the shadow of a card, a floating panel and a field. data-depth swaps the whole set; see Elevation.',
       },
       { key: 'focus', title: 'Focus' },
     ],
@@ -177,9 +178,9 @@ export const FOUNDATIONS: FoundationPage[] = [
   {
     slug: 'typography',
     title: 'Typography',
-    summary: 'Three faces, one heading ladder, and nothing above the page title.',
+    summary: 'One face for the interface and its headings, one heading ladder, and nothing above the page title.',
     intro: [
-      'Hanken Grotesk for interface, Newsreader for headings and editorial voice, IBM Plex Mono for labels and data. Each stack names a CJK fallback, so a Chinese page renders in a matched face rather than in whatever the platform substitutes.',
+      'Onest for the interface and its headings, IBM Plex Mono for code. data-type changes the pair: editorial brings Newsreader back for headings, grotesk sets everything in Hanken Grotesk, and bookish runs the serif through the body. Each stack names a CJK fallback, so a Chinese page renders in a matched face rather than in whatever the platform substitutes.',
       'The heading scale is a single ladder every surface climbs, fluid between a phone and the 1288px page. Nothing sits above --fs-title: a page has exactly one thing larger than its own records. Steps sit close together deliberately — the ladder separates records of the same kind, not a heading from its own sub-heading, so two headings that nest must skip a step.',
     ],
     categories: [{ key: 'type', title: 'Type tokens' }],
@@ -201,7 +202,7 @@ export const FOUNDATIONS: FoundationPage[] = [
       {
         key: 'density',
         title: 'Density',
-        note: 'The second theming axis, and the only other one. Set data-density="compact" on any container and every control below it tightens — nothing has to be told twice. At the default, a medium control is 44px, the pointer target WCAG 2.5.5 asks for; compact drops it to 36px, which still clears 2.5.8 with room and no longer meets 2.5.5. It is for a dense desktop tool driven by a mouse, and it is a real trade rather than a free one. Flip it on any example above to watch.',
+        note: 'Set data-density="compact" on any container and every control below it tightens — nothing has to be told twice. At the default, a medium control is 36px under a mouse and 44px under a finger, the target WCAG 2.5.5 asks for. Compact takes the mouse size to 32px, which still clears 2.5.8 with room. It is for a dense desktop tool. Flip it on any example above to watch.',
       },
       { key: 'icon', title: 'Icons' },
       { key: 'layer', title: 'Stacking order' },
@@ -213,38 +214,38 @@ export const FOUNDATIONS: FoundationPage[] = [
     summary: 'Five steps from one number, and the arithmetic that keeps two of them concentric.',
     related: ['space', 'elevation'],
     intro: [
-      'Five steps, and one number moves all of them. 4px, 6px, 8px, 12px and 999px, each written as calc(N * var(--radius-factor)) rather than as a literal — so a theme sets the factor and the steps keep their ratios instead of drifting out of proportion the way four independently re-typed numbers always do. data-radius="sharp" sets the factor to 0 and the whole system squares off; data-radius="round" sets it to 2 and every step doubles. Both values live in themes.css, which is a separate CSS entry point.',
-      'Each step names what it is for, and the assignments are not interchangeable. --radius-xs, 4px, is a mark inside a tight box. --radius-sm, 6px, is a chip, a key, a list row. --radius, 8px, is the CONTROL step — a button, an input, a select trigger and a textarea all draw the same corner, and that agreement is recent: the button used to be a capsule, which beside an 8px field is two different ideas of what a control is, and it was the one inconsistency in the system every reader noticed and no component page could explain. --radius-lg, 12px, is a card, a dialog, a menu panel. --radius-pill is the capsules and the counters — a badge, a status pill, a segmented strip, a progress track.',
+      'Five steps, and one number moves all of them. 5px, 7.5px, 10px, 16px and a capsule, each written as a step times --radius-factor rather than as a literal — so a theme sets the factor and the steps keep their ratios instead of drifting out of proportion the way four independently re-typed numbers always do. data-radius="sharp" sets the factor to 0 and the whole system squares off; data-radius="round" sets it to 2, and data-radius="soft" to 1 for tighter corners. Both values live in themes.css, which is a separate CSS entry point.',
+      'Each step names what it is for, and the assignments are not interchangeable. --radius-xs, 5px, is a mark inside a tight box. --radius-sm, 7.5px, is a key, a small tile, a list row. --radius, 10px, is a control: a button, an input, a select trigger, a textarea, so a row of them shares one corner. data-controls="pill" turns the buttons and the one-line fields into capsules. --radius-lg, 16px, is a card, a dialog, a menu panel. --radius-pill is the capsules and the counters — a badge, a status pill, a progress track.',
       'A true circle is not on the ladder and never squares off with the theme. An avatar, a status dot, a spinner and a radio are rounded-full, because a radio is round so that it cannot be mistaken for a checkbox — that is geometry carrying meaning, not a corner treatment.',
-      'THE NESTING LAW. Two rounded edges separated by a gap of p are concentric only when the inner radius is the outer minus p. Anything else pinches: the gap narrows as it turns, and that is the mismatch you see a moment before you can name it. Both directions are named so no surface has to guess. --radius-row subtracts — max(0px, calc(var(--radius-lg) - 0.375rem)), which is 12px minus the 6px a panel pads its rows by, so 6px. --radius-frame adds — calc(var(--radius-lg) + 1rem * var(--radius-gate)), so 28px for a frame sitting 16px outside a 12px panel.',
+      'THE NESTING LAW. Two rounded edges separated by a gap of p are concentric only when the inner radius is the outer minus p. Anything else pinches: the gap narrows as it turns, and that is the mismatch you see a moment before you can name it. Both directions are named so no surface has to guess. --radius-row subtracts — max(0px, calc(var(--radius-lg) - 0.375rem)), which is 16px minus the 6px a panel pads its rows by, so 10px. --radius-frame adds — calc(var(--radius-lg) + 1rem * var(--radius-gate)), so 32px for a frame sitting 16px outside a 16px panel.',
       '--radius-gate is min(1, var(--radius-factor)), and it guards the adding direction only. A frame’s air is a fixed number of pixels, so an ungated --radius-lg + 16px would leave a rounded frame around a perfectly square panel the moment the theme went sharp; gated, the frame collapses with everything else. The subtracting direction needs no gate because max(0px, …) already floors it. Do the arithmetic once at factor 1 and it holds at 0 and at 2, which is the only reason a theming axis this blunt is safe to ship.',
     ],
     categories: [
       {
         key: 'radius',
         title: 'Radius',
-        note: 'Read out of the package CSS at build time. The authority on which step goes where is the prose above — xs a mark inside a tight box, sm a chip or a list row, --radius a control, lg a card or a panel, pill a capsule or a counter.',
+        note: 'Read out of the package CSS at build time. The authority on which step goes where is the prose above — xs a mark inside a tight box, sm a key or a list row, --radius a button or a field, lg a card or a panel, pill a counter.',
       },
     ],
   },
   {
     slug: 'elevation',
     title: 'Elevation',
-    summary: 'Nothing rises. Four shadow tokens exist to make sure of it.',
+    summary: 'Two heights over the page, and one attribute that takes both away.',
     related: ['colour', 'space'],
     intro: [
-      'There is no elevation ramp, and the four tokens named after one are there to neutralise it. --shadow-sm, --shadow and --shadow-lg all resolve to none, and --shadow-color to transparent. That is not an oversight waiting to be filled in: a component ported from a shadowed system keeps its shadow class, draws nothing, and stays flat, which is the entire point of declaring them. Law 2 — a box-shadow is never blurred — is enforced by the values rather than by a reviewer.',
-      'The one depth cue the system does own is --lift: 3px 3px 0 0 var(--shadow-offset), a hard ink offset with no blur at all, and --lift-sm at 2px. --shadow-offset points at --clay, so the offset is the accent rather than a grey and it re-points when the accent does. Worth knowing before you reach for it: no component in the package uses either one — there is not a single shadow-(--lift) in the library. It is published as the sanctioned idiom for a consumer building a plate of their own, not as something the library leans on.',
-      'What the library actually separates with is three things, in this order. A hairline: --rule between rows, --rule-2 around a box. A change of ground: --paper, --paper-2, --stone, three steps and no fourth. And reversal, which is what Card variant="plate" reaches for — it fills with the one reversed surface and carries its own title colour, because a hardcoded ink title on a reversed plate came out at 1.25:1 and was invisible on the one variant whose whole job is to look different. Use at most one plate per screen; two of them is a page with no ground left.',
-      'What floats and what is reversed are each assembled once, as a named material, so a surface is chosen rather than rebuilt. SURFACE_PANEL is everything that sits over the page — dialog, sheet, popover, menu, select, palette: --panel-bg, --panel-border, the two-step --panel-lift, and under the glass theme the backdrop blur, which nothing but a panel is allowed. SURFACE_PANEL_QUIET is the same panel without the lift, for chrome pinned over a canvas rather than over the page — a diagram’s toolbar, minimap and inspector. SURFACE_FEATURE is the reversed plate — Card variant="plate" and the tooltip: --feature-surface together with --on-feature, so the ground never travels without the one text colour readable on it. Both are exported as class strings beside CONTROL_BASE, the field’s material, and shape stays outside them: the same panel has 12px corners as a menu and none as a sheet. A test fails the build when a component writes either ground by hand.',
-      'Height and stacking are separate questions here, and only the second one is real. Seven ranks — --z-rule at 1 through --z-toast at 300 — say what sits over what, and none of them implies a shadow, because there is none to cast. A surface’s rank is decided by what it has to survive: a drawer has to clear a sticky header, a scrim has to cover both, a modal has to sit on its own scrim, an ANCHORED panel has to clear the modal it was opened from — a select inside a dialog is one of the most ordinary shapes there is, and ranked under the modal the panel paints behind the very dialog that summoned it — and a toast has to be visible over a modal that is asking a question. The ladder itself is tabled on Space & shape rather than repeated here.',
+      'Two things stand off the page. A card has a faint ring and a short shadow, --card-edge and --card-shadow; you notice them when they are gone. A floating panel has --panel-edge and --panel-lift, a longer shadow in two layers, because it covers what was there. A card you can press trades up to --card-shadow-hover under the pointer and rises two pixels.',
+      'In dark a shadow has almost nothing to darken, so the ring does the work: a line of light along the edge, and a panel that is a step lighter than the card under it.',
+      'data-depth="flat" removes all of it. The same components draw a plain outline in place of the ring and cast nothing, which is how the White Reset, Broadsheet and Ledger themes are drawn. --lift, a hard offset with no blur, stays published for a page that wants a printed look.',
+      'What floats and what is reversed are each assembled once, as a named material, so a surface is chosen rather than rebuilt. SURFACE_CARD is a card at rest and SURFACE_CARD_LIFT the way it answers a pointer. SURFACE_PANEL is everything that sits over the page: dialog, sheet, popover, menu, select, palette. SURFACE_PANEL_QUIET is the same panel without the lift, for chrome pinned over a canvas. SURFACE_FEATURE is the reversed plate, with the one text colour readable on it. All five are class strings, and the corner is left to the call site. A test fails the build when a component writes a panel or a plate by hand.',
+      'Height and stacking are separate questions here, and only the second one is real. Seven ranks — --z-rule at 1 through --z-toast at 300 — say what sits over what, and none of them implies a shadow. A surface’s rank is decided by what it has to survive: a drawer has to clear a sticky header, a scrim has to cover both, a modal has to sit on its own scrim, an ANCHORED panel has to clear the modal it was opened from — a select inside a dialog is one of the most ordinary shapes there is, and ranked under the modal the panel paints behind the very dialog that summoned it — and a toast has to be visible over a modal that is asking a question. The ladder itself is tabled on Space & shape rather than repeated here.',
       'Two of the seven have component-facing aliases in the semantic layer, --z-dropdown and --z-overlay. Reach for those from a component and for the primitive ranks only when you are placing something the system has no name for.',
     ],
     categories: [
       {
         key: 'depth',
         title: 'Depth',
-        note: 'Four of these draw nothing on purpose: --shadow-sm, --shadow and --shadow-lg resolve to none, and --shadow-color to transparent. --lift and --lift-sm are the offsets that replace the ramp — currently used by no component in the package, and published for consumers rather than consumed here.',
+        note: 'The card, panel and field sets, and the --shadow names that point at them for a component ported from elsewhere. --lift and --lift-sm are used by no component in the package.',
       },
     ],
   },
@@ -272,10 +273,13 @@ export const FOUNDATIONS: FoundationPage[] = [
   {
     slug: 'motion',
     title: 'Motion',
-    summary: 'One curve, three durations, and a reduced-motion rule that is not optional.',
+    summary: 'Springs for what the hand moves, curves for what the system moves, and a reduced-motion rule that is not optional.',
     intro: [
-      'One easing curve for the whole system. Three durations: --fast for a state flip, --mid for a panel, --slow for something the size of a page. A component that needs a fourth is usually doing two things.',
-      'Every animation in the package is gated behind motion-safe, and the keyframe layer carries one reduced-motion rule that stops anything marked data-folio-animated. A reader who asked for less motion gets the end state, not a faster version of the same move.',
+      'Ask what is moving it. A thumb, a segment, a card under the pointer, a button let go: the hand moved it, so it runs on --spring and takes --settle to come to rest. A menu, a dialog, a page: the system brought it, so it arrives on --ease-enter and leaves on --ease-exit.',
+      'Leaving is always quicker than arriving. A panel takes --mid to open and --exit to close, because by then the reader is looking somewhere else.',
+      'A press goes down in --press, 90ms, so it lands with the click, and comes back on the spring. That is the pressable utility, and every button, tag, day and stepper uses it. Colour has its own step, --fast, and never waits for the movement.',
+      'A panel grows from the thing that opened it. A dialog has nothing to grow from, so it rises a little. An icon that changes into another goes through a short blur, so the eye reads one thing changing rather than two crossing. Parts that arrive together start one --stagger apart.',
+      'Every animation in the package is gated behind motion-safe, and the keyframe layer carries one reduced-motion rule that stops anything marked data-folio-animated. A reader who asked for less motion gets the end state, not a faster version of the same move. data-motion="still" does the same for a subtree, and "snappy" shortens every step.',
     ],
     categories: [{ key: 'motion', title: 'Motion tokens' }],
   },
@@ -304,7 +308,7 @@ export const FOUNDATIONS: FoundationPage[] = [
           { term: 'Skeleton', detail: 'The reader is waiting for a view whose shape is known. A shape that describes what is coming beats an indicator that describes nothing.' },
           { term: 'Progress', detail: 'The reader is waiting on a task with a measurable end — an upload, an import. Indeterminate only when the end truly is unknown.' },
           { term: 'Spinner', detail: 'A short wait where the shape of the result does not matter — a button that is submitting.' },
-          { term: 'Dialog', detail: 'The reader must decide before anything else can happen — a destructive confirmation, an unsaved-changes prompt.' },
+          { term: 'AlertDialog', detail: 'The reader must decide before anything else can happen, and one of the answers cannot be taken back — a delete, a withdrawal.' },
           { term: 'Alert', detail: 'The reader must see it and may need to act on it, but can carry on. In place, beside what it is about, and it stays until the condition clears.' },
           { term: 'Toast', detail: 'Something succeeded and needs no response. Dismissed by time, and time is not an acknowledgement — so never for an error.' },
           { term: 'StatusPill', detail: 'Not an event but a standing state of a thing — live, draft, failed. It sits on the thing, not over the page.' },
@@ -319,6 +323,7 @@ export const FOUNDATIONS: FoundationPage[] = [
         ],
         rows: [
           { term: 'Dialog', detail: 'The page has to stop until the reader answers. Centred, with a scrim, and focus is trapped inside it.' },
+          { term: 'AlertDialog', detail: 'A Dialog that a stray click cannot dismiss, for a question whose wrong answer destroys something. It starts on Cancel.' },
           { term: 'Sheet', detail: 'The same stop, but the content needs room — a filter panel, a detail view. It is a Dialog, docked to an edge.' },
           { term: 'Popover', detail: 'Not modal, tied to one control, and it holds something the reader interacts with — a link, a field, a button.' },
           { term: 'Select', detail: 'The reader is choosing a value. A menu that sets a value is a Select, or a RadioGroup when every option fits on the page.' },

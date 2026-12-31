@@ -1,4 +1,5 @@
 import { Breadcrumb, Button, PageHeader } from '@misoto22/folio'
+import { RiCalendarLine } from '@remixicon/react'
 
 /**
  * The whole opening, in the order it is fixed in: trail, kicker, title, then
@@ -27,7 +28,7 @@ export function Example() {
       title="Money"
       description="Balances and flows across every account, as at the last sync."
       actions={
-        <Button size="sm" variant="secondary">
+        <Button size="sm" variant="secondary" startIcon={<RiCalendarLine />}>
           Last 7 days
         </Button>
       }

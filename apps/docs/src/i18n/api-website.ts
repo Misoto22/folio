@@ -208,7 +208,7 @@ export const WEBSITE_API_ZH: Record<string, ApiCopy> = {
   'Contact.LocationClock#dateTime': { hash: '262f7dde', zh: "供 `<time dateTime>` 使用的机器可读时刻或时间。" },
   'Contact.LocationClock#place': { hash: '734ea4a7', zh: "地点和时区，例如 \"Sydney · AEDT\"。" },
   'Contact.LocationClock#icon': { hash: 'c9db6156', zh: "时间前的图标——白天是太阳，夜里是月亮。" },
-  'SiteNavigation.NavigationSearchTrigger': { hash: '370076d4', zh: "始终可见的搜索入口，显示键盘快捷键，并在小屏幕上采用紧凑尺寸。\n\n只有在指针可以悬停的设备上才会念出快捷键——触屏读者没有 ⌘ 键可按，在那里读出“(⌘ K)”只是噪音。" },
+  'SiteNavigation.NavigationSearchTrigger': { hash: '8158e4a1', zh: "始终可见的搜索入口，显示键盘快捷键，并在小屏幕上采用紧凑尺寸。\n\n只有在指针可以悬停的设备上才会念出快捷键——触屏读者没有 ⌘ 键可按，在那里读出“⌘ K”只是噪音。" },
   'SiteNavigation.PreferenceSegment': { hash: 'cda1d7d9', zh: "与 `PreferenceMenu` 相同的偏好设置，排成一个分段开关，不必打开就能看到当前状态——用在手机菜单底部，那里的下拉菜单会挂在最难够到的角落。" },
   'SiteNavigation.SiteNavigation': { hash: '265caa7e', zh: "公开网站的页首导航，手机菜单从导航栏下方展开。\n\n导航栏本身从不移动：菜单是细线下方的一整页，打开它的按钮就地变成关闭它的按钮，焦点不必去别处寻找关闭。Esc 关闭菜单并把焦点还给该按钮，后面的页面不会滚动，Tab 只在导航栏和菜单之间循环。" },
   'SiteNavigation.SiteNavigation#actions': { hash: '2f41edcf', zh: "桌面端的工具。设置了 `barActions` 时，它们在断点以下隐藏。" },

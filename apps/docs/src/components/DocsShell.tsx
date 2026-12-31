@@ -9,23 +9,29 @@ import {
   SidebarInset,
   SidebarProvider,
   useSidebar,
+  cn,
 } from '@misoto22/folio'
 import { RiCloseLine, RiGithubFill, RiMenuFoldLine, RiMenuLine, RiMenuUnfoldLine, RiSearchLine } from '@remixicon/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { ThemeMenu } from './ThemeMenu'
 import { BrandMark } from './BrandMark'
 import { CommandPalette } from './CommandPalette'
 import { DocsFooter } from './DocsFooter'
+import { HomeLight } from './HomeLight'
 import { LocaleMenu } from './LocaleMenu'
+import { PageLight } from './PageLight'
+import { PageMotion } from './PageMotion'
 import { Sidebar } from './Sidebar'
 import { ThemeToggle } from './ThemeToggle'
 import { SECTION_ICON } from '@/content/icons'
-import { HAS_SIDEBAR, SECTIONS, SECTION_ROOT, sectionFor, type SectionId } from '@/content/sections'
+import { sceneFor } from '@/content/scenes'
+import { SECTIONS, SECTION_ROOT, isHomePath, sectionFor, type SectionId } from '@/content/sections'
 import { localePath } from '@/i18n/locales'
 import { useLocale, useMessages } from '@/i18n/useLocale'
 import { BRAND_NAME } from '@/lib/brand'
+import { useHomeLight } from '@/lib/home-light'
 import { STORAGE_KEYS } from '@/lib/storage-keys'
 
 /**
@@ -68,7 +74,13 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
   const locale = useLocale()
   const t = useMessages()
   const section = sectionFor(pathname)
-  const sidebar = HAS_SIDEBAR[section]
+  const isHome = isHomePath(pathname)
+  // The landing page is nobody's tab, so no tab claims it.
+  const current = isHome ? null : section
+  const isLit = useHomeLight()
+  const isAtTop = useIsAtTop()
+  const isOnLight = (isLit || !isHome) && isAtTop
+  const scene = sceneFor(pathname)
   // The rail's own name, and what it holds: the themes rail is a set of
   // switches, not an index of documents.
   const railLabel = section === 'themes' ? t.themes.title : t.nav.documentation
@@ -95,30 +107,42 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
   }, [open, mobile, setOpen])
 
   return (
-    <>
+    <div className="contents" style={isHome ? undefined : ({ '--hue': scene.hue } as CSSProperties)}>
+      {isHome ? (
+        <HomeLight />
+      ) : (
+        <>
+          <div aria-hidden className="folio-ambient" />
+          <PageLight scene={scene.name} />
+        </>
+      )}
       <CommandPalette />
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-(--z-toast) focus:rounded-(--radius) focus:bg-(--ink) focus:px-4 focus:py-2 focus:text-sm focus:text-(--paper)"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-(--z-toast) focus:rounded-(--radius) focus:bg-(--ink) focus:px-4 focus:py-2 focus:text-sm focus:text-(--paper)"
       >
         {t.nav.skip}
       </a>
 
-      {/* One band across the whole width, above the rail rather than beside it.
-          The brand used to live in the rail's head and move into the masthead
-          when the rail was put away — one fact in two places, and the place
-          changed with a toggle. It is in the masthead now, always.
-
-          Three regions: the brand, the sections as one segmented control, and
-          the tools. Every control on a coarse pointer gets 44px. */}
-      <header className="sticky top-0 z-(--z-sticky) grid h-(--bar-h) grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3 border-b border-(--rule-2) bg-(--paper) px-3 sm:px-5 pointer-coarse:[&_a]:min-h-11 pointer-coarse:[&_button]:min-h-11">
-        <div className="flex items-center gap-2">
-          {sidebar && (
+      {/* One bar on the page's own frame: the brand over the rail, the sections
+          over the content, the tools at the far edge. The body below reads the
+          same three edges, so nothing on the page starts at a place the
+          masthead did not. */}
+      <header
+        data-top={isAtTop || undefined}
+        className={cn(
+          'folio-masthead sticky top-0 z-(--z-sticky)',
+          isOnLight && 'folio-over-light folio-on-light',
+          'pointer-coarse:[&_a]:min-h-11 pointer-coarse:[&_button]:min-h-11',
+        )}
+      >
+        <div className="folio-frame flex h-(--bar-h) items-center gap-2 lg:gap-(--frame-gap)">
+          <div className="flex shrink-0 items-center gap-2 lg:w-(--rail-w)">
             <Button
               iconOnly
               size="sm"
               variant="ghost"
-              className="lg:hidden"
+              className="-ms-2 lg:hidden"
               aria-label={t.nav.openNav}
               aria-expanded={open}
               aria-controls="docs-sidebar"
@@ -126,93 +150,71 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
             >
               <RiMenuLine size={18} aria-hidden />
             </Button>
-          )}
-          {/* The rail's own toggle, beside the brand on a desktop: one control
-              whose name says what it will do. */}
-          {sidebar && (
-            <Button
-              iconOnly
-              size="sm"
-              variant="ghost"
-              className="max-lg:hidden"
-              aria-label={docked ? t.nav.collapseNav : t.nav.expandNav}
-              aria-expanded={docked}
-              aria-controls="docs-sidebar"
-              onClick={() => setOpen(!docked)}
+            <Link
+              href={localePath(locale, '/')}
+              className="flex items-center gap-2 text-(--ink) transition-opacity duration-(--duration-fast) hover:opacity-70"
             >
-              {docked ? <RiMenuFoldLine size={17} aria-hidden /> : <RiMenuUnfoldLine size={17} aria-hidden />}
-            </Button>
-          )}
-          <Link
-            href={localePath(locale, '/')}
-            className="flex items-center gap-2.5 text-(--ink) transition-opacity duration-(--duration-fast) hover:opacity-70"
-          >
-            <BrandMark size={24} className="shrink-0" />
-            <span className="text-[length:var(--fs-item)] leading-none font-medium tracking-tight max-sm:sr-only">
-              {BRAND_NAME[locale]}
-            </span>
-          </Link>
-          {/* Outside the link, so the link's name is the brand and nothing else. */}
-          <span className="rounded-(--radius-pill) bg-(--paper-2) px-2 py-0.5 font-mono text-micro text-(--ink-2) max-md:hidden">
-            v{version}
-          </span>
-        </div>
-
-        {/* The four sections as one segmented control. Icon and word from
-            `nav` up; the icon alone below it, named for a screen reader, so a
-            phone still sees that templates and themes exist without a second
-            sticky strip eating 44px under the masthead. The current tab is a
-            raised capsule with its own edge — a state that does not rest on
-            one step of grey. */}
-        <nav
-          aria-label={t.nav.sections}
-          className="flex justify-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          <div className="flex items-center gap-0.5 rounded-(--radius-pill) bg-(--paper-2) p-1">
-            {SECTIONS.map((id) => {
-              const Icon = SECTION_ICON[id]
-              return (
-                <Link
-                  key={id}
-                  href={localePath(locale, SECTION_ROOT[id])}
-                  aria-current={section === id ? 'page' : undefined}
-                  className="flex h-9 shrink-0 items-center gap-2 rounded-(--radius-pill) border border-transparent px-2.5 nav:px-3 text-sm whitespace-nowrap text-(--ink-2) transition-colors duration-(--duration-fast) hover:text-(--ink) aria-[current=page]:border-(--rule-2) aria-[current=page]:bg-(--paper) aria-[current=page]:font-medium aria-[current=page]:text-(--ink)"
-                >
-                  <Icon size={16} aria-hidden />
-                  <span className="max-nav:sr-only">{SECTION_LABEL[id]}</span>
-                </Link>
-              )
-            })}
+              <BrandMark size={22} className="shrink-0" />
+              <span className="text-body leading-none font-semibold tracking-tight">{BRAND_NAME}</span>
+            </Link>
+            {/* Outside the link, so the link's name is the brand and nothing else. */}
+            <span className="text-caption text-(--ink-3-aa) tabular-nums max-sm:hidden">v{version}</span>
+            {/* The rail's own toggle: one control whose name says what it will do. */}
+            {!isHome && (
+              <Button
+                iconOnly
+                size="sm"
+                variant="ghost"
+                className="ms-auto max-lg:hidden"
+                aria-label={docked ? t.nav.collapseNav : t.nav.expandNav}
+                aria-expanded={docked}
+                aria-controls="docs-sidebar"
+                onClick={() => setOpen(!docked)}
+              >
+                {docked ? <RiMenuFoldLine size={16} aria-hidden /> : <RiMenuUnfoldLine size={16} aria-hidden />}
+              </Button>
+            )}
           </div>
-        </nav>
 
-        <div className="flex items-center gap-2">
-          {/* A field, not a button that happens to open one: filled, with the
-              icon at the start and the chord at the end, which is the shape of
-              every search box this replaces. Below `sm` it is the glyph. */}
-          <button
-            type="button"
-            onClick={() => document.dispatchEvent(new CustomEvent('folio:palette'))}
-            className="flex h-9 items-center gap-2.5 rounded-(--radius-pill) bg-(--paper-2) px-3 text-sm text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) max-sm:size-9 max-sm:justify-center max-sm:px-0 sm:w-56 lg:w-60"
-          >
-            <RiSearchLine size={16} aria-hidden />
-            <span className="max-sm:sr-only sm:flex-1 sm:text-start">{t.search}</span>
-            <Kbd className="max-sm:hidden">⌘K</Kbd>
-          </button>
-          {/* One capsule for the tools, so four icons read as a group rather
-              than as four unrelated buttons trailing off the edge. */}
-          <div className="flex items-center rounded-(--radius-pill) border border-(--rule-2) p-0.5">
+          {/* The four sections, in words. Under `md` they are the first thing in
+              the drawer instead: four glyphs squeezed between the brand and the
+              tools told a phone reader nothing. */}
+          <nav aria-label={t.nav.sections} className="-ms-3 flex min-w-0 items-center max-md:hidden">
+            {SECTIONS.map((id) => (
+              <Link
+                key={id}
+                href={localePath(locale, SECTION_ROOT[id])}
+                aria-current={current === id ? 'page' : undefined}
+                className="flex h-8 items-center rounded-(--radius) px-3 text-sm whitespace-nowrap text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:text-(--ink) aria-[current=page]:font-medium aria-[current=page]:text-(--ink)"
+              >
+                {SECTION_LABEL[id]}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="ms-auto flex items-center gap-1">
+            {/* A field, not a button that happens to open one: the icon at the
+                start, the chord at the end. Below `lg` it is the glyph. */}
+            <button
+              type="button"
+              onClick={() => document.dispatchEvent(new CustomEvent('folio:palette'))}
+              className="me-1 flex h-8 items-center gap-2 rounded-(--radius) border border-(--quiet-edge) bg-(--quiet-fill) ps-2.5 pe-1.5 text-meta text-(--ink-3-aa) pressable hover:bg-(--quiet-fill-hover) hover:text-(--ink) max-lg:size-8 max-lg:justify-center max-lg:border-transparent max-lg:bg-transparent max-lg:p-0 lg:w-44 xl:w-56 pointer-coarse:max-lg:size-11"
+            >
+              <RiSearchLine size={16} aria-hidden className="shrink-0" />
+              <span className="max-lg:sr-only lg:flex-1 lg:text-start">{t.search}</span>
+              <Kbd className="max-lg:hidden">⌘K</Kbd>
+            </button>
             <Button
               iconOnly
               size="sm"
               variant="ghost"
-              className="rounded-(--radius-pill) max-md:hidden"
+              className="max-md:hidden"
               href="https://github.com/Misoto22/folio"
               target="_blank"
               rel="noreferrer noopener"
               aria-label="GitHub"
             >
-              <RiGithubFill size={17} aria-hidden />
+              <RiGithubFill size={16} aria-hidden />
             </Button>
             <span className="max-sm:hidden">
               <LocaleMenu />
@@ -228,61 +230,95 @@ function Frame({ children, version }: { children: ReactNode; version: string }) 
 
       {/* A flex row, not a grid with a computed track list: a collapsed rail is
           `w-0` here, so the row needs no second opinion about how wide it is. */}
-      <div className="flex min-h-[calc(100svh-var(--bar-h))]">
-        {sidebar && (
-          <SidebarRail
-            id="docs-sidebar"
-            label={railLabel}
-            scrimLabel={t.nav.closeNav}
-            // `compact`: a dense index driven by a mouse, which is exactly the
-            // trade `data-density` documents.
-            data-density="compact"
-            // `lg:` on all three, so none can win against the drawer's own
-            // `fixed` below that width.
-            className="lg:sticky lg:top-(--bar-h) lg:h-[calc(100svh-var(--bar-h))]"
-          >
-            {/* The drawer's own head, on a phone only: the masthead is behind
-                the scrim there, so the drawer carries the brand, the language
-                menu the masthead has no room for, and its own way out. */}
-            <SidebarHeader className="h-(--bar-h) justify-between border-(--rule-2) px-4 lg:hidden">
-              <Link
-                href={localePath(locale, '/')}
-                className="flex items-center gap-2.5 text-(--ink)"
+      <div className={cn('folio-frame flex min-h-[calc(100svh-var(--bar-h))]', docked && !isHome && 'lg:gap-(--frame-gap)')}>
+        <SidebarRail
+          id="docs-sidebar"
+          label={railLabel}
+          scrimLabel={t.nav.closeNav}
+          // `compact`: a dense index driven by a mouse, which is exactly the
+          // trade `data-density` documents.
+          data-density="compact"
+          // `lg:` on all three, so none can win against the drawer's own
+          // `fixed` below that width. A sheet of glass over the page's light, the
+          // one place on the page where there is always something behind it.
+          className={cn(
+            '[--sidebar-w:min(20rem,88vw)] lg:[--sidebar-w:var(--rail-w)] lg:sticky lg:border-0',
+            docked && 'folio-rail',
+            isHome && 'lg:hidden',
+          )}
+        >
+          {/* The drawer's own head, on a phone only: the masthead is behind
+              the scrim there, so the drawer carries the brand, the language
+              menu the masthead has no room for, and its own way out. */}
+          <SidebarHeader className="h-(--bar-h) justify-between border-(--rule) px-4 lg:hidden">
+            <Link
+              href={localePath(locale, '/')}
+              className="flex items-center gap-2.5 text-(--ink)"
+            >
+              <BrandMark size={22} className="shrink-0" />
+              <span className="text-[length:var(--fs-item)] leading-none font-medium">{BRAND_NAME}</span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <span className="sm:hidden">
+                <LocaleMenu />
+              </span>
+              <Button
+                iconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={t.nav.closeNav}
+                onClick={() => setOpen(false)}
               >
-                <BrandMark size={22} className="shrink-0" />
-                <span className="text-[length:var(--fs-item)] leading-none font-medium">{BRAND_NAME[locale]}</span>
-              </Link>
-              <div className="flex items-center gap-1">
-                <span className="sm:hidden">
-                  <LocaleMenu />
-                </span>
-                <Button
-                  iconOnly
-                  size="sm"
-                  variant="ghost"
-                  aria-label={t.nav.closeNav}
-                  onClick={() => setOpen(false)}
-                >
-                  <RiCloseLine size={16} aria-hidden />
-                </Button>
-              </div>
-            </SidebarHeader>
-            <SidebarContent className="gap-2 p-0 px-4 pt-5 pb-6">
-              <Sidebar />
-            </SidebarContent>
-          </SidebarRail>
-        )}
+                <RiCloseLine size={16} aria-hidden />
+              </Button>
+            </div>
+          </SidebarHeader>
+          <SidebarContent className="gap-0 overflow-hidden p-0">
+            {/* The four sections, for the widths where the masthead has no room. */}
+            <nav aria-label={t.nav.sections} className="grid shrink-0 grid-cols-2 gap-1 border-b border-(--rule) p-3 md:hidden">
+              {SECTIONS.map((id) => {
+                const Icon = SECTION_ICON[id]
+                return (
+                  <Link
+                    key={id}
+                    href={localePath(locale, SECTION_ROOT[id])}
+                    aria-current={current === id ? 'page' : undefined}
+                    className="flex h-11 items-center gap-2.5 rounded-(--radius) px-3 text-sm text-(--ink-2) aria-[current=page]:bg-(--control-fill) aria-[current=page]:font-medium aria-[current=page]:text-(--ink)"
+                  >
+                    <Icon size={16} aria-hidden className="shrink-0" />
+                    {SECTION_LABEL[id]}
+                  </Link>
+                )
+              })}
+            </nav>
+            <Sidebar />
+          </SidebarContent>
+        </SidebarRail>
 
         <SidebarInset>
-          {/* `flex-1` on the MAIN and `mt-auto` on the footer, so a short page
-              pushes the footer to the bottom of the viewport. */}
-          <main id="content" className="min-w-0 flex-1 px-5 pb-16 pt-10 sm:px-8 lg:px-14">
-            {children}
+          <main id="content" className="min-w-0 flex-1 pt-8 pb-20 lg:pt-10">
+            <PageMotion>{children}</PageMotion>
           </main>
 
-          <DocsFooter />
         </SidebarInset>
       </div>
-    </>
+      <DocsFooter />
+    </div>
   )
+}
+
+/**
+ * Whether the page is still at its top, where nothing is under the masthead
+ * but the light. One pixel of scroll and the masthead takes its own ground
+ * back, so a headline never passes behind bare words.
+ */
+function useIsAtTop(): boolean {
+  const [isAtTop, setIsAtTop] = useState(true)
+  useEffect(() => {
+    const read = () => setIsAtTop(window.scrollY < 8)
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    return () => window.removeEventListener('scroll', read)
+  }, [])
+  return isAtTop
 }

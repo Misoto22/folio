@@ -48,9 +48,7 @@
   --line-clamp-2: 2;
 
   --font-sans: var(--sans);
-  /* The White Reset sets headings in the editorial serif. A component that
-     genuinely wants the interface face asks for --font-sans by name. */
-  --font-heading: var(--serif);
+  --font-heading: var(--sans);
   --font-serif: var(--serif);
   --font-mono: var(--mono);
 }

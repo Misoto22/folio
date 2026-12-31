@@ -1,38 +1,42 @@
 import { Article } from '@misoto22/folio'
+import { ProductImage } from '@/components/ProductImage'
 
 /**
- * The whole reading surface, styled from element selectors rather than from
- * classes — because the input is usually not JSX but a string from a Markdown
- * pipeline, and there is no component to hang a class on. Two things to know
- * before using it. The rhythm is a direct-child combinator, so a div wrapped
- * around a run of paragraphs, even a display:contents one, costs all of them
- * their spacing. And it sets a MEASURE, not a layout: with no auto margins of
- * its own it sits against the start edge of a wide page until a parent centres
- * it. The standfirst is marked by the author with p.lead, never inferred, since
- * a stylesheet that promotes whatever came first gets it wrong the moment a
- * post opens on an image.
+ * A story as it would be published. Everything here is plain HTML inside one
+ * Article, because the input is usually a string from a Markdown pipeline and
+ * there is no component to hang a class on. The rhythm is a direct-child rule,
+ * so a div wrapped round a run of paragraphs costs all of them their spacing.
+ * It sets a measure and not a layout: centre it with the parent. The opening
+ * paragraph is marked with p.lead, never guessed.
  */
 export function Example() {
   return (
     <Article>
-      <h2 id="a-heading">A heading, in the editorial serif</h2>
+      <h2 id="nine-shades">The ninth shade was the one</h2>
       <p className="lead">
-        The opening paragraph is marked, not guessed. It is set at the item size
-        in full ink, which is the one place a paragraph is allowed the top of
-        the ladder.
+        A lamp is mostly its light, and light is the one part you cannot draw.
+        So we made the shade eight times before we liked what it did to a wall.
       </p>
+      <figure>
+        <div className="grid h-72 place-items-center rounded-(--radius-lg) bg-(--control-fill)">
+          <ProductImage id="lamp" className="size-72" />
+        </div>
+        <figcaption>The finished lamp, dimmed to a third.</figcaption>
+      </figure>
       <p>
-        Body copy sits on the reading measure and nothing wider, with{' '}
-        <a href="#a-heading">a link</a>, some <code>inline code</code> and a{' '}
-        <strong>strong</strong> word in it.
+        The first shades were clear glass, and they were cruel: every bulb showed
+        as a hard white point. Opal glass spreads it, but too thick and the room
+        goes grey. We ended at <strong>three millimetres</strong>, blown rather
+        than pressed, by <a href="#nine-shades">a workshop outside Porto</a>.
       </p>
       <blockquote>
-        Depth is a hairline and a change of ground, never a blur.
-        <cite>The White Reset, law 2</cite>
+        You notice a bad lamp all evening. You should not notice a good one.
+        <cite>Rui Matos, glassblower</cite>
       </blockquote>
+      <h3>What we kept from the others</h3>
       <ul>
-        <li>The list marker is a hairline dash, not a filled disc.</li>
-        <li>A filled circle in this system means a status dot.</li>
+        <li>The brass stem from the third, because it warms up with the bulb.</li>
+        <li>The dimmer from the sixth, moved to where a hand already rests.</li>
       </ul>
     </Article>
   )

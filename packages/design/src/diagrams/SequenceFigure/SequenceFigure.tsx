@@ -3,9 +3,10 @@
 import { useId, useMemo } from 'react'
 import { liveEdges, useSpecIdentity, warnUnknownRef } from '../lib/dev'
 import { DiagramFrame, type FigureChrome, type FigureModel } from '../lib/frame'
-import { round, textWidth, TYPE, type Box } from '../lib/geometry'
+import { round, textWidth, TYPE, wrapText, type Box } from '../lib/geometry'
 import { resolveLegend, variantLegend } from '../lib/legend'
-import { EdgeLabel, NodePlate } from '../lib/marks'
+import { layoutLabel, pickSpot, type LabelSpot } from '../lib/labels'
+import { EdgeLabel, FIGURE_CAPTION, NodePlate, plateHeight, plateRoom } from '../lib/marks'
 import type { SequenceSpec, Variant } from '../spec'
 
 const HEAD = { y: 44, h: 62, w: 148, gap: 40 }
@@ -33,7 +34,7 @@ export interface SequenceFigureProps extends FigureChrome {
  * overlapping the second's is the reason to draw them at all.
  *
  * **Segments** band the axis into phases — request, fallback, response —
- * printed as a rule with a mono caption rather than as a tinted panel, for the
+ * printed as a rule with a caption rather than as a tinted panel, for the
  * same reason architecture boundaries are: a second ground inside the figure
  * would sit under every message label's mask.
  *
@@ -66,6 +67,7 @@ export function SequenceFigure({
       showCards={cards}
       heading={heading}
       legend={legend}
+      uid={uid}
       className={className}
       activeIds={activeIds}
       onSelectNode={onSelectNode}
@@ -96,11 +98,23 @@ function buildModel(
   const colW = spec.meta.column_fit === 'spread' ? natural : HEAD.w
   const pitch = colW + HEAD.gap
 
+  // The heads grow upward: every message is placed on the axis below them.
+  const headH = Math.max(
+    HEAD.h,
+    ...spec.participants.map((participant) =>
+      plateHeight(
+        wrapText(participant.label, TYPE.label, plateRoom(colW, Boolean(participant.type)), 2).length,
+        Boolean(participant.sublabel),
+      ),
+    ),
+  )
+  const headY = HEAD.y + HEAD.h - headH
+
   const centre = new Map<string, number>()
   const heads = spec.participants.map((participant, index) => {
     const x = 40 + index * pitch
     centre.set(participant.id, x + colW / 2)
-    return { participant, box: { x, y: HEAD.y, w: colW, h: HEAD.h } as Box }
+    return { participant, box: { x, y: headY, w: colW, h: headH } as Box }
   })
 
   // A message to a participant nothing declares has no column to be drawn
@@ -116,6 +130,41 @@ function buildModel(
     ...(spec.segments ?? []).map((segment) => segment.to),
   )
   const lifelineBottom = lastY + 42
+
+  // Each message's wording stands over the part of its line that is clear: of
+  // the lifelines it crosses, of the messages beside it, of wording already down.
+  const placedLabels: Box[] = []
+  const bars = (spec.activations ?? []).flatMap((activation) => {
+    const x = centre.get(activation.participant)
+    return x === undefined ? [] : [{ x: x - 5, y: activation.from, w: 10, h: activation.to - activation.from }]
+  })
+  const labelSpots = messages.map((message, index): LabelSpot | null => {
+    if (!message.label) return null
+    const from = centre.get(message.from)!
+    const to = centre.get(message.to)!
+    const stops = [...centre.values()]
+      .filter((x) => x >= Math.min(from, to) && x <= Math.max(from, to))
+      .sort((a, b) => Math.abs(a - from) - Math.abs(b - from))
+    const spots = stops
+      .slice(1)
+      .map((x, stop): LabelSpot => ({ x: (stops[stop]! + x) / 2, y: message.y, axis: 'x', length: 0 }))
+    const words = { text: message.label }
+    const spot = pickSpot(
+      spots.length > 0 ? spots : [{ x: from, y: message.y, axis: 'x', length: 0 }],
+      words,
+      {
+        solid: [...placedLabels, ...bars],
+        lines: messages
+          .filter((_, other) => other !== index)
+          .map((other) => [
+            [centre.get(other.from)!, other.y],
+            [centre.get(other.to)!, other.y],
+          ]),
+      },
+    )
+    placedLabels.push(layoutLabel(spot, words).box)
+    return spot
+  })
 
   const active = activeIds && activeIds.length > 0 ? new Set(activeIds) : null
   const width = 40 + spec.participants.length * pitch - HEAD.gap + 40
@@ -139,7 +188,7 @@ function buildModel(
           <text
             x={27}
             y={round(segment.from + 3.5)}
-            className="fill-(--diagram-ink-3) font-mono [font-size:10.5px] [letter-spacing:0.08em] uppercase"
+            className={FIGURE_CAPTION}
           >
             {segment.label}
           </text>
@@ -215,14 +264,13 @@ function buildModel(
 
       {/* Message wording last, so its mask covers every line. */}
       {messages.map((message, index) => {
-        const from = centre.get(message.from)
-        const to = centre.get(message.to)
-        if (from === undefined || to === undefined || !message.label) return null
+        const spot = labelSpots[index]
+        if (!spot || !message.label) return null
         return (
           <EdgeLabel
             key={`label-${message.id ?? index}`}
-            x={(from + to) / 2}
-            y={message.y}
+            x={spot.x}
+            y={spot.y}
             axis="x"
             text={message.label}
           />
@@ -247,7 +295,7 @@ function buildModel(
   const named = new Map(spec.participants.map((p) => [p.id, p.label]))
 
   return {
-    extent: { x: 0, y: 0, w: width, h: lifelineBottom + 24 },
+    extent: { x: 0, y: headY - 24, w: width, h: lifelineBottom + 48 - headY },
     artwork,
     nodes: spec.participants.map((participant) => ({
       id: participant.id,

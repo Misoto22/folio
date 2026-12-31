@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { render, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { Toaster, toast } from './Toast'
 
 /**
@@ -63,6 +63,13 @@ describe('Toaster theme', () => {
     )
   })
 
+  it('follows a HeroUI app, which says dark with a class', async () => {
+    const baseElement = await mount(<Toaster />)
+    act(() => document.documentElement.classList.add('dark'))
+    await waitFor(() => expect(toaster(baseElement)).toHaveAttribute('data-sonner-theme', 'dark'))
+    document.documentElement.classList.remove('dark')
+  })
+
   it('follows data-mode and not the operating system', async () => {
     // The reader has overridden a dark OS with a light page. A toast that reads
     // prefers-color-scheme is the same bug in the other direction.
@@ -104,5 +111,42 @@ describe('Toaster token style', () => {
     const baseElement = await mount(<Toaster richColors />)
 
     expect(toaster(baseElement)?.getAttribute('style')).toContain('--success-text: var(--ok)')
+  })
+})
+
+describe('Toaster parts', () => {
+  it('draws the tone in this system’s icon and status colour', async () => {
+    render(<Toaster />)
+    toast.success('Deployed')
+    const entry = (await screen.findByText('Deployed')).closest('[data-sonner-toast]')!
+    expect(entry.querySelector('[data-icon] svg')).toHaveClass('text-(--ok)')
+  })
+
+  it('keeps a caller’s classes and icons alongside its own', async () => {
+    render(
+      <Toaster
+        icons={{ success: <i data-testid="mine" /> }}
+        toastOptions={{ classNames: { title: 'tracking-wide', content: 'grow' } }}
+      />,
+    )
+    toast.success('Deployed')
+    const title = await screen.findByText('Deployed')
+    expect(title).toHaveClass('tracking-wide', 'text-sm!')
+    expect(title.closest('[data-content]')).toHaveClass('grow')
+    expect(screen.getByTestId('mine')).toBeInTheDocument()
+  })
+
+  it('turns one promise toast into its outcome', async () => {
+    render(<Toaster />)
+    let settle!: (name: string) => void
+    toast.promise(new Promise<string>((resolve) => (settle = resolve)), {
+      loading: 'Uploading',
+      success: (name) => `${name} uploaded`,
+      error: 'Not uploaded',
+    })
+    await screen.findByText('Uploading')
+    settle('kyoto.tif')
+    await screen.findByText('kyoto.tif uploaded')
+    expect(screen.queryByText('Uploading')).toBeNull()
   })
 })

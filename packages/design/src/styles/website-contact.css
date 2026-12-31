@@ -33,7 +33,7 @@
 /* The topic tiles. Five across on a desk, three and two on a phone. */
 .folio-contact-topic { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .5rem; }
 .folio-contact-topic[data-count='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.folio-contact-topic__tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .625rem; min-block-size: 4.75rem; padding: .75rem .75rem .6875rem; border: 1px solid var(--rule-2); border-radius: var(--radius-lg); background: transparent; color: var(--ink-2); font-family: var(--sans); font-size: .875rem; line-height: 1.2; text-align: start; cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease); }
+.folio-contact-topic__tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: .625rem; min-block-size: 4.75rem; padding: .75rem .75rem .6875rem; border: 1px solid var(--control-edge); border-radius: var(--radius-lg); background: transparent; color: var(--ink-2); font-family: var(--sans); font-size: .875rem; line-height: 1.2; text-align: start; cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease); }
 .folio-contact-topic__icon { display: inline-flex; color: var(--ink-3-aa); transition: color var(--fast) var(--ease); }
 .folio-contact-topic__tile:hover { border-color: var(--ink-3-aa); color: var(--ink); }
 .folio-contact-topic__tile:active { transform: scale(.98); }
@@ -97,7 +97,7 @@
 .folio-contact-facts__action .folio-clipboard-button[data-copied] [data-glyph='copied'] { opacity: 1; transform: none; }
 .folio-contact-facts__links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block-start: 1rem; column-gap: 1.5rem; }
 .folio-contact-facts__links[data-variant='marks'] { gap: .5rem; margin-block-start: .625rem; }
-.folio-contact-facts__links[data-variant='marks'] > a { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--rule-2); border-radius: var(--radius-pill); color: var(--ink-2); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
+.folio-contact-facts__links[data-variant='marks'] > a { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--control-edge); border-radius: var(--radius-pill); color: var(--ink-2); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease); }
 .folio-contact-facts__links[data-variant='marks'] > a:hover { background: var(--action); border-color: var(--action); color: var(--action-foreground); }
 /* A fact's link sits on the same left edge as its label: a ghost button's
    inline padding read as an indent where an icon had gone missing. The 44px

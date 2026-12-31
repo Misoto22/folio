@@ -53,6 +53,7 @@ export type {
   SourceRef,
   Variant,
   WorkflowEdge,
+  StepStatus,
   WorkflowEdgeRole,
   WorkflowGroup,
   WorkflowLane,

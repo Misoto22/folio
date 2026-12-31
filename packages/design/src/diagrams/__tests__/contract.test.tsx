@@ -97,7 +97,7 @@ describe('ArchitectureFigure placement', () => {
 
     // Three components, three cells: across the row first, then wrapped.
     expect(at('a')).toEqual(['40', '48'])
-    expect(at('b')).toEqual(['288', '48'])
+    expect(at('b')).toEqual(['232', '48'])
     expect(at('c')).toEqual(['40', '196'])
   })
 

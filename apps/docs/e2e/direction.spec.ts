@@ -76,7 +76,7 @@ test.describe('density', () => {
     const button = canvas.getByRole('button', { name: 'Primary' })
 
     const comfortable = (await button.boundingBox())?.height ?? 0
-    expect(comfortable, 'the default is the WCAG 2.5.5 pointer target').toBeGreaterThanOrEqual(44)
+    expect(comfortable, 'a mouse gets 36px; mobile.spec.ts holds the 44px a thumb gets').toBeGreaterThanOrEqual(36)
 
     await page.getByRole('radio', { name: 'Compact' }).first().click()
     await expect(canvas).toHaveAttribute('data-density', 'compact')

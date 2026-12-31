@@ -284,7 +284,7 @@ function BulletRow({
       <div
         aria-hidden
         data-slot="bullet-track"
-        className="relative h-6 w-full overflow-hidden rounded-(--radius-sm)"
+        className="relative h-6 w-full overflow-hidden rounded-(--radius-inner)"
       >
         {measure.bands.map((band) => (
           <span

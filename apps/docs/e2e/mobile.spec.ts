@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { STORAGE_KEYS } from '../src/lib/storage-keys'
 import { ROUTES } from './routes'
+import { settle } from './settle'
 
 /**
  * The site at phone width.
@@ -57,7 +58,7 @@ test('every control in the top bar can be hit with a thumb', async ({ page }) =>
   // `size="sm"` is 36px, which the Button docs are explicit about being under
   // the pointer-target floor. The bar overrides it on a coarse pointer.
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll('header a, header button')]
+    [...document.querySelectorAll('.folio-masthead a, .folio-masthead button')]
       // Zero-sized means `hidden` at this width, not an unhittable control.
       .filter((element) => {
         const box = element.getBoundingClientRect()
@@ -66,6 +67,12 @@ test('every control in the top bar can be hit with a thumb', async ({ page }) =>
       .map((element) => element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '?'),
   )
   expect(small).toEqual([])
+})
+
+test('a default button grows to a thumb', async ({ page }) => {
+  await page.goto('/components/button/')
+  const button = page.locator('[data-canvas]').first().getByRole('button', { name: 'Primary' })
+  expect((await button.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 })
 
 test('the copy control is reachable without a hover', async ({ page }) => {
@@ -97,20 +104,11 @@ test('the drawer opens, closes, and carries the index of the open section', asyn
 
   await page.getByRole('button', { name: 'Open the navigation' }).click()
   await expect(aside).not.toHaveAttribute('inert', '')
-  // The open section's own tree, and only that. The four sections used to be
-  // repeated at the top of the drawer, because they live in the masthead on a
-  // desktop and had nowhere to go on a phone. They have their own strip under
-  // the masthead now, so opening the drawer gives the reader the index they
-  // asked for rather than four rows of something else in front of it.
-  //
-  // The row for the page being read, by `aria-current` rather than by the name
-  // of a link. This used to look for an "All components" row the rail put at
-  // the top of every component group whether anyone wanted it or not; that row
-  // is gone, and asserting the current page is here is the claim the test was
-  // making all along — the drawer carries the INDEX OF THE OPEN SECTION, and
-  // the open section is the one holding the reader.
-  await expect(nav.locator('a[aria-current="page"]')).toBeVisible()
-  await expect(aside.getByRole('link', { name: 'Templates' })).toHaveCount(0)
+  // The four sections first, then the open section's own index. They are in the
+  // masthead on a desktop; on a phone they were four unlabelled glyphs there.
+  const sections = nav.getByRole('navigation', { name: 'Sections' })
+  await expect(sections.locator('a[aria-current="page"]')).toHaveText('Components')
+  await expect(nav.getByRole('link', { name: 'Button', exact: true })).toHaveAttribute('aria-current', 'page')
 
   // Polled: the drawer slides in on --duration-slow, and reading the box once
   // catches it mid-travel.
@@ -123,36 +121,19 @@ test('the drawer opens, closes, and carries the index of the open section', asyn
   await expect(aside).toHaveAttribute('inert', '')
 })
 
-test('the four sections are reachable without opening the drawer', async ({ page }) => {
+test('the four sections are one press away, in words', async ({ page }) => {
   await page.goto('/components/button/')
-  const strip = page.getByRole('navigation', { name: 'Sections' })
+  await expect(page.getByRole('button', { name: /Switch to the (light|dark) theme/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Open the navigation' }).click()
 
-  // Visible on arrival: the whole point is that a reader on a component page
-  // can SEE that templates and themes exist without going looking for them.
-  await expect(strip).toBeVisible()
+  const sections = page.getByRole('navigation', { name: 'Documentation' }).getByRole('navigation', { name: 'Sections' })
   for (const name of ['Docs', 'Components', 'Templates', 'Themes']) {
-    await expect(strip.getByRole('link', { name, exact: true })).toBeVisible()
+    const link = sections.getByRole('link', { name, exact: true })
+    await expect(link).toBeVisible()
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
-  await expect(strip.getByRole('link', { name: 'Components', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
 
-  // Sticky, not scrolled away — and IN the masthead rather than a second bar
-  // under it. A strip of its own cost 44px of a phone screen on every page;
-  // as icon tabs inside the masthead it costs nothing and still never leaves.
-  await expect(page.getByRole('banner').getByRole('navigation', { name: 'Sections' })).toBeVisible()
-  await page.evaluate(() => window.scrollTo(0, 2000))
-  await expect.poll(async () => Math.round((await strip.boundingBox())!.y)).toBeLessThan(64)
-
-  // Whatever the labels measure in a given language, they overflow INTO the
-  // strip rather than dragging the document sideways. The sweep at the top of
-  // this file is what enforces the second half; this is the first.
-  await expect(strip).toHaveCSS('overflow-x', 'auto')
-  const box = (await strip.boundingBox())!
-  expect(box.x + box.width).toBeLessThanOrEqual(391)
-
-  await strip.getByRole('link', { name: 'Themes', exact: true }).click()
+  await sections.getByRole('link', { name: 'Themes', exact: true }).click()
   await expect(page).toHaveURL(/\/themes\/$/)
 })
 
@@ -199,6 +180,7 @@ for (const theme of ['light', 'dark'] as const) {
       )
       await page.goto(route)
       await expect(page.locator('html')).toHaveAttribute('data-mode', theme)
+      await settle(page)
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])

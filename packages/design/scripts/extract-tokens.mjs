@@ -15,14 +15,21 @@
 import { readFileSync } from 'node:fs'
 
 /** A CSS block: its selector, and its declarations in document order. */
-function* blocks(css) {
+function* blocks(source) {
+  // A block inside an at-rule holds only while its condition does, so a value
+  // there (the taller controls of a coarse pointer) is not the default.
+  const css = source.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
   const pattern = /([^{}]+)\{([^{}]*)\}/g
   for (const [, selector, body] of css.matchAll(pattern)) {
     yield { selector: selector.trim(), body }
   }
 }
 
-/** A comment's text, unwrapped onto one line. */
+/**
+ * A comment's text, unwrapped onto one line, without the ruled heading that opens
+ * a section of the stylesheet: `─── Motion ───` divides the source and says
+ * nothing about the token under it.
+ */
 function note(comment) {
   return comment
     .split('\n')
@@ -30,6 +37,7 @@ function note(comment) {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim()
+    .replace(/^─+ [^─]+ ─+\s*/, '') || undefined
 }
 
 /**
@@ -91,10 +99,11 @@ function declaresDefaults(selector) {
  */
 function classify(name, value) {
   if (/^(series-|chart-)/.test(name)) return 'data'
+  if (/^(card-|panel-|thumb|track-|control-sheen|field-(fill|edge))/.test(name)) return 'depth'
   if (/^(control-|field-)/.test(name)) return 'density'
   if (/^(fs-|sans|serif|mono|cjk-|lh-|ls-)/.test(name)) return 'type'
   if (/^radius/.test(name)) return 'radius'
-  if (/^(ease|fast|mid|slow|duration)/.test(name)) return 'motion'
+  if (/^(ease|spring|press|fast|exit|mid|slow|settle|wait|stagger|blur-swap|duration)/.test(name)) return 'motion'
   if (/^z-/.test(name)) return 'layer'
   // `bar-h` before the colour rule below, which claims everything starting
   // `bar` — `--bar` and `--bar-2` are grounds, and this one is a height.

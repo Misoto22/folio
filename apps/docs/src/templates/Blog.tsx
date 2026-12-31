@@ -137,7 +137,7 @@ export function Blog() {
         <div className="flex items-center gap-2">
           <Button size="sm" variant="ghost" className="gap-2">
             <RiRssLine size={14} aria-hidden />
-            <span className="max-@2xl:sr-only">Subscribe</span>
+            <span className="@max-2xl:sr-only">Subscribe</span>
           </Button>
           <StatusPill>{POSTS.length} posts</StatusPill>
         </div>
@@ -156,18 +156,22 @@ export function Blog() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <ToggleGroup
-            type="single"
-            value={category}
-            onValueChange={(next) => setCategory(next || 'All')}
-            aria-label="Category"
-          >
-            {CATEGORIES.map((name) => (
-              <ToggleGroupItem key={name} value={name} className="text-[13px]">
-                {name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          {/* The strip slides on a narrow screen. The padding is the room a
+              finger's target needs above and below it, taken back outside. */}
+          <div data-scroll-x className="-my-2 max-w-full overflow-x-auto py-2 [scrollbar-width:none]">
+            <ToggleGroup
+              type="single"
+              value={category}
+              onValueChange={(next) => setCategory(next || 'All')}
+              aria-label="Category"
+            >
+              {CATEGORIES.map((name) => (
+                <ToggleGroupItem key={name} value={name} className="text-[13px]">
+                  {name}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
           <div className="relative ms-auto w-full @xl:w-64">
             <RiSearchLine
               size={14}

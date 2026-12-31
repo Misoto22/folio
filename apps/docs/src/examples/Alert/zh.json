@@ -1,0 +1,25 @@
+{
+  "01-tones": {
+    "Leaves on Monday": "周一发出", "We pack on weekdays. You can still change the address.": "我们在工作日打包，现在还可以改地址。", "Change address": "修改地址",
+    "Delivered at 10:42": "10:42 已送达", "Left with your neighbour at number 12.": "放在 12 号邻居那里了。",
+    "A day late": "晚一天到", "Rain has closed the road north. We expect it on Thursday.": "北边的路因大雨封闭，预计周四送到。", "Follow the parcel": "查看物流",
+    "Your card was declined": "银行卡付款失败", "We are holding the lamp for you until Friday.": "这盏灯为你保留到周五。", "Use another card": "换一张卡",
+    "What happened": "订单进展", "Packed": "已打包", "Delivered": "已送达", "Late": "延误", "Unpaid": "未付款",
+    "Halden lamp, opal": "Halden 台灯，乳白", "Order 4417 · 12 March": "订单 4417 · 3 月 12 日"
+  },
+  "02-a-failed-submit": {
+    "The invitation came back": "邀请被退回了", "Nobody receives mail at haldne.example.": "haldne.example 收不到邮件。",
+    "Invitation sent": "邀请已发出", "Ines has seven days to accept it.": "对方需要在七天内接受。",
+    "Invite someone to the shop": "邀请同事加入店铺", "Did you mean halden.example?": "是不是想写 halden.example？",
+    "Send invitation": "发送邀请", "Correct it for me": "帮我改正"
+  },
+  "03-inside-the-panel": {
+    "Sales today": "今日销售额", "Orders": "订单", "Visitors this week": "本周访客", "Visitors by day, highest on Saturday": "每天的访客，周六最多",
+    "Visitor numbers are late": "访客数据延迟了", "Reload": "重新加载", "Counting has fallen behind. Your sales and orders are up to date.": "统计还没跟上，销售额和订单是最新的。"
+  },
+  "04-one-line-notice": {
+    "Orders placed before Friday arrive by Easter.": "周五前下单，节前送到。", "Delivery dates": "送达日期", "Dismiss the delivery notice": "关闭送达提示",
+    "Show the notice again": "重新显示提示", "The spring photos are in": "春季照片已导入", "Adding the spring photos": "正在导入春季照片", "Add them again": "重新导入",
+    "They are in the catalogue, not yet in the shop.": "已放进目录，还没有在店铺上架。", "You can leave this page; it carries on without you.": "可以离开这个页面，导入会继续。", "of": "/"
+  }
+}

@@ -26,7 +26,7 @@ import { ChartTooltip, ChartTooltipContent } from '../lib/tooltip'
 import { LoadingIndicator } from '../lib/loading'
 import { GlowFilter, SeriesGradient } from '../lib/paint'
 import { Annotation, ReferenceBand, ReferenceLine } from '../lib/annotations'
-import { axisLabel } from '../lib/axis'
+import { xAxisName, yAxisName } from '../lib/axis'
 import { defaultTick } from '../lib/format'
 import type { ChartLegendSlotProps, ChartTooltipSlotProps } from '../AreaChart/AreaChart'
 
@@ -317,10 +317,9 @@ function XAxis({
       axisLine={axisLine}
       tickMargin={tickMargin}
       tickFormatter={tickFormatter}
+      {...xAxisName(label)}
       {...rest}
-    >
-      {axisLabel(label, 'x')}
-    </RechartsXAxis>
+    />
   )
 }
 
@@ -344,9 +343,8 @@ function YAxis({
       width={width}
       tickFormatter={tickFormatter}
       {...rest}
-    >
-      {axisLabel(label, 'y')}
-    </RechartsYAxis>
+      {...yAxisName(label, { tickMargin, ...rest })}
+    />
   )
 }
 

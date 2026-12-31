@@ -4,20 +4,31 @@ import {
   Accordion,
   AccordionItem,
   Alert,
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTrigger,
   AppShell,
   Article,
   AspectRatio,
   Avatar,
+  AvatarGroup,
   Badge,
+  BadgeAnchor,
   Breadcrumb,
   Button,
+  ButtonGroup,
+  CloseButton,
   Calendar,
   Card,
   CardBody,
   CardFooter,
   CardHeader,
+  CardLink,
+  CardMedia,
   CardTitle,
   Checkbox,
+  CheckboxGroup,
+  CheckboxGroupAll,
   CollapsibleSection,
   Code,
   CodeBlock,
@@ -33,6 +44,7 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
+  DateField,
   DatePicker,
   DescriptionList,
   Diagram,
@@ -40,22 +52,33 @@ import {
   DialogContent,
   DialogTrigger,
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
   ERROR_ACTION_CLASS,
   ErrorState,
   Field,
+  Fieldset,
   FigureBand,
   Heading,
   FloatingIconButton,
   Input,
+  InputGroup,
+  InputOTP,
   Kbd,
+  Link,
   LinkArrow,
+  ListBox,
+  ListBoxItem,
+  ListBoxSection,
   Markdown,
+  Meter,
   Metric,
   NavItem,
   NumberField,
@@ -65,11 +88,14 @@ import {
   PopoverContent,
   PopoverTrigger,
   Progress,
+  ProgressCircle,
   RadioGroup,
   RadioGroupItem,
   NativeSelect,
   ScrollArea,
+  ScrollShadow,
   SearchableMenu,
+  SearchField,
   Select,
   SelectItem,
   Separator,
@@ -99,6 +125,8 @@ import {
   THead,
   TR,
   Table,
+  TableEmpty,
+  TableSelect,
   Tabs,
   TabsContent,
   TabsList,
@@ -106,8 +134,10 @@ import {
   Tag,
   Text,
   Textarea,
+  TimeField,
   Timestamp,
   Toolbar,
+  ToggleButton,
   ToggleGroup,
   ToggleGroupItem,
   Toaster,
@@ -162,11 +192,36 @@ export const SURFACE: SurfaceEntry[] = [
     </AppShell>
   ) },
   { dir: 'Avatar', render: () => <Avatar alt="Henry Chen" fallback="HC" /> },
-  { dir: 'Badge', render: () => <Badge tone="success">Deployed</Badge> },
+  { dir: 'AvatarGroup', render: () => (
+    <AvatarGroup label="Reviewers" max={2}>
+      <Avatar alt="Henry Chen" fallback="HC" />
+      <Avatar alt="Rui Wang" fallback="RW" />
+      <Avatar alt="Mia Ito" fallback="MI" />
+    </AvatarGroup>
+  ) },
+  { dir: 'Badge', render: () => (
+    <>
+      <Badge tone="success" dot>Deployed</Badge>
+      <BadgeAnchor label="" badge={<Badge size="sm" variant="solid">3</Badge>}>
+        <Button iconOnly aria-label="Inbox, 3 unread"><Inbox size={18} /></Button>
+      </BadgeAnchor>
+    </>
+  ) },
   { dir: 'Breadcrumb', render: () => (
-    <Breadcrumb items={[{ label: 'Home', href: '#/' }, { label: 'Button' }]} />
+    <Breadcrumb
+      maxItems={2}
+      items={[{ label: 'Home', href: '#/' }, { label: 'Components', href: '#/components' }, { label: 'Button' }]}
+    />
   ) },
   { dir: 'Button', render: () => <Button keycap="P">View projects</Button> },
+  { dir: 'ButtonGroup', render: () => (
+    <ButtonGroup label="Page">
+      <Button>Previous</Button>
+      <Button>Next</Button>
+    </ButtonGroup>
+  ) },
+  { dir: 'CloseButton', render: () => <CloseButton label="Dismiss notice" /> },
+  { dir: 'ToggleButton', render: () => <ToggleButton defaultPressed>Pin</ToggleButton> },
   { dir: 'Card', render: () => (
     <>
       <Card>
@@ -181,10 +236,32 @@ export const SURFACE: SurfaceEntry[] = [
         <CardHeader><CardTitle>The reversed plate</CardTitle></CardHeader>
         <CardBody>One per screen.</CardBody>
       </Card>
+      <Card interactive>
+        <CardMedia><img src="/atlas.jpg" alt="" /></CardMedia>
+        <CardHeader><CardTitle><CardLink href="#atlas">Atlas</CardLink></CardTitle></CardHeader>
+        <CardFooter layout="row"><Button size="sm" variant="secondary">Save</Button></CardFooter>
+      </Card>
     </>
   ) },
   { dir: 'Checkbox', render: () => (
     <label><Checkbox defaultChecked /> Ship on merge</label>
+  ) },
+  { dir: 'CheckboxGroup', render: () => (
+    <CheckboxGroup label="Channels" description="Any of them." error="Pick at least one." defaultValue={['email']}>
+      <CheckboxGroupAll values={['email', 'sms']}>Every channel</CheckboxGroupAll>
+      <Checkbox value="email" description="To the billing address.">Email</Checkbox>
+      <Checkbox value="sms">SMS</Checkbox>
+    </CheckboxGroup>
+    ) },
+  { dir: 'AlertDialog', opensWith: 'Delete archive', render: () => (
+    <AlertDialog>
+      <AlertDialogTrigger asChild><Button variant="danger-soft">Delete archive</Button></AlertDialogTrigger>
+      <AlertDialogContent
+        title="Delete this archive?"
+        description="Every frame in it goes for good."
+        actionLabel="Delete"
+      />
+    </AlertDialog>
   ) },
   { dir: 'Dialog', opensWith: 'Delete frame', render: () => (
     <Dialog>
@@ -199,9 +276,13 @@ export const SURFACE: SurfaceEntry[] = [
       <DropdownMenuTrigger asChild><Button variant="secondary">Account</Button></DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>Signed in</DropdownMenuLabel>
-        <DropdownMenuItem icon={SettingsIcon}>Settings</DropdownMenuItem>
+        <DropdownMenuItem icon={SettingsIcon} description="Profile and keys" shortcut="⌘,">Settings</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={Trash2} destructive>Delete account</DropdownMenuItem>
+        <DropdownMenuCheckboxItem checked>Compact rows</DropdownMenuCheckboxItem>
+        <DropdownMenuRadioGroup label="Sort by" value="new">
+          <DropdownMenuRadioItem value="new">Newest first</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   ) },
@@ -225,7 +306,7 @@ export const SURFACE: SurfaceEntry[] = [
   ) },
   { dir: 'Heading', render: () => (
     <>
-      <Heading level={1}>The White Reset</Heading>
+      <Heading level={1}>Soft Light</Heading>
       {/* The outline says second level; the design says page title. Both, which
           is the pair of props this component exists to keep apart. */}
       <Heading level={2} size="title">Colour</Heading>
@@ -251,7 +332,7 @@ export const SURFACE: SurfaceEntry[] = [
   ) },
   { dir: 'Article', render: () => (
     <Article>
-      <h1>The White Reset</h1>
+      <h1>Soft Light</h1>
       <p className="lead">A monochrome system for software and writing.</p>
       <p>A paragraph with <a href="#x">a link</a> and <code>some code</code>.</p>
     </Article>
@@ -279,6 +360,12 @@ export const SURFACE: SurfaceEntry[] = [
       </Field>
     </>
   ) },
+  { dir: 'Fieldset', render: () => (
+    <Fieldset legend="Billing address" description="Printed on every invoice." error="No such street in that city.">
+      <Field label="Street"><Input /></Field>
+      <Switch description="Post follows the invoice." defaultChecked>Use for delivery</Switch>
+    </Fieldset>
+  ) },
   { dir: 'FigureBand', render: () => (
     <FigureBand
       label="At a glance"
@@ -292,13 +379,40 @@ export const SURFACE: SurfaceEntry[] = [
     <FloatingIconButton position="end" label="Back to top"><span aria-hidden>↑</span></FloatingIconButton>
   ) },
   { dir: 'Input', render: () => <Field label="Search"><Input type="search" /></Field> },
+  { dir: 'InputGroup', render: () => (
+    <Field label="Website" hint="Where the certificate is issued.">
+      <InputGroup
+        prefix="https://"
+        suffix=".com"
+        defaultValue="example"
+        action={<Button size="sm" variant="ghost">Copy</Button>}
+      />
+    </Field>
+  ) },
+  { dir: 'SearchField', render: () => (
+    <Field label="Search projects"><SearchField defaultValue="folio" /></Field>
+  ) },
+  { dir: 'InputOTP', render: () => (
+    <Field label="Verification code" hint="Sent to your phone.">
+      <InputOTP groupSize={3} defaultValue="123" />
+    </Field>
+  ) },
   { dir: 'NumberField', render: () => (
     <Field label="Line height" hint="Between 1 and 3.">
       <NumberField defaultValue={1.5} min={1} max={3} step={0.1} />
     </Field>
   ) },
-  { dir: 'Kbd', render: () => <p>Press <Kbd>⌘</Kbd> <Kbd>K</Kbd></p> },
+  { dir: 'Kbd', render: () => <p>Press <Kbd label="Command">⌘</Kbd> <Kbd>K</Kbd></p> },
+  { dir: 'Link', render: () => (
+    <p>
+      Read <Link href="#changelog">the changelog</Link> or{' '}
+      <Link href="https://example.com" external target="_blank">the paper</Link>.
+    </p>
+  ) },
   { dir: 'LinkArrow', render: () => <a href="#x">Read the paper<LinkArrow /></a> },
+  { dir: 'Meter', render: () => (
+    <Meter label="Storage" value={82} thresholds={[{ from: 80, tone: 'warning', label: 'Nearly full' }]} />
+  ) },
   { dir: 'Metric', render: () => (
     <Metric label="Rows" value="63,851" detail="newest yesterday" tone="success" />
   ) },
@@ -318,11 +432,26 @@ export const SURFACE: SurfaceEntry[] = [
     <Pagination page={7} pageCount={20} onPageChange={() => {}} />
   ) },
   { dir: 'Progress', render: () => <Progress value={62} label="Uploading photos" showValue /> },
+  { dir: 'ProgressCircle', render: () => (
+    <>
+      <ProgressCircle value={62} label="Uploading photos" size="lg" showValue />
+      <ProgressCircle label="Indexing" size="sm" />
+    </>
+  ) },
   { dir: 'RadioGroup', render: () => (
     <RadioGroup defaultValue="light" aria-label="Appearance">
       <RadioGroupItem value="light">Light</RadioGroupItem>
       <RadioGroupItem value="dark">Dark</RadioGroupItem>
     </RadioGroup>
+  ) },
+  { dir: 'ListBox', render: () => (
+    <ListBox multiple label="Regions" defaultValue={['syd']}>
+      <ListBoxSection label="Asia Pacific">
+        <ListBoxItem value="syd" description="Two zones">Sydney</ListBoxItem>
+        <ListBoxItem value="nrt" icon={Inbox}>Tokyo</ListBoxItem>
+      </ListBoxSection>
+      <ListBoxItem value="fra" disabled>Frankfurt</ListBoxItem>
+    </ListBox>
   ) },
   { dir: 'Select', render: () => (
     <Field label="Region">
@@ -391,6 +520,7 @@ export const SURFACE: SurfaceEntry[] = [
     <Table caption="Recent deploys" borders="bordered-grid" density="compact">
       <THead>
         <TR>
+          <TableSelect header label="Select all deploys" checked="indeterminate" />
           <TH>Commit</TH>
           <TH align="end" sortable sortDirection="ascending" onSort={() => {}}>
             Duration
@@ -398,11 +528,13 @@ export const SURFACE: SurfaceEntry[] = [
         </TR>
       </THead>
       <TBody>
-        <TR>
+        <TR selected>
+          <TableSelect label="Select a1b2c3d" checked />
           <TD>a1b2c3d</TD>
           <TD align="end">2m 14s</TD>
         </TR>
       </TBody>
+      <TableEmpty columns={3}>Nothing older.</TableEmpty>
     </Table>
   ) },
   { dir: 'Tabs', render: () => (
@@ -466,6 +598,8 @@ export const SURFACE: SurfaceEntry[] = [
     </ContextMenu>
   ) },
   { dir: 'DatePicker', render: () => <DatePicker label="Publish on" /> },
+  { dir: 'DateField', render: () => <Field label="Date of birth"><DateField locale="en-AU" /></Field> },
+  { dir: 'TimeField', render: () => <Field label="Starts"><TimeField locale="en-US" defaultValue="09:30" /></Field> },
   { dir: 'Popover', opensWith: 'Filters', render: () => (
     <Popover>
       <PopoverTrigger asChild><Button variant="secondary">Filters</Button></PopoverTrigger>
@@ -479,6 +613,11 @@ export const SURFACE: SurfaceEntry[] = [
       <p>a1b2c3d deployed</p>
       <p>9f8e7d6 deployed</p>
     </ScrollArea>
+  ) },
+  { dir: 'ScrollShadow', render: () => (
+    <ScrollShadow label="Filters" orientation="horizontal">
+      <div className="flex gap-2"><Tag>Rust</Tag><Tag>TypeScript</Tag></div>
+    </ScrollShadow>
   ) },
   { dir: 'SearchableMenu', opensWith: 'Actions', render: () => (
     <SearchableMenu

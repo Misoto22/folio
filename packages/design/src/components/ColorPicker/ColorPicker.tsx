@@ -48,6 +48,14 @@ const FORMAT_LABELS: Record<ColorFormat, string> = {
 const checkerboard = (square: string) =>
   `repeating-conic-gradient(var(--stone) 0% 25%, var(--paper) 0% 50%) 0 0 / ${square} ${square}`
 
+/** A colour offered ready-made in the panel. */
+export interface ColorSwatch {
+  /** Any colour the CSS box accepts. */
+  value: string
+  /** What it is called, for the reader who cannot see it: "Brick", not "#9a3b2e". */
+  label: string
+}
+
 export interface ColorPickerProps {
   /**
    * Names the control. Required — the trigger shows a colour, and a colour is
@@ -67,6 +75,18 @@ export interface ColorPickerProps {
    * somebody changes it in the panel.
    */
   onValueChange?: (value: string) => void
+  /**
+   * Colours offered as one-press choices at the bottom of the panel: a brand
+   * palette, the last few used. Pressing one writes it in the notation the panel
+   * is set to. A bare string is announced as its own CSS, so name them where a
+   * name exists. If ONLY these are allowed, this is the wrong control; use a
+   * `RadioGroup`.
+   */
+  swatches?: readonly (string | ColorSwatch)[]
+  /** Printed beside the hue strip. */
+  hueLabel?: string
+  /** Printed beside the opacity strip. */
+  opacityLabel?: string
   disabled?: boolean
   /** Paints the resting border with `--danger` and reflects `aria-invalid`. */
   invalid?: boolean
@@ -116,6 +136,9 @@ export function ColorPicker({
   value: controlled,
   defaultValue = '#000000',
   onValueChange,
+  hueLabel = 'Hue',
+  opacityLabel = 'Opacity',
+  swatches = [],
   disabled,
   invalid,
   className,
@@ -250,6 +273,9 @@ export function ColorPicker({
   }).join(', ')
 
   const typed = parseColor(value)
+  // Compared in one notation, or a swatch written in OKLCH never matches the
+  // hex the panel is emitting.
+  const chosen = typed ? formatColor(typed, 'hex') : null
 
   return (
     <Popover>
@@ -283,7 +309,7 @@ export function ColorPicker({
           )}
           <span
             aria-hidden="true"
-            className="size-4 shrink-0 rounded-(--radius-xs) border border-(--rule-2)"
+            className="size-4 shrink-0 rounded-(--radius-mark) border border-(--rule-2)"
             // The colour as a flat GRADIENT, not as a colour. In the
             // `background` shorthand a plain colour is only legal in the last
             // layer, so `background: #a78bfa, <checks>` is invalid and the
@@ -389,7 +415,7 @@ export function ColorPicker({
         </div>
 
         <ColorTrack
-          name="Hue"
+          name={hueLabel}
           max={360}
           step={1}
           value={color.h}
@@ -399,7 +425,7 @@ export function ColorPicker({
           onChange={(h) => commit({ ...color, h, c: saturation * maxChroma(color.l, h, space) })}
         />
         <ColorTrack
-          name="Opacity"
+          name={opacityLabel}
           max={100}
           step={1}
           value={color.a * 100}
@@ -428,6 +454,32 @@ export function ColorPicker({
           }}
           className="mono-meta"
         />
+
+        {swatches.length > 0 && (
+          <div role="group" aria-label={`${label} presets`} className="flex flex-wrap gap-2">
+            {swatches.map((swatch) => {
+              const { value: css, label: name } =
+                typeof swatch === 'string' ? { value: swatch, label: swatch } : swatch
+              const preset = parseColor(css)
+              // One that does not parse is left out: it could be pressed and
+              // would change nothing.
+              if (!preset) return null
+              return (
+                <button
+                  key={css}
+                  type="button"
+                  aria-label={name}
+                  aria-pressed={formatColor(preset, 'hex') === chosen}
+                  onClick={() => commit(preset)}
+                  // The chosen one is ringed rather than ticked. A tick needs a
+                  // colour that reads on every swatch, and there is none.
+                  className="size-7 cursor-pointer rounded-(--radius-inner) border border-(--control-edge) transition-shadow duration-(--duration-fast) hover:border-(--ink) aria-pressed:border-(--ink) aria-pressed:shadow-[0_0_0_2px_var(--panel-bg),0_0_0_4px_var(--ink)] pointer-coarse:size-11 motion-reduce:transition-none"
+                  style={{ background: `linear-gradient(${css}, ${css}), ${checkerboard('8px')}` }}
+                />
+              )
+            })}
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   )
@@ -470,9 +522,9 @@ function ColorTrack({ name, max, step, value, announce, track, thumb, onChange }
         onChange={(event) => onChange(Number(event.target.value))}
         style={{ background: track }}
         className={cn(
-          'h-4 w-full cursor-pointer appearance-none rounded-(--radius-xs) shadow-[inset_0_0_0_1px_var(--rule)]',
-          '[&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-(--radius-xs) [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-(--paper) [&::-webkit-slider-thumb]:bg-(--thumb) [&::-webkit-slider-thumb]:bg-clip-padding [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--rule-hard)]',
-          '[&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-(--radius-xs) [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-(--paper) [&::-moz-range-thumb]:bg-(--thumb) [&::-moz-range-thumb]:bg-clip-padding [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--rule-hard)]',
+          'h-4 w-full cursor-pointer appearance-none rounded-(--radius-mark) shadow-[inset_0_0_0_1px_var(--rule)]',
+          '[&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-(--radius-mark) [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-(--paper) [&::-webkit-slider-thumb]:bg-(--thumb) [&::-webkit-slider-thumb]:bg-clip-padding [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--rule-hard)]',
+          '[&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-(--radius-mark) [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-(--paper) [&::-moz-range-thumb]:bg-(--thumb) [&::-moz-range-thumb]:bg-clip-padding [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--rule-hard)]',
         )}
         // Read by both thumb rules above; a pseudo-element cannot take a style
         // attribute of its own, so the colour has to arrive as a variable.

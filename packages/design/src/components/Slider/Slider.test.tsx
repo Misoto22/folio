@@ -119,4 +119,30 @@ describe('Slider', () => {
     render(<Slider label="Quality" defaultValue={[80]} editable disabled />)
     expect(screen.getByRole('textbox', { name: 'Quality, exact value' })).toBeDisabled()
   })
+
+  it('prints labelled marks and draws the unlabelled ones', () => {
+    render(<Slider label="Quality" marks={[0, { value: 50, label: 'Half' }]} />)
+    expect(screen.getByText('Half')).toHaveStyle({ left: 'calc(50% + 0px)' })
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+
+  it('puts marks where a thumb would stand, from whichever end it fills', () => {
+    // Radix shifts a thumb inward at the ends, by half its own width.
+    const { rerender } = render(<Slider label="Quality" marks={[{ value: 100, label: 'Full' }]} />)
+    expect(screen.getByText('Full')).toHaveStyle({ left: 'calc(100% - 10px)' })
+    rerender(<Slider label="Quality" dir="rtl" marks={[{ value: 100, label: 'Full' }]} />)
+    expect(screen.getByText('Full')).toHaveStyle({ left: 'calc(0% + 10px)' })
+    rerender(<Slider label="Quality" orientation="vertical" marks={[{ value: 100, label: 'Full' }]} />)
+    expect(screen.getByText('Full')).toHaveStyle({ bottom: 'calc(100% - 10px)' })
+  })
+
+  it('stands up, and says so', async () => {
+    const user = userEvent.setup()
+    render(<Slider label="Level" orientation="vertical" defaultValue={[40]} />)
+    const thumb = screen.getByRole('slider')
+    expect(thumb).toHaveAttribute('aria-orientation', 'vertical')
+    await user.tab()
+    await user.keyboard('{ArrowUp}')
+    expect(thumb).toHaveAttribute('aria-valuenow', '41')
+  })
 })

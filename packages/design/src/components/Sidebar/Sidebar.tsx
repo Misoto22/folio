@@ -459,6 +459,10 @@ export function Sidebar({
     useSidebarState()
   warnBlankName('Sidebar', 'label', label, 'the rail is announced as an unnamed navigation')
 
+  // The first paint comes from the server, which cannot know the width: `open`
+  // there is the column's answer. Until `mobile` is known the drawer is shut, or
+  // a phone loads with the index over the page and then watches it slide away.
+  const drawn = mobile && open
   const gone = !open && collapsible === 'offcanvas'
   const drawer = breakpoint === null ? null : DRAWER[breakpoint]
 
@@ -511,10 +515,10 @@ export function Sidebar({
             contained ? drawer.absolute : drawer.fixed,
             side === 'end' ? drawer.end : drawer.start,
             side === 'end'
-              ? open
+              ? drawn
                 ? drawer.openEnd
                 : drawer.shutEnd
-              : open
+              : drawn
                 ? drawer.openStart
                 : drawer.shutStart,
           ],
@@ -665,7 +669,7 @@ export function SidebarTrigger({
         onClick?.(event)
       }}
       className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-(--radius) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+        'grid size-8 shrink-0 place-items-center rounded-(--radius) text-(--ink-3-aa) pressable hover:bg-(--stone) hover:text-(--ink)',
         className,
       )}
       {...rest}
@@ -780,7 +784,7 @@ export function SidebarGroup({
     // a guessed maximum.
     <Collapsible open={open} onOpenChange={setOpen} className={cn('flex flex-col gap-1', className)}>
       <div className="flex min-h-9 items-center gap-1.5">
-        <CollapsibleTrigger className="group/heading flex min-h-8 flex-1 items-center gap-1.5 rounded-(--radius-sm) px-2 py-1 text-start transition-colors duration-(--duration-fast) hover:bg-(--stone)">
+        <CollapsibleTrigger className="group/heading flex min-h-8 flex-1 items-center gap-1.5 rounded-(--radius-inner) px-2 py-1 text-start transition-colors duration-(--duration-fast) hover:bg-(--stone)">
           <ChevronRight
             size={12}
             aria-hidden
@@ -891,7 +895,7 @@ export function SidebarBranch({
           type="button"
           aria-label={label}
           className={cn(
-            'flex min-h-(--control-h-sm) items-center justify-center rounded-(--radius) text-(--ink-3-aa) transition-colors duration-(--duration-fast) hover:bg-(--stone) hover:text-(--ink)',
+            'flex min-h-(--control-h-sm) items-center justify-center rounded-(--radius) text-(--ink-3-aa) pressable hover:bg-(--stone) hover:text-(--ink)',
             className,
           )}
         >

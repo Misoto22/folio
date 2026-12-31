@@ -57,7 +57,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Let error carry the invalid state. The field sets aria-invalid on the control, and Input, Textarea, NativeSelect, Select and Combobox all read either spelling through isInvalid, so passing invalid as well states the same fact twice from two places that can disagree.',
+        text: 'Let error carry the invalid state. false and an empty string count as no error, so error={touched && message} can be passed as it is. The field sets aria-invalid on the control, and Input, Textarea, NativeSelect, Select and Combobox all read either spelling through isInvalid, so passing invalid as well states the same fact twice from two places that can disagree.',
       },
       {
         kind: 'do',
@@ -136,7 +136,7 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'readOnly is styled by nothing here: CONTROL_BASE dims on :disabled only, so a read-only input is pixel-identical to an editable one and the first thing a reader learns about it is that typing does nothing.',
+        text: 'Do not leave readOnly to explain itself. The field trades its raised ground for a flat fill, which says “not here” and not why, so put the reason in the hint.',
       },
       {
         kind: 'dont',
@@ -153,9 +153,177 @@ export const FORMS = [
     related: ['field', 'textarea'],
   },
   {
+    name: 'InputGroup',
+    group: 'Forms',
+    summary: 'An input with fixed text, an icon or a button inside its edge.',
+    when: 'Part of the value is fixed, or a button acts on it. A search is a SearchField; a number with a range and a unit is a NumberField.',
+    anatomy: [
+      {
+        element: 'Group',
+        required: true,
+        description:
+          'The box that draws the edge, the focus ring and the invalid border, and the element className lands on. The input inside has no edge of its own.',
+      },
+      {
+        element: 'Input',
+        required: true,
+        description:
+          'A real <input> that takes every other prop, including the id and the aria attributes a Field hands down. It fills the group.',
+      },
+      {
+        element: 'Prefix and suffix',
+        description:
+          'prefix and suffix, in --ink-3-aa on either side of the value. Text joins aria-describedby; an element is only drawn. Pressing one puts the caret in the field.',
+      },
+      {
+        element: 'Action',
+        description:
+          'action, the slot for a button at the inline end. It is inset the same distance from three edges, its corner is concentric with the group’s, and it takes the field’s height whatever its own. A tab stop of its own: focus on it rings the button and not the field.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Put in the prefix what the reader would otherwise type and get wrong: the scheme, the currency, the country code. Then say in the hint what is left to type.',
+      },
+      {
+        kind: 'do',
+        text: 'Give every action the same variant, ghost by default, and let an icon say which one it is. The slot sets the inset and the corner, so two fields side by side match.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not expect the prefix in the submitted value. The form receives “example”, not “https://example”, so join them where the value is read.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a second field in a slot. Two values are two Fields: the label here names one input, and the other would have no name.',
+      },
+    ],
+    accessibility: [
+      'Text in prefix and suffix is announced after the hint, so a price is heard with its currency.',
+      'An icon is not announced. Give it aria-hidden and let the label carry the meaning.',
+    ],
+    related: ['input', 'search-field', 'number-field'],
+  },
+  {
+    name: 'SearchField',
+    group: 'Forms',
+    summary: 'A search input that is as easy to empty as it is to fill.',
+    when: 'Filtering a list or searching a page in place. For results in a panel use Command; for picking one value from a list use Combobox.',
+    anatomy: [
+      {
+        element: 'Field',
+        required: true,
+        description:
+          'An InputGroup around an <input type="search">, so it has the searchbox role and the search key on a phone. The browser’s own cancel mark is hidden.',
+      },
+      {
+        element: 'Search icon',
+        required: true,
+        description: 'The leading glyph. aria-hidden, because the role already says what the field is.',
+      },
+      {
+        element: 'Clear button',
+        required: true,
+        description:
+          'Present only while there is text. Whether there is text is read in CSS, so it is right before hydration and after a form reset. clearLabel names it.',
+      },
+      {
+        element: 'Suffix',
+        description: 'suffix, before the clear button: a Kbd with the shortcut that focuses the field, or a Spinner while results load.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Name it by what is searched: “Search projects”, not “Search”. Use a Field when the label should be seen and aria-label when the place already says it.',
+      },
+      {
+        kind: 'do',
+        text: 'Use onValueChange for a list already on the page and onSubmit for a request that costs something. onSubmit runs on Enter and keeps an enclosing form from submitting.',
+      },
+      {
+        kind: 'do',
+        text: 'Say how many results there are, in a live region beside the list. The field announces what was typed and cannot know what it found.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not count on Escape inside a Dialog. The dialog hears the key first and closes, so there the button is the way to empty the field.',
+      },
+    ],
+    accessibility: [
+      'Enter and Escape are ignored while an input method is composing, so accepting a word in Chinese or Japanese does not run the search.',
+      'Clearing leaves focus in the field, from the button as well as from the keyboard.',
+      'The clear button is hidden from assistive technology while there is nothing to clear.',
+    ],
+    keyboard: [
+      { keys: ['Enter'], does: 'Runs onSubmit, or submits the form when there is none.' },
+      { keys: ['Escape'], does: 'Empties the field. Does nothing when it is already empty.' },
+    ],
+    related: ['input-group', 'command', 'combobox'],
+  },
+  {
+    name: 'InputOTP',
+    group: 'Forms',
+    summary: 'A one-time code, one character to a slot, over one real input.',
+    when: 'A short code sent by message, mail or authenticator app. A password, a card number or a coupon is an Input.',
+    anatomy: [
+      {
+        element: 'Input',
+        required: true,
+        description:
+          'One transparent <input autocomplete="one-time-code"> laid over the whole row. It holds the value, the name and every aria attribute.',
+      },
+      {
+        element: 'Slot',
+        required: true,
+        description:
+          'A drawn box per character, length of them, aria-hidden. The one the next keystroke goes to has the focus ring. They shrink together on a narrow phone.',
+      },
+      {
+        element: 'Group dash',
+        description: 'groupSize puts a short dash after every so many slots. It is drawn only and is never part of the value.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Verify from onComplete. The code arrives whole from a paste or from the phone, and asking for a button press after that is a step nobody needs.',
+      },
+      {
+        kind: 'do',
+        text: 'On a wrong code, set the Field’s error, empty the value and leave focus where it is, so the next attempt starts with a keystroke.',
+      },
+      {
+        kind: 'do',
+        text: 'Offer a way to get another code beside the field, and say where this one was sent. Most failures here are a code that never came.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not build it from several inputs. A phone fills the first box only, a paste lands one digit, and a screen reader gets six fields for one answer.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use characters="alphanumeric" for a numeric code. It brings up the full keyboard, and letters typed by mistake stay.',
+      },
+    ],
+    accessibility: [
+      'One field with one name, announced as a text field with the whole code as its value. The slots are drawn and not announced.',
+      'A phone offers the code from the message, because the input says one-time-code and is visible to it.',
+      'Anything the code cannot contain is dropped rather than refused, so a code copied with its dash or spaces still pastes.',
+      'The row reads left to right on a right-to-left page, as the code was sent.',
+    ],
+    keyboard: [
+      { keys: ['←', '→'], does: 'Moves between slots. Typing then replaces the character there.' },
+      { keys: ['Home', 'End'], does: 'Moves to the first slot, or to the next empty one.' },
+      { keys: ['Backspace'], does: 'Deletes the character in the slot, or the last one.' },
+    ],
+    related: ['input', 'field'],
+  },
+  {
     name: 'NumberField',
     group: 'Forms',
-    summary: 'A number, typed or swept to.',
+    summary: 'A number: typed, swept to, or stepped with a button.',
     when: 'The number has a range and a sensible increment. A bare quantity is an Input with type="number"; a value judged by WHERE it sits on a track is a Slider.',
     anatomy: [
       {
@@ -167,7 +335,12 @@ export const FORMS = [
       {
         element: 'Scrub grip',
         description:
-          'A horizontal-arrows glyph at the inline start, on unless scrub is false. Dragging it changes the value by one step every 4px, ten steps with Shift held, and it follows the reading direction — in an RTL page, more is to the left. Pointer only and aria-hidden, because the keyboard already has the arrow keys.',
+          'A horizontal-arrows glyph at the inline start, on unless scrub is false or steppers is set. Dragging it changes the value by one step every 4px, ten steps with Shift held, and it follows the reading direction — in an RTL page, more is to the left. Pointer only and aria-hidden, because the keyboard already has the arrow keys.',
+      },
+      {
+        element: 'Steppers',
+        description:
+          'steppers, a minus and a plus at the inline end, each as wide as the field is tall. Held down, they repeat; at the end of the range the one that can do nothing is disabled.',
       },
       {
         element: 'Unit',
@@ -194,7 +367,7 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Do not turn the grip off and expect a pointer to have another way through. There are no spinner buttons behind it — hiding those is the point — so scrub={false} leaves a mouse with typing and nothing else. Turn it off for a quantity that is chosen rather than swept to, and accept that trade knowingly.',
+        text: 'Do not write scrub={false} and stop there: it leaves a pointer with typing and nothing else. For a quantity that is chosen rather than swept to — seats, guests, copies — set steppers, which takes the grip’s place.',
       },
       {
         kind: 'dont',
@@ -205,10 +378,12 @@ export const FORMS = [
       'It is a real <input type="number">, so the platform supplies the spinbutton role, the value, and the range it is announced against.',
       'unit reaches assistive tech through aria-describedby, so “300” is not announced as a number with no dimension.',
       'The grip is aria-hidden and not focusable: it commits nothing a keyboard cannot already reach, and announcing it would offer a reader a control that does nothing when they press it.',
+      'The steppers are named “Increase Seats”, with the Field’s label after the verb, and stay out of the tab order: the arrow keys do the same from the field.',
       'invalid and aria-invalid are read together, so a form library setting either one paints the same border.',
     ],
     keyboard: [
       { keys: ['↑', '↓'], does: 'Steps by one step, honouring min and max.' },
+      { keys: ['Page Up', 'Page Down'], does: 'Moves by ten steps.' },
       { keys: ['Enter'], does: 'Reconciles what has been typed with the range and the step.' },
       { keys: ['Escape'], does: 'Abandons the edit and restores the last settled value.' },
     ],
@@ -228,7 +403,12 @@ export const FORMS = [
       {
         element: 'Resize grip',
         description:
-          'The browser’s own corner handle, constrained to resize-y — a reader can lengthen the box but cannot drag it past the measure or out of the page’s gutter.',
+          'The browser’s own corner handle, constrained to resize-y — a reader can lengthen the box but cannot drag it past the measure or out of the page’s gutter. autoGrow takes it away, because the text sets the height then.',
+      },
+      {
+        element: 'Count',
+        description:
+          'showCount, at the bottom inline end inside the edge: “12/280” with a maxLength, the number alone without. The edge then belongs to a frame around the text and the count, and className goes to that frame.',
       },
       {
         element: 'Danger border',
@@ -243,20 +423,23 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'If there is a length limit, set maxLength AND say so in the hint: maxLength swallows the keystroke without explaining, and a paste one character too long is silently truncated.',
+        text: 'If there is a length limit, set maxLength AND showCount: maxLength swallows the keystroke without explaining, and a paste one character too long is silently truncated.',
       },
       {
         kind: 'do',
         text: 'Keep Enter meaning newline. A textarea that submits on Enter has taken the one key the control exists to accept, and the reader loses the paragraph they were halfway through.',
       },
       {
-        kind: 'dont',
-        text: 'There is no auto-grow. The height is whatever rows and min-h-24 settled on and it never follows the content, so a long answer is reviewed through a six-rem window unless the call site says otherwise.',
+        kind: 'do',
+        text: 'Set autoGrow where a long answer will be reviewed before it is sent, and give it maxRows inside a dialog or a chat bar, where a box that grows without end pushes the button off the screen.',
       },
       {
         kind: 'dont',
         text: 'Do not put a required format in the Field’s hint and nothing else: hint and error share one slot, so the format vanishes the instant the field is wrong — which is the only moment anyone needed it.',
       },
+    ],
+    accessibility: [
+      'The count is part of the field’s description, so it is heard on focus. It is announced again only once nine tenths of maxLength are used.',
     ],
     related: ['input', 'field'],
   },
@@ -285,7 +468,7 @@ export const FORMS = [
       {
         element: 'Item',
         description:
-          'One option. The 3.5 tick box is always drawn and only the tick inside it appears, so choosing does not shunt every label sideways; data-highlighted is the fill, the tick is the chosen one.',
+          'One option. The 3.5 tick box is always drawn and only the tick inside it appears, so choosing does not shunt every label sideways; data-highlighted is the fill, the tick is the chosen one. description adds a second line that stays in the panel.',
       },
       {
         element: 'Group heading',
@@ -309,6 +492,10 @@ export const FORMS = [
       {
         kind: 'dont',
         text: 'Inside a Field with a label, the label prop here is not announced — the field’s words name the trigger — so a label that disagrees with the one above it is dead text nobody will ever hear.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not write a price or a limit into the option’s own text. Everything in children is copied to the trigger and matched by typeahead; description is where it belongs.',
       },
       {
         kind: 'dont',
@@ -410,7 +597,7 @@ export const FORMS = [
         element: 'Box',
         required: true,
         description:
-          'An 18px <button role="checkbox"> on --radius-xs. It fills with --accent for BOTH checked and indeterminate, so the fill says “not off” rather than “on”.',
+          'An 18px <button role="checkbox"> on --radius-tick. It fills with --accent for BOTH checked and indeterminate, so the fill says “not off” rather than “on”.',
       },
       {
         element: 'Tick',
@@ -424,13 +611,18 @@ export const FORMS = [
       {
         element: 'Label',
         description:
-          'Not rendered here. Unlike RadioGroupItem, nothing wraps the box in a <label>, so the words beside it and the click target they give it are the call site’s job.',
+          'children, inside a <label> round the whole row, so the words are part of the click target. Leave them out and only the box is rendered, for a table row or a layout of your own; naming it is then the call site’s job.',
+      },
+      {
+        element: 'Description',
+        description:
+          'description, a second line under the words. It is inside the click target and outside the name: announced after the state, through aria-describedby.',
       },
     ],
     practices: [
       {
         kind: 'do',
-        text: 'Wrap it and its words in a <label>, or put it in a Field: the control renders no label of its own, so a bare Checkbox has no accessible name and an 18px box is the entire click target.',
+        text: 'Pass the words as children. A Checkbox without them has no accessible name and an 18px box for a click target, so then it needs a <label> round it, a Field, or an aria-label.',
       },
       {
         kind: 'do',
@@ -455,11 +647,74 @@ export const FORMS = [
     ],
     accessibility: [
       'Supports the indeterminate state, which is what a “select all” header needs when only some rows are selected.',
+      'The name is the words alone. The description is announced after the state, so a list of boxes is not read out with its small print in front.',
+      'invalid, or an error on the Field around it, sets aria-invalid and draws the edge in --danger. The colour is never the only sign as long as a message goes with it.',
     ],
     keyboard: [
       { keys: ['Space'], does: 'Toggles it.' },
     ],
-    related: ['switch', 'radio-group'],
+    related: ['checkbox-group', 'switch', 'radio-group'],
+  },
+  {
+    name: 'CheckboxGroup',
+    group: 'Forms',
+    summary: 'Several boxes that answer one question, held as one array.',
+    when: 'More than one answer can be true. If only one can, it is a RadioGroup; if the list is long enough to need its own scroll, a ListBox with multiple.',
+    anatomy: [
+      {
+        element: 'Group',
+        required: true,
+        description:
+          'A <div role="group"> named by its label, or by the label of the Field around it.',
+      },
+      {
+        element: 'Label and description',
+        description:
+          'The question, and a line under it. Both are announced once, on entering the group, rather than with every box.',
+      },
+      {
+        element: 'Box',
+        required: true,
+        description:
+          'A Checkbox with a value. It takes its state, its name and its disabled and invalid states from the group, so nothing but the value and the words is written on it.',
+      },
+      {
+        element: 'Select-all row',
+        description:
+          'CheckboxGroupAll, given the values it stands for. It draws the dash when only some of them are ticked, holds no value of its own and submits nothing.',
+      },
+      {
+        element: 'Error',
+        description: 'error, under the boxes in --danger. It marks every box invalid as well.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Read the submission with getAll. A name is sent once per ticked box, and get returns only the first of them.',
+      },
+      {
+        kind: 'do',
+        text: 'Check a required group yourself, on submit, and pass error. required draws the asterisk and stops there: HTML has no “at least one of these”, and role="group" has nowhere to announce it.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a disabled option in the values of a select-all row. The row would then change an answer the reader is not allowed to change, and could never look complete without it.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not forget the value on a box. Without one it stands for nothing in the array, keeps its own state, and the group never hears about it.',
+      },
+    ],
+    accessibility: [
+      'Every box is its own tab stop, which is the pattern for check boxes. Arrow keys belong to a RadioGroup, where the answers exclude each other.',
+      'The dash of the select-all row is worked out while rendering, so it is right in the server’s HTML before anything has hydrated.',
+    ],
+    keyboard: [
+      { keys: ['Tab'], does: 'Moves to the next box.' },
+      { keys: ['Space'], does: 'Toggles the focused box, or all of them on the select-all row.' },
+    ],
+    related: ['checkbox', 'list-box', 'fieldset'],
   },
   {
     name: 'RadioGroup',
@@ -479,19 +734,33 @@ export const FORMS = [
           'The <label> RadioGroupItem wraps around control and words. It is the click target — a bare 18px circle is below every pointer-target guideline — and it is the only source of the option’s accessible name.',
       },
       {
+        element: 'Description',
+        description:
+          'description on an item: the price or the limit, on a second line. Inside the click target, announced after the name rather than as part of it.',
+      },
+      {
+        element: 'Card',
+        description:
+          'variant="card" puts each row on a --raised box. The chosen one takes a 2px --ink edge and no fill, so it stays as readable as the ones it is compared with.',
+      },
+      {
         element: 'Circle',
         required: true,
-        description: 'The 18px control itself, its border turning --accent when chosen.',
+        description: 'The 18px control itself, drawn at --control-edge and filling with --accent when chosen.',
       },
       {
         element: 'Dot',
-        description: 'The 10px --accent fill inside the circle, present only on the chosen option.',
+        description: 'The 8px --accent-foreground dot in the filled circle, present only on the chosen option.',
       },
     ],
     practices: [
       {
         kind: 'do',
         text: 'Name the group. Inside a Field its label does it, through aria-labelledby; standing alone it needs its own aria-label, and without either the group is announced as three unlabelled radios.',
+      },
+      {
+        kind: 'do',
+        text: 'Use orientation="horizontal" for two or three short options, and leave longer ones stacked: a column is read down one edge, a wrapped row has to be searched.',
       },
       {
         kind: 'do',
@@ -517,12 +786,126 @@ export const FORMS = [
     accessibility: [
       'One tab stop for the whole group; the arrow keys move between options, per the ARIA radiogroup pattern.',
       'The label is inside the <label>, so the whole row is the click target.',
+      'All four arrow keys work in both orientations, because a row that wraps has an up and a down.',
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the group, and out of it — the whole group is one stop.' },
       { keys: ['↑', '↓', '←', '→'], does: 'Moves between options AND selects as it goes.' },
     ],
-    related: ['checkbox', 'select'],
+    related: ['checkbox', 'select', 'list-box'],
+  },
+  {
+    name: 'ListBox',
+    group: 'Forms',
+    summary: 'A list of options that stays on the page, for choosing one or several.',
+    when: 'The choosing is the job of the panel, so the options should all be in view. Use Select where space matters more than the choices, RadioGroup for four or five, and Combobox when the reader already knows the name of what they want.',
+    anatomy: [
+      {
+        element: 'List',
+        required: true,
+        description:
+          'A role="listbox" on --raised with a --control-edge border. It has no height of its own: give it one with className and it scrolls.',
+      },
+      {
+        element: 'Section',
+        description: 'ListBoxSection: a role="group" named by its eyebrow. The arrow keys walk straight through it.',
+      },
+      {
+        element: 'Option',
+        required: true,
+        description:
+          'ListBoxItem, the whole row being the target. Its children and its description are read out together as its name, so keep the description to a clause; icon is decorative.',
+      },
+      {
+        element: 'Mark',
+        description:
+          'A bare tick for a single choice, a box for several, so the list says how many answers it takes before anyone has given one.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Pass textValue when the visible name does not begin with the word a reader would type, such as an option that starts with a code or a symbol.',
+      },
+      {
+        kind: 'do',
+        text: 'Put it in a Field for a visible label, a hint and an error. The label prop is still required: it names the list wherever there is no Field.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not put a button, a link or a switch inside an option. The option itself takes focus, so nothing within it can be reached by keyboard; rows with actions are a Table.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use it for actions. An option is an answer that stays chosen; a list of things to do is a DropdownMenu.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not count on a single list to be cleared. Pressing the chosen option again leaves it chosen, as a radio does, so add a “None” where none is a real answer.',
+      },
+    ],
+    accessibility: [
+      'One tab stop. It enters on the chosen option, or on the first enabled one.',
+      'Moving does not choose, unlike a RadioGroup: a long list is read by walking down it.',
+      'Focus is real focus on the option rather than aria-activedescendant, so it scrolls into view and a touch screen reader follows it.',
+      'A disabled option is skipped by the arrows and by typing, so say elsewhere why it is not on offer.',
+    ],
+    keyboard: [
+      { keys: ['↑', '↓'], does: 'Moves between options, and stops at the ends.' },
+      { keys: ['Home', 'End'], does: 'Jumps to the first or last option.' },
+      { keys: ['Enter', 'Space'], does: 'Chooses the focused option, or toggles it in a multiple list.' },
+      { keys: ['A–Z'], does: 'Jumps to the option that starts with what is typed; the same letter again moves to the next match.' },
+      { keys: ['Ctrl', 'A'], does: 'In a multiple list, chooses every enabled option, or clears them if all are chosen.' },
+    ],
+    related: ['select', 'combobox', 'checkbox-group'],
+  },
+  {
+    name: 'Fieldset',
+    group: 'Forms',
+    summary: 'Several fields that answer one question, named and switched off together.',
+    when: 'Fields of different kinds belong together, like the lines of an address. A set of boxes is a CheckboxGroup and a set of radios is a RadioGroup; both already name themselves.',
+    anatomy: [
+      {
+        element: 'Fieldset',
+        required: true,
+        description:
+          'A real <fieldset>, without the browser’s border and without its min-content width, which lets one long select push a form wider than its column.',
+      },
+      {
+        element: 'Legend',
+        required: true,
+        description:
+          'legend, in a real <legend>. That pair is the only one announced on ENTERING the group, whichever field the reader enters by.',
+      },
+      {
+        element: 'Description',
+        description: 'A line under the legend, for what every field below has in common.',
+      },
+      {
+        element: 'Error',
+        description:
+          'error, under the fields, for what is wrong with them taken together. It is announced with the group and marks no single field.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Turn a section off with disabled here rather than on each field. The browser switches off every control inside, and leaves all of their values out of the submission.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not use disabled to hide fields that do not apply yet. A reader meets a block of dimmed fields with no reason given; leave them out until they do.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not wrap a whole form in one. The legend is read out on entering, so a group that is the entire page adds a line and separates nothing.',
+      },
+    ],
+    accessibility: [
+      'The name comes from the legend and the description and error from aria-describedby, so all three are announced once, on entering the group.',
+      'disabled reaches Slider and ListBox through context, because neither has a native control for the browser to switch off.',
+    ],
+    related: ['field', 'checkbox-group', 'radio-group'],
   },
   {
     name: 'Switch',
@@ -534,18 +917,23 @@ export const FORMS = [
         element: 'Track',
         required: true,
         description:
-          'A 36×20 <button role="switch"> on a pill radius, filled --stone when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
+          'A <button role="switch"> on a pill radius, 36×20, 44×24 or 52×28 by size, filled --control-edge when off and --accent when on. Filled rather than outlined, so it still reads as a control on a white page.',
       },
       {
         element: 'Thumb',
         required: true,
         description:
-          'A 14px paper circle with a hairline, not a white disc on a shadow — this system has no shadows. It stretches to 20px while pressed and rounds out as it lands; motion-reduce drops that entirely.',
+          'A white capsule, wider than it is tall, with the short shadow every moving part has. It stretches by 4px while pressed and settles as it lands; motion-reduce drops that entirely.',
+      },
+      {
+        element: 'Icon',
+        description:
+          'onIcon and offIcon, on the thumb. Decorative and aria-hidden: they repeat the state for the eye, they do not carry it.',
       },
       {
         element: 'Label',
         description:
-          'Not rendered here either. The Radix root IS a <button>, though, which a <label for> does bind to — so unlike Select or RadioGroup, a Field’s label above a Switch really does click through to it.',
+          'children, inside a <label> round the whole row, with description on a second line. Without children only the track is rendered; its root is a <button>, which a <label for> does bind to, so a Field’s label really does click through to it.',
       },
     ],
     practices: [
@@ -571,13 +959,13 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Do not add transition-all from a call site. It replaces transition-[transform,width] wholesale, which puts the track’s colour on the thumb’s longer duration and turns a flip into a fade.',
+        text: 'Do not add transition-all from a call site. It replaces transition-[translate,width] wholesale, which puts the track’s colour on the thumb’s longer duration and turns a flip into a fade.',
       },
     ],
     keyboard: [
       { keys: ['Space', 'Enter'], does: 'Toggles it, and the change applies immediately.' },
     ],
-    related: ['checkbox'],
+    related: ['checkbox', 'field'],
   },
   {
     name: 'Combobox',
@@ -594,12 +982,17 @@ export const FORMS = [
       {
         element: 'Summary',
         description:
-          'The trigger’s text: the placeholder, or up to two chosen labels joined by commas, then “n selected”. Counting past two is what stops a multiple picker reflowing the form on every choice.',
+          'The trigger’s text: the placeholder, or up to two chosen labels joined by commas, then “n selected”. Counting past two is what stops a multiple picker reflowing the form on every choice. summaryLabel words the count.',
+      },
+      {
+        element: 'Chips',
+        description:
+          'display="chips" on a multiple one: each choice as a Tag with its own remove button, wrapping onto as many lines as it needs. The rest of the box still opens the panel.',
       },
       {
         element: 'Clear',
         description:
-          'A <span role="button"> beside the chevron, on multiple with something chosen. A span rather than a nested <button>, which is invalid inside the trigger and which browsers reparent out of the field.',
+          'A button beside the chevron while something is chosen: on for multiple, and for one value when clearable is set. It is a sibling of the trigger and not inside it, because a button in a button is markup a browser takes apart.',
       },
       {
         element: 'Filter field',
@@ -609,7 +1002,12 @@ export const FORMS = [
       {
         element: 'Option row',
         description:
-          'A tick for single, a fillable box for multiple, then the label. emptyMessage takes the list’s place when the filter matches nothing.',
+          'A tick for single, a fillable box for multiple, then the label and its description. Neighbours with the same group share a heading. emptyMessage takes the list’s place when the filter matches nothing.',
+      },
+      {
+        element: 'Loading line',
+        description:
+          'loading, a Spinner and loadingMessage above the list. Options already there stay, so a slow search does not blank the panel between keystrokes.',
       },
     ],
     practices: [
@@ -627,11 +1025,15 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Past two choices the trigger stops naming them — it announces “Tags, 3 selected”, and WHICH three is only in the panel. Print them beside the field when the choice has to be checkable without opening it.',
+        text: 'Do not leave a choice that has to be checked as a count. Past two the trigger announces “Tags, 3 selected”, and WHICH three is only in the panel; display="chips" prints them all.',
+      },
+      {
+        kind: 'do',
+        text: 'Pass name when the choice goes with a form. Each value is submitted as its own entry, and nothing chosen submits nothing.',
       },
       {
         kind: 'dont',
-        text: 'Do not hand it thousands of options. Nothing here virtualises: every option in the array renders into the panel on open and stays there behind the filter, so the list length is a DOM cost, not a search cost.',
+        text: 'Do not hand it thousands of options. Nothing here virtualises, so the list length is a DOM cost. Search on the server instead: onSearchChange to ask, options for the matches, shouldFilter={false} and loading.',
       },
       {
         kind: 'dont',
@@ -641,6 +1043,8 @@ export const FORMS = [
     accessibility: [
       'The highlight moves through aria-activedescendant while focus stays in the input — the ARIA combobox pattern. Hand-rolled comboboxes move focus into the list, and the typed text stops being editable.',
       'label is required, and it is announced with the summary rather than instead of it: the trigger reads “Tags, 3 selected”. Inside a Field the FIELD’s label supplies the name half and the label prop is neither rendered nor announced on the trigger — it still names the clear control, as “Clear Tags”, so it has to stay truthful even where the trigger no longer says it.',
+      'A chosen option carries aria-checked. aria-selected is the highlighted row, which is a different thing.',
+      'Removing a chip or clearing the field moves focus to the trigger, because the button that had it is gone.',
     ],
     keyboard: [
       { keys: ['Enter', 'Space', '↓'], does: 'Opens the list.' },
@@ -654,7 +1058,7 @@ export const FORMS = [
     name: 'DatePicker',
     group: 'Forms',
     summary: 'A date — or a span of them — chosen from a calendar.',
-    when: 'Deliberately not a text input with a calendar attached: parsing a typed date needs a format, and 03/04 is March the fourth in one country and the third of April in the next. When the date is a long way back, the calendar’s month and year are dropdowns.',
+    when: 'The reader is choosing a date, and the days of the week or the days around it matter. Add editable where they may already know it: the trigger becomes a DateField, whose parts are in the reader’s own order, so typing needs no format to be agreed. A date that is only ever known — a birthday, a card’s expiry — is a DateField alone.',
     anatomy: [
       {
         element: 'Trigger',
@@ -663,19 +1067,29 @@ export const FORMS = [
           'A <button> printing format(value) or the placeholder, with a calendar glyph pinned at the end. It is named by the label and the printed date together, so the format is heard as well as seen.',
       },
       {
+        element: 'Typed parts',
+        description:
+          'With editable, a DateField in place of the trigger — two of them in one box for a range — and the calendar behind a button at the end of it.',
+      },
+      {
+        element: 'Clear button',
+        description:
+          'With clearable, an icon button beside the glyph, there only while the control holds something. It hands focus back to the control it emptied.',
+      },
+      {
         element: 'Panel',
         description:
-          'A Popover holding the rail and the grid — side by side from sm up, stacked below it, where two months would not fit anyway.',
+          'A Popover holding the rail and the grid — side by side from sm up, stacked below it. It scrolls inside itself on a screen too short to hold both.',
       },
       {
         element: 'Preset rail',
         description:
-          'A role="group" of plain buttons, present only when presets is set: on by default for DateRangePicker, off by default for DatePicker. A shortcut that lands on a disabledDates day is drawn unavailable and refuses the click.',
+          'A role="group" of plain buttons, present only when presets is set: on by default for DateRangePicker, off by default for DatePicker. A shortcut that lands on a disabledDates day is drawn unavailable and refuses the click, and the one that matches the current value is marked aria-pressed.',
       },
       {
         element: 'Calendar grid',
         description:
-          'The shared Calendar, autoFocus on open so the keyboard lands in the month rather than back at the trigger. Two months at once on the range picker, from months.',
+          'The shared Calendar, autoFocus on open so the keyboard lands in the month rather than back at the trigger. It opens on the chosen date, or on defaultMonth while there is none. The range picker shows two months at once, from months, and one under sm.',
       },
       {
         element: 'Half-range text',
@@ -690,7 +1104,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Pick controlled or uncontrolled and stay there. The current value is value ?? uncontrolled, so a controlled picker that clears by setting value to undefined falls through to whatever defaultValue seeded and the old date reappears.',
+        text: 'Say null when you hold the value and it is empty. undefined still clears a picker that held a date a moment ago, but one that has only ever been given undefined keeps its own value, and a caller who refuses a change will not see it refused.',
       },
       {
         kind: 'do',
@@ -698,11 +1112,11 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'A Field’s required does not reach the trigger. It is a plain <button>, a role with nowhere to put aria-required, so the asterisk above is the whole of the marking and a screen reader meets an ordinary optional field.',
+        text: 'A Field’s required does not reach the closed trigger. It is a plain <button>, a role with nowhere to put aria-required, so the asterisk above is the whole of the marking. With editable every part announces it.',
       },
       {
         kind: 'dont',
-        text: 'Do not reach for it for a birth date. There is no defaultMonth to pass: the panel always opens on the current month, so a date decades back begins with every reader in the month-and-year picker.',
+        text: 'Do not leave a birth date on the defaults. The panel opens on the current month, decades from every answer: pass editable so it can be typed, max so the future is out, and a defaultMonth near the likely year.',
       },
       {
         kind: 'dont',
@@ -714,12 +1128,143 @@ export const FORMS = [
       'DateRangePicker keeps the panel open until both ends are chosen — a range is not a value until it has a second date.',
       'The shortcut rail is plain buttons, not a menu: they set the same value the grid beside them sets, so they belong to one control and Tab in the same pass.',
       'Presets are computed on click, so “today” means today even on a tab left open overnight.',
+      'A typed date outside min, max or disabledDates is reported and marked aria-invalid on every part, rather than being moved to a day the reader did not type.',
     ],
     keyboard: [
       { keys: ['Enter', 'Space'], does: 'Opens the calendar.' },
       { keys: ['Escape'], does: 'Closes it without choosing.' },
+      { keys: ['Alt ↓'], does: 'Opens the calendar from inside a typed date, with editable.' },
     ],
-    related: ['calendar', 'field'],
+    related: ['date-field', 'calendar', 'field'],
+  },
+  {
+    name: 'DateField',
+    group: 'Forms',
+    summary: 'A date, typed part by part.',
+    when: 'The reader already knows the date: a birthday, an expiry, the date on a letter. Choosing one is a question about a calendar — which Friday, how far off — and that is DatePicker, or DatePicker with editable when it could be either.',
+    anatomy: [
+      {
+        element: 'Box',
+        required: true,
+        description:
+          'The same ground, edge and height as every other text control. A press anywhere on it lands in the first part still empty.',
+      },
+      {
+        element: 'Parts',
+        required: true,
+        description:
+          'Day, month and year, each an <input role="spinbutton">, in the order the locale writes them. Real inputs, so a phone brings up its number pad.',
+      },
+      {
+        element: 'Separators',
+        required: true,
+        description: 'The locale’s own, out of Intl.DateTimeFormat, and hidden from a screen reader.',
+      },
+      {
+        element: 'Prefix and suffix',
+        description: 'Optional slots at either end of the box, for an icon or a unit.',
+      },
+      {
+        element: 'Hidden input',
+        description: 'Present with name: the date as yyyy-mm-dd, empty until all three parts are filled.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Put it straight inside a Field. The label names the group and clicking it starts the date; the hint, the error and required reach the parts.',
+      },
+      {
+        kind: 'do',
+        text: 'Pass locale on a server-rendered page that knows the language. A server cannot ask the browser, so the first paint is en-US without it, and the order of the parts may change under the reader.',
+      },
+      {
+        kind: 'do',
+        text: 'Say what the limits are in the hint. min and max mark a date invalid and never explain, so “must be 18 or over” is yours to write.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not treat undefined from onValueChange as a cleared field. It also means a date being edited: the reader has emptied the month and is about to type another.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not write the format into the label or a hint. “dd/mm/yyyy” is already in the box as placeholders, in the reader’s language and order, and yours will disagree with it for half of them.',
+      },
+    ],
+    accessibility: [
+      'Each part is a spin button named in the reader’s language by Intl.DisplayNames, inside a group named by the label.',
+      'A date out of range is marked aria-invalid on every part and reported as typed. Moving it into range would store a day nobody entered.',
+      'The 31st survives while the month passes through February, and settles on the last day only when the field is left.',
+      'The whole box takes the press, 44px tall under a finger.',
+    ],
+    keyboard: [
+      { keys: ['0–9'], does: 'Fills the part, and moves to the next when it can hold no more.' },
+      { keys: ['↑', '↓'], does: 'Steps the part. An empty one starts from today.' },
+      { keys: ['Page Up', 'Page Down'], does: 'Steps by a week, two months or five years.' },
+      { keys: ['←', '→'], does: 'Moves between parts.' },
+      { keys: ['Home', 'End'], does: 'Goes to the first or last day or month.' },
+      { keys: ['Backspace'], does: 'Empties the part; on an empty one, goes back a part.' },
+    ],
+    related: ['date-picker', 'time-field', 'field'],
+  },
+  {
+    name: 'TimeField',
+    group: 'Forms',
+    summary: 'A time of day, typed part by part.',
+    when: 'Any minute is a legal answer: an alarm, a departure, a log entry. When only some times exist — half-hour appointments, opening slots — that is a list, and a Select never offers 10:17.',
+    anatomy: [
+      {
+        element: 'Parts',
+        required: true,
+        description:
+          'Hour, minute and, from granularity, second — the same spin buttons DateField is made of, sharing one engine with it.',
+      },
+      {
+        element: 'Day period',
+        description:
+          'AM and PM in the locale’s words and on the locale’s side, there only where the locale — or hourCycle — uses a twelve-hour clock.',
+      },
+      {
+        element: 'Prefix and suffix',
+        description: 'Optional slots at either end of the box. The end is where a time zone goes.',
+      },
+      {
+        element: 'Hidden input',
+        description: 'Present with name: the same twenty-four-hour string onValueChange reports.',
+      },
+    ],
+    practices: [
+      {
+        kind: 'do',
+        text: 'Store the string as it comes. It is HH:mm on the twenty-four-hour clock whatever the reader sees, sorts as text, and is what a time column and <input type="time"> both use.',
+      },
+      {
+        kind: 'do',
+        text: 'Name the time zone beside it when the time is anyone else’s. The field has none, on purpose, and “9:30” in a meeting invitation is two different times.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not set hourCycle to match a mock-up. The reader’s locale already chose, and a clock they do not use is one they convert in their head. Set it where the convention belongs to the subject: a timetable, a log.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not ask for seconds because the column has them. Every extra part is another stop for every reader.',
+      },
+    ],
+    accessibility: [
+      'Each part is a spin button named in the reader’s language, and the day period announces its word rather than a number.',
+      'A and P set the day period in every language, since not every keyboard can type the locale’s own word for it.',
+      'A max before min is a span across midnight, so a night shift from 22:00 to 06:00 accepts 23:30 and marks noon invalid.',
+    ],
+    keyboard: [
+      { keys: ['0–9'], does: 'Fills the part, and moves to the next when it can hold no more.' },
+      { keys: ['A', 'P'], does: 'Sets the day period.' },
+      { keys: ['↑', '↓'], does: 'Steps the part, round the clock.' },
+      { keys: ['Page Up', 'Page Down'], does: 'Steps by two hours or a quarter of an hour.' },
+      { keys: ['←', '→'], does: 'Moves between parts.' },
+      { keys: ['Backspace'], does: 'Empties the part; on an empty one, goes back a part.' },
+    ],
+    related: ['date-field', 'select', 'field'],
   },
   {
     name: 'ColorPicker',
@@ -763,6 +1308,11 @@ export const FORMS = [
         description:
           'The value as text. Accepts hex, rgb(), hsl(), oklch() and color(display-p3 …) in both syntaxes, and paints itself invalid on anything else.',
       },
+      {
+        element: 'Presets',
+        description:
+          'swatches, as a wrapping row of buttons under the CSS box. The one that matches the current colour is ringed rather than ticked, since no tick reads on every colour.',
+      },
     ],
     practices: [
       {
@@ -780,6 +1330,10 @@ export const FORMS = [
       {
         kind: 'dont',
         text: 'Do not pass a named colour. Hex, rgb(), hsl(), oklch() and color(display-p3 …) parse; "rebeccapurple" does not, and the box will show it as invalid. Resolving names needs a table of every CSS keyword or a live DOM, and a picker that takes some names and not others is worse than one that takes none.',
+      },
+      {
+        kind: 'dont',
+        text: 'Give a swatch a label as well as a value. A bare string is announced as its own CSS, and “hash nine a three b” does not tell a reader which of six brand colours it is.',
       },
       {
         kind: 'dont',
@@ -812,7 +1366,7 @@ export const FORMS = [
       {
         element: 'Track',
         required: true,
-        description: 'A 1px rule in --stone that thickens to 1.5 when the pointer is anywhere over the control, not only over the thumb.',
+        description: 'A 6px bar in --control-fill-hover, the same height at rest and under the pointer.',
       },
       {
         element: 'Range',
@@ -821,7 +1375,12 @@ export const FORMS = [
       {
         element: 'Thumb',
         description:
-          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a 16px circle with an invisible 44px hit area from a before pseudo-element.',
+          'One per entry in the value array — so the number of thumbs comes from the value, not from a prop, and a slider given neither value nor defaultValue falls back to the primitive’s own default of one thumb at the minimum. Each is a capsule 28 by 20 with an invisible 44px hit area from a before pseudo-element.',
+      },
+      {
+        element: 'Marks',
+        description:
+          'marks: a dot on the track at each value, and a label under it where one is given. They sit where the thumb would stand, which near the ends is not quite the percentage. Pressing a label moves the thumb there.',
       },
       {
         element: 'Value readout',
@@ -845,7 +1404,15 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Turn on editable when the exact number matters. A slider on its own cannot be typed into, and someone who needs 37 rather than roughly 40 is dragging a 16px thumb across a hundred steps to get it — the box in the readout is the way out, and it replaces the second Input this used to ask for.',
+        text: 'Turn on editable when the exact number matters. A slider on its own cannot be typed into, and someone who needs 37 rather than roughly 40 is dragging a 20px thumb across a hundred steps to get it — the box in the readout is the way out, and it replaces the second Input this used to ask for.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not expect marks to snap. The thumb still stops at every step, so if only the marked values are allowed, make step the distance between them.',
+      },
+      {
+        kind: 'dont',
+        text: 'Do not stand a slider up to save width. orientation="vertical" is for a level that is read by its height, and it needs a parent with a height, or it stays at its 10rem minimum.',
       },
       {
         kind: 'dont',
@@ -870,12 +1437,12 @@ export const FORMS = [
     ],
     accessibility: [
       'label is required. A thumb that announces "42" and nothing else leaves a screen reader user with a number and no idea what it measures.',
-      'A 44px hit area sits invisibly around the 16px thumb.',
+      'A 44px hit area sits invisibly around the thumb.',
       'format is announced as aria-valuetext, so a thumb showing “$1,200” says that rather than 1200.',
       'Arrows step, Page keys jump, Home and End reach the ends.',
     ],
     keyboard: [
-      { keys: ['←', '→'], does: 'Moves by one step.' },
+      { keys: ['←', '→', '↑', '↓'], does: 'Moves by one step.' },
       { keys: ['Page Up', 'Page Down'], does: 'Moves by a larger step.' },
       { keys: ['Home', 'End'], does: 'Jumps to the minimum or maximum.' },
     ],
@@ -891,23 +1458,23 @@ export const FORMS = [
         element: 'Strip',
         required: true,
         description:
-          'The bordered pill holding the segments, w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
+          'With one value, the filled track holding the segments; with several, no box at all, only the joined segments. w-fit as well as inline-flex — without it a flex or grid parent stretches the strip to the widest sibling and leaves dead space after the last segment.',
       },
       {
         element: 'Travelling pill',
         description:
-          'The --accent block behind the selection, on single-value groups only and only once it has measured a selected segment. It moves rather than cross-fading, so the eye follows one thing.',
+          'The --action block behind the selection, on single-value groups only and only once it has measured a selected segment. It moves rather than cross-fading, so the eye follows one thing.',
       },
       {
         element: 'Segment',
         required: true,
         description:
-          'A button at --control-h-sm. In a single group it changes ink only and lets the pill behind it do the filling; in a multiple group it fills itself, because there is nothing travelling.',
+          'A button, sized by the group so the whole strip is 36, 44 or 48px. In a single group it changes ink only and lets the pill behind it do the filling; in a multiple group it has a ground of its own and fills itself when pressed.',
       },
       {
         element: 'Segment content',
         description:
-          'children, in a gap-2 row. There is no iconOnly path here the way Button has one, so an icon with no words is a segment with no name.',
+          'children, in a gap-2 row. iconOnly makes the segment square for a glyph with no words, and then aria-label is its only name.',
       },
     ],
     practices: [
@@ -921,7 +1488,7 @@ export const FORMS = [
       },
       {
         kind: 'do',
-        text: 'Give an icon-only segment its own aria-label: nothing strips the text or supplies a name for you here, so a strip of three glyphs announces three unnamed buttons.',
+        text: 'Give an icon-only segment its own aria-label: nothing supplies a name for you, so a strip of three glyphs announces three unnamed buttons.',
       },
       {
         kind: 'dont',
@@ -929,7 +1496,7 @@ export const FORMS = [
       },
       {
         kind: 'dont',
-        text: 'Segments are --control-h-sm — 36px comfortable, 30px under data-density="compact" — which is below the 44px pointer floor (WCAG 2.5.5). A strip meant for a thumb needs its own height.',
+        text: 'Do not mix sizes in one row of controls. The strip is 36, 44 or 48px over all, the steps a Button and an Input use, so size="sm" beside an md button is eight pixels short of it.',
       },
       {
         kind: 'dont',
@@ -945,9 +1512,9 @@ export const FORMS = [
     ],
     keyboard: [
       { keys: ['Tab'], does: 'Moves into the strip — one stop for the group.' },
-      { keys: ['←', '→'], does: 'Moves between segments.' },
+      { keys: ['←', '→'], does: 'Moves between segments. On an orientation="vertical" strip it is ↑ and ↓.' },
       { keys: ['Enter', 'Space'], does: 'Toggles the focused segment.' },
     ],
-    related: ['tabs', 'radio-group'],
+    related: ['tabs', 'radio-group', 'toggle-button'],
   },
 ]

@@ -485,7 +485,7 @@ export function ChartZoomSurface({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         className={cn(
-          'relative flex min-h-0 w-full flex-1 flex-col rounded-(--radius-sm)',
+          'relative flex min-h-0 w-full flex-1 flex-col rounded-(--radius-inner)',
           // Vertical scrolling still belongs to the page; horizontal movement
           // is the pan gesture, so the browser must not claim it first.
           enabled && 'touch-pan-y',
