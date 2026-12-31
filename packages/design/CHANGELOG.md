@@ -1,5 +1,12 @@
 # @misoto22/folio
 
+## [0.26.1](https://github.com/Misoto22/folio/compare/v0.26.0...v0.26.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **website:** give the send button a full touch area and space the hero numbers ([#236](https://github.com/Misoto22/folio/issues/236)) ([b7e71fe](https://github.com/Misoto22/folio/commit/b7e71fe8b517b5f38e32f66164c1f6cfb741249a))
+
 ## [0.26.0](https://github.com/Misoto22/folio/compare/v0.25.0...v0.26.0) (2026-12-31)
 
 
