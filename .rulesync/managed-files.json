@@ -3,7 +3,7 @@
   "files": [
     {
       "path": ".cursor/rules/misoto-harness.mdc",
-      "sha256": "bd2446ac91affd1580ad3cd48216b28c985500f29f286f0e396f3cc9fb98019e"
+      "sha256": "8ebf73251cdcde0ccd7c41ece80c7a95addc29200f9aeb880ca6c5b284e68512"
     },
     {
       "path": ".github/workflows/misoto-harness.yml",
@@ -15,7 +15,7 @@
     },
     {
       "path": ".rulesync/checker.json",
-      "sha256": "10a4d84ccc98fedfedfa29f21c27dd97c0ea92bd69ff1f94a4fdcea29f125b9a"
+      "sha256": "b086ec201ede533052b2a8e30c5d490eb7355d23e77ea23350bf73e6fff43a5e"
     },
     {
       "path": ".rulesync/package.json",
@@ -23,7 +23,7 @@
     },
     {
       "path": ".rulesync/pnpm-lock.yaml",
-      "sha256": "03af5daa256f12388e7b787907b0822a9a65c510c07e955cdefa2e84f78e4789"
+      "sha256": "e6b850966b3b9594e0ea88d40c0c829d0bfd43192408179062650c43ab48f9c2"
     },
     {
       "path": ".rulesync/pnpm-workspace.yaml",
@@ -31,7 +31,7 @@
     },
     {
       "path": ".rulesync/rules/00-generated-metadata.md",
-      "sha256": "8aae13930a908ffc75f12d3199c3e2a81024af78ceca734801194f4cc1035c3f"
+      "sha256": "f78102949382f2afdf4a65db18cfcf87f2d840f02a75d6faeb79cc3378204ee5"
     },
     {
       "path": ".rulesync/rules/10-core-architecture.md",
@@ -47,11 +47,11 @@
     },
     {
       "path": ".rulesync/rules/10-core-delivery-ci.md",
-      "sha256": "b57650c8c242229625cf625a11e3c1b1f2211cdc8f8552032225c7c7f0f4c83a"
+      "sha256": "4960d9c39233a2d6b326fe8dc4096c8ae0f2449e4ac9f8545daa5e48be64e4ed"
     },
     {
       "path": ".rulesync/rules/10-core-dependencies.md",
-      "sha256": "8f85f33de1ae9642170f539c9034aee5b4bfcd4928925e7f7642df20481d38b6"
+      "sha256": "05aaccd271238a23741670391fa16665d004834329192a3d15ad3b4a8a9cd455"
     },
     {
       "path": ".rulesync/rules/10-core-git.md",
@@ -83,19 +83,19 @@
     },
     {
       "path": ".rulesync/shared-rules.json",
-      "sha256": "c36ba537f28208ea3b512cc060fb850b45b3ca4b482ce5985738e480a9e681bb"
+      "sha256": "8ad21e4d2601423fe1ee0345f64a7000709b71636d67f52d6680448853fde1df"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "b5083a121bc1c3808a130e1c2b3ea242956f9b08958dd422b13cff75f8cacfd0"
+      "sha256": "fc7d1abaf0d755d2d26c084d77334a82af954419628c3e09ddbe1e4e94cac17b"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "3680851921a2a33bd1b08f40f56c35a38f69c33aa60a6394c46b2b6e04a4f0dc"
+      "sha256": "f0915b19020aec2ff5a7f2d347b79d4e274f9cb0752c1c5110d9c6e2f9761992"
     },
     {
       "path": "GEMINI.md",
-      "sha256": "a6cdc01cd0b8ee9fa90b53d6b9396b3983357217dcc721d55926c24f74e94de9"
+      "sha256": "3905b341118ed492245bb2d5752449e6523b8ad176614f28042eaf96ef199152"
     },
     {
       "path": "rulesync.jsonc",
@@ -103,7 +103,7 @@
     },
     {
       "path": "rulesync.lock.json",
-      "sha256": "253aa896b054f80f4c9f24510f992f44673dd9788d3a20c2cb191aae7a77cddf"
+      "sha256": "a710d4db43d646c82cad30f4d330b8dee31d21b3839cea0150348ef8e5de293a"
     }
   ]
 }
