@@ -3,7 +3,7 @@
   "files": [
     {
       "path": ".cursor/rules/misoto-harness.mdc",
-      "sha256": "bd2446ac91affd1580ad3cd48216b28c985500f29f286f0e396f3cc9fb98019e"
+      "sha256": "893e395a2278d4be8d50fb21acc3a4a13b0188c1766daa99e9e6fbbc9fa34184"
     },
     {
       "path": ".github/workflows/misoto-harness.yml",
@@ -15,7 +15,7 @@
     },
     {
       "path": ".rulesync/checker.json",
-      "sha256": "10a4d84ccc98fedfedfa29f21c27dd97c0ea92bd69ff1f94a4fdcea29f125b9a"
+      "sha256": "047852089dbe576060fee0a555425acf68cc34c3d1003157d39599417baf5226"
     },
     {
       "path": ".rulesync/package.json",
@@ -23,7 +23,7 @@
     },
     {
       "path": ".rulesync/pnpm-lock.yaml",
-      "sha256": "03af5daa256f12388e7b787907b0822a9a65c510c07e955cdefa2e84f78e4789"
+      "sha256": "e6b850966b3b9594e0ea88d40c0c829d0bfd43192408179062650c43ab48f9c2"
     },
     {
       "path": ".rulesync/pnpm-workspace.yaml",
@@ -31,7 +31,7 @@
     },
     {
       "path": ".rulesync/rules/00-generated-metadata.md",
-      "sha256": "8aae13930a908ffc75f12d3199c3e2a81024af78ceca734801194f4cc1035c3f"
+      "sha256": "7e622ca064c235412a456e4575c813bc99d536fe0ccfd1996e942fd08a26a6e3"
     },
     {
       "path": ".rulesync/rules/10-core-architecture.md",
@@ -87,15 +87,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "b5083a121bc1c3808a130e1c2b3ea242956f9b08958dd422b13cff75f8cacfd0"
+      "sha256": "47b363cf303efb220b2538cd4b5b95cc815301d21417c255ea5d626c88e6902b"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "3680851921a2a33bd1b08f40f56c35a38f69c33aa60a6394c46b2b6e04a4f0dc"
+      "sha256": "16b5174c00c6eed59a2918031e37f204ca53c931ce30065e607f5aff90425207"
     },
     {
       "path": "GEMINI.md",
-      "sha256": "a6cdc01cd0b8ee9fa90b53d6b9396b3983357217dcc721d55926c24f74e94de9"
+      "sha256": "28f0501d38698ddf68eab1a0eab5eafa0214d33de7158f3a1ac412b2213502a0"
     },
     {
       "path": "rulesync.jsonc",
@@ -103,7 +103,7 @@
     },
     {
       "path": "rulesync.lock.json",
-      "sha256": "253aa896b054f80f4c9f24510f992f44673dd9788d3a20c2cb191aae7a77cddf"
+      "sha256": "ac1e5aa164d95bc154065388ef21227fa491ff62e570043f1859e53712ac7d2a"
     }
   ]
 }
