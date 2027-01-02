@@ -32,4 +32,4 @@ permissions:
 
 jobs:
   pr-title:
-    uses: Misoto22/ci/.github/workflows/pr-title.yml@4cfbd9f5951b9609854a5cba803e5ffcc8634673 # v0.10.0
+    uses: Misoto22/ci/.github/workflows/pr-title.yml@70236ba93504f2b5deb11ccdbff522db23455574 # v0.14.0
